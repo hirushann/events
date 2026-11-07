@@ -3,6 +3,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const updateTag = vi.fn();
 vi.mock("next/cache", () => ({ refresh: vi.fn(), updateTag }));
+const after = vi.fn();
+vi.mock("next/server", () => ({ after }));
+const sendReminders = vi.fn(async () => ({ sent: 0, failed: 0, skipped: 0 }));
+vi.mock("@/server/reminders", () => ({ sendReminders }));
 vi.mock("@/server/guest", () => ({ eventTag: (id: string) => `event:${id}` }));
 const requireEventAccess = vi.fn();
 vi.mock("@/server/access", () => ({ requireEventAccess }));
@@ -28,6 +32,15 @@ describe("reminders", () => {
     expect(requireEventAccess).toHaveBeenCalledWith("e1", "COHOST");
     expect(db.event.update).toHaveBeenCalledWith({ where: { id: "e1" }, data: { reminderDays: [14, 7, 2] } });
     await expect(actions.setReminderDays("e1", ["-1"])).resolves.toMatchObject({ ok: false });
+  });
+
+  it("sends right away without the job runner in prototype mode", async () => {
+    process.env.PROTOTYPE_MODE = "true";
+    await expect(actions.sendRemindersNow("e1")).resolves.toMatchObject({ ok: true });
+    delete process.env.PROTOTYPE_MODE;
+    expect(send).not.toHaveBeenCalled();
+    await after.mock.calls[0][0]();
+    expect(sendReminders).toHaveBeenCalledWith("e1", "now");
   });
 
   it("queues 'send now' on the job runner, and reports when it can't", async () => {

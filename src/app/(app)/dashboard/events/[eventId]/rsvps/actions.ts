@@ -1,6 +1,8 @@
 "use server";
 
 import { refresh, updateTag } from "next/cache";
+import { after } from "next/server";
+import { prototypeMode } from "@/lib/flags";
 import { z } from "zod";
 import { fail, invalid, ok, type Result } from "@/lib/result";
 import { reminderDaysSchema } from "@/lib/reminders";
@@ -9,6 +11,7 @@ import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { eventTag } from "@/server/guest";
 import { inngest, REMINDERS_NOW } from "@/server/jobs";
+import { sendReminders } from "@/server/reminders";
 
 // Questions are read per request on the guest page (src/server/rsvp.ts), so only openRsvp needs the cache expired.
 const access = (eventId: unknown) => requireEventAccess(typeof eventId === "string" ? eventId : "", "COHOST");
@@ -84,6 +87,11 @@ export async function sendRemindersNow(eventId: unknown): Promise<Result> {
   const { event } = await access(eventId);
   if (event.status !== "PUBLISHED") return fail("notPublished");
   if (event.rsvpDeadline && event.rsvpDeadline < new Date()) return fail("closed");
+  // Prototype mode has no job runner: send right after responding (emails are logged without Resend).
+  if (prototypeMode()) {
+    after(() => sendReminders(event.id, "now").then(() => undefined));
+    return ok();
+  }
   try {
     await inngest.send({ name: REMINDERS_NOW, data: { eventId: event.id } });
   } catch {

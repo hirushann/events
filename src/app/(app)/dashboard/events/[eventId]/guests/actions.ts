@@ -16,6 +16,7 @@ import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { newInviteToken } from "@/server/guest";
 import { readSheet } from "@/server/spreadsheet";
+import { prototypeMode } from "@/lib/flags";
 import { CREDIT_COST, KINDS } from "@/lib/messaging";
 import { whatsappAccount } from "@/server/channels";
 import { getGuestEvent } from "@/server/guest";
@@ -218,6 +219,7 @@ export async function importHouseholds(eventId: string, input: unknown): Promise
  */
 export async function sendInvites(eventId: string, input: unknown): Promise<Result<{ queued: number; cost: number }>> {
   const { event } = await access(eventId);
+  if (prototypeMode()) return fail("featureOff");
   const ids = z.array(id).min(1).max(2000).safeParse(input);
   if (!ids.success) return invalid(ids.error);
   if (event.status !== "PUBLISHED") return fail("notPublished");

@@ -2,10 +2,12 @@ import "server-only";
 import { placeholderData } from "@/lib/design/data";
 import { designDocSchema, type Design } from "@/lib/design/schema";
 import { db } from "./db";
+import { prototypeMode } from "@/lib/flags";
 import { storageConfigured } from "./storage";
 
 /** Background removal is off unless FEATURE_BG_REMOVAL=1 with a remove.bg key and R2 storage for the result. */
-export const bgRemovalEnabled = () => process.env.FEATURE_BG_REMOVAL === "1" && !!process.env.REMOVE_BG_API_KEY && storageConfigured();
+export const bgRemovalEnabled = () =>
+  !prototypeMode() && process.env.FEATURE_BG_REMOVAL === "1" && !!process.env.REMOVE_BG_API_KEY && storageConfigured();
 
 // `event` must come from requireEventAccess.
 type AccessibleEvent = { id: string; title: string; honorees: unknown; timezone: string };

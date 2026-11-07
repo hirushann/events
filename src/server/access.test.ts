@@ -67,3 +67,11 @@ it("enforces the role hierarchy OWNER > COHOST > HELPER", async () => {
     else await expect(result).rejects.toThrow("NOT_FOUND");
   }
 });
+
+it("currentUserId is null (no redirect) for a session whose account is gone", async () => {
+  const { currentUserId } = await import("./access");
+  userFindUnique.mockResolvedValue(null);
+  await expect(currentUserId()).resolves.toBeNull();
+  userFindUnique.mockResolvedValue({ id: "u1" });
+  await expect(currentUserId()).resolves.toBe("u1");
+});

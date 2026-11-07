@@ -1,3 +1,4 @@
+import { prototypeMode } from "@/lib/flags";
 import { whatsappAccount } from "@/server/channels";
 import { inngest, WHATSAPP_WEBHOOK } from "@/server/jobs";
 import { validSignature } from "@/server/whatsapp";
@@ -6,7 +7,10 @@ import { validSignature } from "@/server/whatsapp";
 // GET: Meta's subscription check. POST: signed status updates and guest replies, handed to the job runner so we
 // answer Meta within its timeout and failures are retried.
 
+const off = () => new Response("Not found", { status: 404 });
+
 export async function GET(req: Request) {
+  if (prototypeMode()) return off();
   const q = new URL(req.url).searchParams;
   const account = await whatsappAccount();
   if (q.get("hub.mode") === "subscribe" && account && q.get("hub.verify_token") === account.verifyToken) {
@@ -16,6 +20,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  if (prototypeMode()) return off();
   const raw = await req.text();
   const account = await whatsappAccount();
   if (!account || !validSignature(raw, req.headers.get("x-hub-signature-256"), account.appSecret)) {

@@ -3,6 +3,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { getTranslations } from "next-intl/server";
 import { INTL_LOCALE } from "@/lib/design/data";
 import { daysUntil } from "@/lib/datetime";
+import { prototypeMode } from "@/lib/flags";
 import { readSchedule } from "@/lib/messaging";
 import { dueReminder, readReminderDays, reminderKind, summaryKind } from "@/lib/reminders";
 import { rsvpClosed } from "@/lib/rsvp-rules";
@@ -139,6 +140,7 @@ export async function runDaily(eventId: string, now = new Date()) {
  * scheduled days before the deadline, and a day-before message (with map link) for each function happening tomorrow.
  */
 export async function dueMessages(eventId: string, now = new Date()): Promise<{ spec: Spec; householdIds: string[] }[]> {
+  if (prototypeMode()) return []; // no WhatsApp/SMS in prototype mode
   const event = await db.event.findFirst({
     where: { id: eventId, deletedAt: null, status: "PUBLISHED" },
     select: { rsvpDeadline: true, timezone: true, messagingSchedule: true, functions: { select: { id: true, startsAt: true } } },
@@ -166,4 +168,22 @@ export async function messagingEventIds(now = new Date()) {
     select: { id: true },
   });
   return rows.map((r) => r.id);
+}
+
+/**
+ * Prototype mode's stand-in for the Inngest cron (src/instrumentation.ts runs it hourly): from 08:00 Sri Lanka time,
+ * the daily email reminders and host summaries for every open event. Safe to repeat: Message kinds dedupe per day.
+ */
+export async function prototypeDailyTick(now = new Date()) {
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Colombo" }).format(now));
+  if (hour < 8) return { skipped: true, events: 0 };
+  const ids = await openEventIds(now);
+  for (const id of ids) {
+    try {
+      await runDaily(id, now);
+    } catch (e) {
+      console.error(`[prototype] daily reminders failed for ${id}`, e);
+    }
+  }
+  return { skipped: false, events: ids.length };
 }

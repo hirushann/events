@@ -19,8 +19,12 @@ export const guestPageSchema = z.object({
     whatsapp: z.boolean(),
     email: z.union([z.literal(""), z.email("invalidEmail")]),
   }),
-  // Uploaded to R2 (https). Plays after the guest opens the envelope.
-  musicUrl: z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(2000)]),
+  // Uploaded to R2 (https), or a prototype-mode local upload. Plays after the guest opens the envelope.
+  musicUrl: z.union([
+    z.literal(""),
+    z.url({ protocol: /^https$/ }).max(2000),
+    z.string().regex(/^\/uploads\/events\/[A-Za-z0-9_-]{1,40}\/media\/[0-9a-f-]{36}\.(mp3|m4a)$/),
+  ]),
 });
 
 export type GuestPage = z.output<typeof guestPageSchema>;

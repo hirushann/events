@@ -1,4 +1,6 @@
+import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { prototypeMode } from "@/lib/flags";
 import { CREDIT_COST, CREDIT_PACKS, readSchedule } from "@/lib/messaging";
 import { requireEventAccess } from "@/server/access";
 import { whatsappAccount } from "@/server/channels";
@@ -15,6 +17,7 @@ const STATUS_STYLE: Record<string, string> = {
 };
 
 export default async function MessagesPage({ params }: PageProps<"/dashboard/events/[eventId]/messages">) {
+  if (prototypeMode()) notFound(); // WhatsApp/SMS and credits are off in prototype mode
   const { eventId } = await params;
   const { event, role } = await requireEventAccess(eventId);
   const canEdit = role !== "HELPER";

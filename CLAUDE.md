@@ -53,10 +53,17 @@ Root layouts: `src/app/(marketing)/layout.tsx` and `src/app/(app)/layout.tsx` (c
 
 This is Next.js 16: request interception lives in `src/proxy.ts` (not `middleware.ts`). Check `node_modules/next/dist/docs/` before using any Next API from memory.
 
+## Prototype mode
+`PROTOTYPE_MODE=true` (default in `.env.example`) runs the app with zero external services, without deleting feature code (check `prototypeMode()` from `src/lib/flags.ts`):
+- Uploads go to `.uploads/` via `/api/uploads` and are served from `/uploads/…` when R2 isn't configured; background removal is off.
+- WhatsApp API, SMS, message credits/top-ups, the Messages tab and admin page are hidden or 404; the wa.me share button stays.
+- Reminders and host summaries are email-only (logged without Resend), run by an hourly in-process timer (`src/instrumentation.ts`) and `after()`, not Inngest.
+- Host side is English-only (guest pages keep si/ta).
+
 ## Rules
 - **Guests never need an account.** They are identified by a signed, revocable per-household token in the URL. Revoking/rotating a Household token must invalidate old links.
 - **Event scoping.** Every DB query in host areas must be scoped to an event the current user is a member of. Load events only via `requireEventAccess(eventId, minRole)` in `src/server/access.ts`; never inline the check, never skip it.
-- **i18n.** All user-facing strings go through next-intl; never hard-code English in components. Add keys to all three locale files. Guest pages take the language from the URL and call `getTranslations({ locale })`; strings guests read (`guest.*`, `share.message*`) need real si/ta translations, not `[TODO]`.
+- **i18n.** All user-facing strings go through next-intl; never hard-code English in components. Add keys to all three locale files. Client components only receive the namespaces their section passes to `<ClientMessages>` (`src/i18n/client-messages.tsx`, usually in the section's `layout.tsx`) — add a new namespace there when a client component starts using it. Guest pages take the language from the URL and call `getTranslations({ locale })`; strings guests read (`guest.*`, `share.message*`) need real si/ta translations, not `[TODO]`.
 - **Guest page cache.** `/e/[slug]` reads `getGuestEvent` (`"use cache"`, tagged). Any mutation that changes what guests see must call `updateTag(eventTag(eventId))` (and `slugTag(slug)` when a slug becomes taken).
 - **Mobile-first.** Guest pages must work in WhatsApp's in-app browser and on low-end Android: small JS, no heavy client bundles on `/e/[slug]`, no features that break in in-app browsers.
 - **Server Components by default;** `"use client"` only for interactivity.

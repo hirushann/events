@@ -6,6 +6,7 @@ import { chromium, type Browser } from "playwright-core";
 import { designToHtml, fontsUsed, type PlaceholderData } from "@/lib/design/render-html";
 import { designDocSchema, fontsCssUrl, type Design, type DesignDoc } from "@/lib/design/schema";
 import { db } from "./db";
+import { readLocal } from "./local-uploads";
 import { publicHost, publicUrl, putObject, storageConfigured } from "./storage";
 
 // Why headless Chromium (not satori/@vercel/og): satori has no OpenType shaping, so Sinhala and Tamil
@@ -30,19 +31,19 @@ function getBrowser() {
   return browser;
 }
 
-// Bundled template art becomes data URIs so Chromium never calls back into the app.
+// Bundled template art and prototype-mode local uploads become data URIs so Chromium never calls back into the app.
 async function inlineTemplateArt(design: Design) {
   const srcs = [
     ...design.elements.flatMap((el) => (el.type === "image" ? [el.src] : [])),
     ...(design.background.type === "image" ? [design.background.src] : []),
-  ].filter((src) => src.startsWith("/templates/")); // schema restricts these to /templates/<name>.<ext>
+  ].filter((src) => src.startsWith("/templates/") || src.startsWith("/uploads/")); // schema restricts both shapes
   const entries = await Promise.all(
     [...new Set(srcs)].map(async (src) => {
-      const file = await readFile(path.join(process.cwd(), "public", src));
-      return [src, `data:${MIME[src.split(".").pop()!]};base64,${file.toString("base64")}`] as const;
+      const file = src.startsWith("/uploads/") ? await readLocal(src.slice("/uploads/".length)) : await readFile(path.join(process.cwd(), "public", src));
+      return file ? ([src, `data:${MIME[src.split(".").pop()!]};base64,${Buffer.from(file).toString("base64")}`] as const) : null;
     }),
   );
-  return new Map(entries);
+  return new Map(entries.filter((e) => e !== null));
 }
 
 /**

@@ -7,16 +7,21 @@ import { db } from "./db";
 
 const RANK: Record<MemberRole, number> = { HELPER: 1, COHOST: 2, OWNER: 3 };
 
+/** The signed-in user's id if the session is valid and the account still exists, else null (no redirect). */
+export const currentUserId = cache(async (): Promise<string | null> => {
+  const userId = (await auth())?.user?.id;
+  const user = userId ? await db.user.findUnique({ where: { id: userId }, select: { id: true } }) : null;
+  return user?.id ?? null;
+});
+
 /**
  * The signed-in user's id; redirects to login without a session. Sessions are JWTs (no server-side revocation),
  * so this also checks the account still exists: deleting a user signs them out. Deduped per request.
  */
 export const requireUserId = cache(async (): Promise<string> => {
-  const session = await auth();
-  const userId = session?.user?.id;
-  const user = userId ? await db.user.findUnique({ where: { id: userId }, select: { id: true } }) : null;
-  if (!user) redirect("/login");
-  return user.id;
+  const userId = await currentUserId();
+  if (!userId) redirect("/login");
+  return userId;
 });
 
 /**

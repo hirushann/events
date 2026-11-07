@@ -13,6 +13,3 @@ export const credentialsSchema = z.object({ email, password: z.string().min(1, "
 export const registerSchema = z
   .object({ name: z.string().trim().min(1, "nameRequired").max(80, "nameLong"), email, password, confirm: z.string() })
   .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "passwordMismatch" });
-
-/** Env flags for the optional sign-in methods: "1" or "true" turns them on. */
-export const flag = (value: string | undefined) => ["1", "true"].includes((value ?? "").toLowerCase());

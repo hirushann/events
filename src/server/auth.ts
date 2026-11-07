@@ -4,7 +4,7 @@ import NextAuth, { type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
-import { flag } from "@/lib/auth-schemas";
+import { flag } from "@/lib/flags";
 import { db } from "./db";
 import { emailLogOnly, sendEmail, simpleHtml } from "./email";
 import { authorizeCredentials } from "./credentials";

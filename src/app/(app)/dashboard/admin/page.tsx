@@ -1,4 +1,6 @@
+import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { prototypeMode } from "@/lib/flags";
 import { requirePlatformAdmin } from "@/server/admin";
 import { channelSummary } from "@/server/channels";
 import { db } from "@/server/db";
@@ -9,6 +11,7 @@ const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").rep
 /** Platform settings: the shared WhatsApp number, SMS fallback, and credit top-up approvals. */
 export default async function AdminPage() {
   await requirePlatformAdmin();
+  if (prototypeMode()) notFound(); // everything here (WhatsApp, SMS, credit top-ups) is off in prototype mode
   const [t, format, wa, sms, topUps] = await Promise.all([
     getTranslations("admin"),
     getFormatter(),

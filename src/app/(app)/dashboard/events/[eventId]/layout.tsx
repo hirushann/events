@@ -1,6 +1,8 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { ClientMessages } from "@/i18n/client-messages";
+import { prototypeMode } from "@/lib/flags";
 import { guestPath } from "@/lib/guest-page";
 import { requireEventAccess } from "@/server/access";
 import { eventLanguages, previewKey } from "@/server/guest";
@@ -25,15 +27,19 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
           </p>
         </div>
         {event.status !== "ARCHIVED" && (
+          <ClientMessages namespaces={["event"]}>
           <PublishControls
             eventId={event.id}
             published={event.status === "PUBLISHED"}
             canPublish={role !== "HELPER"}
             previewUrl={`${guestPath(event.slug, eventLanguages(event)[0], eventLanguages(event))}?preview=${previewKey(event.id)}`}
           />
+          </ClientMessages>
         )}
       </div>
-      <EventTabs eventId={event.id} canManage={role !== "HELPER"} />
+      <ClientMessages namespaces={["event"]}>
+        <EventTabs eventId={event.id} canManage={role !== "HELPER"} messaging={!prototypeMode()} />
+      </ClientMessages>
       <div className="pt-2">{children}</div>
     </div>
   );

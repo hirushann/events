@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Prototype mode (`PROTOTYPE_MODE=true`)
+- Zero external services, no feature code removed: `prototypeMode()` in `src/lib/flags.ts` switches things off or to fallbacks.
+- Uploads without R2: signed same-origin PUT (`/api/uploads`, key/type/size bound, 5 min) into `.uploads/` (gitignored), served from `/uploads/…`; design images and guest-page music accept those paths; the renderer inlines them like template art. Background removal off.
+- WhatsApp API, SMS, credits and top-ups hidden: no Messages tab, no "Send WhatsApp invitation" or message status in Guests, admin page and webhook 404, their actions refuse. The wa.me share button stays.
+- Reminders email-only (logged without Resend): "Send reminder now" runs with `after()`, and an hourly in-process timer (`src/instrumentation.ts`, from 08:00 Sri Lanka time) replaces the Inngest cron for scheduled reminders and host summaries.
+- Host side English-only (language switchers hidden, host locale forced to en); guest pages keep si/ta.
+- Settings page: account name/email and sign out; the "coming soon" stub is gone and the admin link only shows when the admin page has something to manage.
+
+### Smaller client message bundles
+- Client components get only their section's namespaces (`<ClientMessages>` in each section's `layout.tsx`, plus errors/languages) instead of every string in the app.
+
+### Fixes
+- A valid session for a deleted account looped between /login and the dashboard; /login and /register now use the same account check as `requireUserId`.
+- e2e auth users are scoped per run, so parallel projects don't delete each other's users.
+
 ### Email + password sign-in
 - Auth.js Credentials provider with bcrypt (cost 12, `User.passwordHash`); register (`/register`: name, email, password, confirm) and login pages with Zod validation and per-field messages. One message for wrong email or password; constant-time check for unknown emails.
 - Rate limits: 10 login attempts per email and 30 per IP per 10 minutes; 10 sign-ups per IP per hour.

@@ -1,3 +1,4 @@
+import { prototypeMode } from "@/lib/flags";
 import { householdStatus } from "@/lib/guests";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
@@ -49,5 +50,5 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/event
     };
   });
 
-  return <GuestList eventId={event.id} households={rows} functions={functions} canEdit={role !== "HELPER"} />;
+  return <GuestList eventId={event.id} households={rows} functions={functions} canEdit={role !== "HELPER"} messaging={!prototypeMode()} />;
 }

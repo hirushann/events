@@ -30,10 +30,12 @@ export type PaletteKey = (typeof PALETTE_KEYS)[number];
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "invalidColor");
 // A palette key (so "change palette" recolours everything) or a fixed hex colour.
 export const colorSchema = z.union([z.enum(PALETTE_KEYS), hex]);
-// Uploaded images (R2, https) or bundled template/sticker art under /templates/. The renderer also blocks other hosts.
+// Uploaded images (R2, https), bundled template/sticker art under /templates/, or prototype-mode local uploads
+// under /uploads/events/<id>/media/<uuid>.<ext>. The renderer also blocks other hosts.
 export const imageSrcSchema = z.union([
   z.url({ protocol: /^https$/ }).max(2000),
   z.string().regex(/^\/templates\/[a-z0-9-]+\.(svg|png|jpg|webp)$/),
+  z.string().regex(/^\/uploads\/events\/[A-Za-z0-9_-]{1,40}\/media\/[0-9a-f-]{36}\.(png|jpg|webp)$/),
 ]);
 
 const box = {

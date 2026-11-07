@@ -54,11 +54,14 @@ export function GuestList({
   households,
   functions,
   canEdit,
+  messaging,
 }: {
   eventId: string;
   households: HouseholdRow[];
   functions: { id: string; name: string }[];
   canEdit: boolean;
+  /** WhatsApp/SMS sending (off in prototype mode). */
+  messaging: boolean;
 }) {
   const t = useTranslations("guests");
   const errorText = useErrorText();
@@ -211,7 +214,8 @@ export function GuestList({
             <option value="">{t("bulkInvite")}</option>
             {functions.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}
           </Select>
-          <Button
+          {messaging && (
+            <Button
             variant="outline"
             size="lg"
             disabled={pending}
@@ -225,7 +229,8 @@ export function GuestList({
             }}
           >
             <MessageCircle aria-hidden /> {t("sendInvite")}
-          </Button>
+            </Button>
+          )}
           <Button variant="outline" size="lg" onClick={() => copy(picked.map((h) => `${h.name}: ${h.url}`).join("\n"), t("linksCopied", { count: picked.length }))}>
             <Copy aria-hidden /> {t("copyLinks")}
           </Button>
@@ -297,7 +302,7 @@ export function GuestList({
                       {t(`statuses.${h.status}`)}
                       {h.status === "attending" && ` · ${h.attending}`}
                     </span>
-                    {h.optedOut ? (
+                    {!messaging ? null : h.optedOut ? (
                       <span className="mt-1 block text-xs text-muted-foreground">{t("optedOut")}</span>
                     ) : (
                       h.message && (

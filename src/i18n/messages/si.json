@@ -58,7 +58,9 @@
     "signOut": "[TODO] Sign out"
   },
   "dashboard": {
-    "comingSoon": "[TODO] Coming soon."
+    "comingSoon": "[TODO] Coming soon.",
+    "account": "[TODO] Account",
+    "signedInAs": "[TODO] Signed in as {email}"
   },
   "events": {
     "new": "[TODO] New event",

@@ -2,16 +2,18 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { prototypeMode } from "@/lib/flags";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { safeRedirect } from "@/lib/safe-redirect";
-import { auth } from "@/server/auth";
+import { currentUserId } from "@/server/access";
 import { RegisterForm } from "../login/password-forms";
 
 export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
   const t = await getTranslations("login");
   const { callbackUrl } = await searchParams;
   const callback = typeof callbackUrl === "string" ? callbackUrl : undefined;
-  if ((await auth())?.user) redirect(safeRedirect(callback));
+  // Same check as requireUserId: a token for a deleted account must show the form, not bounce back (redirect loop).
+  if (await currentUserId()) redirect(safeRedirect(callback));
   const query = callback ? `?callbackUrl=${encodeURIComponent(callback)}` : "";
 
   return (
@@ -31,7 +33,7 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
           </p>
         </CardContent>
       </Card>
-      <LanguageSwitcher />
+      {!prototypeMode() && <LanguageSwitcher />}
     </main>
   );
 }

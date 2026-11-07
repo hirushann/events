@@ -2,10 +2,12 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { prototypeMode } from "@/lib/flags";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { safeRedirect } from "@/lib/safe-redirect";
-import { auth, emailLinkEnabled, googleEnabled } from "@/server/auth";
+import { currentUserId } from "@/server/access";
+import { emailLinkEnabled, googleEnabled } from "@/server/auth";
 import { signInWithGoogle } from "./actions";
 import { EmailForm } from "./email-form";
 import { LoginForm } from "./password-forms";
@@ -14,7 +16,8 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const t = await getTranslations("login");
   const { sent, callbackUrl } = await searchParams;
   const callback = typeof callbackUrl === "string" ? callbackUrl : undefined;
-  if ((await auth())?.user) redirect(safeRedirect(callback));
+  // Same check as requireUserId: a token for a deleted account must show the form, not bounce back (redirect loop).
+  if (await currentUserId()) redirect(safeRedirect(callback));
   const query = callback ? `?callbackUrl=${encodeURIComponent(callback)}` : "";
 
   return (
@@ -50,7 +53,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           )}
         </CardContent>
       </Card>
-      <LanguageSwitcher />
+      {!prototypeMode() && <LanguageSwitcher />}
     </main>
   );
 }

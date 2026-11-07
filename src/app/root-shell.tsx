@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { getLocale, getTranslations } from "next-intl/server";
+import { ClientMessages } from "@/i18n/client-messages";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -17,7 +17,8 @@ export async function RootShell({ children }: { children: ReactNode }) {
   return (
     <html lang={await getLocale()} className={`${fontVariables} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        {/* Only shared namespaces here; pages add their own with <ClientMessages>. */}
+        <ClientMessages namespaces={[]}>{children}</ClientMessages>
       </body>
     </html>
   );

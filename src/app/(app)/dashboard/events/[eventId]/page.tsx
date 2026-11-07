@@ -5,6 +5,7 @@ import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { rsvpProgress } from "@/server/events";
 import { RsvpBar } from "../rsvp-bar";
+import { ClientMessages } from "@/i18n/client-messages";
 import { FunctionsEditor, type FunctionRow } from "./functions-editor";
 
 export default async function EventOverviewPage({ params }: PageProps<"/dashboard/events/[eventId]">) {
@@ -56,7 +57,9 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
           </div>
         </CardContent>
       </Card>
-      <FunctionsEditor eventId={event.id} functions={rows} canEdit={role !== "HELPER"} />
+      <ClientMessages namespaces={["functions"]}>
+        <FunctionsEditor eventId={event.id} functions={rows} canEdit={role !== "HELPER"} />
+      </ClientMessages>
     </div>
   );
 }

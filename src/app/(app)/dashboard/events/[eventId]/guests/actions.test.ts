@@ -155,6 +155,13 @@ describe("sendInvites", () => {
     expect(send).toHaveBeenCalledWith({ name: "messaging/send", data: { eventId: "e1", householdIds: ["h1", "h3"], spec: { type: "invite" } } });
   });
 
+  it("is off in prototype mode", async () => {
+    process.env.PROTOTYPE_MODE = "true";
+    await expect(actions.sendInvites("e1", ["h1"])).resolves.toMatchObject({ ok: false, error: "featureOff" });
+    delete process.env.PROTOTYPE_MODE;
+    expect(send).not.toHaveBeenCalled();
+  });
+
   it("blocks without credits, drafts, missing card or channels", async () => {
     requireEventAccess.mockResolvedValueOnce({ event: { ...published, messageCredits: 1 }, role: "COHOST" });
     await expect(actions.sendInvites("e1", ["h1", "h3"])).resolves.toEqual({ ok: false, error: "noCredits", fieldErrors: { credits: "1" } });

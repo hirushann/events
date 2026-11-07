@@ -6,10 +6,12 @@ import { deleteUsersLike, demoEventId } from "./db";
 // with an e2e-*@example.test address and deleted afterwards.
 
 const PASSWORD = "e2e-password-123";
-const email = () => `e2e-${randomBytes(4).toString("hex")}@example.test`;
+// Projects run this file in parallel workers: each worker only creates and deletes its own users.
+const RUN = randomBytes(3).toString("hex");
+const email = () => `e2e-${RUN}-${randomBytes(3).toString("hex")}@example.test`;
 
 test.afterAll(async () => {
-  await deleteUsersLike("e2e-%@example.test");
+  await deleteUsersLike(`e2e-${RUN}-%@example.test`);
 });
 
 async function registerUser(page: Page, address: string) {

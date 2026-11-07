@@ -7,7 +7,7 @@ import { fontsCssUrl } from "@/lib/design/schema";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { bgRemovalEnabled, eventDataFor, loadEventDesign } from "@/server/designs";
-import { storageConfigured } from "@/server/storage";
+import { uploadsAvailable } from "@/server/local-uploads";
 import { TemplateGallery } from "../../../templates/gallery";
 import { BlankDesignButtons } from "./blank-design";
 import { DesignEditor } from "./editor";
@@ -81,7 +81,7 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
       designs={designs.map((d) => ({ id: d.id, format: isFormat(d.format) ? d.format : "card", name: d.name }))}
       initial={loaded.doc}
       data={loaded.data}
-      canUpload={storageConfigured()}
+      canUpload={uploadsAvailable()}
       bgRemoval={bgRemovalEnabled()}
       brandKit={kit}
       versions={versions.map((v) => ({ id: v.id, at: v.updatedAt.toISOString() }))}

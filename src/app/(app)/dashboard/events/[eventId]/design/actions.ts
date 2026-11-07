@@ -14,6 +14,7 @@ import { db } from "@/server/db";
 import { bgRemovalEnabled, loadEventDesign } from "@/server/designs";
 import { eventTag } from "@/server/guest";
 import { getRender } from "@/server/render";
+import { localPath, localUploadsEnabled, signLocalUpload } from "@/server/local-uploads";
 import { presignUpload, publicHost, publicUrl, putObject, storageConfigured } from "@/server/storage";
 
 const access = (eventId: unknown) => requireEventAccess(typeof eventId === "string" ? eventId : "", "COHOST");
@@ -205,10 +206,12 @@ export async function createUpload(eventId: unknown, input: unknown): Promise<Re
   const { event, userId } = await access(eventId);
   const parsed = uploadSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  if (!storageConfigured()) return fail("storageUnavailable");
+  const local = !storageConfigured() && localUploadsEnabled();
+  if (!storageConfigured() && !local) return fail("storageUnavailable");
   const { contentType, size } = parsed.data;
   const key = `events/${event.id}/media/${randomUUID()}.${UPLOAD_TYPES[contentType as UploadType].ext}`;
   // shortcut: the Media row is written before the upload, so a failed upload leaves an orphan row; add cleanup with the photo album.
   await db.media.create({ data: { eventId: event.id, uploadedById: userId, storageKey: key, mimeType: contentType, size } });
+  if (local) return ok({ uploadUrl: signLocalUpload(key, contentType, size), url: localPath(key) });
   return ok({ uploadUrl: await presignUpload(key, contentType, size), url: publicUrl(key) });
 }

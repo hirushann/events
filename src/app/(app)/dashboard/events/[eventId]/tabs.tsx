@@ -17,13 +17,13 @@ const PATHS: Record<(typeof TABS)[number], string> = {
   settings: "/settings",
 };
 
-export function EventTabs({ eventId, canManage }: { eventId: string; canManage: boolean }) {
+export function EventTabs({ eventId, canManage, messaging }: { eventId: string; canManage: boolean; messaging: boolean }) {
   const t = useTranslations("event.tabs");
   const tEvent = useTranslations("event");
   const pathname = usePathname();
   const base = `/dashboard/events/${eventId}`;
   // Settings and the guest page editor need COHOST; helpers would only get a 404 there.
-  const tabs = canManage ? TABS : TABS.filter((tab) => tab !== "settings" && tab !== "guestPage");
+  const tabs = (canManage ? TABS : TABS.filter((tab) => tab !== "settings" && tab !== "guestPage")).filter((tab) => messaging || tab !== "messages");
 
   return (
     <nav aria-label={tEvent("sections")} className="-mx-4 overflow-x-auto border-b px-4 md:mx-0 md:px-0">
