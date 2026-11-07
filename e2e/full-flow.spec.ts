@@ -1,0 +1,140 @@
+import { randomBytes } from "node:crypto";
+import { expect, test, type Page } from "@playwright/test";
+import { deleteEvent, deleteUsersLike, designText, inviteToken } from "./db";
+
+// A new host's whole first run through the UI: register → wedding with two functions → template, text and photo
+// edit → publish → five households by hand plus the sample CSV → personal-link and open-link RSVPs → dashboard
+// and caterer PDF → sign out and back in. Needs PROTOTYPE_MODE (local uploads) or R2 for the photo step.
+
+const RUN = randomBytes(3).toString("hex");
+const EMAIL = `e2e-flow-${RUN}@example.test`;
+const PASSWORD = "e2e-flow-password";
+const SLUG = `e2e-flow-${RUN}`;
+let eventId: string | undefined;
+
+// 1×1 PNG.
+const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+
+test.beforeEach(({}, info) => test.skip(info.project.name !== "chromium", "one desktop run covers the flow"));
+test.afterAll(async () => {
+  if (eventId) await deleteEvent(eventId);
+  await deleteUsersLike(`e2e-flow-${RUN}@example.test`);
+});
+
+const thanks = (page: Page) => expect(page.getByText("Thank you! We've received your reply.")).toBeVisible();
+
+test("new host: register, set up a wedding, collect RSVPs, sign out and back in", async ({ page, browser }) => {
+  test.setTimeout(180_000);
+
+  await page.goto("/");
+  await page.getByRole("link", { name: "Get started" }).click();
+  await page.getByLabel("Your name").fill("Flow Host");
+  await page.getByLabel("Email").fill(EMAIL);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Confirm password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Create an account" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/events$/);
+
+  // Wedding with its first function from the wizard, the second from the overview.
+  await page.getByRole("link", { name: "New event" }).click();
+  await page.getByLabel("Name", { exact: true }).fill("Nethmi");
+  await page.getByLabel("Partner's name").fill("Sahan");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByLabel("Function name").fill("Poruwa ceremony");
+  await page.getByLabel("Starts").fill("2030-04-10T09:30");
+  await page.getByLabel("Venue").fill("Shangri-La Colombo");
+  await page.getByRole("button", { name: "Next", exact: true }).click();
+  await page.getByLabel("Event link").fill(SLUG);
+  await page.getByRole("button", { name: "Create event" }).click();
+  await expect(page).toHaveURL(/\/dashboard\/events\/(?!new$)[^/]+$/);
+  eventId = page.url().split("/").pop()!;
+
+  await page.getByRole("button", { name: "Add function" }).click();
+  await page.getByLabel("Function name").fill("Reception");
+  await page.getByLabel("Starts").fill("2030-04-10T18:30");
+  await page.getByLabel("Venue").fill("Shangri-La Colombo");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.getByText("Reception")).toBeVisible();
+
+  // Template, then edit a line of text and add a photo; autosave stores both.
+  await page.getByRole("link", { name: "Design" }).click();
+  await page.getByRole("listitem").filter({ hasText: "Blush Garden" }).getByRole("button", { name: "Use this template" }).click();
+  await page.getByLabel("Upload image").setInputFiles({ name: "couple.png", mimeType: "image/png", buffer: PNG });
+  await page.getByRole("tab", { name: "Layers" }).click();
+  await page.getByRole("button", { name: /^You're invited/ }).click();
+  await page.locator("#el-text").fill("Together with our families, we invite you to the wedding of");
+  await expect(page.getByText("All changes saved")).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => designText(eventId!)).toContain("Together with our families, we invite you");
+  expect(await designText(eventId)).toMatch(/"src":"\/uploads\/events\/[^"]+\.png"/);
+
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Back to draft" })).toBeVisible();
+
+  // Five households by hand, then the sample spreadsheet (four more).
+  await page.getByRole("link", { name: "Guests", exact: true }).click();
+  const added = ["Fernando", "Gunawardena", "Dissanayake", "Wickramasinghe", "Bandara"];
+  for (const [i, family] of added.entries()) {
+    await page.getByRole("button", { name: "Add household" }).click();
+    await page.getByLabel("Household name").fill(`${family} family`);
+    await page.getByRole("textbox", { name: "Phone" }).fill(`077 200 000${i}`);
+    await page.getByLabel("Members 1").fill(`Kasun ${family}`);
+    if (i === 0) {
+      await page.getByRole("button", { name: "Add member" }).click();
+      await page.getByLabel("Members 2").fill(`Dilini ${family}`);
+    }
+    await page.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("checkbox", { name: `Select ${family} family` })).toBeVisible();
+  }
+  await page.getByRole("button", { name: "Import", exact: true }).click();
+  await page.locator('input[name="file"]').setInputFiles("public/guest-list-sample.csv");
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByRole("button", { name: "Check rows" }).click();
+  await page.getByRole("button", { name: "Import 4 households" }).click();
+  await expect(page.getByText("Imported 4 households.")).toBeVisible();
+  await page.getByRole("button", { name: "Done", exact: true }).click();
+
+  // Personal link: the Fernandos (2 people) are all coming.
+  const token = await inviteToken(eventId, "Fernando family");
+  const guest = await browser.newPage();
+  await guest.goto(`/e/${SLUG}?t=${token}`);
+  await guest.getByRole("button", { name: "Open the invitation" }).click();
+  await guest.getByRole("button", { name: "Everyone's coming" }).click();
+  await guest.getByRole("button", { name: "Send reply" }).click();
+  await thanks(guest);
+
+  // Open link: turn it on, then a guest not on the list replies with name and phone.
+  await page.getByRole("link", { name: "RSVPs" }).click();
+  await page.getByLabel("Let anyone with the public link reply").click(); // saved by a server action, then re-rendered checked
+  await expect(page.getByLabel("Let anyone with the public link reply")).toBeChecked();
+  await expect(async () => {
+    await guest.goto(`/e/${SLUG}`);
+    await guest.getByRole("button", { name: "Open the invitation" }).click();
+    await expect(guest.getByLabel("Your name")).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 15_000 });
+  await guest.getByLabel("Your name").fill("Ruwan Jayasinghe");
+  await guest.getByLabel("Phone number (WhatsApp)").fill("0779998877");
+  await guest.getByRole("button", { name: "Continue", exact: true }).click();
+  await guest.getByRole("button", { name: "Everyone's coming" }).click();
+  await guest.getByRole("button", { name: "Send reply" }).click();
+  await thanks(guest);
+  await guest.close();
+
+  // Dashboard: 2 of 10 households replied, 3 people coming to each function; caterer report is a PDF.
+  await page.reload();
+  await expect(page.getByText("2/10")).toBeVisible();
+  await expect(page.getByText("3 attending · 0 declined")).toHaveCount(2);
+  const pdf = await page.request.get((await page.getByRole("link", { name: "Caterer report (PDF)" }).first().getAttribute("href"))!);
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()["content-type"]).toBe("application/pdf");
+
+  // Sign out and back in.
+  await page.goto("/dashboard/settings");
+  await page.getByRole("button", { name: "Sign out" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await page.goto("/dashboard/events");
+  await expect(page).toHaveURL(/\/login/);
+  await page.getByLabel("Email").fill(EMAIL);
+  await page.getByLabel("Password").fill(PASSWORD);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("link", { name: /Nethmi/ })).toBeVisible();
+});

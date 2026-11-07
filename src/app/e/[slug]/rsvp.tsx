@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { googleCalendarUrl } from "@/lib/calendar";
 import { INTL_LOCALE } from "@/lib/design/data";
@@ -12,6 +13,7 @@ const ERRORS = ["questionRequired", "answerAll", "tooManyGuests", "nameRequired"
 
 /** RSVP block: the household's form on a personal link, the name+phone form on an open link, else nothing. Per request. */
 export async function RsvpSection({ event, locale, token }: { event: GuestEvent; locale: Locale; token: unknown }) {
+  await connection(); // per request on purpose: the deadline check reads the current time
   const t = await getTranslations({ locale, namespace: "guest.rsvp" });
   const closed = rsvpClosed(event.rsvpDeadline);
   const errors = Object.fromEntries(ERRORS.map((e) => [e, t(`errors.${e}`)]));

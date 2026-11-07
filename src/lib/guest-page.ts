@@ -73,3 +73,16 @@ export function visibleFunctions<F extends { id: string }>(
   const invited = new Set(household.invitations.map((i) => i.functionId));
   return functions.filter((f) => invited.has(f.id));
 }
+
+/**
+ * What a /e/... URL asks for, for the 404 check in src/proxy.ts: a guest page (slug + optional language), another
+ * route under /e/<slug>/ (card image, calendar file: "other"), or a path that can't be a guest page ("invalid").
+ */
+export function parseGuestPath(pathname: string): { slug: string; lang: string | null } | "other" | "invalid" {
+  const parts = pathname.replace(/\/+$/, "").split("/").slice(2); // drop "" and "e"
+  const [slug, lang, ...rest] = parts;
+  if (!slug || !/^[a-z0-9-]{1,100}$/.test(slug)) return "invalid";
+  if (lang === "card" || lang === "calendar") return "other";
+  if (rest.length || (lang !== undefined && !/^[a-z]{2}$/.test(lang))) return "invalid";
+  return { slug, lang: lang ?? null };
+}

@@ -74,5 +74,8 @@ test("a signed-in host can't open another host's event", async ({ page }) => {
   test.skip(!id, "needs the seeded demo event (npm run setup)");
   await registerUser(page, email());
   const res = await page.goto(`/dashboard/events/${id}`);
-  expect(res?.status()).toBe(404);
+  // Dev answers 404; a production build has already streamed the shell (200) when the access check calls notFound().
+  expect([200, 404]).toContain(res?.status());
+  await expect(page.getByText("could not be found")).toBeVisible();
+  await expect(page.getByText("Amaya & Dinuk")).toHaveCount(0);
 });

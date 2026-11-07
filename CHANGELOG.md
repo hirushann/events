@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Guest page 404s and first-run flow
+- Unknown event slugs, languages the event doesn't offer and extra path segments under `/e/` now answer a real 404 status in production too: `src/proxy.ts` checks the slug and language (`guestRouteExists`, positive results cached 60 s) before the cached page shell is served.
+- RSVP section waits for the request (`connection()`) before reading the clock, fixing a prerender error.
+- "Get started" on the home page goes to sign-up instead of sign-in.
+- E2E `full-flow.spec.ts`: register → wedding with two functions → template, text edit and photo → publish → five households and the sample CSV → personal-link and open-link RSVPs → dashboard counts and caterer PDF → sign out and back in.
+
 ### Prototype mode (`PROTOTYPE_MODE=true`)
 - Zero external services, no feature code removed: `prototypeMode()` in `src/lib/flags.ts` switches things off or to fallbacks.
 - Uploads without R2: signed same-origin PUT (`/api/uploads`, key/type/size bound, 5 min) into `.uploads/` (gitignored), served from `/uploads/…`; design images and guest-page music accept those paths; the renderer inlines them like template art. Background removal off.

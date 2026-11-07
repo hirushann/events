@@ -95,3 +95,14 @@ export async function demoEventId() {
 
 /** Removes users created by e2e runs (accounts, sessions and memberships cascade). */
 export const deleteUsersLike = (emailPattern: string) => pool.query("DELETE FROM User WHERE email LIKE ?", [emailPattern]);
+
+export async function inviteToken(eventId: string, householdName: string) {
+  const rows = (await pool.query("SELECT inviteToken FROM Household WHERE eventId = ? AND name = ? AND deletedAt IS NULL LIMIT 1", [eventId, householdName])) as { inviteToken: string }[];
+  return rows[0]?.inviteToken ?? null;
+}
+
+/** The event's saved card design as JSON text (for "did the edit land" checks). */
+export async function designText(eventId: string) {
+  const rows = (await pool.query("SELECT design FROM Design WHERE eventId = ? AND format = 'card' LIMIT 1", [eventId])) as { design: unknown }[];
+  return rows[0] ? JSON.stringify(json(rows[0].design)) : "";
+}
