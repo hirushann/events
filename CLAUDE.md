@@ -1,0 +1,78 @@
+@AGENTS.md
+
+> **Current phase: Phase 1 — MVP (in progress).** Done: event management; template-based invitation design; guest page and sharing; guest list; RSVP; RSVP dashboard and email reminders. Pulled forward from Phase 2 by request: full canvas editor (Konva); WhatsApp API with SMS fallback and message credits (manual top-ups). The rest of Phase 2 (card payments, co-hosts, check-in, seating, AI wording) stays parked. Update this line when the phase changes.
+
+# [AppName]
+
+## Product
+[AppName] is a platform where hosts register, design digital invitation cards for weddings, engagements, homecomings, birthdays, almsgivings and corporate events, share one link, collect RSVPs, and manage the event (guest list, seating, check-in, checklist, budget).
+
+- **Primary market:** Sri Lanka and its diaspora.
+- **Differentiators:** WhatsApp-first sharing and reminders; Sinhala/Tamil/English; events with multiple functions (e.g. Poruwa ceremony, reception, homecoming); household-based guest lists; auspicious (nekath) times; LKR payments; event-day tools.
+
+## Domain model (keep these names)
+| Model | Notes |
+|---|---|
+| User | Host-side account. Guests are never Users. |
+| EventMember | User ↔ Event. `role: OWNER \| COHOST \| HELPER`, `side` (e.g. bride/groom). |
+| Event | `type`, `slug`, `languages`, `status`, `plan`. |
+| Function | Sub-event with its own date, venue, auspicious time, dress code. |
+| Template | Base invitation design. |
+| Design | Design JSON + render URLs. |
+| Household | Invite token, seat cap, side, tags, invited functions. The unit you invite. |
+| Guest | Person within a Household. |
+| RSVP | Guest × Function. |
+| Question | Custom RSVP question. |
+| Message | Outbound message: channel + delivery status. |
+| Table / Seat | Seating plan. |
+| CheckIn | Event-day arrival record. |
+| Task | Checklist item. |
+| BudgetItem | Budget line. |
+| Vendor | Supplier. |
+| Media | Uploaded photos/files. |
+| Wish | Guest message to hosts. |
+| Payment | LKR / card payments for plans. |
+
+Don't rename these or introduce synonyms (no "Invitee", "Party", "SubEvent").
+
+## Tech stack
+- Next.js App Router + Server Actions, TypeScript strict
+- Tailwind + shadcn/ui, Framer Motion
+- MySQL 8 (utf8mb4_unicode_ci) + Prisma 7 (`@prisma/adapter-mariadb`; client generated to `src/generated/prisma`). Local DB: `docker compose up -d` (Adminer on :8080)
+- Auth.js — email magic link, Google; phone OTP later
+- next-intl — locales `en`, `si`, `ta`
+- Zod for all input validation, React Hook Form
+- S3-compatible storage (Cloudflare R2) via `aws4fetch` (`src/server/storage.ts`); browser uploads use presigned PUTs
+- Invitation designs: JSON (`src/lib/design/schema.ts`; a design is `{ version: 2, pages }`, each page the v1 single-card shape), edited on a Konva canvas (`design/canvas.tsx`, client-only) → HTML (`designToHtml`, one renderer for preview and export) → PNG/PDF via headless Chromium (`playwright-core`, `src/server/render.ts`). Servers need `npx playwright install --with-deps chromium`. Not satori: it can't shape Sinhala/Tamil.
+- Messaging: WhatsApp Cloud API (`src/server/whatsapp.ts`) + SMS behind `SmsProvider` (`src/server/sms`, Notify.lk); all sends go through `src/server/messaging.ts` (credits, opt-outs, dedupe, fallback). Channel credentials live encrypted in `ChannelAccount`, entered by platform admins (`PLATFORM_ADMIN_EMAILS`), not in env vars.
+- Background jobs: Inngest (`src/server/jobs`, `/api/inngest`; locally `npx inngest-cli@latest dev` + `INNGEST_DEV=1`). Job logic lives in plain functions (`src/server/reminders.ts`) so it is unit-testable.
+- Email: Resend HTTP API via `sendEmail` (`src/server/email.ts`); every outbound email to a guest or host is recorded as a `Message`. Without a key, emails are logged (dev / `EMAIL_LOG_ONLY=1`).
+- Tests: Vitest (unit/logic) + Playwright (e2e; fixtures via plain SQL in `e2e/db.ts` because Playwright loads specs as CommonJS and the Prisma client is ESM)
+
+Root layouts: `src/app/(marketing)/layout.tsx` and `src/app/(app)/layout.tsx` (cookie locale, via `src/app/root-shell.tsx`) and `src/app/e/layout.tsx` (guest pages: must never read cookies/headers so they stay static). Unmatched URLs use `src/app/global-not-found.tsx`.
+
+This is Next.js 16: request interception lives in `src/proxy.ts` (not `middleware.ts`). Check `node_modules/next/dist/docs/` before using any Next API from memory.
+
+## Rules
+- **Guests never need an account.** They are identified by a signed, revocable per-household token in the URL. Revoking/rotating a Household token must invalidate old links.
+- **Event scoping.** Every DB query in host areas must be scoped to an event the current user is a member of. Load events only via `requireEventAccess(eventId, minRole)` in `src/server/access.ts`; never inline the check, never skip it.
+- **i18n.** All user-facing strings go through next-intl; never hard-code English in components. Add keys to all three locale files. Guest pages take the language from the URL and call `getTranslations({ locale })`; strings guests read (`guest.*`, `share.message*`) need real si/ta translations, not `[TODO]`.
+- **Guest page cache.** `/e/[slug]` reads `getGuestEvent` (`"use cache"`, tagged). Any mutation that changes what guests see must call `updateTag(eventTag(eventId))` (and `slugTag(slug)` when a slug becomes taken).
+- **Mobile-first.** Guest pages must work in WhatsApp's in-app browser and on low-end Android: small JS, no heavy client bundles on `/e/[slug]`, no features that break in in-app browsers.
+- **Server Components by default;** `"use client"` only for interactivity.
+- **Server Actions:** validate every input with Zod and return a typed result (e.g. `{ ok: true, data } | { ok: false, error }`) to the UI — don't throw to the UI.
+- **Folder layout:**
+  - `src/app/(marketing)` — public marketing site
+  - `src/app/(app)/dashboard` — host area (auth required)
+  - `src/app/e/[slug]` — public event / invitation page
+  - `src/app/api` — route handlers (webhooks, Inngest, auth)
+  - `src/server` — db, auth, services (server-only code)
+  - `src/components`, `src/lib`, `src/i18n`
+- **Definition of done for each feature:** add tests for the core logic; run `npm run lint`, `npx next typegen && npx tsc --noEmit` (typegen creates the global `LayoutProps`/`PageProps` types) and tests; fix failures before finishing; add a short entry to `CHANGELOG.md`.
+
+## Roadmap
+- **Phase 1 — MVP**
+- **Phase 2 — Convenience:** WhatsApp API, payments, co-hosts, check-in, seating, AI wording, full canvas editor
+- **Phase 3 — Event platform:** budget, checklist, vendors, photo album, wishes, wallet passes, thank-yous
+
+Don't build later-phase features early; leave room for them in the schema only where cheap.

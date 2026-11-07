@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,22 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# playwright
+/test-results
+/playwright-report
+
+# prisma client (generated on install)
+/src/generated
+
+# local env files (also covered by .env* above)
+*.local
+
+# local tooling: knowledge graph, preview launch configs (contain local ports/admin emails)
+/graphify-out/
+/.claude/launch.json
+/.claude/settings.local.json
+
+# generated exports and samples (regenerate from the app)
+/docs/samples/
+*-sample.pdf
