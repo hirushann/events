@@ -38,7 +38,7 @@ Don't rename these or introduce synonyms (no "Invitee", "Party", "SubEvent").
 ## Tech stack
 - Next.js App Router + Server Actions, TypeScript strict
 - Tailwind + shadcn/ui, Framer Motion
-- MySQL 8 (utf8mb4_unicode_ci) + Prisma 7 (`@prisma/adapter-mariadb`; client generated to `src/generated/prisma`). Local DB: `docker compose up -d` (Adminer on :8080)
+- MySQL 8 (utf8mb4_unicode_ci) + Prisma 7 (`@prisma/adapter-mariadb`; client generated to `src/generated/prisma`). Local setup: `npm install && npm run setup` (creates `.env.local`, starts MySQL on :3307 + Adminer on :8080 via Docker, migrates, seeds), then `npm run dev`
 - Auth.js — email magic link, Google; phone OTP later
 - next-intl — locales `en`, `si`, `ta`
 - Zod for all input validation, React Hook Form

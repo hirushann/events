@@ -2,15 +2,18 @@ import "server-only";
 
 export type Email = { to: string; subject: string; text: string; html: string };
 
+/** EMAIL_LOG_ONLY=1 or true: print emails instead of sending them, even in a production build (local `next start`). */
+export const emailLogOnly = () => ["1", "true"].includes((process.env.EMAIL_LOG_ONLY ?? "").toLowerCase());
+
 /**
  * Sends one email through Resend's HTTP API and returns its id. Throws on failure so callers can record it.
  * Without RESEND_API_KEY the email is printed to the server log instead: in dev, or in a local production build
- * started with EMAIL_LOG_ONLY=1. A real production server without a key fails loudly.
+ * started with EMAIL_LOG_ONLY=1 (or true). A real production server without a key fails loudly.
  */
 export async function sendEmail(email: Email): Promise<{ id: string }> {
   const key = process.env.RESEND_API_KEY;
   if (!key) {
-    if (process.env.NODE_ENV === "production" && process.env.EMAIL_LOG_ONLY !== "1") throw new Error("RESEND_API_KEY is not set");
+    if (process.env.NODE_ENV === "production" && !emailLogOnly()) throw new Error("RESEND_API_KEY is not set");
     console.info(`[email:dev] to=${email.to} subject=${JSON.stringify(email.subject)}\n${email.text}`);
     return { id: `dev-${Date.now()}` };
   }

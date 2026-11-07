@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Local development
+- `npm run setup` (`scripts/setup.mjs`): creates `.env.local` from `.env.example` with a fresh `AUTH_SECRET` if missing, starts Docker MySQL (`--env-file .env.local`, waits until healthy), applies migrations, seeds.
+- `.env.example` now matches local defaults (MySQL on 3307, `EMAIL_LOG_ONLY`, `INNGEST_DEV`, `PLATFORM_ADMIN_EMAILS`) and marks each variable required / recommended / optional / unused; the unused `INVITE_TOKEN_SECRET` is gone.
+- `EMAIL_LOG_ONLY` accepts `true` as well as `1`; an empty `RESEND_API_KEY` now falls back to logging like an unset one.
+
 ### Phase 2 (pulled forward) — WhatsApp, SMS fallback, message credits
 - WhatsApp Business Cloud API on one platform number (`src/server/whatsapp.ts`): credentials entered by platform admins (`PLATFORM_ADMIN_EMAILS`) in Settings → Platform settings, stored AES-GCM encrypted (`ChannelAccount`, `src/server/secrets.ts`), with a connection test. Per-host numbers later use the same model (scope = event id).
 - Invitations from the Guests tab (bulk "Send WhatsApp invitation"): approved templates in the household's language (codes configurable), card image header (signed card URL that works for password-protected events), names/date, quick replies Attending / Not attending and an "Open invitation" button to the personal link via `/i/<token>`. Template definitions and en/si/ta wording in `docs/whatsapp-templates.md`.

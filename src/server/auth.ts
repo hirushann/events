@@ -4,7 +4,7 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
 import { db } from "./db";
-import { sendEmail, simpleHtml } from "./email";
+import { emailLogOnly, sendEmail, simpleHtml } from "./email";
 
 const adapter = PrismaAdapter(db);
 // The stock adapter throws when the session row is already gone (expired, revoked, or deleted elsewhere), and Auth.js
@@ -19,7 +19,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
     Resend({
       // Auth.js refuses to start the email provider without a key; locally sendEmail just logs the link.
-      apiKey: process.env.RESEND_API_KEY ?? (process.env.NODE_ENV === "production" && process.env.EMAIL_LOG_ONLY !== "1" ? undefined : "log-only"),
+      apiKey: process.env.RESEND_API_KEY || (process.env.NODE_ENV === "production" && !emailLogOnly() ? undefined : "log-only"),
       from: process.env.EMAIL_FROM,
       // shortcut: English only; the sign-in request doesn't carry the visitor's locale here. Translate when hosts get a stored language.
       async sendVerificationRequest({ identifier, url }) {
