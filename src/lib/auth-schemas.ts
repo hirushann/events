@@ -10,6 +10,19 @@ const password = z
 
 export const credentialsSchema = z.object({ email, password: z.string().min(1, "passwordRequired").max(200, "passwordLong") });
 
-export const registerSchema = z
-  .object({ name: z.string().trim().min(1, "nameRequired").max(80, "nameLong"), email, password, confirm: z.string() })
-  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "passwordMismatch" });
+const name = z.string().trim().min(1, "nameRequired").max(80, "nameLong");
+const confirmed = (v: { password: string; confirm: string }) => v.password === v.confirm;
+const mismatch = { path: ["confirm"], message: "passwordMismatch" };
+
+export const registerSchema = z.object({ name, email, password, confirm: z.string() }).refine(confirmed, mismatch);
+
+// Settings. The current password is checked by the action (only required when the email changes).
+export const profileSchema = z.object({ name, email, currentPassword: z.string().max(200, "passwordLong") });
+export const changePasswordSchema = z
+  .object({ currentPassword: z.string().min(1, "currentPasswordRequired").max(200, "passwordLong"), password, confirm: z.string() })
+  .refine(confirmed, mismatch);
+export const deleteAccountSchema = z.object({ confirm: z.literal("DELETE", "confirmDelete") });
+
+// Forgot / reset password.
+export const forgotPasswordSchema = z.object({ email });
+export const resetPasswordSchema = z.object({ token: z.string().min(20).max(200), password, confirm: z.string() }).refine(confirmed, mismatch);

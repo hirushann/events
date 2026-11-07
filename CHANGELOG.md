@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Ready for testers
+- App name is the placeholder "[Your app name]" everywhere (`app.name` in the three locale files, CLAUDE.md, `.env.example`). Placeholder logo (`src/components/logo.tsx`), favicon (`src/app/icon.svg`) and Open Graph image (`src/app/(marketing)/opengraph-image.png`) to swap later; title template, Open Graph and Twitter tags in the root metadata.
+- Landing page: hero, how it works (design → share → RSVP → manage), feature highlights, a sample invitation rendered from the seeded Blush Garden template, FAQ, and a footer linking new plain-language Privacy and Terms drafts (marked as not yet reviewed by a lawyer).
+- Settings: edit name and email (an email change needs the current password), change password, delete account (type DELETE). Deleting soft-deletes the events you own (guest links 404), removes memberships and anonymises the user row (`User.deletedAt`; payments keep their user), which signs the account out everywhere.
+- Forgot password: `/forgot-password` emails a one-hour, single-use link (only a SHA-256 of the token is stored, in `VerificationToken`); without an email key it's printed to the server log. Same answer whether or not the account exists; rate-limited.
+- First run: a "Create your first event" card on an empty dashboard, and a "Getting started" checklist on the event overview (functions, design, guests, publish) until everything's done.
+
 ### Guest page 404s and first-run flow
 - Unknown event slugs, languages the event doesn't offer and extra path segments under `/e/` now answer a real 404 status in production too: `src/proxy.ts` checks the slug and language (`guestRouteExists`, positive results cached 60 s) before the cached page shell is served.
 - RSVP section waits for the request (`connection()`) before reading the clock, fixing a prerender error.

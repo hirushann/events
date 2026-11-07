@@ -1,26 +1,21 @@
 "use server";
 
 import { AuthError, CredentialsSignin } from "next-auth";
+import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { z } from "zod";
-import { credentialsSchema, registerSchema } from "@/lib/auth-schemas";
+import { credentialsSchema, forgotPasswordSchema, registerSchema, resetPasswordSchema } from "@/lib/auth-schemas";
+import { formText as text, zodFieldErrors as fieldErrors, type FormResult } from "@/lib/form-data";
 import { safeRedirect } from "@/lib/safe-redirect";
+import { createPasswordReset, resetPassword } from "@/server/account";
 import { emailLinkEnabled, googleEnabled, signIn } from "@/server/auth";
 import { db } from "@/server/db";
+import { sendEmail, simpleHtml } from "@/server/email";
 import { clientIp, rateLimit } from "@/server/rate-limit";
 import { hashUserPassword } from "@/server/user-password";
 
 // Errors are keys under login.errors.*; fieldErrors map a field name to such a key.
-export type AuthFormResult =
-  | { ok: true }
-  | { ok: false; error: string; fieldErrors?: Record<string, string>; values?: Record<string, string> }
-  | null;
-
-const fieldErrors = (error: z.ZodError) => {
-  const out: Record<string, string> = {};
-  for (const issue of error.issues) out[String(issue.path[0] ?? "form")] ??= issue.message;
-  return out;
-};
-const text = (formData: FormData, key: string) => String(formData.get(key) ?? "");
+export type AuthFormResult = FormResult;
 
 /** Signs in with the Credentials provider; maps Auth.js errors to our messages (redirects on success). */
 async function credentialsSignIn(email: string, password: string, callbackUrl: unknown): Promise<AuthFormResult> {
@@ -60,6 +55,51 @@ export async function register(_prev: AuthFormResult, formData: FormData): Promi
     throw e;
   }
   return credentialsSignIn(email, password, formData.get("callbackUrl"));
+}
+
+// ─── Forgot password ───
+
+const APP_URL = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+
+/** Emails a reset link if the account exists. Always answers the same way so it doesn't reveal which emails have accounts. */
+export async function requestPasswordReset(_prev: AuthFormResult, formData: FormData): Promise<AuthFormResult> {
+  const values = { email: text(formData, "email") };
+  const parsed = forgotPasswordSchema.safeParse(values);
+  if (!parsed.success) return { ok: false, error: "invalid", fieldErrors: fieldErrors(parsed.error), values };
+  const { email } = parsed.data;
+  if (!rateLimit(`reset:email:${email}`, 5, 60 * 60_000) || !rateLimit(`reset:ip:${await clientIp()}`, 20, 60 * 60_000)) {
+    return { ok: false, error: "rateLimited", values };
+  }
+  const reset = await createPasswordReset(email);
+  if (reset) {
+    const t = await getTranslations("login.resetEmail");
+    const app = (await getTranslations("app"))("name");
+    const link = `${APP_URL()}/reset-password?token=${reset.token}`;
+    const lines = [t("body", { app }), t("ignore")];
+    try {
+      // Without RESEND_API_KEY (dev, EMAIL_LOG_ONLY) sendEmail prints the email, link included, to the server log.
+      await sendEmail({
+        to: reset.email,
+        subject: t("subject", { app }),
+        text: `${lines[0]}\n\n${link}\n\n${lines[1]}`,
+        html: simpleHtml("en", lines, { label: t("button"), href: link }),
+      });
+    } catch (e) {
+      console.error("password reset email failed", e); // same answer to the visitor either way
+    }
+  }
+  return { ok: true };
+}
+
+export async function resetPasswordWithToken(_prev: AuthFormResult, formData: FormData): Promise<AuthFormResult> {
+  const parsed = resetPasswordSchema.safeParse({ token: text(formData, "token"), password: text(formData, "password"), confirm: text(formData, "confirm") });
+  if (!parsed.success) {
+    const errors = fieldErrors(parsed.error);
+    return errors.token ? { ok: false, error: "resetInvalid" } : { ok: false, error: "invalid", fieldErrors: errors };
+  }
+  if (!rateLimit(`reset:ip:${await clientIp()}`, 20, 60 * 60_000)) return { ok: false, error: "rateLimited" };
+  if (!(await resetPassword(parsed.data.token, parsed.data.password))) return { ok: false, error: "resetInvalid" };
+  redirect("/login?reset=1");
 }
 
 // ─── Optional methods (AUTH_EMAIL_LINK_ENABLED / AUTH_GOOGLE_ENABLED) ───

@@ -12,8 +12,8 @@ vi.mock("next/navigation", () => ({
 const auth = vi.fn();
 vi.mock("./auth", () => ({ auth }));
 const findUnique = vi.fn();
-const userFindUnique = vi.fn();
-vi.mock("./db", () => ({ db: { eventMember: { findUnique }, user: { findUnique: userFindUnique } } }));
+const userFindFirst = vi.fn();
+vi.mock("./db", () => ({ db: { eventMember: { findUnique }, user: { findFirst: userFindFirst } } }));
 
 const { requireEventAccess } = await import("./access");
 
@@ -23,13 +23,14 @@ const member = (role: string, ev: object = event) => ({ role, side: null, event:
 beforeEach(() => {
   vi.clearAllMocks();
   auth.mockResolvedValue({ user: { id: "u1" } });
-  userFindUnique.mockResolvedValue({ id: "u1" });
+  userFindFirst.mockResolvedValue({ id: "u1" });
 });
 
 it("treats a valid session for a deleted user as signed out (JWTs can't be revoked)", async () => {
-  userFindUnique.mockResolvedValue(null);
+  userFindFirst.mockResolvedValue(null);
   await expect(requireEventAccess("e1")).rejects.toThrow("REDIRECT");
   expect(findUnique).not.toHaveBeenCalled();
+  expect(userFindFirst.mock.calls[0][0].where).toEqual({ id: "u1", deletedAt: null }); // deleted accounts count as gone
 });
 
 it("redirects to login without a session", async () => {
@@ -70,8 +71,8 @@ it("enforces the role hierarchy OWNER > COHOST > HELPER", async () => {
 
 it("currentUserId is null (no redirect) for a session whose account is gone", async () => {
   const { currentUserId } = await import("./access");
-  userFindUnique.mockResolvedValue(null);
+  userFindFirst.mockResolvedValue(null);
   await expect(currentUserId()).resolves.toBeNull();
-  userFindUnique.mockResolvedValue({ id: "u1" });
+  userFindFirst.mockResolvedValue({ id: "u1" });
   await expect(currentUserId()).resolves.toBe("u1");
 });

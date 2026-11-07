@@ -10,7 +10,17 @@ import "./globals.css";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("app");
-  return { title: t("name"), description: t("description") };
+  const name = t("name");
+  const description = t("description");
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+    title: { default: name, template: `%s · ${name}` },
+    description,
+    applicationName: name,
+    // Image: src/app/(marketing)/opengraph-image.png (placeholder).
+    openGraph: { type: "website", siteName: name, title: name, description },
+    twitter: { card: "summary_large_image", title: name, description },
+  };
 }
 
 export async function RootShell({ children }: { children: ReactNode }) {

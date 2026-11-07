@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { Logo } from "@/components/logo";
 import { prototypeMode } from "@/lib/flags";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,14 +15,15 @@ import { LoginForm } from "./password-forms";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const t = await getTranslations("login");
-  const { sent, callbackUrl } = await searchParams;
+  const { sent, reset, callbackUrl } = await searchParams;
   const callback = typeof callbackUrl === "string" ? callbackUrl : undefined;
   // Same check as requireUserId: a token for a deleted account must show the form, not bounce back (redirect loop).
   if (await currentUserId()) redirect(safeRedirect(callback));
   const query = callback ? `?callbackUrl=${encodeURIComponent(callback)}` : "";
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
+    <main className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
+      <Logo />
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>{t("title")}</CardTitle>
@@ -32,6 +34,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
             <p role="status">{t("checkEmail")}</p>
           ) : (
             <>
+              {reset && (
+                <p role="status" className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
+                  {t("resetDone")}
+                </p>
+              )}
               <LoginForm callbackUrl={callback} />
               <p className="text-center text-sm">
                 {t("noAccount")}{" "}

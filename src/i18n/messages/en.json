@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "[AppName]",
+    "name": "[Your app name]",
     "description": "Digital invitations, RSVPs and event tools for weddings, homecomings and every celebration."
   },
   "languages": {
@@ -12,7 +12,87 @@
   "marketing": {
     "title": "Invitations your guests open on WhatsApp",
     "subtitle": "Design a card, share one link, collect RSVPs and run the day — in Sinhala, Tamil or English.",
-    "cta": "Get started"
+    "cta": "Get started",
+    "signIn": "Sign in",
+    "seeHow": "See how it works",
+    "heroNote": "Free while we're testing. No card needed.",
+    "howTitle": "How it works",
+    "steps": {
+      "design": {
+        "title": "Design",
+        "body": "Pick a template and make it yours: names, photos, colours, in Sinhala, Tamil or English."
+      },
+      "share": {
+        "title": "Share",
+        "body": "Send one link on WhatsApp. Each household can get its own personal link."
+      },
+      "rsvp": {
+        "title": "RSVP",
+        "body": "Guests reply in under a minute, for each function, with no app or account."
+      },
+      "manage": {
+        "title": "Manage",
+        "body": "Watch replies come in, send reminders and hand the caterer a head count."
+      }
+    },
+    "featuresTitle": "Made for Sri Lankan celebrations",
+    "features": {
+      "whatsapp": {
+        "title": "WhatsApp-first",
+        "body": "Invitations open straight from a WhatsApp message and work on any phone."
+      },
+      "languages": {
+        "title": "Sinhala, Tamil and English",
+        "body": "Guests switch language on the invitation; fonts render properly in all three."
+      },
+      "functions": {
+        "title": "Every function in one invitation",
+        "body": "Poruwa ceremony, reception and homecoming, each with its own time, venue and replies."
+      },
+      "households": {
+        "title": "Invite households, not just people",
+        "body": "One link per family, with a seat limit and the functions they're invited to."
+      },
+      "nekath": {
+        "title": "Nekath times",
+        "body": "Show the auspicious time next to each function."
+      },
+      "dashboard": {
+        "title": "Live RSVP dashboard",
+        "body": "Counts by function, side and tag, email reminders and a caterer report."
+      }
+    },
+    "sampleTitle": "What your guests see",
+    "sampleBody": "A sample invitation made from one of our templates. Yours uses your names, dates and venue.",
+    "sampleCta": "Make yours",
+    "faqTitle": "Questions",
+    "faq": {
+      "account": {
+        "q": "Do my guests need to sign up?",
+        "a": "No. Guests open your link and reply. Only hosts have an account."
+      },
+      "cost": {
+        "q": "What does it cost?",
+        "a": "It's free while we test with early hosts. We'll tell you well before anything changes."
+      },
+      "change": {
+        "q": "Can guests change their reply?",
+        "a": "Yes, from the same link, until your RSVP deadline."
+      },
+      "privacy": {
+        "q": "Who can see my guest list?",
+        "a": "Only you and anyone you add to the event. Guests only see their own household."
+      },
+      "print": {
+        "q": "Can I print the invitation too?",
+        "a": "Yes. Download it as a PNG or a print-ready PDF from the Design tab."
+      }
+    },
+    "footer": {
+      "privacy": "Privacy",
+      "terms": "Terms",
+      "contact": "Questions? Write to us from the email you signed up with."
+    }
   },
   "login": {
     "title": "Sign in",
@@ -47,7 +127,29 @@
       "passwordMismatch": "The passwords don't match.",
       "nameRequired": "Enter your name.",
       "nameLong": "Use at most 80 characters.",
-      "emailTaken": "An account with this email already exists. Sign in instead."
+      "emailTaken": "An account with this email already exists. Sign in instead.",
+      "resetInvalid": "This reset link has expired or was already used. Ask for a new one.",
+      "currentPasswordWrong": "Your current password isn't right.",
+      "currentPasswordRequired": "Enter your current password.",
+      "confirmDelete": "Type DELETE to confirm."
+    },
+    "forgot": "Forgot password?",
+    "forgotTitle": "Reset your password",
+    "forgotSubtitle": "Enter your account's email and we'll send you a link to choose a new password.",
+    "sendReset": "Send reset link",
+    "sending": "Sending…",
+    "resetSent": "If there's an account for that email, a reset link is on its way. It works for one hour.",
+    "resetTitle": "Choose a new password",
+    "newPasswordLabel": "New password",
+    "savePassword": "Save new password",
+    "saving": "Saving…",
+    "resetDone": "Your password has been changed. Sign in with your new password.",
+    "backToSignIn": "Back to sign in",
+    "resetEmail": {
+      "subject": "Reset your {app} password",
+      "body": "Someone asked to reset the password for your {app} account. Use the button below to choose a new one. The link works once and expires in one hour.",
+      "button": "Choose a new password",
+      "ignore": "If you didn't ask for this, you can ignore this email; your password stays the same."
     }
   },
   "nav": {
@@ -64,7 +166,6 @@
   },
   "events": {
     "new": "New event",
-    "empty": "No events yet. Create your first invitation.",
     "daysToGo": "{count, plural, =0 {Today} one {# day to go} other {# days to go}}",
     "daysAgo": "{count, plural, one {# day ago} other {# days ago}}",
     "noDate": "No date yet",
@@ -872,5 +973,99 @@
       "READ": "Read",
       "FAILED": "Failed"
     }
+  },
+  "legal": {
+    "draft": "Draft for review: this is a plain-language summary written for early testers and has not been checked by a lawyer yet.",
+    "updated": "Last updated: {date}",
+    "back": "Back to home",
+    "privacy": {
+      "title": "Privacy",
+      "intro": "This page explains what we collect, why, and what you can do about it.",
+      "sections": {
+        "collect": {
+          "title": "What we collect",
+          "body": "For hosts: your name, email address and password (stored scrambled, never in plain text), and the events, designs, photos and guest lists you add. For guests: what you type when you reply, such as your name, phone number, replies and answers to the host's questions."
+        },
+        "use": {
+          "title": "How we use it",
+          "body": "Only to run the service: showing invitations, collecting replies, sending reminders the host asked for, and keeping accounts secure. We don't sell your data or show ads."
+        },
+        "share": {
+          "title": "Who we share it with",
+          "body": "Services that help us run the app, such as hosting, email delivery and file storage, and only what they need. A host sees the replies of the guests they invited."
+        },
+        "keep": {
+          "title": "How long we keep it",
+          "body": "As long as the event is active. When a host deletes an event or their account, the event is removed from view at once and deleted from our systems later."
+        },
+        "rights": {
+          "title": "Your choices",
+          "body": "Hosts can change their details or delete their account from Settings. Guests can ask the host to remove their details, or contact us."
+        }
+      }
+    },
+    "terms": {
+      "title": "Terms",
+      "intro": "The short version of the rules for using the app while we test it.",
+      "sections": {
+        "testing": {
+          "title": "This is a test version",
+          "body": "Things may change, break or be reset. Keep your own copy of anything important, such as your guest list."
+        },
+        "account": {
+          "title": "Your account",
+          "body": "Keep your password private. You're responsible for what happens in your account and the events you create."
+        },
+        "content": {
+          "title": "Your content",
+          "body": "Your designs, photos and guest lists stay yours. You give us permission to store and show them only to run the service. Only upload photos you have the right to use."
+        },
+        "fair": {
+          "title": "Fair use",
+          "body": "Don't use the app to send spam, harass anyone, or collect people's details for other purposes."
+        },
+        "ending": {
+          "title": "Ending",
+          "body": "You can delete your account at any time from Settings. We may suspend accounts that break these terms."
+        }
+      }
+    }
+  },
+  "account": {
+    "profile": "Your details",
+    "nameLabel": "Name",
+    "emailLabel": "Email",
+    "currentPassword": "Current password",
+    "currentPasswordHint": "Only needed if you change your email.",
+    "saveProfile": "Save details",
+    "profileSaved": "Your details are saved.",
+    "passwordTitle": "Password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "changePassword": "Change password",
+    "passwordChanged": "Your password has been changed.",
+    "saving": "Saving…",
+    "dangerTitle": "Delete account",
+    "dangerBody": "This signs you out and removes your account. Events you own are deleted and their guest links stop working. You can't undo this.",
+    "deleteConfirmLabel": "Type DELETE to confirm",
+    "deleteButton": "Delete my account",
+    "deleting": "Deleting…"
+  },
+  "onboarding": {
+    "welcomeTitle": "Create your first event",
+    "welcomeBody": "It takes about five minutes to have an invitation ready to share.",
+    "start": "Create your first event",
+    "browseTemplates": "Browse templates first",
+    "checklistTitle": "Getting started",
+    "checklistHint": "A few steps before you send your invitation.",
+    "progress": "{done} of {total} done",
+    "items": {
+      "functions": "Add your functions (date, time, venue)",
+      "design": "Pick a template and design your card",
+      "guests": "Add your guests or import a spreadsheet",
+      "publish": "Publish your invitation"
+    },
+    "doneLabel": "Done",
+    "todoLabel": "To do"
   }
 }

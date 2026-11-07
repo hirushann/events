@@ -2,10 +2,12 @@
 
 > **Current phase: Phase 1 — MVP (in progress).** Done: event management; template-based invitation design; guest page and sharing; guest list; RSVP; RSVP dashboard and email reminders. Pulled forward from Phase 2 by request: full canvas editor (Konva); WhatsApp API with SMS fallback and message credits (manual top-ups). The rest of Phase 2 (card payments, co-hosts, check-in, seating, AI wording) stays parked. Update this line when the phase changes.
 
-# [AppName]
+# [Your app name]
+
+The app's name is a placeholder: change `app.name` in `src/i18n/messages/{en,si,ta}.json`, this file, the logo (`src/components/logo.tsx`, `src/app/icon.svg`) and the OG image (`src/app/(marketing)/opengraph-image.png`).
 
 ## Product
-[AppName] is a platform where hosts register, design digital invitation cards for weddings, engagements, homecomings, birthdays, almsgivings and corporate events, share one link, collect RSVPs, and manage the event (guest list, seating, check-in, checklist, budget).
+[Your app name] is a platform where hosts register, design digital invitation cards for weddings, engagements, homecomings, birthdays, almsgivings and corporate events, share one link, collect RSVPs, and manage the event (guest list, seating, check-in, checklist, budget).
 
 - **Primary market:** Sri Lanka and its diaspora.
 - **Differentiators:** WhatsApp-first sharing and reminders; Sinhala/Tamil/English; events with multiple functions (e.g. Poruwa ceremony, reception, homecoming); household-based guest lists; auspicious (nekath) times; LKR payments; event-day tools.

@@ -9,6 +9,8 @@ import { db } from "@/server/db";
 import { rsvpProgress } from "@/server/events";
 import { RsvpBar } from "./rsvp-bar";
 
+const STEPS = ["design", "share", "rsvp", "manage"] as const;
+
 export default async function EventsPage() {
   const userId = await requireUserId();
   const [t, format] = await Promise.all([getTranslations(), getFormatter()]);
@@ -31,7 +33,33 @@ export default async function EventsPage() {
       </div>
 
       {events.length === 0 ? (
-        <p className="mt-8 text-muted-foreground">{t("events.empty")}</p>
+        <Card className="mt-8 max-w-2xl">
+          <CardHeader>
+            <CardTitle className="text-xl">{t("onboarding.welcomeTitle")}</CardTitle>
+            <CardDescription>{t("onboarding.welcomeBody")}</CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-6">
+            <ol className="grid gap-3 sm:grid-cols-2">
+              {STEPS.map((key, i) => (
+                <li key={key} className="flex gap-3 text-sm">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted font-medium">{i + 1}</span>
+                  <span>
+                    <span className="font-medium">{t(`marketing.steps.${key}.title`)}</span>
+                    <span className="block text-muted-foreground">{t(`marketing.steps.${key}.body`)}</span>
+                  </span>
+                </li>
+              ))}
+            </ol>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/dashboard/events/new" className={buttonVariants({ size: "lg" })}>
+                <Plus aria-hidden /> {t("onboarding.start")}
+              </Link>
+              <Link href="/dashboard/templates" className={buttonVariants({ size: "lg", variant: "outline" })}>
+                {t("onboarding.browseTemplates")}
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
       ) : (
         <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {events.map((event, i) => {

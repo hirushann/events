@@ -7,6 +7,7 @@ import { rsvpProgress } from "@/server/events";
 import { RsvpBar } from "../rsvp-bar";
 import { ClientMessages } from "@/i18n/client-messages";
 import { FunctionsEditor, type FunctionRow } from "./functions-editor";
+import { GettingStarted } from "./getting-started";
 
 export default async function EventOverviewPage({ params }: PageProps<"/dashboard/events/[eventId]">) {
   const { eventId } = await params;
@@ -39,6 +40,7 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
 
   return (
     <div className="grid gap-8">
+      {role !== "HELPER" && <GettingStarted event={event} />}
       <Card>
         <CardContent className="grid gap-4 text-sm sm:grid-cols-3">
           <div>

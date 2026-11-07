@@ -18,6 +18,7 @@ import {
 import { fail, invalid, ok, type Result } from "@/lib/result";
 import { requireEventAccess, requireUserId } from "@/server/access";
 import { db } from "@/server/db";
+import { softDeletedEvent } from "@/server/events";
 import { eventTag, slugTag } from "@/server/guest";
 import { hashPassword } from "@/server/password";
 
@@ -151,11 +152,7 @@ export async function setDailySummary(eventId: unknown, input: unknown): Promise
 
 export async function deleteEvent(eventId: unknown): Promise<Result> {
   const { event } = await access(eventId, "OWNER");
-  await db.event.update({
-    where: { id: event.id },
-    // Soft delete; renaming the slug takes the guest page offline and frees the slug for reuse.
-    data: { deletedAt: new Date(), slug: `${event.slug}--deleted-${event.id}` },
-  });
+  await db.event.update({ where: { id: event.id }, data: softDeletedEvent(event) });
   updateTag(eventTag(event.id));
   redirect("/dashboard/events");
 }

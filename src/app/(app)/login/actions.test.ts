@@ -10,7 +10,15 @@ const rateLimit = vi.fn(() => true);
 vi.mock("@/server/rate-limit", () => ({ rateLimit, clientIp: async () => "1.2.3.4" }));
 vi.mock("@/server/user-password", () => ({ hashUserPassword: async (p: string) => `hashed:${p}` }));
 
-const { register, signInWithPassword, signInWithEmail } = await import("./actions");
+const createPasswordReset = vi.fn();
+const resetPassword = vi.fn();
+vi.mock("@/server/account", () => ({ createPasswordReset, resetPassword }));
+const sendEmail = vi.fn();
+vi.mock("@/server/email", () => ({ sendEmail, simpleHtml: () => "<html>" }));
+vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string) => key }));
+vi.mock("next/navigation", () => ({ redirect: (url: string) => { throw new Error(`REDIRECT ${url}`); } }));
+
+const { register, signInWithPassword, signInWithEmail, requestPasswordReset, resetPasswordWithToken } = await import("./actions");
 
 const form = (fields: Record<string, string>) => {
   const fd = new FormData();
@@ -68,4 +76,49 @@ describe("register", () => {
 it("keeps magic links off unless enabled", async () => {
   await expect(signInWithEmail(null, form({ email: "dev@example.com" }))).resolves.toMatchObject({ ok: false });
   expect(signIn).not.toHaveBeenCalled();
+});
+
+describe("requestPasswordReset", () => {
+  it("emails a link for a known account and answers the same for an unknown one", async () => {
+    createPasswordReset.mockResolvedValueOnce({ email: "dev@example.com", token: "tok123" });
+    await expect(requestPasswordReset(null, form({ email: " Dev@Example.com " }))).resolves.toEqual({ ok: true });
+    expect(createPasswordReset).toHaveBeenCalledWith("dev@example.com");
+    expect(sendEmail).toHaveBeenCalledWith(expect.objectContaining({ to: "dev@example.com", text: expect.stringContaining("/reset-password?token=tok123") }));
+
+    createPasswordReset.mockResolvedValueOnce(null);
+    sendEmail.mockClear();
+    await expect(requestPasswordReset(null, form({ email: "nobody@example.com" }))).resolves.toEqual({ ok: true });
+    expect(sendEmail).not.toHaveBeenCalled();
+  });
+
+  it("validates the email and rate-limits", async () => {
+    await expect(requestPasswordReset(null, form({ email: "nope" }))).resolves.toMatchObject({ fieldErrors: { email: "invalidEmail" } });
+    rateLimit.mockReturnValue(false);
+    await expect(requestPasswordReset(null, form({ email: "dev@example.com" }))).resolves.toMatchObject({ error: "rateLimited" });
+    expect(createPasswordReset).not.toHaveBeenCalled();
+  });
+
+  it("still answers ok if the email can't be sent", async () => {
+    createPasswordReset.mockResolvedValueOnce({ email: "dev@example.com", token: "tok123" });
+    sendEmail.mockRejectedValueOnce(new Error("Resend down"));
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    await expect(requestPasswordReset(null, form({ email: "dev@example.com" }))).resolves.toEqual({ ok: true });
+    error.mockRestore();
+  });
+});
+
+describe("resetPasswordWithToken", () => {
+  const token = "x".repeat(43);
+  it("sets the password and sends the host to sign in", async () => {
+    resetPassword.mockResolvedValueOnce(true);
+    await expect(resetPasswordWithToken(null, form({ token, password: "new password", confirm: "new password" }))).rejects.toThrow("REDIRECT /login?reset=1");
+    expect(resetPassword).toHaveBeenCalledWith(token, "new password");
+  });
+
+  it("explains an expired or used link, and checks the new password", async () => {
+    resetPassword.mockResolvedValueOnce(false);
+    await expect(resetPasswordWithToken(null, form({ token, password: "new password", confirm: "new password" }))).resolves.toMatchObject({ error: "resetInvalid" });
+    await expect(resetPasswordWithToken(null, form({ token: "short", password: "new password", confirm: "new password" }))).resolves.toMatchObject({ error: "resetInvalid" });
+    await expect(resetPasswordWithToken(null, form({ token, password: "new password", confirm: "other" }))).resolves.toMatchObject({ fieldErrors: { confirm: "passwordMismatch" } });
+  });
 });

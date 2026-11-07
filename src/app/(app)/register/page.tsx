@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { Logo } from "@/components/logo";
 import { prototypeMode } from "@/lib/flags";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { safeRedirect } from "@/lib/safe-redirect";
@@ -17,7 +18,8 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
   const query = callback ? `?callbackUrl=${encodeURIComponent(callback)}` : "";
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center gap-4 p-4">
+    <main className="flex flex-1 flex-col items-center justify-center gap-6 p-4">
+      <Logo />
       <Card className="w-full max-w-sm">
         <CardHeader>
           <CardTitle>{t("registerTitle")}</CardTitle>

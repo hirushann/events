@@ -18,6 +18,9 @@ model User {
   image         String?   @db.Text
   // bcrypt hash for email + password sign-in (src/server/password.ts); null for magic-link/Google-only accounts.
   passwordHash  String?   @db.VarChar(100)
+  // Set when the account is deleted (Settings): email anonymised, password cleared, memberships removed. The row
+  // stays because Payment rows restrict deletes; requireUserId treats it as gone.
+  deletedAt     DateTime?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

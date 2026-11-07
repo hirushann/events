@@ -57,7 +57,7 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
   await expect(page.getByText("Reception")).toBeVisible();
 
   // Template, then edit a line of text and add a photo; autosave stores both.
-  await page.getByRole("link", { name: "Design" }).click();
+  await page.getByRole("link", { name: "Design", exact: true }).click();
   await page.getByRole("listitem").filter({ hasText: "Blush Garden" }).getByRole("button", { name: "Use this template" }).click();
   await page.getByLabel("Upload image").setInputFiles({ name: "couple.png", mimeType: "image/png", buffer: PNG });
   await page.getByRole("tab", { name: "Layers" }).click();

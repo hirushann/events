@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "[AppName]",
+    "name": "[Your app name]",
     "description": "[TODO] Digital invitations, RSVPs and event tools for weddings, homecomings and every celebration."
   },
   "languages": {
@@ -12,7 +12,87 @@
   "marketing": {
     "title": "[TODO] Invitations your guests open on WhatsApp",
     "subtitle": "[TODO] Design a card, share one link, collect RSVPs and run the day — in Sinhala, Tamil or English.",
-    "cta": "[TODO] Get started"
+    "cta": "[TODO] Get started",
+    "signIn": "[TODO] Sign in",
+    "seeHow": "[TODO] See how it works",
+    "heroNote": "[TODO] Free while we're testing. No card needed.",
+    "howTitle": "[TODO] How it works",
+    "steps": {
+      "design": {
+        "title": "[TODO] Design",
+        "body": "[TODO] Pick a template and make it yours: names, photos, colours, in Sinhala, Tamil or English."
+      },
+      "share": {
+        "title": "[TODO] Share",
+        "body": "[TODO] Send one link on WhatsApp. Each household can get its own personal link."
+      },
+      "rsvp": {
+        "title": "[TODO] RSVP",
+        "body": "[TODO] Guests reply in under a minute, for each function, with no app or account."
+      },
+      "manage": {
+        "title": "[TODO] Manage",
+        "body": "[TODO] Watch replies come in, send reminders and hand the caterer a head count."
+      }
+    },
+    "featuresTitle": "[TODO] Made for Sri Lankan celebrations",
+    "features": {
+      "whatsapp": {
+        "title": "[TODO] WhatsApp-first",
+        "body": "[TODO] Invitations open straight from a WhatsApp message and work on any phone."
+      },
+      "languages": {
+        "title": "[TODO] Sinhala, Tamil and English",
+        "body": "[TODO] Guests switch language on the invitation; fonts render properly in all three."
+      },
+      "functions": {
+        "title": "[TODO] Every function in one invitation",
+        "body": "[TODO] Poruwa ceremony, reception and homecoming, each with its own time, venue and replies."
+      },
+      "households": {
+        "title": "[TODO] Invite households, not just people",
+        "body": "[TODO] One link per family, with a seat limit and the functions they're invited to."
+      },
+      "nekath": {
+        "title": "[TODO] Nekath times",
+        "body": "[TODO] Show the auspicious time next to each function."
+      },
+      "dashboard": {
+        "title": "[TODO] Live RSVP dashboard",
+        "body": "[TODO] Counts by function, side and tag, email reminders and a caterer report."
+      }
+    },
+    "sampleTitle": "[TODO] What your guests see",
+    "sampleBody": "[TODO] A sample invitation made from one of our templates. Yours uses your names, dates and venue.",
+    "sampleCta": "[TODO] Make yours",
+    "faqTitle": "[TODO] Questions",
+    "faq": {
+      "account": {
+        "q": "[TODO] Do my guests need to sign up?",
+        "a": "[TODO] No. Guests open your link and reply. Only hosts have an account."
+      },
+      "cost": {
+        "q": "[TODO] What does it cost?",
+        "a": "[TODO] It's free while we test with early hosts. We'll tell you well before anything changes."
+      },
+      "change": {
+        "q": "[TODO] Can guests change their reply?",
+        "a": "[TODO] Yes, from the same link, until your RSVP deadline."
+      },
+      "privacy": {
+        "q": "[TODO] Who can see my guest list?",
+        "a": "[TODO] Only you and anyone you add to the event. Guests only see their own household."
+      },
+      "print": {
+        "q": "[TODO] Can I print the invitation too?",
+        "a": "[TODO] Yes. Download it as a PNG or a print-ready PDF from the Design tab."
+      }
+    },
+    "footer": {
+      "privacy": "[TODO] Privacy",
+      "terms": "[TODO] Terms",
+      "contact": "[TODO] Questions? Write to us from the email you signed up with."
+    }
   },
   "login": {
     "title": "[TODO] Sign in",
@@ -47,7 +127,29 @@
       "passwordMismatch": "[TODO] The passwords don't match.",
       "nameRequired": "[TODO] Enter your name.",
       "nameLong": "[TODO] Use at most 80 characters.",
-      "emailTaken": "[TODO] An account with this email already exists. Sign in instead."
+      "emailTaken": "[TODO] An account with this email already exists. Sign in instead.",
+      "resetInvalid": "[TODO] This reset link has expired or was already used. Ask for a new one.",
+      "currentPasswordWrong": "[TODO] Your current password isn't right.",
+      "currentPasswordRequired": "[TODO] Enter your current password.",
+      "confirmDelete": "[TODO] Type DELETE to confirm."
+    },
+    "forgot": "[TODO] Forgot password?",
+    "forgotTitle": "[TODO] Reset your password",
+    "forgotSubtitle": "[TODO] Enter your account's email and we'll send you a link to choose a new password.",
+    "sendReset": "[TODO] Send reset link",
+    "sending": "[TODO] Sending…",
+    "resetSent": "[TODO] If there's an account for that email, a reset link is on its way. It works for one hour.",
+    "resetTitle": "[TODO] Choose a new password",
+    "newPasswordLabel": "[TODO] New password",
+    "savePassword": "[TODO] Save new password",
+    "saving": "[TODO] Saving…",
+    "resetDone": "[TODO] Your password has been changed. Sign in with your new password.",
+    "backToSignIn": "[TODO] Back to sign in",
+    "resetEmail": {
+      "subject": "[TODO] Reset your {app} password",
+      "body": "[TODO] Someone asked to reset the password for your {app} account. Use the button below to choose a new one. The link works once and expires in one hour.",
+      "button": "[TODO] Choose a new password",
+      "ignore": "[TODO] If you didn't ask for this, you can ignore this email; your password stays the same."
     }
   },
   "nav": {
@@ -64,7 +166,6 @@
   },
   "events": {
     "new": "[TODO] New event",
-    "empty": "[TODO] No events yet. Create your first invitation.",
     "daysToGo": "[TODO] {count, plural, =0 {Today} one {# day to go} other {# days to go}}",
     "daysAgo": "[TODO] {count, plural, one {# day ago} other {# days ago}}",
     "noDate": "[TODO] No date yet",
@@ -872,5 +973,99 @@
       "READ": "[TODO] Read",
       "FAILED": "[TODO] Failed"
     }
+  },
+  "legal": {
+    "draft": "[TODO] Draft for review: this is a plain-language summary written for early testers and has not been checked by a lawyer yet.",
+    "updated": "[TODO] Last updated: {date}",
+    "back": "[TODO] Back to home",
+    "privacy": {
+      "title": "[TODO] Privacy",
+      "intro": "[TODO] This page explains what we collect, why, and what you can do about it.",
+      "sections": {
+        "collect": {
+          "title": "[TODO] What we collect",
+          "body": "[TODO] For hosts: your name, email address and password (stored scrambled, never in plain text), and the events, designs, photos and guest lists you add. For guests: what you type when you reply, such as your name, phone number, replies and answers to the host's questions."
+        },
+        "use": {
+          "title": "[TODO] How we use it",
+          "body": "[TODO] Only to run the service: showing invitations, collecting replies, sending reminders the host asked for, and keeping accounts secure. We don't sell your data or show ads."
+        },
+        "share": {
+          "title": "[TODO] Who we share it with",
+          "body": "[TODO] Services that help us run the app, such as hosting, email delivery and file storage, and only what they need. A host sees the replies of the guests they invited."
+        },
+        "keep": {
+          "title": "[TODO] How long we keep it",
+          "body": "[TODO] As long as the event is active. When a host deletes an event or their account, the event is removed from view at once and deleted from our systems later."
+        },
+        "rights": {
+          "title": "[TODO] Your choices",
+          "body": "[TODO] Hosts can change their details or delete their account from Settings. Guests can ask the host to remove their details, or contact us."
+        }
+      }
+    },
+    "terms": {
+      "title": "[TODO] Terms",
+      "intro": "[TODO] The short version of the rules for using the app while we test it.",
+      "sections": {
+        "testing": {
+          "title": "[TODO] This is a test version",
+          "body": "[TODO] Things may change, break or be reset. Keep your own copy of anything important, such as your guest list."
+        },
+        "account": {
+          "title": "[TODO] Your account",
+          "body": "[TODO] Keep your password private. You're responsible for what happens in your account and the events you create."
+        },
+        "content": {
+          "title": "[TODO] Your content",
+          "body": "[TODO] Your designs, photos and guest lists stay yours. You give us permission to store and show them only to run the service. Only upload photos you have the right to use."
+        },
+        "fair": {
+          "title": "[TODO] Fair use",
+          "body": "[TODO] Don't use the app to send spam, harass anyone, or collect people's details for other purposes."
+        },
+        "ending": {
+          "title": "[TODO] Ending",
+          "body": "[TODO] You can delete your account at any time from Settings. We may suspend accounts that break these terms."
+        }
+      }
+    }
+  },
+  "account": {
+    "profile": "[TODO] Your details",
+    "nameLabel": "[TODO] Name",
+    "emailLabel": "[TODO] Email",
+    "currentPassword": "[TODO] Current password",
+    "currentPasswordHint": "[TODO] Only needed if you change your email.",
+    "saveProfile": "[TODO] Save details",
+    "profileSaved": "[TODO] Your details are saved.",
+    "passwordTitle": "[TODO] Password",
+    "newPassword": "[TODO] New password",
+    "confirmPassword": "[TODO] Confirm new password",
+    "changePassword": "[TODO] Change password",
+    "passwordChanged": "[TODO] Your password has been changed.",
+    "saving": "[TODO] Saving…",
+    "dangerTitle": "[TODO] Delete account",
+    "dangerBody": "[TODO] This signs you out and removes your account. Events you own are deleted and their guest links stop working. You can't undo this.",
+    "deleteConfirmLabel": "[TODO] Type DELETE to confirm",
+    "deleteButton": "[TODO] Delete my account",
+    "deleting": "[TODO] Deleting…"
+  },
+  "onboarding": {
+    "welcomeTitle": "[TODO] Create your first event",
+    "welcomeBody": "[TODO] It takes about five minutes to have an invitation ready to share.",
+    "start": "[TODO] Create your first event",
+    "browseTemplates": "[TODO] Browse templates first",
+    "checklistTitle": "[TODO] Getting started",
+    "checklistHint": "[TODO] A few steps before you send your invitation.",
+    "progress": "[TODO] {done} of {total} done",
+    "items": {
+      "functions": "[TODO] Add your functions (date, time, venue)",
+      "design": "[TODO] Pick a template and design your card",
+      "guests": "[TODO] Add your guests or import a spreadsheet",
+      "publish": "[TODO] Publish your invitation"
+    },
+    "doneLabel": "[TODO] Done",
+    "todoLabel": "[TODO] To do"
   }
 }
