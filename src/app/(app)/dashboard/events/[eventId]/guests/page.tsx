@@ -1,0 +1,53 @@
+import { householdStatus } from "@/lib/guests";
+import { requireEventAccess } from "@/server/access";
+import { db } from "@/server/db";
+import { eventLanguages, guestUrl, householdLocale } from "@/server/guest";
+import { GuestList, type HouseholdRow } from "./guest-list";
+
+export default async function GuestsPage({ params }: PageProps<"/dashboard/events/[eventId]/guests">) {
+  const { eventId } = await params;
+  const { event, role } = await requireEventAccess(eventId);
+  const languages = eventLanguages(event);
+
+  const [functions, households] = await Promise.all([
+    db.function.findMany({ where: { eventId: event.id }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
+    db.household.findMany({
+      where: { eventId: event.id, deletedAt: null },
+      orderBy: { name: "asc" },
+      include: {
+        invitations: { select: { functionId: true } },
+        // Latest WhatsApp/SMS message (not our chat replies) for the status column.
+        messages: { where: { channel: { in: ["WHATSAPP", "SMS"] }, kind: { not: "wa:reply" } }, orderBy: { createdAt: "desc" }, take: 1, select: { channel: true, status: true } },
+        guests: {
+          where: { deletedAt: null },
+          orderBy: { sortOrder: "asc" },
+          select: { id: true, name: true, rsvps: { select: { functionId: true, status: true } } },
+        },
+      },
+    }),
+  ]);
+
+  const rows: HouseholdRow[] = households.map((h) => {
+    const functionIds = h.invitations.map((i) => i.functionId);
+    return {
+      id: h.id,
+      name: h.name,
+      phone: h.phone ?? "",
+      email: h.email ?? "",
+      side: h.side ?? "",
+      tags: Array.isArray(h.tags) ? (h.tags as string[]) : [],
+      seatCap: h.seatCap,
+      plusOne: h.plusOne,
+      selfAdded: h.selfAdded,
+      optedOut: !!h.optedOutAt,
+      message: h.messages[0] ?? null,
+      functionIds,
+      members: h.guests.map((g) => ({ id: g.id, name: g.name })),
+      ...householdStatus(h.guests, functionIds),
+      url: guestUrl(event.slug, languages, householdLocale(h.preferredLanguage, languages), h.inviteToken),
+      updatedAt: h.updatedAt.getTime(),
+    };
+  });
+
+  return <GuestList eventId={event.id} households={rows} functions={functions} canEdit={role !== "HELPER"} />;
+}

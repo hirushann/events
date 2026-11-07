@@ -1,0 +1,318 @@
+"use client";
+
+import { usePathname, useRouter } from "next/navigation";
+import { useState, useTransition } from "react";
+import type { Result } from "@/lib/result";
+import { maxPeople, planRsvp, questionsFor, type Answer, type QuestionDef, type Reply } from "@/lib/rsvp-rules";
+
+// Guest page island: plain elements and props-only labels (no icon or message bundles) to stay light on low-end phones.
+
+type Person = { key: number; id?: string; name: string; addedByGuest: boolean; responses: Record<string, Reply>; answers: Record<string, Answer> };
+type Fn = { id: string; name: string; when: string; google: string };
+type Errors = Record<string, string>;
+type Labels = {
+  title: string; intro: string; everyone: string; attending: string; declined: string; addGuest: string; guestName: string;
+  remove: string; seatsLeft: string[]; submit: string; sending: string; thanks: string; summary: string; nobody: string;
+  change: string; changeUntil: string; calendar: string; ics: string; google: string; yes: string; no: string;
+  required: string; closed: string; errors: Errors;
+};
+
+const card = "grid gap-4 rounded-2xl bg-white p-4 shadow-sm";
+const primary = "min-h-12 rounded-full bg-[#2f2a24] px-6 font-medium text-white disabled:opacity-60";
+const secondary = "min-h-11 rounded-full border border-[#2f2a24]/25 bg-white px-4 text-sm font-medium";
+const choice = (on: boolean, tone: "yes" | "no" = "yes") =>
+  `min-h-11 flex-1 rounded-full border px-3 text-sm font-medium ${
+    on ? (tone === "yes" ? "border-[#2f6b3a] bg-[#2f6b3a] text-white" : "border-[#8c2f39] bg-[#8c2f39] text-white") : "border-[#2f2a24]/25 bg-white"
+  }`;
+const errorText = (errors: Errors, key?: string) => (key ? (errors[key] ?? errors.generic) : undefined);
+
+let nextKey = 0;
+
+export function RsvpForm({
+  action,
+  people: initial,
+  functions,
+  questions,
+  context,
+  replied,
+  closed,
+  icsUrl,
+  labels: l,
+}: {
+  action: (input: unknown) => Promise<Result>;
+  people: Omit<Person, "key">[];
+  functions: Fn[];
+  questions: QuestionDef[];
+  context: { seatCap: number; plusOne: boolean };
+  replied: boolean;
+  closed: boolean;
+  icsUrl: string;
+  labels: Labels;
+}) {
+  const [people, setPeople] = useState<Person[]>(() => initial.map((p) => ({ ...p, key: nextKey++ })));
+  const [view, setView] = useState<"form" | "summary" | "thanks">(replied || closed ? "summary" : "form");
+  const [error, setError] = useState<{ key: string; path?: string }>();
+  const [pending, startTransition] = useTransition();
+  const fnIds = functions.map((f) => f.id);
+  const max = maxPeople(context);
+  const left = Math.max(0, max - people.length);
+
+  const update = (key: number, patch: (p: Person) => Partial<Person>) => setPeople((ps) => ps.map((p) => (p.key === key ? { ...p, ...patch(p) } : p)));
+  const everyone = () => setPeople((ps) => ps.map((p) => ({ ...p, responses: Object.fromEntries(fnIds.map((f) => [f, "ATTENDING" as const])) })));
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const input = { people: people.map(({ id, name, responses, answers }) => ({ id, name, responses, answers })) };
+    // Same rules as the server, for instant feedback; the server checks again.
+    const check = planRsvp(input, { members: initial.map((p) => ({ id: p.id!, addedByGuest: p.addedByGuest })), ...context, functionIds: fnIds, questions });
+    if (!check.ok) return setError({ key: check.error, path: check.path });
+    setError(undefined);
+    startTransition(async () => {
+      const res = await action(input);
+      if (!res.ok) return setError({ key: res.error, path: Object.keys(res.fieldErrors ?? {})[0] });
+      setView("thanks");
+    });
+  };
+
+  if (view !== "form") {
+    const going = (fid: string) => people.filter((p) => p.responses[fid] === "ATTENDING").map((p) => p.name);
+    const anyGoing = fnIds.some((f) => going(f).length);
+    return (
+      <section aria-labelledby="rsvp-title" id="rsvp" className="grid gap-4 scroll-mt-4">
+        <h2 id="rsvp-title" className="text-center font-serif text-2xl font-semibold">{l.title}</h2>
+        {view === "thanks" && <p role="status" className="text-center text-lg font-medium">{l.thanks}</p>}
+        {closed && !replied && view !== "thanks" ? (
+          <p className="text-center">{l.closed}</p>
+        ) : (
+          <div className={card}>
+            <h3 className="font-semibold">{l.summary}</h3>
+            <ul className="grid gap-3">
+              {functions.map((f) => (
+                <li key={f.id} className="grid gap-0.5">
+                  <span className="font-medium">{f.name}</span>
+                  <span className="text-sm text-[#6b5b45]">{f.when}</span>
+                  <span>{going(f.id).join(", ") || l.nobody}</span>
+                  {going(f.id).length > 0 && (
+                    <a href={f.google} target="_blank" rel="noopener noreferrer" className="text-sm underline underline-offset-2">{l.google}</a>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {anyGoing && (
+              <a href={icsUrl} className={`${secondary} inline-flex items-center justify-self-start`} download>{l.ics}</a>
+            )}
+          </div>
+        )}
+        {!closed && (
+          <div className="grid justify-items-center gap-1">
+            <button type="button" className={secondary} onClick={() => setView("form")}>{l.change}</button>
+            {l.changeUntil && <p className="text-sm text-[#6b5b45]">{l.changeUntil}</p>}
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <section aria-labelledby="rsvp-title" id="rsvp" className="grid gap-4 scroll-mt-4">
+      <h2 id="rsvp-title" className="text-center font-serif text-2xl font-semibold">{l.title}</h2>
+      <p className="text-center">{l.intro}</p>
+      <form onSubmit={submit} noValidate className="grid gap-4">
+        <button type="button" className={`${secondary} justify-self-center`} onClick={everyone}>{l.everyone}</button>
+
+        {people.map((p, i) => {
+          const fieldErr = (qid: string) => (error?.path === `people.${i}.${qid}` ? errorText(l.errors, error.key) : undefined);
+          const extra = !p.id || p.addedByGuest;
+          return (
+            <fieldset key={p.key} className={card}>
+              {/* First child, so it names the fieldset; floated so it lays out like any grid item. */}
+              <legend className={extra ? "sr-only" : "float-left w-full text-lg font-semibold"}>{p.name || l.guestName}</legend>
+              {extra && (
+                <div className="flex items-end gap-2">
+                  <label className="grid flex-1 gap-1 text-sm font-medium">
+                    {l.guestName}
+                    <input
+                      value={p.name}
+                      onChange={(e) => update(p.key, () => ({ name: e.target.value }))}
+                      maxLength={120}
+                      autoComplete="off"
+                      aria-invalid={error?.path === `people.${i}.name` || undefined}
+                      className="h-11 rounded-lg border border-black/20 bg-white px-3 text-base"
+                    />
+                  </label>
+                  <button type="button" className={secondary} onClick={() => setPeople((ps) => ps.filter((x) => x.key !== p.key))}>{l.remove}</button>
+                </div>
+              )}
+
+              {functions.map((f) => (
+                <div key={f.id} role="group" aria-label={`${p.name || l.guestName} – ${f.name}`} className="grid gap-1.5">
+                  <span className="text-sm text-[#6b5b45]">{f.name}</span>
+                  <div className="flex gap-2">
+                    {(["ATTENDING", "DECLINED"] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        aria-pressed={p.responses[f.id] === r}
+                        className={choice(p.responses[f.id] === r, r === "ATTENDING" ? "yes" : "no")}
+                        onClick={() => update(p.key, (x) => ({ responses: { ...x.responses, [f.id]: r } }))}
+                      >
+                        {r === "ATTENDING" ? l.attending : l.declined}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              {questionsFor(questions, p.responses).map((q) => (
+                <QuestionField
+                  key={q.id}
+                  q={q}
+                  label={q.functionId ? `${q.label} (${functions.find((f) => f.id === q.functionId)?.name})` : q.label}
+                  value={p.answers[q.id]}
+                  onChange={(v) => update(p.key, (x) => ({ answers: { ...x.answers, [q.id]: v } }))}
+                  error={fieldErr(q.id)}
+                  name={`${p.key}-${q.id}`}
+                  labels={l}
+                />
+              ))}
+            </fieldset>
+          );
+        })}
+
+        {left > 0 && (
+          <div className="grid justify-items-center gap-1">
+            <button
+              type="button"
+              className={secondary}
+              onClick={() => setPeople((ps) => [...ps, { key: nextKey++, name: "", addedByGuest: true, responses: {}, answers: {} }])}
+            >
+              + {l.addGuest}
+            </button>
+            <p className="text-sm text-[#6b5b45]">{l.seatsLeft[left]}</p>
+          </div>
+        )}
+
+        {error && (
+          <p role="alert" className="text-center text-sm font-medium text-[#8c2f39]">{errorText(l.errors, error.key)}</p>
+        )}
+        <button type="submit" disabled={pending} className={primary}>{pending ? l.sending : l.submit}</button>
+      </form>
+    </section>
+  );
+}
+
+function QuestionField({
+  q,
+  label,
+  value,
+  onChange,
+  error,
+  name,
+  labels: l,
+}: {
+  q: QuestionDef;
+  label: string;
+  value: Answer | undefined;
+  onChange: (v: Answer) => void;
+  error?: string;
+  name: string;
+  labels: Labels;
+}) {
+  const title = (
+    <>
+      {label}
+      {q.required && <span aria-hidden> *</span>}
+      {q.required && <span className="sr-only"> ({l.required})</span>}
+    </>
+  );
+  // Not role="alert": the form's summary message already announces it.
+  const err = error && <span className="text-sm text-[#8c2f39]">{error}</span>;
+
+  if (q.type === "TEXT") {
+    return (
+      <label className="grid gap-1 text-sm font-medium">
+        <span>{title}</span>
+        <input
+          value={typeof value === "string" ? value : ""}
+          onChange={(e) => onChange(e.target.value)}
+          maxLength={500}
+          aria-invalid={!!error || undefined}
+          className="h-11 rounded-lg border border-black/20 bg-white px-3 text-base font-normal"
+        />
+        {err}
+      </label>
+    );
+  }
+  const options: [string, Answer][] =
+    q.type === "YES_NO" ? [[l.yes, true], [l.no, false]] : q.options.map((o) => [o, o]);
+  const multi = q.type === "MULTI_CHOICE";
+  const selected = (v: Answer) => (multi ? Array.isArray(value) && value.includes(v as string) : value === v);
+  return (
+    <fieldset className="grid gap-1.5" aria-invalid={!!error || undefined}>
+      <legend className="mb-1 text-sm font-medium">{title}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map(([text, v]) => (
+          <label key={text} className={`${choice(selected(v))} inline-flex flex-none cursor-pointer items-center has-focus-visible:outline-2`}>
+            <input
+              type={multi ? "checkbox" : "radio"}
+              name={name}
+              className="sr-only"
+              checked={selected(v)}
+              onChange={(e) => {
+                if (!multi) return onChange(v);
+                const cur = Array.isArray(value) ? value : [];
+                onChange(e.target.checked ? [...cur, v as string] : cur.filter((x) => x !== v));
+              }}
+            />
+            {text}
+          </label>
+        ))}
+      </div>
+      {err}
+    </fieldset>
+  );
+}
+
+/** Open link: name + phone, then continue on that household's personal link (same page, envelope stays open). */
+export function OpenRsvpForm({
+  action,
+  labels: l,
+}: {
+  action: (input: unknown) => Promise<Result<{ token: string }>>;
+  labels: { title: string; intro: string; name: string; phone: string; submit: string; errors: Errors };
+}) {
+  const router = useRouter();
+  const pathname = usePathname();
+  const [error, setError] = useState<string>();
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <section aria-labelledby="rsvp-title" id="rsvp" className="grid gap-4 scroll-mt-4">
+      <h2 id="rsvp-title" className="text-center font-serif text-2xl font-semibold">{l.title}</h2>
+      <p className="text-center">{l.intro}</p>
+      <form
+        className={card}
+        onSubmit={(e) => {
+          e.preventDefault();
+          const fd = new FormData(e.currentTarget);
+          startTransition(async () => {
+            const res = await action({ name: fd.get("name"), phone: fd.get("phone") });
+            if (!res.ok) return setError(errorText(l.errors, Object.values(res.fieldErrors ?? {})[0] ?? res.error));
+            router.replace(`${pathname}?t=${res.data.token}#rsvp`, { scroll: false });
+          });
+        }}
+      >
+        <label className="grid gap-1 text-sm font-medium">
+          {l.name}
+          <input name="name" required maxLength={120} autoComplete="name" className="h-11 rounded-lg border border-black/20 bg-white px-3 text-base font-normal" />
+        </label>
+        <label className="grid gap-1 text-sm font-medium">
+          {l.phone}
+          <input name="phone" type="tel" inputMode="tel" required maxLength={20} autoComplete="tel" className="h-11 rounded-lg border border-black/20 bg-white px-3 text-base font-normal" />
+        </label>
+        {error && <p role="alert" className="text-sm font-medium text-[#8c2f39]">{error}</p>}
+        <button type="submit" disabled={pending} className={primary}>{l.submit}</button>
+      </form>
+    </section>
+  );
+}

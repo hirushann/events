@@ -1,0 +1,138 @@
+import "server-only";
+import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { cacheLife, cacheTag } from "next/cache";
+import { cookies } from "next/headers";
+import { cache } from "react";
+import { placeholderData } from "@/lib/design/data";
+import { designDocSchema } from "@/lib/design/schema";
+import { guestPath, readGuestPage } from "@/lib/guest-page";
+import { isLocale, type Locale } from "@/i18n/config";
+import { db } from "./db";
+import { renderHash } from "./render";
+
+// Cache tags for the public guest page. Every host mutation that changes what guests see calls
+// updateTag(eventTag(id)); slugTag also clears "not found" results cached for a slug that becomes taken.
+export const eventTag = (eventId: string) => `event:${eventId}`;
+export const slugTag = (slug: string) => `event-slug:${slug}`;
+
+/** Everything the public page shows, cached until the host changes it. Contains passwordHash: server-only. */
+export async function getGuestEvent(slug: string) {
+  "use cache";
+  cacheTag(slugTag(slug));
+  cacheLife("max");
+
+  const event = await db.event.findFirst({
+    where: { slug, deletedAt: null, status: { not: "ARCHIVED" } },
+    include: {
+      functions: { orderBy: [{ sortOrder: "asc" }, { startsAt: "asc" }] },
+      // The invitation card: the most recently edited design in the card format (first page).
+      designs: { where: { format: "card" }, orderBy: { updatedAt: "desc" }, take: 1, select: { id: true, design: true } },
+    },
+  });
+  if (!event) return null;
+  cacheTag(eventTag(event.id));
+
+  const languages = (Array.isArray(event.languages) ? event.languages : []).filter(isLocale);
+  const designRow = event.designs[0];
+  let card = null;
+  if (designRow) {
+    const design = designDocSchema.parse(designRow.design).pages[0];
+    const data = placeholderData(event, event.functions[0], design.language);
+    card = { designId: designRow.id, width: design.width, height: design.height, hash: renderHash([design], data), data };
+  }
+
+  return {
+    id: event.id,
+    slug: event.slug,
+    title: event.title,
+    timezone: event.timezone,
+    languages: languages.length ? languages : (["en"] as Locale[]),
+    passwordHash: event.passwordHash,
+    rsvpDeadline: event.rsvpDeadline,
+    openRsvp: event.openRsvp,
+    // Drafts are cached like any event but only shown with a host preview key (see isPreview).
+    published: event.status === "PUBLISHED",
+    page: readGuestPage(event.page),
+    functions: event.functions.map((f) => ({
+      id: f.id,
+      name: f.name,
+      startsAt: f.startsAt,
+      endsAt: f.endsAt,
+      auspiciousAt: f.auspiciousAt,
+      venueName: f.venueName,
+      venueAddress: f.venueAddress,
+      mapUrl: f.mapUrl,
+      dressCode: f.dressCode,
+      notes: f.notes,
+    })),
+    card,
+  };
+}
+export type GuestEvent = NonNullable<Awaited<ReturnType<typeof getGuestEvent>>>;
+
+const TOKEN = /^[A-Za-z0-9_-]{16,64}$/;
+
+/** A household's personal-link token: 192 random bits, URL-safe. Replacing it revokes the old link. */
+export const newInviteToken = () => randomBytes(24).toString("base64url");
+
+const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
+
+/** The event's guest languages (first = default), never empty. */
+export function eventLanguages(event: { languages: unknown }): Locale[] {
+  const langs = (Array.isArray(event.languages) ? event.languages : []).filter(isLocale);
+  return langs.length ? langs : ["en"];
+}
+
+/** A household's language for its personal link: its preferred one if the event offers it. */
+export const householdLocale = (pref: string | null | undefined, languages: Locale[]) =>
+  isLocale(pref) && languages.includes(pref) ? pref : languages[0];
+
+/** Absolute guest page URL in a language; with a token it's a household's personal link. */
+export const guestUrl = (slug: string, languages: Locale[], locale: Locale, token?: string) =>
+  `${APP_URL}${guestPath(slug, locale, languages)}${token ? `?t=${token}` : ""}`;
+
+/** Household for a personal link (?t=). Not cached: tokens are per guest and revocable. Deduped per request. */
+export const findHousehold = cache(async (eventId: string, token: unknown) => {
+  if (typeof token !== "string" || !TOKEN.test(token)) return null;
+  return db.household.findFirst({
+    where: { eventId, inviteToken: token, deletedAt: null },
+    select: { name: true, invitations: { select: { functionId: true } } },
+  });
+});
+
+// Password gate: an HttpOnly cookie holding an HMAC of the event id and current password hash,
+// so changing or removing the password invalidates every pass.
+const gateCookie = (eventId: string) => `ep_${eventId}`;
+function hmac(value: string) {
+  const secret = process.env.AUTH_SECRET;
+  if (!secret) throw new Error("AUTH_SECRET is not set");
+  return createHmac("sha256", secret).update(value).digest("base64url");
+}
+const gateValue = (eventId: string, passwordHash: string) => hmac(`${eventId}:${passwordHash}`);
+const safeEqual = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
+
+/**
+ * Host preview of an unpublished (draft) event: ?preview=<key>. The key is fixed per event, so anyone the host
+ * shares the preview link with can see the draft; publishing makes the normal links work instead.
+ */
+export const previewKey = (eventId: string) => hmac(`preview:${eventId}`).slice(0, 22);
+/** Signed card file name for messages (WhatsApp header image): works even when the event has a password. */
+export const cardSig = (eventId: string, hash: string) => hmac(`card:${eventId}:${hash}`).slice(0, 16);
+
+export const isPreview = (eventId: string, value: unknown) => typeof value === "string" && safeEqual(value, previewKey(eventId));
+
+export async function hasGatePass(eventId: string, passwordHash: string): Promise<boolean> {
+  const value = (await cookies()).get(gateCookie(eventId))?.value;
+  const expected = gateValue(eventId, passwordHash);
+  return !!value && safeEqual(value, expected);
+}
+
+export async function grantGatePass(eventId: string, passwordHash: string) {
+  (await cookies()).set(gateCookie(eventId), gateValue(eventId, passwordHash), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/e",
+    maxAge: 60 * 60 * 24 * 30,
+  });
+}

@@ -1,0 +1,216 @@
+"use server";
+
+import { refresh, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import type { MemberRole } from "@/generated/prisma/client";
+import { zonedToUtc } from "@/lib/datetime";
+import {
+  createEventSchema,
+  DEFAULT_TIMEZONE,
+  deadlineSchema,
+  functionSchema,
+  passwordSchema,
+  renameSchema,
+  slugInputSchema,
+  slugSchema,
+} from "@/lib/events";
+import { fail, invalid, ok, type Result } from "@/lib/result";
+import { requireEventAccess, requireUserId } from "@/server/access";
+import { db } from "@/server/db";
+import { eventTag, slugTag } from "@/server/guest";
+import { hashPassword } from "@/server/password";
+
+// After a change guests can see: expire the cached guest page (src/server/guest.ts) and refresh this view.
+function changed(eventId: string, ...slugs: string[]) {
+  updateTag(eventTag(eventId));
+  for (const slug of slugs) updateTag(slugTag(slug));
+  refresh();
+}
+
+// Action args come straight from the client; a non-string id simply 404s.
+const access = (eventId: unknown, minRole: MemberRole) =>
+  requireEventAccess(typeof eventId === "string" ? eventId : "", minRole);
+
+const isUniqueViolation = (e: unknown) => (e as { code?: string })?.code === "P2002";
+
+function functionData(fn: z.output<typeof functionSchema>, timeZone: string) {
+  const at = (v: string | null) => (v ? zonedToUtc(v, timeZone) : null);
+  return { ...fn, startsAt: zonedToUtc(fn.startsAt, timeZone), endsAt: at(fn.endsAt), auspiciousAt: at(fn.auspiciousAt) };
+}
+
+// ─── Events ─────────────────────────────────────────────────────────
+
+export async function checkSlug(input: unknown): Promise<Result<{ available: boolean }>> {
+  await requireUserId();
+  const slug = slugSchema.safeParse(input);
+  if (!slug.success) return invalid(slug.error);
+  const taken = await db.event.findUnique({ where: { slug: slug.data }, select: { id: true } });
+  return ok({ available: !taken });
+}
+
+export async function createEvent(input: unknown): Promise<Result> {
+  const userId = await requireUserId();
+  const parsed = createEventSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const { type, honorees, function: fn, languages, slug } = parsed.data;
+
+  let eventId: string;
+  try {
+    ({ id: eventId } = await db.event.create({
+      data: {
+        type,
+        slug,
+        title: honorees.join(" & "),
+        honorees,
+        languages,
+        timezone: DEFAULT_TIMEZONE,
+        members: { create: { userId, role: "OWNER" } },
+        functions: { create: functionData(fn, DEFAULT_TIMEZONE) },
+      },
+      select: { id: true },
+    }));
+  } catch (e) {
+    if (isUniqueViolation(e)) return fail("slugTaken", "slug");
+    throw e;
+  }
+  updateTag(slugTag(slug));
+  redirect(`/dashboard/events/${eventId}`);
+}
+
+export async function renameEvent(eventId: unknown, input: unknown): Promise<Result> {
+  const { event } = await access(eventId, "COHOST");
+  const parsed = renameSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  await db.event.update({ where: { id: event.id }, data: { title: parsed.data.title } });
+  changed(event.id);
+  return ok();
+}
+
+export async function changeSlug(eventId: unknown, input: unknown): Promise<Result> {
+  const { event } = await access(eventId, "COHOST");
+  const parsed = slugInputSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  try {
+    await db.event.update({ where: { id: event.id }, data: { slug: parsed.data.slug } });
+  } catch (e) {
+    if (isUniqueViolation(e)) return fail("slugTaken", "slug");
+    throw e;
+  }
+  changed(event.id, parsed.data.slug);
+  return ok();
+}
+
+export async function setEventPassword(eventId: unknown, input: unknown): Promise<Result> {
+  const { event } = await access(eventId, "COHOST");
+  const parsed = passwordSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const { password } = parsed.data;
+  await db.event.update({
+    where: { id: event.id },
+    data: { passwordHash: password ? await hashPassword(password) : null },
+  });
+  changed(event.id);
+  return ok();
+}
+
+export async function setRsvpDeadline(eventId: unknown, input: unknown): Promise<Result> {
+  const { event } = await access(eventId, "COHOST");
+  const parsed = deadlineSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const day = parsed.data.rsvpDeadline;
+  await db.event.update({
+    where: { id: event.id },
+    // Open until the end of that day in the event's zone.
+    data: { rsvpDeadline: day ? zonedToUtc(`${day}T23:59`, event.timezone) : null },
+  });
+  changed(event.id);
+  return ok();
+}
+
+/** Publish (guests can open links, reminders run) or take back to draft (links show "not ready yet"). */
+export async function setPublished(eventId: unknown, input: unknown): Promise<Result> {
+  const { event } = await access(eventId, "COHOST");
+  const on = z.boolean().safeParse(input);
+  if (!on.success) return invalid(on.error);
+  if (event.status === "ARCHIVED") return fail("notFound");
+  await db.event.update({ where: { id: event.id }, data: { status: on.data ? "PUBLISHED" : "DRAFT" } });
+  changed(event.id);
+  return ok();
+}
+
+/** Opt in/out of the daily RSVP summary email. */
+export async function setDailySummary(eventId: unknown, input: unknown): Promise<Result> {
+  const { event } = await access(eventId, "COHOST");
+  const on = z.boolean().safeParse(input);
+  if (!on.success) return invalid(on.error);
+  await db.event.update({ where: { id: event.id }, data: { dailySummary: on.data } });
+  refresh();
+  return ok();
+}
+
+export async function deleteEvent(eventId: unknown): Promise<Result> {
+  const { event } = await access(eventId, "OWNER");
+  await db.event.update({
+    where: { id: event.id },
+    // Soft delete; renaming the slug takes the guest page offline and frees the slug for reuse.
+    data: { deletedAt: new Date(), slug: `${event.slug}--deleted-${event.id}` },
+  });
+  updateTag(eventTag(event.id));
+  redirect("/dashboard/events");
+}
+
+// ─── Functions ──────────────────────────────────────────────────────
+
+export async function createFunction(eventId: unknown, input: unknown): Promise<Result> {
+  const { event } = await access(eventId, "COHOST");
+  const parsed = functionSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const last = await db.function.aggregate({ where: { eventId: event.id }, _max: { sortOrder: true } });
+  await db.function.create({
+    data: {
+      ...functionData(parsed.data, event.timezone),
+      eventId: event.id,
+      sortOrder: (last._max.sortOrder ?? -1) + 1,
+    },
+  });
+  changed(event.id);
+  return ok();
+}
+
+export async function updateFunction(eventId: unknown, functionId: unknown, input: unknown): Promise<Result> {
+  const { event } = await access(eventId, "COHOST");
+  const parsed = functionSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  // updateMany so the event scope is part of the WHERE: an id from another event matches nothing.
+  const { count } = await db.function.updateMany({
+    where: { id: String(functionId), eventId: event.id },
+    data: functionData(parsed.data, event.timezone),
+  });
+  if (!count) return fail("notFound");
+  changed(event.id);
+  return ok();
+}
+
+export async function deleteFunction(eventId: unknown, functionId: unknown): Promise<Result> {
+  const { event } = await access(eventId, "COHOST");
+  const { count } = await db.function.deleteMany({ where: { id: String(functionId), eventId: event.id } });
+  if (!count) return fail("notFound");
+  changed(event.id);
+  return ok();
+}
+
+export async function reorderFunctions(eventId: unknown, input: unknown): Promise<Result> {
+  const { event } = await access(eventId, "COHOST");
+  const ids = z.array(z.string()).max(100).safeParse(input);
+  if (!ids.success) return invalid(ids.error);
+  const existing = await db.function.findMany({ where: { eventId: event.id }, select: { id: true } });
+  const same = ids.data.length === existing.length && new Set(ids.data).size === ids.data.length
+    && existing.every((f) => ids.data.includes(f.id));
+  if (!same) return fail("notFound"); // list changed elsewhere; refresh and retry
+  await db.$transaction(
+    ids.data.map((id, sortOrder) => db.function.update({ where: { id, eventId: event.id }, data: { sortOrder } })),
+  );
+  changed(event.id);
+  return ok();
+}

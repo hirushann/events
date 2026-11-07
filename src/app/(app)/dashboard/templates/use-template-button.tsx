@@ -1,0 +1,33 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { useErrorText } from "@/components/form";
+import { Button } from "@/components/ui/button";
+import { chooseTemplate } from "../events/[eventId]/design/actions";
+
+export function UseTemplateButton({ eventId, templateId, confirmReplace }: { eventId: string; templateId: string; confirmReplace: boolean }) {
+  const t = useTranslations("design");
+  const errorText = useErrorText();
+  const [error, setError] = useState<string>();
+  const [pending, startTransition] = useTransition();
+
+  return (
+    <>
+      <Button
+        variant="outline"
+        disabled={pending}
+        onClick={() =>
+          (!confirmReplace || confirm(t("confirmReplace"))) &&
+          startTransition(async () => {
+            const res = await chooseTemplate(eventId, templateId); // redirects to the editor
+            if (!res.ok) setError(errorText(res.error));
+          })
+        }
+      >
+        {t("use")}
+      </Button>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    </>
+  );
+}

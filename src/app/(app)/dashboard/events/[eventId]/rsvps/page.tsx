@@ -1,0 +1,228 @@
+import { FileDown } from "lucide-react";
+import { getFormatter, getTranslations } from "next-intl/server";
+import { buttonVariants } from "@/components/ui/button";
+import { SIDES } from "@/lib/guests";
+import { readReminderDays } from "@/lib/reminders";
+import { rsvpClosed } from "@/lib/rsvp-rules";
+import { rsvpStats, type Breakdown, type QuestionSummary } from "@/lib/rsvp-stats";
+import { requireEventAccess } from "@/server/access";
+import { db } from "@/server/db";
+import { loadEventRsvpData } from "@/server/rsvp";
+import { AutoRefresh } from "./auto-refresh";
+import { QuestionsEditor } from "./questions-editor";
+import { RemindersPanel } from "./reminders-panel";
+
+const card = "grid gap-4 rounded-xl border bg-card p-4";
+
+/** Stacked bar: attending / declined / pending. Numbers are also in text, so the bar is decorative. */
+function StackedBar({ attending, declined, pending }: { attending: number; declined: number; pending: number }) {
+  const total = attending + declined + pending || 1;
+  return (
+    <div aria-hidden className="flex h-3 overflow-hidden rounded-full bg-muted">
+      <div className="bg-emerald-600" style={{ width: `${(attending / total) * 100}%` }} />
+      <div className="bg-rose-500" style={{ width: `${(declined / total) * 100}%` }} />
+      <div className="bg-muted-foreground/30" style={{ width: `${(pending / total) * 100}%` }} />
+    </div>
+  );
+}
+
+function Bar({ value, max }: { value: number; max: number }) {
+  return (
+    <div aria-hidden className="h-2 overflow-hidden rounded-full bg-muted">
+      <div className="h-full bg-primary" style={{ width: `${max ? (value / max) * 100 : 0}%` }} />
+    </div>
+  );
+}
+
+export default async function RsvpsPage({ params }: PageProps<"/dashboard/events/[eventId]/rsvps">) {
+  const { eventId } = await params;
+  const { event, role } = await requireEventAccess(eventId);
+  const canEdit = role !== "HELPER";
+  const [t, tGuests, format] = await Promise.all([getTranslations("rsvpDashboard"), getTranslations("guests"), getFormatter()]);
+  const data = await loadEventRsvpData(event.id);
+  const stats = rsvpStats(data.households, data.functions, data.questions, [tGuests("yes"), tGuests("no")]);
+
+  const reminders = await db.message.findMany({
+    where: { eventId: event.id, kind: { startsWith: "reminder:" } },
+    orderBy: { createdAt: "desc" },
+    take: 500,
+    select: { householdId: true, status: true, createdAt: true, to: true, error: true },
+  });
+  const lastReminder = new Map<string, (typeof reminders)[number]>();
+  for (const m of reminders) if (m.householdId && !lastReminder.has(m.householdId)) lastReminder.set(m.householdId, m);
+  const fnName = new Map(data.functions.map((f) => [f.id, f.name]));
+  const sideLabel = (key: string) => (SIDES.includes(key as (typeof SIDES)[number]) ? tGuests(`sides.${key as (typeof SIDES)[number]}`) : key || t("noSide"));
+  const date = (d: Date) => format.dateTime(d, { dateStyle: "medium", timeStyle: "short", timeZone: event.timezone });
+
+  const breakdown = (title: string, rows: Breakdown[], label: (k: string) => string) => (
+    <section className={card} aria-labelledby={`b-${title}`}>
+      <h3 id={`b-${title}`} className="font-semibold">{title}</h3>
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("none")}</p>
+      ) : (
+        <table className="w-full text-sm">
+          <thead className="text-left text-muted-foreground">
+            <tr>
+              <th className="py-1 font-medium">{t("group")}</th>
+              <th className="py-1 pl-3 text-right font-medium">{t("households")}</th>
+              <th className="py-1 pl-3 text-right font-medium">{t("coming")}</th>
+              <th className="py-1 pl-3 text-right font-medium">{t("declinedHouseholds")}</th>
+              <th className="py-1 pl-3 text-right font-medium">{t("pendingHouseholds")}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r.key} className="border-t">
+                <td className="py-1.5">{label(r.key)}</td>
+                <td className="py-1.5 pl-3 text-right tabular-nums">{r.households}</td>
+                <td className="py-1.5 pl-3 text-right tabular-nums">{r.coming}</td>
+                <td className="py-1.5 pl-3 text-right tabular-nums">{r.declined}</td>
+                <td className="py-1.5 pl-3 text-right tabular-nums">{r.pending}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+
+  const question = (s: QuestionSummary) => (
+    <li key={s.question.id} className="grid gap-2">
+      <p className="font-medium">
+        {s.question.label}
+        <span className="font-normal text-muted-foreground"> · {s.question.functionId ? fnName.get(s.question.functionId) : t("wholeEvent")}</span>
+      </p>
+      {s.kind === "counts" ? (
+        <>
+          <ul className="grid gap-1.5">
+            {s.counts.map((c) => (
+              <li key={c.option} className="grid grid-cols-[minmax(6rem,10rem)_1fr_2.5rem] items-center gap-2 text-sm">
+                <span className="truncate">{c.option}</span>
+                <Bar value={c.count} max={Math.max(...s.counts.map((x) => x.count), 1)} />
+                <span className="text-right tabular-nums">{c.count}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs text-muted-foreground">{t("answered", { answered: s.answered, total: s.total })}</p>
+        </>
+      ) : s.answers.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("noAnswers")}</p>
+      ) : (
+        <ul className="grid max-h-60 gap-1 overflow-y-auto text-sm">
+          {s.answers.map((a, i) => (
+            <li key={i}>
+              <span className="text-muted-foreground">{a.name} ({a.household}):</span> {a.text}
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+
+  return (
+    <div className="grid max-w-4xl gap-8">
+      <AutoRefresh seconds={15} label={t("live")} />
+
+      <dl className="grid grid-cols-3 gap-3">
+        {[
+          [t("responded"), `${stats.totals.responded}/${stats.totals.households}`],
+          [t("comingTotal"), stats.totals.coming],
+          [t("notReplied"), stats.pending.length],
+        ].map(([label, value]) => (
+          <div key={String(label)} className="rounded-xl border bg-card p-3">
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <section className="grid gap-3" aria-labelledby="per-function">
+        <h2 id="per-function" className="text-lg font-semibold">{t("perFunction")}</h2>
+        <p className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+          <span><span className="mr-1 inline-block size-2.5 rounded-full bg-emerald-600" />{t("attending")}</span>
+          <span><span className="mr-1 inline-block size-2.5 rounded-full bg-rose-500" />{t("declined")}</span>
+          <span><span className="mr-1 inline-block size-2.5 rounded-full bg-muted-foreground/30" />{t("pending")}</span>
+        </p>
+        {stats.perFunction.length === 0 && <p className="text-muted-foreground">{t("noFunctions")}</p>}
+        <ul className="grid gap-3">
+          {stats.perFunction.map((f) => (
+            <li key={f.id} className={card}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="font-semibold">{f.name}</h3>
+                <a href={`/api/events/${event.id}/caterer/${f.id}`} download className={buttonVariants({ variant: "outline", size: "lg" })}>
+                  <FileDown aria-hidden /> {t("catererPdf")}
+                </a>
+              </div>
+              <StackedBar {...f} />
+              <p className="text-sm tabular-nums">
+                {t("functionCounts", { attending: f.attending, declined: f.declined, pending: f.pending, invited: f.invited })}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {stats.questions.length > 0 && (
+        <section className={card} aria-labelledby="answers">
+          <h2 id="answers" className="text-lg font-semibold">{t("answers")}</h2>
+          <ul className="grid gap-6">{stats.questions.map(question)}</ul>
+        </section>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-2">
+        {breakdown(t("bySide"), stats.bySide, sideLabel)}
+        {breakdown(t("byTag"), stats.byTag, (k) => k)}
+      </div>
+
+      <section className={card} aria-labelledby="pending">
+        <h2 id="pending" className="text-lg font-semibold">{t("notRepliedTitle", { count: stats.pending.length })}</h2>
+        {stats.pending.length === 0 ? (
+          <p className="text-sm text-muted-foreground">{t("allReplied")}</p>
+        ) : (
+          <ul className="grid gap-2 text-sm">
+            {stats.pending.map((h) => {
+              const last = lastReminder.get(h.id);
+              return (
+                <li key={h.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t pt-2">
+                  <span className="font-medium">{h.name}</span>
+                  <span className="text-muted-foreground">
+                    {[h.phone, h.email ?? t("noEmail")].filter(Boolean).join(" · ")}
+                    {last && ` · ${t(last.status === "FAILED" ? "reminderFailed" : "reminderSent", { date: date(last.createdAt) })}`}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <RemindersPanel
+        eventId={event.id}
+        canEdit={canEdit}
+        hasDeadline={!!event.rsvpDeadline}
+        closed={rsvpClosed(event.rsvpDeadline)}
+        days={readReminderDays(event.reminderDays)}
+        scheduled={event.reminderDays !== null}
+        pendingWithEmail={stats.pending.filter((h) => h.email).length}
+        pendingWithoutEmail={stats.pending.filter((h) => !h.email).length}
+        log={{
+          sent: reminders.filter((m) => m.status === "SENT" || m.status === "DELIVERED" || m.status === "READ").length,
+          failed: reminders.filter((m) => m.status === "FAILED").length,
+          queued: reminders.filter((m) => m.status === "QUEUED").length,
+          recentFailures: reminders
+            .filter((m) => m.status === "FAILED")
+            .slice(0, 5)
+            .map((m) => ({ to: m.to, at: date(m.createdAt), error: m.error ?? "" })),
+        }}
+      />
+
+      <QuestionsEditor
+        eventId={event.id}
+        canEdit={canEdit}
+        openRsvp={event.openRsvp}
+        functions={data.functions.map((f) => ({ id: f.id, name: f.name }))}
+        questions={data.questions.map((q) => ({ ...q, functionId: q.functionId ?? "" }))}
+      />
+    </div>
+  );
+}

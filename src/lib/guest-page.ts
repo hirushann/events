@@ -1,0 +1,71 @@
+// Guest page (/e/[slug]) settings stored in Event.page. Shared by the host editor and the guest page.
+import { z } from "zod";
+
+export const SECTION_KEYS = ["welcome", "schedule", "venue", "dressCode", "faq", "contact"] as const;
+export type SectionKey = (typeof SECTION_KEYS)[number];
+
+const text = (max: number) => z.string().trim().max(max, "tooLong");
+
+export const guestPageSchema = z.object({
+  sections: z
+    .array(z.object({ key: z.enum(SECTION_KEYS), visible: z.boolean(), title: text(80) }))
+    .refine((s) => s.length === SECTION_KEYS.length && new Set(s.map((x) => x.key)).size === s.length, "invalid"),
+  welcome: text(2000),
+  dressCode: text(1000),
+  faq: z.array(z.object({ q: text(200).min(1, "required"), a: text(2000).min(1, "required") })).max(20),
+  contact: z.object({
+    name: text(100),
+    phone: z.union([z.literal(""), z.string().trim().regex(/^\+?[0-9 ()-]{6,20}$/, "invalidPhone")]),
+    whatsapp: z.boolean(),
+    email: z.union([z.literal(""), z.email("invalidEmail")]),
+  }),
+  // Uploaded to R2 (https). Plays after the guest opens the envelope.
+  musicUrl: z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(2000)]),
+});
+
+export type GuestPage = z.output<typeof guestPageSchema>;
+
+export const DEFAULT_GUEST_PAGE: GuestPage = {
+  sections: SECTION_KEYS.map((key) => ({ key, visible: true, title: "" })),
+  welcome: "",
+  dressCode: "",
+  faq: [],
+  contact: { name: "", phone: "", whatsapp: true, email: "" },
+  musicUrl: "",
+};
+
+/** Event.page from the DB, falling back to defaults (null, old or invalid JSON never breaks the guest page). */
+export function readGuestPage(json: unknown): GuestPage {
+  const parsed = guestPageSchema.safeParse(json);
+  return parsed.success ? parsed.data : DEFAULT_GUEST_PAGE;
+}
+
+/** "077 123 4567" -> "94771234567" for wa.me links (Sri Lankan local numbers get +94). */
+export function whatsappNumber(phone: string): string {
+  const digits = phone.replace(/\D/g, "");
+  return digits.startsWith("0") ? `94${digits.slice(1)}` : digits;
+}
+
+/**
+ * Guest language from the optional URL segment: /e/slug → the event's first language, /e/slug/si → si.
+ * Null (→ 404) for languages the event doesn't offer or extra segments.
+ */
+export function guestLocale<L extends string>(segment: string[] | undefined, languages: readonly L[]): L | null {
+  if (!segment?.length) return languages[0] ?? null;
+  return segment.length === 1 && languages.includes(segment[0] as L) ? (segment[0] as L) : null;
+}
+
+/** Path of the guest page in a language; the default language has no segment. */
+export function guestPath(slug: string, locale: string, languages: readonly string[]): string {
+  return locale === languages[0] ? `/e/${slug}` : `/e/${slug}/${locale}`;
+}
+
+/** Personal links show only the functions the household is invited to; the public link shows all. */
+export function visibleFunctions<F extends { id: string }>(
+  functions: F[],
+  household: { invitations: { functionId: string }[] } | null,
+): F[] {
+  if (!household) return functions;
+  const invited = new Set(household.invitations.map((i) => i.functionId));
+  return functions.filter((f) => invited.has(f.id));
+}

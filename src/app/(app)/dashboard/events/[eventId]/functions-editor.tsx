@@ -1,0 +1,187 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState, useTransition } from "react";
+import { useForm } from "react-hook-form";
+import type { z } from "zod";
+import { describe, Field, Textarea, useErrorText } from "@/components/form";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { functionSchema, type FunctionInput } from "@/lib/events";
+import type { Result } from "@/lib/result";
+import { createFunction, deleteFunction, reorderFunctions, updateFunction } from "../actions";
+
+export type FunctionRow = {
+  id: string;
+  when: string;
+  auspicious: string | null;
+  values: Required<{ [K in keyof FunctionInput]: string }>;
+};
+
+const EMPTY: FunctionRow["values"] = {
+  name: "", startsAt: "", endsAt: "", auspiciousAt: "", venueName: "", venueAddress: "", mapUrl: "", dressCode: "", notes: "",
+};
+
+export function FunctionsEditor({ eventId, functions, canEdit }: { eventId: string; functions: FunctionRow[]; canEdit: boolean }) {
+  const t = useTranslations("functions");
+  const errorText = useErrorText();
+  const [editing, setEditing] = useState<string | "new" | null>(null);
+  const [error, setError] = useState<string>();
+  const [pending, startTransition] = useTransition();
+
+  const run = (action: () => Promise<Result>) =>
+    startTransition(async () => {
+      setError(undefined);
+      const res = await action();
+      if (!res.ok) setError(errorText(res.error));
+    });
+
+  const move = (index: number, by: -1 | 1) => {
+    const ids = functions.map((f) => f.id);
+    [ids[index], ids[index + by]] = [ids[index + by], ids[index]];
+    run(() => reorderFunctions(eventId, ids));
+  };
+
+  return (
+    <section aria-labelledby="functions-title" className="grid gap-4">
+      <div className="flex items-center justify-between gap-4">
+        <h2 id="functions-title" className="text-lg font-semibold">{t("title")}</h2>
+        {canEdit && editing !== "new" && (
+          <Button variant="outline" size="lg" onClick={() => setEditing("new")}>
+            <Plus aria-hidden /> {t("add")}
+          </Button>
+        )}
+      </div>
+
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {functions.length === 0 && editing !== "new" && <p className="text-muted-foreground">{t("empty")}</p>}
+
+      <ol className="grid gap-3">
+        {functions.map((fn, i) => (
+          <li key={fn.id}>
+            <Card>
+              <CardContent className="grid gap-3">
+                {editing === fn.id ? (
+                  <FunctionForm
+                    defaultValues={fn.values}
+                    action={(values) => updateFunction(eventId, fn.id, values)}
+                    onDone={() => setEditing(null)}
+                  />
+                ) : (
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="grid gap-0.5 text-sm">
+                      <p className="text-base font-medium">{fn.values.name}</p>
+                      <p>{fn.when}</p>
+                      {fn.auspicious && <p className="text-muted-foreground">{t("nekath", { time: fn.auspicious })}</p>}
+                      {fn.values.venueName && <p className="text-muted-foreground">{fn.values.venueName}</p>}
+                    </div>
+                    {canEdit && (
+                      <div className="flex gap-1">
+                        <Button variant="ghost" size="icon-lg" aria-label={t("moveUp")} disabled={pending || i === 0} onClick={() => move(i, -1)}>
+                          <ArrowUp aria-hidden />
+                        </Button>
+                        <Button variant="ghost" size="icon-lg" aria-label={t("moveDown")} disabled={pending || i === functions.length - 1} onClick={() => move(i, 1)}>
+                          <ArrowDown aria-hidden />
+                        </Button>
+                        <Button variant="ghost" size="icon-lg" aria-label={t("edit")} onClick={() => setEditing(fn.id)}>
+                          <Pencil aria-hidden />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon-lg"
+                          aria-label={t("delete")}
+                          disabled={pending}
+                          onClick={() => confirm(t("confirmDelete", { name: fn.values.name })) && run(() => deleteFunction(eventId, fn.id))}
+                        >
+                          <Trash2 aria-hidden />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </li>
+        ))}
+      </ol>
+
+      {editing === "new" && (
+        <Card>
+          <CardContent>
+            <FunctionForm defaultValues={EMPTY} action={(values) => createFunction(eventId, values)} onDone={() => setEditing(null)} />
+          </CardContent>
+        </Card>
+      )}
+    </section>
+  );
+}
+
+function FunctionForm({
+  defaultValues,
+  action,
+  onDone,
+}: {
+  defaultValues: FunctionRow["values"];
+  action: (values: FunctionInput) => Promise<Result>;
+  onDone: () => void;
+}) {
+  const t = useTranslations("functions");
+  const errorText = useErrorText();
+  const [formError, setFormError] = useState<string>();
+  const form = useForm<FunctionInput, unknown, z.output<typeof functionSchema>>({
+    resolver: zodResolver(functionSchema),
+    mode: "onTouched",
+    defaultValues,
+  });
+  const { errors, isSubmitting } = form.formState;
+
+  async function submit() {
+    setFormError(undefined);
+    const res = await action(form.getValues()); // raw values; the action parses them
+    if (res.ok) return onDone();
+    for (const [path, key] of Object.entries(res.fieldErrors ?? {})) form.setError(path as keyof FunctionInput, { message: key });
+    if (!res.fieldErrors) setFormError(errorText(res.error));
+  }
+
+  const field = (name: keyof FunctionInput, type = "text") => {
+    const id = `fn-${name}`;
+    const err = errors[name]?.message;
+    return (
+      <Field id={id} label={t(name)} hint={name === "name" ? t("nameHint") : undefined} error={errorText(err)}>
+        {name === "notes" || name === "venueAddress" ? (
+          <Textarea {...describe(id, err)} {...form.register(name)} />
+        ) : (
+          <Input type={type} className="h-10" {...describe(id, err)} {...form.register(name)} />
+        )}
+      </Field>
+    );
+  };
+
+  return (
+    <form noValidate onSubmit={form.handleSubmit(submit)} className="grid gap-4">
+      {field("name")}
+      <div className="grid gap-4 sm:grid-cols-2">
+        {field("startsAt", "datetime-local")}
+        {field("endsAt", "datetime-local")}
+      </div>
+      {field("auspiciousAt", "datetime-local")}
+      {field("venueName")}
+      {field("venueAddress")}
+      {field("mapUrl", "url")}
+      {field("dressCode")}
+      {field("notes")}
+      {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
+      <div className="flex gap-2">
+        <Button type="button" variant="outline" size="lg" className="flex-1" onClick={onDone}>
+          {t("cancel")}
+        </Button>
+        <Button type="submit" size="lg" className="flex-1" disabled={isSubmitting}>
+          {t("save")}
+        </Button>
+      </div>
+    </form>
+  );
+}
