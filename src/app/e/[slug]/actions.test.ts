@@ -1,0 +1,184 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
+const jar = new Map<string, { value: string; opts?: Record<string, unknown> }>();
+vi.mock("next/headers", () => ({
+  cookies: async () => ({
+    get: (name: string) => (jar.has(name) ? { value: jar.get(name)!.value } : undefined),
+    set: (name: string, value: string, opts: Record<string, unknown>) => jar.set(name, { value, opts }),
+  }),
+  headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }),
+}));
+const db = {
+  event: { findFirst: vi.fn() },
+  household: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn() },
+  function: { findMany: vi.fn() },
+  question: { findMany: vi.fn() },
+  $transaction: vi.fn(),
+};
+vi.mock("@/server/db", () => ({ db }));
+vi.mock("@/server/render", () => ({ renderHash: () => "hash" }));
+
+process.env.AUTH_SECRET = "test-secret";
+const { hashPassword } = await import("@/server/password");
+const { findHousehold, hasGatePass, isPreview, previewKey } = await import("@/server/guest");
+const { startOpenRsvp, submitRsvp, unlockEvent } = await import("./actions");
+
+const form = (password: string) => {
+  const fd = new FormData();
+  fd.set("password", password);
+  return fd;
+};
+const eventRow = (passwordHash: string | null) => ({
+  id: "e1",
+  slug: "amaya-dinuk",
+  title: "Amaya & Dinuk",
+  honorees: ["Amaya", "Dinuk"],
+  timezone: "Asia/Colombo",
+  languages: ["en"],
+  passwordHash,
+  rsvpDeadline: null as Date | null,
+  openRsvp: false,
+  status: "PUBLISHED",
+  page: null,
+  functions: [],
+  designs: [],
+});
+
+beforeEach(() => {
+  jar.clear();
+  vi.clearAllMocks();
+});
+
+describe("password gate", () => {
+  it("sets an HttpOnly pass only for the right password", async () => {
+    const hash = await hashPassword("secret123");
+    db.event.findFirst.mockResolvedValue(eventRow(hash));
+
+    await expect(unlockEvent("amaya-dinuk", null, form("nope"))).resolves.toMatchObject({ ok: false, error: "wrongPassword" });
+    expect(await hasGatePass("e1", hash)).toBe(false);
+
+    await expect(unlockEvent("amaya-dinuk", null, form("secret123"))).resolves.toMatchObject({ ok: true });
+    expect(jar.get("ep_e1")?.opts).toMatchObject({ httpOnly: true, sameSite: "lax" });
+    expect(await hasGatePass("e1", hash)).toBe(true);
+  });
+
+  it("invalidates passes when the password changes", async () => {
+    const hash = await hashPassword("secret123");
+    db.event.findFirst.mockResolvedValue(eventRow(hash));
+    await unlockEvent("amaya-dinuk", null, form("secret123"));
+    expect(await hasGatePass("e1", await hashPassword("secret123"))).toBe(false); // new salt = new hash
+  });
+
+  it("rejects forged cookies and events without a password", async () => {
+    jar.set("ep_e1", { value: "forged" });
+    expect(await hasGatePass("e1", "scrypt$a$b")).toBe(false);
+    db.event.findFirst.mockResolvedValue(eventRow(null));
+    await expect(unlockEvent("amaya-dinuk", null, form("anything"))).resolves.toMatchObject({ ok: false });
+    expect(jar.has("ep_e1")).toBe(true); // untouched: still only the forged value
+  });
+});
+
+describe("findHousehold", () => {
+  it("only queries well-formed tokens, scoped to the event and live households", async () => {
+    for (const bad of [undefined, ["a"], "short", "has spaces in it ok?", "x".repeat(65)]) {
+      expect(await findHousehold("e1", bad)).toBeNull();
+    }
+    expect(db.household.findFirst).not.toHaveBeenCalled();
+
+    db.household.findFirst.mockResolvedValue({ name: "Perera family", invitations: [] });
+    await findHousehold("e1", "efirKmHVX_8WUkVQOIsq50bpARNIVtcE");
+    expect(db.household.findFirst.mock.calls[0][0].where).toEqual({
+      eventId: "e1",
+      inviteToken: "efirKmHVX_8WUkVQOIsq50bpARNIVtcE",
+      deletedAt: null,
+    });
+  });
+});
+
+describe("submitRsvp", () => {
+  const TOKEN = "efirKmHVX_8WUkVQOIsq50bpARNIVtcE";
+  const household = {
+    id: "h1",
+    name: "Perera family",
+    seatCap: 2,
+    plusOne: false,
+    invitations: [{ functionId: "f1" }],
+    guests: [{ id: "g1", name: "Sunil", addedByGuest: false, answers: null, rsvps: [] }],
+  };
+  beforeEach(() => {
+    db.event.findFirst.mockResolvedValue(eventRow(null));
+    db.household.findFirst.mockResolvedValue(household);
+    db.function.findMany.mockResolvedValue([{ id: "f1" }]);
+    db.question.findMany.mockResolvedValue([
+      { id: "q1", label: "Meal", type: "SINGLE_CHOICE", options: ["Veg", "Fish"], required: true, functionId: "f1" },
+    ]);
+  });
+  const reply = (answers: object) => ({ people: [{ id: "g1", responses: { f1: "ATTENDING" }, answers }] });
+
+  it("saves a valid reply in one transaction, scoped to the token's household", async () => {
+    await expect(submitRsvp("amaya-dinuk", TOKEN, reply({ q1: "Veg" }))).resolves.toEqual({ ok: true, data: undefined });
+    expect(db.household.findFirst.mock.calls[0][0].where).toEqual({ eventId: "e1", inviteToken: TOKEN, deletedAt: null });
+    expect(db.$transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses replies while the event is a draft", async () => {
+    db.event.findFirst.mockResolvedValueOnce({ ...eventRow(null), status: "DRAFT" });
+    await expect(submitRsvp("amaya-dinuk", TOKEN, reply({ q1: "Veg" }))).resolves.toMatchObject({ ok: false, error: "notPublished" });
+    expect(db.$transaction).not.toHaveBeenCalled();
+  });
+
+  it("validates on the server: required questions, unknown tokens, deadline", async () => {
+    await expect(submitRsvp("amaya-dinuk", TOKEN, reply({}))).resolves.toMatchObject({ ok: false, error: "questionRequired" });
+    db.household.findFirst.mockResolvedValueOnce(null);
+    await expect(submitRsvp("amaya-dinuk", TOKEN, reply({ q1: "Veg" }))).resolves.toMatchObject({ ok: false, error: "notFound" });
+    db.event.findFirst.mockResolvedValueOnce({ ...eventRow(null), rsvpDeadline: new Date("2020-01-01") });
+    await expect(submitRsvp("amaya-dinuk", TOKEN, reply({ q1: "Veg" }))).resolves.toMatchObject({ ok: false, error: "closed" });
+    expect(db.$transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("startOpenRsvp", () => {
+  const input = { name: "Kasun", phone: "077 123 4567" };
+  it("only works when the host opened the link", async () => {
+    db.event.findFirst.mockResolvedValue(eventRow(null));
+    await expect(startOpenRsvp("amaya-dinuk", input)).resolves.toMatchObject({ ok: false, error: "notFound" });
+  });
+
+  it("matches a household by phone in any format, else creates a self-added one", async () => {
+    db.event.findFirst.mockResolvedValue({ ...eventRow(null), openRsvp: true, functions: [{ id: "f1" }] });
+    db.household.findMany.mockResolvedValueOnce([{ inviteToken: "existing", phone: "+94771234567" }]);
+    await expect(startOpenRsvp("amaya-dinuk", input)).resolves.toEqual({ ok: true, data: { token: "existing" } });
+    expect(db.household.create).not.toHaveBeenCalled();
+
+    db.household.findMany.mockResolvedValueOnce([]);
+    const res = await startOpenRsvp("amaya-dinuk", input);
+    expect(db.household.create.mock.calls[0][0].data).toMatchObject({
+      eventId: "e1",
+      name: "Kasun",
+      selfAdded: true,
+      seatCap: 1,
+      guests: { create: { name: "Kasun" } },
+      invitations: { create: [{ functionId: "f1" }] },
+    });
+    expect(res.ok && res.data.token).toMatch(/^[A-Za-z0-9_-]{32}$/);
+  });
+
+  it("rate-limits lookups per IP", async () => {
+    db.event.findFirst.mockResolvedValue({ ...eventRow(null), openRsvp: true, functions: [] });
+    db.household.findMany.mockResolvedValue([{ inviteToken: "existing", phone: "+94771234567" }]);
+    const results = [];
+    for (let i = 0; i < 12; i++) results.push(await startOpenRsvp("amaya-dinuk", input));
+    expect(results.at(-1)).toMatchObject({ ok: false, error: "rateLimited" });
+  });
+});
+
+describe("draft preview key", () => {
+  it("is per event and can't be guessed from another event's key", () => {
+    expect(isPreview("e1", previewKey("e1"))).toBe(true);
+    expect(isPreview("e2", previewKey("e1"))).toBe(false);
+    expect(isPreview("e1", undefined)).toBe(false);
+    expect(isPreview("e1", ["x"])).toBe(false);
+  });
+});

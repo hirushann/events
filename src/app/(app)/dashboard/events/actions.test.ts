@@ -1,0 +1,231 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
+const updateTag = vi.fn();
+vi.mock("next/cache", () => ({ refresh: vi.fn(), updateTag }));
+vi.mock("@/server/guest", () => ({ eventTag: (id: string) => `event:${id}`, slugTag: (s: string) => `event-slug:${s}` }));
+vi.mock("next/navigation", () => ({
+  redirect: vi.fn((url: string) => {
+    throw new Error(`REDIRECT ${url}`);
+  }),
+}));
+
+const event = { id: "e1", slug: "kasun-nadeesha", timezone: "Asia/Colombo" };
+const requireEventAccess = vi.fn();
+const requireUserId = vi.fn();
+vi.mock("@/server/access", () => ({ requireEventAccess, requireUserId }));
+
+const db = {
+  event: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn() },
+  function: {
+    aggregate: vi.fn(),
+    create: vi.fn(),
+    updateMany: vi.fn(),
+    deleteMany: vi.fn(),
+    findMany: vi.fn(),
+    update: vi.fn((args: unknown) => args),
+  },
+  $transaction: vi.fn(),
+};
+vi.mock("@/server/db", () => ({ db }));
+
+const actions = await import("./actions");
+const { verifyPassword } = await import("@/server/password");
+
+const fn = { name: "Poruwa ceremony", startsAt: "2026-12-05T09:30", venueName: "Galle Face Hotel" };
+const newEvent = { type: "WEDDING", honorees: ["Kasun", "Nadeesha"], function: fn, languages: ["en", "si"], slug: "kasun-nadeesha" };
+const uniqueViolation = Object.assign(new Error("unique"), { code: "P2002" });
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  requireUserId.mockResolvedValue("u1");
+  requireEventAccess.mockResolvedValue({ event, role: "OWNER", userId: "u1" });
+});
+
+describe("createEvent", () => {
+  it("creates the event with the user as OWNER and the first function in UTC, then redirects", async () => {
+    db.event.create.mockResolvedValue({ id: "e9" });
+    await expect(actions.createEvent(newEvent)).rejects.toThrow("REDIRECT /dashboard/events/e9");
+    const { data } = db.event.create.mock.calls[0][0];
+    expect(data).toMatchObject({
+      type: "WEDDING",
+      slug: "kasun-nadeesha",
+      title: "Kasun & Nadeesha",
+      languages: ["en", "si"],
+      members: { create: { userId: "u1", role: "OWNER" } },
+    });
+    // 09:30 in Colombo (UTC+5:30) is 04:00 UTC; empty optional fields become null.
+    expect(data.functions.create.startsAt.toISOString()).toBe("2026-12-05T04:00:00.000Z");
+    expect(data.functions.create).toMatchObject({ endsAt: null, mapUrl: null, venueName: "Galle Face Hotel" });
+  });
+
+  it("returns field errors without touching the DB", async () => {
+    const res = await actions.createEvent({ ...newEvent, honorees: ["", ""], slug: "A!", languages: [], function: { ...fn, startsAt: "" } });
+    expect(res).toMatchObject({
+      ok: false,
+      fieldErrors: { honorees: "required", slug: "slugFormat", languages: "pickLanguage", "function.startsAt": "invalidDate" },
+    });
+    expect(db.event.create).not.toHaveBeenCalled();
+  });
+
+  it("reports a taken slug", async () => {
+    db.event.create.mockRejectedValueOnce(uniqueViolation);
+    await expect(actions.createEvent(newEvent)).resolves.toEqual({ ok: false, error: "slugTaken", fieldErrors: { slug: "slugTaken" } });
+  });
+
+  it("requires a session", async () => {
+    requireUserId.mockRejectedValue(new Error("REDIRECT /login"));
+    await expect(actions.createEvent(newEvent)).rejects.toThrow("REDIRECT /login");
+    expect(db.event.create).not.toHaveBeenCalled();
+  });
+});
+
+describe("checkSlug", () => {
+  it("reports availability for valid slugs only", async () => {
+    db.event.findUnique.mockResolvedValue(null);
+    await expect(actions.checkSlug("Kasun-Nadeesha")).resolves.toEqual({ ok: true, data: { available: true } });
+    expect(db.event.findUnique.mock.calls[0][0].where).toEqual({ slug: "kasun-nadeesha" });
+    db.event.findUnique.mockResolvedValue({ id: "x" });
+    await expect(actions.checkSlug("kasun-nadeesha")).resolves.toEqual({ ok: true, data: { available: false } });
+    await expect(actions.checkSlug("-bad")).resolves.toMatchObject({ ok: false });
+  });
+});
+
+describe("event settings", () => {
+  it("each action checks access with the right role before writing", async () => {
+    const calls: [() => Promise<unknown>, string][] = [
+      [() => actions.renameEvent("e1", { title: "New" }), "COHOST"],
+      [() => actions.changeSlug("e1", { slug: "new-slug" }), "COHOST"],
+      [() => actions.setEventPassword("e1", { password: "" }), "COHOST"],
+      [() => actions.setRsvpDeadline("e1", { rsvpDeadline: "" }), "COHOST"],
+      [() => actions.deleteEvent("e1").catch(() => {}), "OWNER"],
+      [() => actions.createFunction("e1", fn), "COHOST"],
+      [() => actions.updateFunction("e1", "f1", fn), "COHOST"],
+      [() => actions.deleteFunction("e1", "f1"), "COHOST"],
+      [() => actions.reorderFunctions("e1", []), "COHOST"],
+    ];
+    db.function.aggregate.mockResolvedValue({ _max: { sortOrder: null } });
+    db.function.updateMany.mockResolvedValue({ count: 1 });
+    db.function.deleteMany.mockResolvedValue({ count: 1 });
+    db.function.findMany.mockResolvedValue([]);
+    for (const [call, role] of calls) {
+      requireEventAccess.mockClear();
+      updateTag.mockClear();
+      await call();
+      expect(requireEventAccess).toHaveBeenCalledWith("e1", role);
+      // Every change expires the cached guest page.
+      expect(updateTag).toHaveBeenCalledWith("event:e1");
+    }
+  });
+
+  it("stops when access is denied", async () => {
+    requireEventAccess.mockRejectedValue(new Error("NOT_FOUND"));
+    await expect(actions.renameEvent("e1", { title: "x" })).rejects.toThrow("NOT_FOUND");
+    await expect(actions.deleteEvent("e1")).rejects.toThrow("NOT_FOUND");
+    expect(db.event.update).not.toHaveBeenCalled();
+  });
+
+  it("treats a non-string event id as no access", async () => {
+    await actions.renameEvent({ id: "e1" }, { title: "x" });
+    expect(requireEventAccess).toHaveBeenCalledWith("", "COHOST");
+  });
+
+  it("changeSlug also clears a cached 'not found' for the new slug", async () => {
+    db.event.update.mockResolvedValueOnce({});
+    await actions.changeSlug("e1", { slug: "new-slug" });
+    expect(updateTag).toHaveBeenCalledWith("event-slug:new-slug");
+  });
+
+  it("changeSlug reports a taken slug", async () => {
+    db.event.update.mockRejectedValueOnce(uniqueViolation);
+    await expect(actions.changeSlug("e1", { slug: "taken" })).resolves.toMatchObject({ ok: false, error: "slugTaken" });
+  });
+
+  it("stores a password hash, never the password, and clears it when empty", async () => {
+    await actions.setEventPassword("e1", { password: "secret123" });
+    const hash = db.event.update.mock.calls[0][0].data.passwordHash;
+    expect(hash).not.toContain("secret123");
+    await expect(verifyPassword("secret123", hash)).resolves.toBe(true);
+    await expect(verifyPassword("secret124", hash)).resolves.toBe(false);
+
+    await actions.setEventPassword("e1", { password: "" });
+    expect(db.event.update.mock.calls[1][0].data).toEqual({ passwordHash: null });
+
+    await expect(actions.setEventPassword("e1", { password: "123" })).resolves.toMatchObject({ fieldErrors: { password: "passwordLength" } });
+  });
+
+  it("sets the RSVP deadline to the end of that day in the event's zone", async () => {
+    await actions.setRsvpDeadline("e1", { rsvpDeadline: "2026-11-30" });
+    expect(db.event.update.mock.calls[0][0].data.rsvpDeadline.toISOString()).toBe("2026-11-30T18:29:00.000Z");
+  });
+
+  it("soft-deletes and frees the slug", async () => {
+    await expect(actions.deleteEvent("e1")).rejects.toThrow("REDIRECT /dashboard/events");
+    const { where, data } = db.event.update.mock.calls[0][0];
+    expect(where).toEqual({ id: "e1" });
+    expect(data.deletedAt).toBeInstanceOf(Date);
+    expect(data.slug).toBe("kasun-nadeesha--deleted-e1");
+  });
+});
+
+describe("functions", () => {
+  it("appends new functions after the last one", async () => {
+    db.function.aggregate.mockResolvedValue({ _max: { sortOrder: 2 } });
+    await expect(actions.createFunction("e1", fn)).resolves.toEqual({ ok: true, data: undefined });
+    expect(db.function.create.mock.calls[0][0].data).toMatchObject({ eventId: "e1", sortOrder: 3, name: "Poruwa ceremony" });
+  });
+
+  it("scopes updates and deletes to the event", async () => {
+    db.function.updateMany.mockResolvedValue({ count: 0 });
+    await expect(actions.updateFunction("e1", "other-events-fn", fn)).resolves.toEqual({ ok: false, error: "notFound" });
+    expect(db.function.updateMany.mock.calls[0][0].where).toEqual({ id: "other-events-fn", eventId: "e1" });
+
+    db.function.deleteMany.mockResolvedValue({ count: 0 });
+    await expect(actions.deleteFunction("e1", "other-events-fn")).resolves.toEqual({ ok: false, error: "notFound" });
+    expect(db.function.deleteMany.mock.calls[0][0].where).toEqual({ id: "other-events-fn", eventId: "e1" });
+  });
+
+  it("validates function fields", async () => {
+    const res = await actions.updateFunction("e1", "f1", {
+      ...fn,
+      endsAt: "2026-12-05T08:00",
+      mapUrl: "javascript:alert(1)",
+      auspiciousAt: "soon",
+    });
+    expect(res).toMatchObject({ ok: false, fieldErrors: { endsAt: "endBeforeStart", mapUrl: "invalidUrl", auspiciousAt: "invalidDate" } });
+    expect(db.function.updateMany).not.toHaveBeenCalled();
+  });
+
+  it("reorders only when the ids match the event's functions exactly", async () => {
+    db.function.findMany.mockResolvedValue([{ id: "a" }, { id: "b" }]);
+    await expect(actions.reorderFunctions("e1", ["b", "a"])).resolves.toEqual({ ok: true, data: undefined });
+    expect(db.function.update.mock.calls.map(([args]) => args)).toEqual([
+      { where: { id: "b", eventId: "e1" }, data: { sortOrder: 0 } },
+      { where: { id: "a", eventId: "e1" }, data: { sortOrder: 1 } },
+    ]);
+
+    for (const ids of [["a"], ["a", "a"], ["a", "x"], ["a", "b", "x"]]) {
+      await expect(actions.reorderFunctions("e1", ids)).resolves.toEqual({ ok: false, error: "notFound" });
+    }
+    expect(db.$transaction).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("setPublished", () => {
+  it("publishes and unpublishes as COHOST and expires the cached guest page", async () => {
+    requireEventAccess.mockResolvedValue({ event: { ...event, status: "DRAFT" }, role: "COHOST", userId: "u1" });
+    await expect(actions.setPublished("e1", true)).resolves.toMatchObject({ ok: true });
+    expect(requireEventAccess).toHaveBeenCalledWith("e1", "COHOST");
+    expect(db.event.update).toHaveBeenCalledWith({ where: { id: "e1" }, data: { status: "PUBLISHED" } });
+    expect(updateTag).toHaveBeenCalledWith("event:e1");
+    await actions.setPublished("e1", false);
+    expect(db.event.update).toHaveBeenLastCalledWith({ where: { id: "e1" }, data: { status: "DRAFT" } });
+  });
+
+  it("leaves archived events alone and rejects non-booleans", async () => {
+    requireEventAccess.mockResolvedValue({ event: { ...event, status: "ARCHIVED" }, role: "OWNER", userId: "u1" });
+    await expect(actions.setPublished("e1", true)).resolves.toMatchObject({ ok: false });
+    await expect(actions.setPublished("e1", "yes")).resolves.toMatchObject({ ok: false });
+    expect(db.event.update).not.toHaveBeenCalled();
+  });
+});

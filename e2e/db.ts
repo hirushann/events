@@ -1,0 +1,87 @@
+import { randomBytes } from "node:crypto";
+import { createPool } from "mariadb";
+
+// Test fixtures in plain SQL: Playwright loads specs as CommonJS and the generated Prisma client is ESM-only.
+// Uses the same DATABASE_URL as the app under test.
+const url = (process.env.DATABASE_URL ?? "mysql://root:root@localhost:3306/event_platform").replace(/^mysql:/, "mariadb:");
+export const pool = createPool(url);
+const json = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v);
+
+export const newId = () => `e2e${randomBytes(10).toString("hex")}`;
+export const newToken = () => randomBytes(24).toString("base64url");
+
+export async function createEvent(opts: { slug: string; openRsvp: boolean; functions: string[] }) {
+  const eventId = newId();
+  await pool.query(
+    "INSERT INTO Event (id, type, slug, title, languages, status, openRsvp, updatedAt) VALUES (?, 'WEDDING', ?, 'E2E Wedding', '[\"en\"]', 'PUBLISHED', ?, NOW(3))",
+    [eventId, opts.slug, opts.openRsvp],
+  );
+  const functionIds: string[] = [];
+  for (const [i, name] of opts.functions.entries()) {
+    const id = newId();
+    await pool.query("INSERT INTO `Function` (id, eventId, name, startsAt, sortOrder, venueName, updatedAt) VALUES (?, ?, ?, ?, ?, 'Cinnamon Grand', NOW(3))", [
+      id,
+      eventId,
+      name,
+      new Date(Date.UTC(2030, 1, 14 + i, 4, 30)),
+      i,
+    ]);
+    functionIds.push(id);
+  }
+  return { eventId, functionIds };
+}
+
+export async function createQuestion(eventId: string, functionId: string | null, label: string, options: string[]) {
+  const id = newId();
+  await pool.query(
+    "INSERT INTO Question (id, eventId, functionId, label, type, options, required, updatedAt) VALUES (?, ?, ?, ?, 'SINGLE_CHOICE', ?, true, NOW(3))",
+    [id, eventId, functionId, label, JSON.stringify(options)],
+  );
+  return id;
+}
+
+export async function createHousehold(h: { eventId: string; name: string; token: string; seatCap: number; plusOne?: boolean; phone?: string; members: string[]; functionIds: string[] }) {
+  const id = newId();
+  await pool.query("INSERT INTO Household (id, eventId, name, inviteToken, seatCap, plusOne, phone, updatedAt) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(3))", [
+    id,
+    h.eventId,
+    h.name,
+    h.token,
+    h.seatCap,
+    h.plusOne ?? false,
+    h.phone ?? null,
+  ]);
+  for (const [i, name] of h.members.entries()) {
+    await pool.query("INSERT INTO Guest (id, householdId, name, sortOrder, updatedAt) VALUES (?, ?, ?, ?, NOW(3))", [newId(), id, name, i]);
+  }
+  for (const fid of h.functionIds) {
+    await pool.query("INSERT INTO HouseholdFunction (householdId, functionId, updatedAt) VALUES (?, ?, NOW(3))", [id, fid]);
+  }
+}
+
+/** Live RSVPs of a household (by name) in the event. */
+export async function rsvps(eventId: string, householdName: string) {
+  const rows = await pool.query(
+    `SELECT g.name, g.addedByGuest, r.functionId, r.status, r.answers FROM RSVP r
+     JOIN Guest g ON g.id = r.guestId JOIN Household h ON h.id = g.householdId
+     WHERE h.eventId = ? AND h.name = ? AND g.deletedAt IS NULL AND h.deletedAt IS NULL`,
+    [eventId, householdName],
+  );
+  return (rows as { name: string; addedByGuest: number; functionId: string; status: string; answers: unknown }[]).map((r) => ({
+    ...r,
+    addedByGuest: !!r.addedByGuest,
+    answers: json(r.answers),
+  }));
+}
+
+export async function households(eventId: string) {
+  return (await pool.query("SELECT name, phone, selfAdded, seatCap FROM Household WHERE eventId = ? AND deletedAt IS NULL", [eventId])) as {
+    name: string;
+    phone: string | null;
+    selfAdded: number;
+    seatCap: number;
+  }[];
+}
+
+/** Deletes the event; foreign keys cascade to functions, households, guests and RSVPs. */
+export const deleteEvent = (eventId: string) => pool.query("DELETE FROM Event WHERE id = ?", [eventId]);
