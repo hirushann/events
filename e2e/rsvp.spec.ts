@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import { createEvent, createHousehold, createQuestion, deleteEvent, households, newToken, pool, rsvps } from "./db";
+import { createEvent, createHousehold, createQuestion, deleteEvent, households, newToken, rsvps } from "./db";
 
 // Needs the app running against the same DATABASE_URL, e.g.
 //   PLAYWRIGHT_BASE_URL=http://localhost:3002 DATABASE_URL=… npx playwright test e2e/rsvp.spec.ts
@@ -30,7 +30,6 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await deleteEvent(eventId);
-  await pool.end();
 });
 
 async function openInvitation(page: Page, url: string) {

@@ -19,5 +19,6 @@ if (!existsSync(".env.local")) {
 // Compose only reads .env by default; MYSQL_PORT lives in .env.local.
 run("docker compose --env-file .env.local up -d --wait");
 run("npx prisma migrate deploy");
+run("npx prisma generate"); // a dev server started before a schema change needs a restart after this
 run("npx prisma db seed");
-console.log("\nReady: npm run dev, then sign in at http://localhost:3000/login as dev@example.com (the link is printed in the dev server log).");
+console.log("\nReady: npm run dev, then sign in at http://localhost:3000/login with the demo login printed above.");

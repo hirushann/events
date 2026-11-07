@@ -7,13 +7,17 @@ import { db } from "./db";
 
 const RANK: Record<MemberRole, number> = { HELPER: 1, COHOST: 2, OWNER: 3 };
 
-/** The signed-in user's id; redirects to login without a session. */
-export async function requireUserId(): Promise<string> {
+/**
+ * The signed-in user's id; redirects to login without a session. Sessions are JWTs (no server-side revocation),
+ * so this also checks the account still exists: deleting a user signs them out. Deduped per request.
+ */
+export const requireUserId = cache(async (): Promise<string> => {
   const session = await auth();
   const userId = session?.user?.id;
-  if (!userId) redirect("/login");
-  return userId;
-}
+  const user = userId ? await db.user.findUnique({ where: { id: userId }, select: { id: true } }) : null;
+  if (!user) redirect("/login");
+  return user.id;
+});
 
 /**
  * The only way host code loads an event. Redirects to login without a session; 404s when the

@@ -12,7 +12,8 @@ vi.mock("next/navigation", () => ({
 const auth = vi.fn();
 vi.mock("./auth", () => ({ auth }));
 const findUnique = vi.fn();
-vi.mock("./db", () => ({ db: { eventMember: { findUnique } } }));
+const userFindUnique = vi.fn();
+vi.mock("./db", () => ({ db: { eventMember: { findUnique }, user: { findUnique: userFindUnique } } }));
 
 const { requireEventAccess } = await import("./access");
 
@@ -22,6 +23,13 @@ const member = (role: string, ev: object = event) => ({ role, side: null, event:
 beforeEach(() => {
   vi.clearAllMocks();
   auth.mockResolvedValue({ user: { id: "u1" } });
+  userFindUnique.mockResolvedValue({ id: "u1" });
+});
+
+it("treats a valid session for a deleted user as signed out (JWTs can't be revoked)", async () => {
+  userFindUnique.mockResolvedValue(null);
+  await expect(requireEventAccess("e1")).rejects.toThrow("REDIRECT");
+  expect(findUnique).not.toHaveBeenCalled();
 });
 
 it("redirects to login without a session", async () => {

@@ -1,22 +1,38 @@
 import "server-only";
 import { PrismaAdapter } from "@auth/prisma-adapter";
-import NextAuth from "next-auth";
+import NextAuth, { type NextAuthConfig } from "next-auth";
+import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import Resend from "next-auth/providers/resend";
+import { flag } from "@/lib/auth-schemas";
 import { db } from "./db";
 import { emailLogOnly, sendEmail, simpleHtml } from "./email";
+import { authorizeCredentials } from "./credentials";
+
+// Sign-in for the prototype: email + password (Credentials). Magic link and Google stay available behind
+// AUTH_EMAIL_LINK_ENABLED / AUTH_GOOGLE_ENABLED (off by default).
+//
+// Credentials only work with JWT sessions, so sessions are signed cookies (30 days) instead of Session rows.
+// They can't be revoked server-side; requireUserId re-checks that the user still exists on every request.
+
+export const emailLinkEnabled = () => flag(process.env.AUTH_EMAIL_LINK_ENABLED);
+export const googleEnabled = () => flag(process.env.AUTH_GOOGLE_ENABLED);
 
 const adapter = PrismaAdapter(db);
-// The stock adapter throws when the session row is already gone (expired, revoked, or deleted elsewhere), and Auth.js
-// deletes the old session on every sign-in, so a stale cookie would make signing in fail with a server error.
+// The stock adapter throws when the session row is already gone; harmless with JWT sessions but kept for safety.
 adapter.deleteSession = async (sessionToken) => {
   await db.session.deleteMany({ where: { sessionToken } });
 };
 
-// Database sessions (the adapter default) so sessions can be revoked server-side.
-export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter,
-  providers: [
+const providers: NextAuthConfig["providers"] = [
+  Credentials({
+    credentials: { email: { type: "email" }, password: { type: "password" } },
+    authorize: authorizeCredentials,
+  }),
+];
+
+if (emailLinkEnabled()) {
+  providers.push(
     Resend({
       // Auth.js refuses to start the email provider without a key; locally sendEmail just logs the link.
       apiKey: process.env.RESEND_API_KEY || (process.env.NODE_ENV === "production" && !emailLogOnly() ? undefined : "log-only"),
@@ -27,7 +43,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         await sendEmail({ to: identifier, subject: "Your sign-in link", text: `${lines[0]}\n\n${url}\n\n${lines[1]}`, html: simpleHtml("en", lines, { label: "Sign in", href: url }) });
       },
     }),
-    Google, // reads AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET
-  ],
+  );
+}
+if (googleEnabled()) providers.push(Google); // reads AUTH_GOOGLE_ID / AUTH_GOOGLE_SECRET
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  adapter,
+  session: { strategy: "jwt", maxAge: 30 * 24 * 60 * 60 },
+  providers,
   pages: { signIn: "/login", verifyRequest: "/login?sent=1" },
+  callbacks: {
+    // The user id is the token subject; expose it as session.user.id for requireUserId.
+    session({ session, token }) {
+      if (token.sub && session.user) session.user.id = token.sub;
+      return session;
+    },
+  },
 });

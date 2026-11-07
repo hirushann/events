@@ -3,8 +3,9 @@ import { createPool } from "mariadb";
 
 // Test fixtures in plain SQL: Playwright loads specs as CommonJS and the generated Prisma client is ESM-only.
 // Uses the same DATABASE_URL as the app under test.
-const url = (process.env.DATABASE_URL ?? "mysql://root:root@localhost:3306/event_platform").replace(/^mysql:/, "mariadb:");
-export const pool = createPool(url);
+const url = (process.env.DATABASE_URL ?? "mysql://root:root@localhost:3307/event_platform").replace(/^mysql:/, "mariadb:");
+// One pool per worker, shared by every spec file in it, so specs must not end it; idle connections close by themselves.
+export const pool = createPool(`${url}${url.includes("?") ? "&" : "?"}idleTimeout=5&minimumIdle=0`);
 const json = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v);
 
 export const newId = () => `e2e${randomBytes(10).toString("hex")}`;
@@ -85,3 +86,12 @@ export async function households(eventId: string) {
 
 /** Deletes the event; foreign keys cascade to functions, households, guests and RSVPs. */
 export const deleteEvent = (eventId: string) => pool.query("DELETE FROM Event WHERE id = ?", [eventId]);
+
+/** The demo event's id (from the seed), to check another user can't open it. */
+export async function demoEventId() {
+  const rows = (await pool.query("SELECT id FROM Event WHERE slug = 'demo-wedding' LIMIT 1")) as { id: string }[];
+  return rows[0]?.id ?? null;
+}
+
+/** Removes users created by e2e runs (accounts, sessions and memberships cascade). */
+export const deleteUsersLike = (emailPattern: string) => pool.query("DELETE FROM User WHERE email LIKE ?", [emailPattern]);

@@ -1,13 +1,71 @@
 "use server";
 
-import { AuthError } from "next-auth";
+import { AuthError, CredentialsSignin } from "next-auth";
 import { z } from "zod";
+import { credentialsSchema, registerSchema } from "@/lib/auth-schemas";
 import { safeRedirect } from "@/lib/safe-redirect";
-import { signIn } from "@/server/auth";
+import { emailLinkEnabled, googleEnabled, signIn } from "@/server/auth";
+import { db } from "@/server/db";
+import { clientIp, rateLimit } from "@/server/rate-limit";
+import { hashUserPassword } from "@/server/user-password";
 
-export type LoginResult = { ok: true } | { ok: false; error: "invalidEmail" | "error" } | null;
+// Errors are keys under login.errors.*; fieldErrors map a field name to such a key.
+export type AuthFormResult =
+  | { ok: true }
+  | { ok: false; error: string; fieldErrors?: Record<string, string>; values?: Record<string, string> }
+  | null;
 
-export async function signInWithEmail(_prev: LoginResult, formData: FormData): Promise<LoginResult> {
+const fieldErrors = (error: z.ZodError) => {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) out[String(issue.path[0] ?? "form")] ??= issue.message;
+  return out;
+};
+const text = (formData: FormData, key: string) => String(formData.get(key) ?? "");
+
+/** Signs in with the Credentials provider; maps Auth.js errors to our messages (redirects on success). */
+async function credentialsSignIn(email: string, password: string, callbackUrl: unknown): Promise<AuthFormResult> {
+  try {
+    await signIn("credentials", { email, password, redirectTo: safeRedirect(callbackUrl) });
+  } catch (err) {
+    if (err instanceof CredentialsSignin) {
+      return { ok: false, error: err.code === "rate_limited" ? "rateLimited" : "invalidCredentials", values: { email } };
+    }
+    if (err instanceof AuthError) return { ok: false, error: "error", values: { email } };
+    throw err; // Next's redirect after a successful sign-in
+  }
+  return { ok: true };
+}
+
+export async function signInWithPassword(_prev: AuthFormResult, formData: FormData): Promise<AuthFormResult> {
+  const parsed = credentialsSchema.safeParse({ email: text(formData, "email"), password: text(formData, "password") });
+  if (!parsed.success) return { ok: false, error: "invalid", fieldErrors: fieldErrors(parsed.error), values: { email: text(formData, "email") } };
+  return credentialsSignIn(parsed.data.email, parsed.data.password, formData.get("callbackUrl"));
+}
+
+export async function register(_prev: AuthFormResult, formData: FormData): Promise<AuthFormResult> {
+  const values = { name: text(formData, "name"), email: text(formData, "email") };
+  const parsed = registerSchema.safeParse({ ...values, password: text(formData, "password"), confirm: text(formData, "confirm") });
+  if (!parsed.success) return { ok: false, error: "invalid", fieldErrors: fieldErrors(parsed.error), values };
+  if (!rateLimit(`register:${await clientIp()}`, 10, 60 * 60_000)) return { ok: false, error: "rateLimited", values };
+
+  const { name, email, password } = parsed.data;
+  // An address used before (magic link, Google, seed) can't be claimed by setting a password here.
+  if (await db.user.findUnique({ where: { email }, select: { id: true } })) {
+    return { ok: false, error: "invalid", fieldErrors: { email: "emailTaken" }, values };
+  }
+  try {
+    await db.user.create({ data: { name, email, passwordHash: await hashUserPassword(password) } });
+  } catch (e) {
+    if ((e as { code?: string })?.code === "P2002") return { ok: false, error: "invalid", fieldErrors: { email: "emailTaken" }, values };
+    throw e;
+  }
+  return credentialsSignIn(email, password, formData.get("callbackUrl"));
+}
+
+// ─── Optional methods (AUTH_EMAIL_LINK_ENABLED / AUTH_GOOGLE_ENABLED) ───
+
+export async function signInWithEmail(_prev: AuthFormResult, formData: FormData): Promise<AuthFormResult> {
+  if (!emailLinkEnabled()) return { ok: false, error: "error" };
   const email = z.email().safeParse(formData.get("email"));
   if (!email.success) return { ok: false, error: "invalidEmail" };
   try {
@@ -21,5 +79,6 @@ export async function signInWithEmail(_prev: LoginResult, formData: FormData): P
 }
 
 export async function signInWithGoogle(formData: FormData) {
+  if (!googleEnabled()) return;
   await signIn("google", { redirectTo: safeRedirect(formData.get("callbackUrl")) });
 }

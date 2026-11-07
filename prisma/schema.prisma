@@ -16,6 +16,8 @@ model User {
   email         String    @unique
   emailVerified DateTime?
   image         String?   @db.Text
+  // bcrypt hash for email + password sign-in (src/server/password.ts); null for magic-link/Google-only accounts.
+  passwordHash  String?   @db.VarChar(100)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 

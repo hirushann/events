@@ -1,13 +1,11 @@
-import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { auth } from "@/server/auth";
+import { requireUserId } from "@/server/access";
 import { DashboardNav } from "./nav";
 
 export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
-  // Proxy only checks that a cookie exists; this validates the session against the DB.
-  const session = await auth();
-  if (!session?.user) redirect("/login?callbackUrl=/dashboard");
+  // Proxy only checks that a cookie exists; this verifies the session and that the account still exists.
+  await requireUserId();
   const t = await getTranslations("app");
 
   return (

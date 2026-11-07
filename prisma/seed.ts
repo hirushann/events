@@ -1,5 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
+import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { designSchema } from "../src/lib/design/schema";
 import { DEFAULT_GUEST_PAGE } from "../src/lib/guest-page";
@@ -8,6 +9,9 @@ import { STARTER_TEMPLATES } from "./templates";
 const db = new PrismaClient({ adapter: new PrismaMariaDb(process.env.DATABASE_URL!) });
 
 const SLUG = "demo-wedding";
+// Local demo login. Printed at the end of the seed; never use these on a shared or production database.
+const DEMO_EMAIL = "dev@example.com";
+const DEMO_PASSWORD = "demo-wedding-2027";
 
 const FAMILIES = [
   "Perera", "Fernando", "de Silva", "Jayasinghe", "Wickramasinghe", "Bandara", "Rajapaksa",
@@ -22,10 +26,11 @@ async function main() {
     await db.template.upsert({ where: { key }, update: data, create: { key, ...data } });
   }
 
+  const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
   const user = await db.user.upsert({
-    where: { email: "dev@example.com" },
-    update: {},
-    create: { email: "dev@example.com", name: "Dev Host" },
+    where: { email: DEMO_EMAIL },
+    update: { passwordHash },
+    create: { email: DEMO_EMAIL, name: "Dev Host", passwordHash },
   });
 
   // Re-runnable: cascades remove everything under the old demo event.
@@ -122,4 +127,6 @@ async function main() {
   }
 }
 
-main().finally(() => db.$disconnect());
+main()
+  .then(() => console.log(`\nDemo login: ${DEMO_EMAIL} / ${DEMO_PASSWORD}  (http://localhost:3000/login)\n`))
+  .finally(() => db.$disconnect());

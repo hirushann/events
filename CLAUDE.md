@@ -39,7 +39,7 @@ Don't rename these or introduce synonyms (no "Invitee", "Party", "SubEvent").
 - Next.js App Router + Server Actions, TypeScript strict
 - Tailwind + shadcn/ui, Framer Motion
 - MySQL 8 (utf8mb4_unicode_ci) + Prisma 7 (`@prisma/adapter-mariadb`; client generated to `src/generated/prisma`). Local setup: `npm install && npm run setup` (creates `.env.local`, starts MySQL on :3307 + Adminer on :8080 via Docker, migrates, seeds), then `npm run dev`
-- Auth.js — email magic link, Google; phone OTP later
+- Auth.js — email + password (Credentials, bcrypt) with JWT sessions; `requireUserId` re-checks the user exists. Magic link and Google behind `AUTH_EMAIL_LINK_ENABLED` / `AUTH_GOOGLE_ENABLED` (off by default); phone OTP later
 - next-intl — locales `en`, `si`, `ta`
 - Zod for all input validation, React Hook Form
 - S3-compatible storage (Cloudflare R2) via `aws4fetch` (`src/server/storage.ts`); browser uploads use presigned PUTs

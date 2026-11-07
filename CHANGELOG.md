@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Email + password sign-in
+- Auth.js Credentials provider with bcrypt (cost 12, `User.passwordHash`); register (`/register`: name, email, password, confirm) and login pages with Zod validation and per-field messages. One message for wrong email or password; constant-time check for unknown emails.
+- Rate limits: 10 login attempts per email and 30 per IP per 10 minutes; 10 sign-ups per IP per hour.
+- Sessions switched to JWT (required by Credentials). `requireUserId` now also checks the user still exists, so deleting an account signs it out; the dashboard layout uses it.
+- Magic link and Google hidden behind `AUTH_EMAIL_LINK_ENABLED` / `AUTH_GOOGLE_ENABLED` (off by default); their code is unchanged.
+- Seed sets a demo login and prints it (`dev@example.com` / `demo-wedding-2027`); `npm run setup` also runs `prisma generate`.
+- Tests: credentials, hashing, schemas, login/register actions; Playwright `e2e/auth.spec.ts` (register, sign out/in, errors, cross-host 404). Playwright loads `.env.local` and sends a per-run client IP so re-runs don't hit rate limits.
+
 ### Local development
 - `npm run setup` (`scripts/setup.mjs`): creates `.env.local` from `.env.example` with a fresh `AUTH_SECRET` if missing, starts Docker MySQL (`--env-file .env.local`, waits until healthy), applies migrations, seeds.
 - `.env.example` now matches local defaults (MySQL on 3307, `EMAIL_LOG_ONLY`, `INNGEST_DEV`, `PLATFORM_ADMIN_EMAILS`) and marks each variable required / recommended / optional / unused; the unused `INVITE_TOKEN_SECRET` is gone.
