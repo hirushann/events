@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Host dashboard polish
+- **Sidebar:** a New event button, and an account block (name, email, sign out) at the bottom.
+- **Events home:** a summary row (events, guests invited, replies, days to the next event).
+- **Event overview:** stat tiles (days to go, invited, attending, awaiting reply), a guest page bar with an Open button, and quick actions to design, guests, share and seating. `rsvpProgress` now also returns `attending`.
+- **Event settings:** grouped into General, Access and replies, and Notifications cards.
+- **Guest list:** card-style table with clearer headers and row hover; a household invited to everything shows "All functions". New `StatTile` component.
+
 ### Seven more live templates
 - Added **Crimson Mandap** (traditional wedding), **Ivory Chapel** (church wedding), **Blush Promise** (engagement), **Confetti Party** (birthday), **Lotus Blessing** (almsgiving), **Midnight Gala** (corporate) and **රන් දොරටු** (Sinhala wedding) to `prisma/templates.ts`. Each opens with the 3D doors in its own colours and has its own choreography; every event type now has a template. Production: `TEMPLATES_ONLY=1 npx prisma db seed`.
 

@@ -7,9 +7,10 @@ export const softDeletedEvent = (event: { id: string; slug: string }) => ({ dele
 // Callers must have checked access to eventId (requireEventAccess) or derived it from the user's memberships.
 export async function rsvpProgress(eventId: string) {
   const guests = { deletedAt: null, household: { eventId, deletedAt: null } };
-  const [total, responded] = await Promise.all([
+  const [total, responded, attending] = await Promise.all([
     db.guest.count({ where: guests }),
     db.guest.count({ where: { ...guests, rsvps: { some: { status: { not: "PENDING" as const } } } } }),
+    db.guest.count({ where: { ...guests, rsvps: { some: { status: "ATTENDING" as const } } } }),
   ]);
-  return { total, responded };
+  return { total, responded, attending };
 }

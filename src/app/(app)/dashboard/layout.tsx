@@ -1,3 +1,9 @@
+import { LogOut, Plus } from "lucide-react";
+import Link from "next/link";
+import { getTranslations } from "next-intl/server";
+import { buttonVariants } from "@/components/ui/button";
+import { signOut } from "@/server/auth";
+import { db } from "@/server/db";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { prototypeMode } from "@/lib/flags";
@@ -11,16 +17,42 @@ export const instant = false;
 
 export default async function DashboardLayout({ children }: LayoutProps<"/dashboard">) {
   // Proxy only checks that a cookie exists; this verifies the session and that the account still exists.
-  await requireUserId();
+  const userId = await requireUserId();
+  const [t, user] = await Promise.all([getTranslations(), db.user.findUnique({ where: { id: userId }, select: { name: true, email: true } })]);
+  const name = user?.name || user?.email || "";
 
   return (
     <ClientMessages namespaces={["nav"]}>
     <div className="flex flex-1">
-      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col gap-8 border-r bg-sidebar p-4 md:flex">
+      <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col gap-6 border-r bg-sidebar p-4 md:flex">
         <Logo href="/dashboard/events" className="px-3" />
+        <Link href="/dashboard/events/new" className={buttonVariants({ size: "lg", className: "w-full" })}>
+          <Plus aria-hidden /> {t("events.new")}
+        </Link>
         <DashboardNav variant="side" />
-        <div className="mt-auto">
+        <div className="mt-auto grid gap-3">
           {!prototypeMode() && <LanguageSwitcher />}
+          <div className="flex items-center gap-2 rounded-xl border bg-card p-2 shadow-xs">
+            <Link href="/dashboard/settings" aria-label={t("nav.account")} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground uppercase">
+                {name.charAt(0)}
+              </span>
+              <span className="grid min-w-0 leading-tight">
+                <span className="truncate text-sm font-semibold">{name}</span>
+                {user?.name && <span className="truncate text-xs text-muted-foreground">{user.email}</span>}
+              </span>
+            </Link>
+            <form
+              action={async () => {
+                "use server";
+                await signOut({ redirectTo: "/" });
+              }}
+            >
+              <button type="submit" aria-label={t("nav.signOut")} title={t("nav.signOut")} className="grid size-9 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground">
+                <LogOut className="size-4" aria-hidden />
+              </button>
+            </form>
+          </div>
         </div>
       </aside>
       <div className="flex flex-1 flex-col">

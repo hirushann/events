@@ -1,5 +1,9 @@
+import { Armchair, ArrowRight, ArrowUpRight, CalendarClock, CircleCheck, Hourglass, Palette, Send, Users } from "lucide-react";
+import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { utcToZoned } from "@/lib/datetime";
+import { StatTile } from "@/components/stat-tile";
+import { buttonVariants } from "@/components/ui/button";
+import { daysUntil, utcToZoned } from "@/lib/datetime";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { rsvpProgress } from "@/server/events";
@@ -37,31 +41,82 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
     },
   }));
 
+  const base = `/dashboard/events/${event.id}`;
+  const first = functions[0]?.startsAt;
+  const days = first ? daysUntil(first, tz) : null;
+  const actions = [
+    { key: "design", href: `${base}/design`, icon: Palette },
+    { key: "guests", href: `${base}/guests`, icon: Users },
+    { key: "share", href: `${base}/share`, icon: Send },
+    { key: "seating", href: `${base}/seating`, icon: Armchair },
+  ] as const;
+
   return (
     <div className="grid gap-8">
       {role !== "HELPER" && <GettingStarted event={event} />}
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="grid content-start gap-1 rounded-2xl border bg-card p-5">
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("guestPage")}</p>
-          <a href={`/e/${event.slug}`} target="_blank" rel="noopener" className="font-medium break-all text-primary underline-offset-4 hover:underline">
-            /e/{event.slug}
-          </a>
-        </div>
-        <div className="grid content-start gap-1 rounded-2xl border bg-card p-5">
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("deadline")}</p>
-          <p className="font-heading text-2xl font-semibold">
-            {event.rsvpDeadline ? format.dateTime(event.rsvpDeadline, { dateStyle: "medium", timeZone: tz }) : t("noDeadline")}
-          </p>
-        </div>
-        <div className="grid content-start gap-2 rounded-2xl border bg-card p-5">
-          <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("rsvps")}</p>
-          <p className="font-heading text-2xl font-semibold">
-            {progress.responded}
-            <span className="text-base text-muted-foreground"> / {progress.total}</span>
-          </p>
+
+      <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <StatTile
+          icon={CalendarClock}
+          label={t(days !== null && days < 0 ? "stats.daysAgo" : "stats.daysToGo")}
+          value={days === null ? "–" : Math.abs(days)}
+          note={first ? format.dateTime(first, { dateStyle: "medium", timeZone: tz }) : t("stats.noDate")}
+        />
+        <StatTile icon={Users} label={t("stats.invited")} value={progress.total} note={t("stats.functions", { count: functions.length })} />
+        <StatTile
+          icon={CircleCheck}
+          label={t("stats.attending")}
+          value={progress.attending}
+          note={progress.total ? t("stats.ofInvited", { percent: Math.round((progress.attending / progress.total) * 100) }) : undefined}
+        />
+        <StatTile
+          icon={Hourglass}
+          label={t("stats.awaiting")}
+          value={progress.total - progress.responded}
+          note={event.rsvpDeadline ? t("stats.replyBy", { date: format.dateTime(event.rsvpDeadline, { dateStyle: "medium", timeZone: tz }) }) : t("noDeadline")}
+        />
+      </dl>
+
+      <div className="grid gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:grid-cols-[1fr_auto] sm:items-center">
+        <div className="grid min-w-0 gap-3">
+          <div className="grid gap-0.5">
+            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("guestPage")}</p>
+            <p className="font-medium break-all">/e/{event.slug}</p>
+          </div>
           <RsvpBar {...progress} />
         </div>
+        <a href={`/e/${event.slug}`} target="_blank" rel="noopener" className={buttonVariants({ variant: "outline" })}>
+          {t("openGuestPage")} <ArrowUpRight aria-hidden />
+        </a>
       </div>
+
+      <section className="grid gap-3" aria-labelledby="quick-actions">
+        <h2 id="quick-actions" className="text-lg font-semibold">
+          {t("quick.title")}
+        </h2>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {actions.map(({ key, href, icon: Icon }) => (
+            <li key={key}>
+              <Link
+                href={href}
+                className="group flex h-full items-start gap-3 rounded-2xl border bg-card p-4 shadow-xs transition-all outline-none hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/8 text-primary">
+                  <Icon className="size-5" aria-hidden />
+                </span>
+                <span className="grid min-w-0 gap-0.5">
+                  <span className="flex items-center gap-1 font-semibold">
+                    {t(`quick.${key}.title`)}
+                    <ArrowRight className="size-4 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
+                  </span>
+                  <span className="text-sm text-muted-foreground">{t(`quick.${key}.body`)}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       <ClientMessages namespaces={["functions"]}>
         <FunctionsEditor eventId={event.id} functions={rows} canEdit={role !== "HELPER"} />
       </ClientMessages>

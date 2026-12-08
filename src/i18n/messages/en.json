@@ -366,7 +366,8 @@
     "events": "Events",
     "templates": "Templates",
     "settings": "Settings",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "account": "Account"
   },
   "dashboard": {
     "comingSoon": "Coming soon.",
@@ -392,6 +393,14 @@
       "DRAFT": "Draft",
       "PUBLISHED": "Published",
       "ARCHIVED": "Archived"
+    },
+    "subtitle": "Everything you're hosting, in one place.",
+    "summary": {
+      "events": "Events",
+      "guests": "Guests invited",
+      "replies": "Replies received",
+      "next": "Days to next event",
+      "none": "No upcoming date"
     }
   },
   "wizard": {
@@ -481,7 +490,38 @@
       "unpublish": "Back to draft",
       "draftHint": "Draft: guest links show “not ready yet” and no reminders are sent until you publish.",
       "confirmUnpublish": "Take this event back to draft? Guests' links will show “not ready yet” and reminders stop until you publish again."
-    }
+    },
+    "stats": {
+      "daysToGo": "Days to go",
+      "daysAgo": "Days since",
+      "noDate": "No date yet",
+      "invited": "Guests invited",
+      "attending": "Attending",
+      "awaiting": "Awaiting reply",
+      "replyBy": "Reply by {date}",
+      "ofInvited": "{percent}% of invited",
+      "functions": "{count, plural, one {# function} other {# functions}}"
+    },
+    "quick": {
+      "title": "Quick actions",
+      "design": {
+        "title": "Edit the invitation",
+        "body": "Change the card, colours and wording."
+      },
+      "guests": {
+        "title": "Manage guests",
+        "body": "Add households and see who is invited."
+      },
+      "share": {
+        "title": "Share the link",
+        "body": "Send the invitation by WhatsApp or copy the link."
+      },
+      "seating": {
+        "title": "Plan the seating",
+        "body": "Lay out tables and seat your guests."
+      }
+    },
+    "openGuestPage": "Open guest page"
   },
   "functions": {
     "title": "Functions",
@@ -524,7 +564,15 @@
     "dailySummary": "Daily RSVP summary email",
     "dailySummaryHint": "Owners and co-hosts get one email each morning until the RSVP deadline.",
     "ceremonyHint": "Changes how guests see the auspicious time named (nekath or muhurtham).",
-    "ceremonyUnset": "Not set"
+    "ceremonyUnset": "Not set",
+    "sections": {
+      "general": "General",
+      "generalHint": "The event's name, link and ceremony.",
+      "access": "Access and replies",
+      "accessHint": "Who can open the invitation, and until when guests can reply.",
+      "notifications": "Notifications",
+      "notificationsHint": "What we email you about this event."
+    }
   },
   "errors": {
     "invalid": "Check this value.",

@@ -266,9 +266,9 @@ export function GuestList({
       ) : shown.length === 0 ? (
         <EmptyState icon={Search} body={t("noMatches")} />
       ) : (
-        <div className="overflow-x-auto rounded-lg border max-md:border-0">
+        <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs max-md:border-0 max-md:bg-transparent max-md:shadow-none">
           <table className="w-full text-sm max-md:block">
-            <thead className="bg-muted/50 text-left max-md:sr-only">
+            <thead className="bg-muted/50 text-left text-xs tracking-wide text-muted-foreground uppercase max-md:sr-only">
               <tr>
                 {canEdit && (
                   <th className="w-10 p-2">
@@ -276,14 +276,14 @@ export function GuestList({
                   </th>
                 )}
                 {(["household", "members", "side", "tags", "functions", "seats", "status"] as const).map((c) => (
-                  <th key={c} className="p-2 font-medium">{t(`columns.${c}`)}</th>
+                  <th key={c} className="px-3 py-2.5 font-semibold">{t(`columns.${c}`)}</th>
                 ))}
                 <th className="p-2"><span className="sr-only">{t("columns.actions")}</span></th>
               </tr>
             </thead>
             <tbody className="max-md:grid max-md:gap-3">
               {shown.map((h) => (
-                <tr key={h.id} className={cn("border-t align-top max-md:grid max-md:gap-x-3 max-md:gap-y-1 max-md:rounded-lg max-md:border max-md:p-3", canEdit && "max-md:grid-cols-[auto_1fr]")}>
+                <tr key={h.id} className={cn("border-t align-top transition-colors md:hover:bg-muted/40 max-md:grid max-md:bg-card max-md:gap-x-3 max-md:gap-y-1 max-md:rounded-lg max-md:border max-md:p-3", canEdit && "max-md:grid-cols-[auto_1fr]")}>
                   {canEdit && (
                     <td className="p-2 max-md:row-span-6 max-md:p-0 max-md:pt-1">
                       <input type="checkbox" className="size-4" aria-label={t("select", { name: h.name })} checked={selected.has(h.id)} onChange={() => toggle(h.id)} />
@@ -296,15 +296,15 @@ export function GuestList({
                     </div>
                     {h.phone && <div className="text-xs text-muted-foreground">{h.phone}</div>}
                   </td>
-                  <td className="p-2 max-md:p-0 max-md:text-muted-foreground">{h.members.map((m) => m.name).join(", ")}</td>
-                  <td className="p-2 max-md:hidden">{h.side ? t(`sides.${h.side as (typeof SIDES)[number]}`) : "—"}</td>
+                  <td className="p-2 text-muted-foreground max-md:p-0">{h.members.map((m) => m.name).join(", ")}</td>
+                  <td className="p-2 whitespace-nowrap max-md:hidden">{h.side ? t(`sides.${h.side as (typeof SIDES)[number]}`) : "—"}</td>
                   <td className="p-2 max-md:p-0">
                     <div className="flex flex-wrap gap-1">
                       {h.side && <span className="rounded-full border px-2 py-0.5 text-xs md:hidden">{t(`sides.${h.side as (typeof SIDES)[number]}`)}</span>}
                       {h.tags.map((s) => <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-xs">{s}</span>)}
                     </div>
                   </td>
-                  <td className="p-2 max-md:p-0 max-md:text-xs">{functions.filter((f) => h.functionIds.includes(f.id)).map((f) => f.name).join(", ") || "—"}</td>
+                  <td className="p-2 md:min-w-52 max-md:p-0 max-md:text-xs">{functions.length > 1 && functions.every((f) => h.functionIds.includes(f.id)) ? t("anyFunction") : functions.filter((f) => h.functionIds.includes(f.id)).map((f) => f.name).join(", ") || "—"}</td>
                   <td className="p-2 whitespace-nowrap max-md:p-0 max-md:text-xs">
                     <span className="md:sr-only">{t("columns.seats")}: </span>
                     {h.seatCap}{h.plusOne && " +1"}

@@ -1,8 +1,9 @@
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarClock, CalendarDays, CalendarHeart, MailCheck, Plus, Users } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
 import { DesignThumb } from "@/components/design-thumb";
+import { StatTile } from "@/components/stat-tile";
 import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { fontsCssUrl } from "@/lib/design/schema";
@@ -30,15 +31,34 @@ export default async function EventsPage() {
     Promise.all(events.map((e) => loadEventDesign(e))), // each event's invitation card, as its cover
   ]);
 
+  const sum = (key: "total" | "responded") => progress.reduce((n, p) => n + p[key], 0);
+  // The soonest function still ahead, across all events.
+  const next = events
+    .flatMap((e) => (e.functions[0] ? [daysUntil(e.functions[0].startsAt, e.timezone)] : []))
+    .filter((d) => d >= 0)
+    .sort((a, b) => a - b)[0];
+
   return (
     <>
       {cards.some(Boolean) && <link rel="stylesheet" href={fontsCssUrl()} precedence="default" />}
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-4xl font-semibold">{t("nav.events")}</h1>
-        <Link href="/dashboard/events/new" className={buttonVariants({ size: "lg" })}>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid gap-1">
+          <h1 className="text-4xl font-semibold">{t("nav.events")}</h1>
+          <p className="text-muted-foreground">{t("events.subtitle")}</p>
+        </div>
+        <Link href="/dashboard/events/new" className={buttonVariants({ size: "lg", className: "md:hidden" })}>
           <Plus aria-hidden /> {t("events.new")}
         </Link>
       </div>
+
+      {events.length > 0 && (
+        <dl className="mt-8 grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <StatTile icon={CalendarHeart} label={t("events.summary.events")} value={events.length} />
+          <StatTile icon={Users} label={t("events.summary.guests")} value={sum("total")} />
+          <StatTile icon={MailCheck} label={t("events.summary.replies")} value={sum("responded")} />
+          <StatTile icon={CalendarClock} label={t("events.summary.next")} value={next === undefined ? "–" : next} note={next === undefined ? t("events.summary.none") : undefined} />
+        </dl>
+      )}
 
       {events.length === 0 ? (
         <Card className="mt-8 max-w-2xl">

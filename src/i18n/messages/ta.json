@@ -366,7 +366,8 @@
     "events": "[TODO] Events",
     "templates": "[TODO] Templates",
     "settings": "[TODO] Settings",
-    "signOut": "[TODO] Sign out"
+    "signOut": "[TODO] Sign out",
+    "account": "கணக்கு"
   },
   "dashboard": {
     "comingSoon": "[TODO] Coming soon.",
@@ -392,6 +393,14 @@
       "DRAFT": "[TODO] Draft",
       "PUBLISHED": "[TODO] Published",
       "ARCHIVED": "[TODO] Archived"
+    },
+    "subtitle": "நீங்கள் நடத்தும் அனைத்தும் ஒரே இடத்தில்.",
+    "summary": {
+      "events": "நிகழ்வுகள்",
+      "guests": "அழைக்கப்பட்ட விருந்தினர்",
+      "replies": "பெறப்பட்ட பதில்கள்",
+      "next": "அடுத்த நிகழ்வுக்கு நாட்கள்",
+      "none": "வரவிருக்கும் தேதி இல்லை"
     }
   },
   "wizard": {
@@ -481,7 +490,38 @@
       "unpublish": "[TODO] Back to draft",
       "draftHint": "[TODO] Draft: guest links show “not ready yet” and no reminders are sent until you publish.",
       "confirmUnpublish": "[TODO] Take this event back to draft? Guests' links will show “not ready yet” and reminders stop until you publish again."
-    }
+    },
+    "stats": {
+      "daysToGo": "மீதமுள்ள நாட்கள்",
+      "daysAgo": "கடந்த நாட்கள்",
+      "noDate": "இன்னும் தேதி இல்லை",
+      "invited": "அழைக்கப்பட்ட விருந்தினர்",
+      "attending": "வருகிறார்கள்",
+      "awaiting": "பதில் நிலுவையில்",
+      "replyBy": "{date}க்குள் பதிலளிக்கவும்",
+      "ofInvited": "அழைக்கப்பட்டவர்களில் {percent}%",
+      "functions": "{count, plural, one {# நிகழ்ச்சி} other {# நிகழ்ச்சிகள்}}"
+    },
+    "quick": {
+      "title": "விரைவு செயல்கள்",
+      "design": {
+        "title": "அழைப்பிதழைத் திருத்து",
+        "body": "அட்டை, நிறங்கள் மற்றும் வாசகங்களை மாற்றவும்."
+      },
+      "guests": {
+        "title": "விருந்தினரை நிர்வகி",
+        "body": "குடும்பங்களைச் சேர்த்து, அழைக்கப்பட்டவர்களைப் பார்க்கவும்."
+      },
+      "share": {
+        "title": "இணைப்பைப் பகிர்",
+        "body": "WhatsApp மூலம் அனுப்பவும் அல்லது இணைப்பை நகலெடுக்கவும்."
+      },
+      "seating": {
+        "title": "இருக்கை திட்டம்",
+        "body": "மேசைகளை அமைத்து விருந்தினரை அமர்த்தவும்."
+      }
+    },
+    "openGuestPage": "விருந்தினர் பக்கத்தைத் திற"
   },
   "functions": {
     "title": "[TODO] Functions",
@@ -524,7 +564,15 @@
     "dailySummary": "[TODO] Daily RSVP summary email",
     "dailySummaryHint": "[TODO] Owners and co-hosts get one email each morning until the RSVP deadline.",
     "ceremonyHint": "விருந்தினர்கள் சுப நேரத்தை எந்தப் பெயரில் பார்ப்பார்கள் (நல்ல நேரம் அல்லது முகூர்த்தம்) என்பதை மாற்றும்.",
-    "ceremonyUnset": "அமைக்கப்படவில்லை"
+    "ceremonyUnset": "அமைக்கப்படவில்லை",
+    "sections": {
+      "general": "பொது",
+      "generalHint": "நிகழ்வின் பெயர், இணைப்பு மற்றும் சடங்கு.",
+      "access": "அணுகல் மற்றும் பதில்கள்",
+      "accessHint": "அழைப்பிதழை யார் திறக்கலாம், எப்போது வரை பதிலளிக்கலாம்.",
+      "notifications": "அறிவிப்புகள்",
+      "notificationsHint": "இந்த நிகழ்வு பற்றி நாங்கள் உங்களுக்கு அனுப்பும் மின்னஞ்சல்கள்."
+    }
   },
   "errors": {
     "invalid": "[TODO] Check this value.",

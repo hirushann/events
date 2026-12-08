@@ -366,7 +366,8 @@
     "events": "[TODO] Events",
     "templates": "[TODO] Templates",
     "settings": "[TODO] Settings",
-    "signOut": "[TODO] Sign out"
+    "signOut": "[TODO] Sign out",
+    "account": "ගිණුම"
   },
   "dashboard": {
     "comingSoon": "[TODO] Coming soon.",
@@ -392,6 +393,14 @@
       "DRAFT": "[TODO] Draft",
       "PUBLISHED": "[TODO] Published",
       "ARCHIVED": "[TODO] Archived"
+    },
+    "subtitle": "ඔබ සංවිධානය කරන සියල්ල එකම තැනක.",
+    "summary": {
+      "events": "උත්සව",
+      "guests": "ආරාධිත අමුත්තන්",
+      "replies": "ලැබුණු පිළිතුරු",
+      "next": "ඊළඟ උත්සවයට දින",
+      "none": "ඉදිරි දිනයක් නැත"
     }
   },
   "wizard": {
@@ -481,7 +490,38 @@
       "unpublish": "[TODO] Back to draft",
       "draftHint": "[TODO] Draft: guest links show “not ready yet” and no reminders are sent until you publish.",
       "confirmUnpublish": "[TODO] Take this event back to draft? Guests' links will show “not ready yet” and reminders stop until you publish again."
-    }
+    },
+    "stats": {
+      "daysToGo": "ඉතිරි දින",
+      "daysAgo": "ගත වූ දින",
+      "noDate": "තවම දිනයක් නැත",
+      "invited": "ආරාධිත අමුත්තන්",
+      "attending": "පැමිණෙන",
+      "awaiting": "පිළිතුරු නොදුන්",
+      "replyBy": "{date} ට පෙර පිළිතුරු දෙන්න",
+      "ofInvited": "ආරාධිතයන්ගෙන් {percent}%",
+      "functions": "{count, plural, one {උත්සව අවස්ථා #ක්} other {උත්සව අවස්ථා #ක්}}"
+    },
+    "quick": {
+      "title": "ඉක්මන් ක්‍රියා",
+      "design": {
+        "title": "ආරාධනාව සංස්කරණය",
+        "body": "කාඩ්පත, වර්ණ සහ වදන් වෙනස් කරන්න."
+      },
+      "guests": {
+        "title": "අමුත්තන් කළමනාකරණය",
+        "body": "පවුල් එක් කර ආරාධිතයන් බලන්න."
+      },
+      "share": {
+        "title": "සබැඳිය බෙදාගන්න",
+        "body": "WhatsApp මගින් යවන්න හෝ සබැඳිය පිටපත් කරන්න."
+      },
+      "seating": {
+        "title": "අසුන් සැලසුම",
+        "body": "මේස සකසා අමුත්තන් අසුන් ගන්වන්න."
+      }
+    },
+    "openGuestPage": "අමුත්තන්ගේ පිටුව විවෘත කරන්න"
   },
   "functions": {
     "title": "[TODO] Functions",
@@ -524,7 +564,15 @@
     "dailySummary": "[TODO] Daily RSVP summary email",
     "dailySummaryHint": "[TODO] Owners and co-hosts get one email each morning until the RSVP deadline.",
     "ceremonyHint": "අමුත්තන්ට සුබ වේලාව පෙන්වන නම (නැකත හෝ මුහුර්තය) වෙනස් කරයි.",
-    "ceremonyUnset": "සකසා නැත"
+    "ceremonyUnset": "සකසා නැත",
+    "sections": {
+      "general": "සාමාන්‍ය",
+      "generalHint": "උත්සවයේ නම, සබැඳිය සහ චාරිත්‍රය.",
+      "access": "ප්‍රවේශය සහ පිළිතුරු",
+      "accessHint": "ආරාධනාව විවෘත කළ හැක්කේ කාටද, පිළිතුරු දිය හැකි අවසන් දිනය.",
+      "notifications": "දැනුම්දීම්",
+      "notificationsHint": "මෙම උත්සවය ගැන අප ඔබට ඊමේල් කරන දේ."
+    }
   },
   "errors": {
     "invalid": "[TODO] Check this value.",

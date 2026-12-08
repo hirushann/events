@@ -47,7 +47,7 @@ export function QuestionsEditor({
   };
 
   return (
-    <div className="grid max-w-3xl gap-8">
+    <div className="grid gap-8">
       <section className="grid gap-2">
         <h2 className="text-lg font-semibold">{t("openTitle")}</h2>
         <label className="flex items-start gap-3 text-sm">
