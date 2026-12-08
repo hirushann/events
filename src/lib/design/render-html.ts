@@ -78,8 +78,10 @@ function elementHtml(el: DesignElement, palette: Palette, data: PlaceholderData,
 const ENTER_SECONDS = 0.9;
 
 /** Keyframes for every animation; scoped to [data-design] and dropped entirely for reduced motion. */
+// The .da-e/.da-l wrappers are 0x0 (children overflow them): a full-card box made every animated element a
+// card-sized GPU layer, ~60 MB each on a 3x phone, which killed Safari on iPhones.
 export const ANIMATION_CSS = `
-[data-design] .da-e,[data-design] .da-l{position:absolute;inset:0;pointer-events:none}
+[data-design] .da-e,[data-design] .da-l{position:absolute;top:0;left:0;width:0;height:0;pointer-events:none}
 [data-design] .da-e{animation:${ENTER_SECONDS}s cubic-bezier(.2,.7,.2,1) both}
 [data-design] .da-l{animation:3.2s ease-in-out infinite alternate both}
 [data-design] .da-e-fade{animation-name:da-fade}[data-design] .da-e-rise{animation-name:da-rise}[data-design] .da-e-drop{animation-name:da-drop}[data-design] .da-e-zoom{animation-name:da-zoom}
@@ -112,7 +114,7 @@ export const ANIMATION_CSS = `
 @media (prefers-reduced-motion:reduce){[data-design] .da-e,[data-design] .da-l,[data-design] .da-p{animation:none!important}[data-design] .da-fx{display:none}}`;
 
 /** Wraps one element's HTML in its entrance and loop layers, pivoting on the element's centre. */
-function animated(el: DesignElement, inner: string, design: Design): string {
+function animated(el: DesignElement, inner: string): string {
   if (!inner || (el.enter === "none" && el.loop === "none")) return inner;
   const origin = `transform-origin:${px(el.x + el.width / 2)} ${px(el.y + el.height / 2)}`;
   let html = inner;
@@ -123,9 +125,8 @@ function animated(el: DesignElement, inner: string, design: Design): string {
   if (el.enter !== "none") {
     // Wipe reveals the element's own box left to right (a little slack for rotation and descenders).
     const pad = 0.15 * Math.max(el.width, el.height);
-    const [t, l] = [el.y - pad, el.x - pad];
-    const [b, r] = [design.height - (el.y + el.height + pad), design.width - (el.x + el.width + pad)];
-    const wipe = el.enter === "wipe" ? `;--da-from:inset(${px(t)} ${px(design.width - l)} ${px(b)} ${px(l)});--da-to:inset(${px(t)} ${px(r)} ${px(b)} ${px(l)})` : "";
+    const [t, l, b, r] = [el.y - pad, el.x - pad, el.y + el.height + pad, el.x + el.width + pad].map(px);
+    const wipe = el.enter === "wipe" ? `;--da-from:polygon(${l} ${t},${l} ${t},${l} ${b},${l} ${b});--da-to:polygon(${l} ${t},${r} ${t},${r} ${b},${l} ${b})` : "";
     html = `<div class="da-e da-e-${el.enter}" style="${origin};animation-delay:${el.enterDelay}s${wipe}">${html}</div>`;
   }
   return html;
@@ -180,7 +181,7 @@ export function designToHtml(
   const elements = design.elements
     .map((el) => {
       const html = elementHtml(el, palette, data, resolveSrc);
-      return animate ? animated(el, html, design) : html;
+      return animate ? animated(el, html) : html;
     })
     .join("");
   const effect = animate ? effectHtml(design.effect, design) : "";

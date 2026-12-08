@@ -1,9 +1,11 @@
 import { ANIMATION_CSS } from "@/lib/design/render-html";
 
-// Holds the card's animations while the envelope is closed (the attribute is set below and cleared by Envelope).
+// Holds the card's animations while the envelope is closed (the attribute is set below and cleared by Envelope),
+// and hides it so its layers cost no memory behind the entrance scene.
 // After the "doors" entrance the card itself arrives from depth, tilted, as if carried through the doorway.
 const LIVE_CARD_CSS = `${ANIMATION_CSS}
 html[data-envelope-closed] [data-live-card],html[data-envelope-closed] [data-live-card] *{animation-play-state:paused!important}
+html[data-envelope-closed] [data-live-card]{visibility:hidden}
 [data-live-card][data-entrance=doors]{animation:lc-arrive 1.5s cubic-bezier(.2,.7,.2,1) both}
 @keyframes lc-arrive{from{opacity:0;transform:perspective(1100px) translate3d(0,60px,-420px) rotateX(28deg)}}
 @media (prefers-reduced-motion:reduce){[data-live-card]{animation:none!important}}`;

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix: animated cards crashed Safari on iPhones ("A problem repeatedly occurred"): each animated element was a card-sized GPU layer. The animation wrappers are now 0×0, and the card stays hidden until the entrance opens.
 - Fix: the invitation entrance crashed on iPhones with iOS older than 15.4 (an unsupported `:has()` selector); entrance sound errors no longer stop the doors opening.
 
 ### Seating: simpler to use, more to customise
