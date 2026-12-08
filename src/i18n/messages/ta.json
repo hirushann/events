@@ -960,7 +960,8 @@
     "message": "{title} நிகழ்வுக்கு உங்களை அன்புடன் அழைக்கிறோம்! 💌 அழைப்பிதழ்: {link}",
     "personalMessage": "அன்புள்ள {name}, {title} நிகழ்வுக்கு உங்களை அன்புடன் அழைக்கிறோம்! 💌 உங்கள் அழைப்பிதழ்: {link}",
     "draftNote": "[TODO] This event is a draft: links show “not ready yet” until you publish it (button at the top).",
-    "nudgeMessage": "வணக்கம் {name}, {title} நிகழ்வில் நீங்கள் கலந்துகொள்ள முடியுமா என்று தெரிவிக்க அன்பான நினைவூட்டல். இங்கே பதிலளிக்கவும்: {link}"
+    "nudgeMessage": "வணக்கம் {name}, {title} நிகழ்வில் நீங்கள் கலந்துகொள்ள முடியுமா என்று தெரிவிக்க அன்பான நினைவூட்டல். இங்கே பதிலளிக்கவும்: {link}",
+    "search": "குடும்பங்களைத் தேடு"
   },
   "guestPage": {
     "sections": "[TODO] Sections",

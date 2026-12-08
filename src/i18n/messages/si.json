@@ -960,7 +960,8 @@
     "message": "{title} වෙත ඔබට සාදරයෙන් ආරාධනා කරමු! 💌 ආරාධනාව බලන්න: {link}",
     "personalMessage": "ආදරණීය {name}, {title} වෙත ඔබට සාදරයෙන් ආරාධනා කරමු! 💌 ඔබේ ආරාධනාව: {link}",
     "draftNote": "[TODO] This event is a draft: links show “not ready yet” until you publish it (button at the top).",
-    "nudgeMessage": "ආයුබෝවන් {name}, {title} සඳහා ඔබට සහභාගී විය හැකිදැයි අපට දන්වන ලෙස කාරුණිකව මතක් කරමු. කරුණාකර මෙතැනින් පිළිතුරු දෙන්න: {link}"
+    "nudgeMessage": "ආයුබෝවන් {name}, {title} සඳහා ඔබට සහභාගී විය හැකිදැයි අපට දන්වන ලෙස කාරුණිකව මතක් කරමු. කරුණාකර මෙතැනින් පිළිතුරු දෙන්න: {link}",
+    "search": "පවුල් සොයන්න"
   },
   "guestPage": {
     "sections": "[TODO] Sections",

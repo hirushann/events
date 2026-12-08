@@ -47,7 +47,7 @@ export function RemindersPanel({
   };
 
   return (
-    <section className="grid gap-4 rounded-xl border bg-card p-4" aria-labelledby="reminders">
+    <section className="grid gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6" aria-labelledby="reminders">
       <h2 id="reminders" className="text-lg font-semibold">{t("title")}</h2>
       {!hasDeadline && <p className="text-sm text-muted-foreground">{t("needsDeadline")}</p>}
       {closed && <p className="text-sm text-muted-foreground">{t("closed")}</p>}

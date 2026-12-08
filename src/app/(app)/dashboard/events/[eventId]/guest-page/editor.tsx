@@ -49,9 +49,9 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
   }
 
   return (
-    <div className="grid max-w-2xl gap-8">
-      <section className="grid gap-3">
-        <h2 className="font-semibold">{t("sections")}</h2>
+    <div className="grid max-w-3xl gap-5">
+      <section className="grid gap-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
+        <h2 className="text-lg font-semibold">{t("sections")}</h2>
         <p className="text-sm text-muted-foreground">{t("sectionsHint")}</p>
         <ol className="grid gap-2">
           {page.sections.map((s, i) => (
@@ -84,6 +84,7 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
         </ol>
       </section>
 
+      <div className="grid gap-6 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
       <Field id="welcome" label={t("welcome")}>
         <Textarea id="welcome" rows={4} maxLength={2000} value={page.welcome} onChange={(e) => set({ welcome: e.target.value })} />
       </Field>
@@ -91,9 +92,10 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
       <Field id="dress" label={t("dressCode")} hint={t("dressCodeHint")}>
         <Textarea id="dress" maxLength={1000} value={page.dressCode} onChange={(e) => set({ dressCode: e.target.value })} />
       </Field>
+      </div>
 
-      <section className="grid gap-3">
-        <h2 className="font-semibold">{t("faq")}</h2>
+      <section className="grid gap-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
+        <h2 className="text-lg font-semibold">{t("faq")}</h2>
         {page.faq.map((item, i) => (
           <div key={i} className="grid gap-2 rounded-lg border p-3">
             <Input
@@ -123,8 +125,8 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
         )}
       </section>
 
-      <section className="grid gap-3">
-        <h2 className="font-semibold">{t("contact")}</h2>
+      <section className="grid gap-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
+        <h2 className="text-lg font-semibold">{t("contact")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="c-name" label={t("contactName")}>
             <Input id="c-name" className="h-10" maxLength={100} value={page.contact.name} onChange={(e) => setContact({ name: e.target.value })} />
@@ -142,8 +144,8 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
         </label>
       </section>
 
-      <section className="grid gap-2">
-        <h2 className="font-semibold">{t("music")}</h2>
+      <section className="grid gap-2 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
+        <h2 className="text-lg font-semibold">{t("music")}</h2>
         <p className="text-sm text-muted-foreground">{t("musicHint")}</p>
         {page.musicUrl && <audio controls src={page.musicUrl} className="w-full" />}
         <div className="flex flex-wrap gap-2">
@@ -172,7 +174,7 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
         </div>
       </section>
 
-      <div className="sticky bottom-20 flex flex-wrap items-center gap-3 rounded-xl border bg-background p-3 md:bottom-4">
+      <div className="sticky bottom-20 z-10 flex flex-wrap items-center gap-3 rounded-2xl border bg-card/95 p-3 shadow-lg backdrop-blur md:bottom-4">
         <Button size="lg" onClick={save} disabled={saving}>
           {t("save")}
         </Button>

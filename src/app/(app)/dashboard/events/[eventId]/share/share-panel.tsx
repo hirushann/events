@@ -1,10 +1,11 @@
 "use client";
 
-import { Check, Copy, Download, ExternalLink, MessageCircle, Users } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, MessageCircle, Search, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/empty-state";
 import { useState } from "react";
 import { Select } from "@/components/form";
+import { Input } from "@/components/ui/input";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { whatsappNumber } from "@/lib/guest-page";
 
@@ -52,11 +53,14 @@ export function SharePanel({
   const t = useTranslations("share");
   const [lang, setLang] = useState(languages[0]);
   const msg = messages[lang];
+  const [query, setQuery] = useState("");
+  const shown = households.filter((h) => h.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
-    <div className="grid max-w-3xl gap-10">
-      <section className="grid gap-3">
-        <h2 className="font-semibold">{t("link")}</h2>
+    <div className="grid max-w-4xl gap-5">
+      <div className="grid gap-5 lg:grid-cols-[1fr_auto]">
+      <section className="grid content-start gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
+        <h2 className="text-lg font-semibold">{t("link")}</h2>
         {languages.length > 1 && (
           <label className="grid max-w-xs gap-1.5 text-sm font-medium">
             {t("messageLanguage")}
@@ -69,7 +73,7 @@ export function SharePanel({
             </Select>
           </label>
         )}
-        <p className="rounded-lg border bg-muted/40 px-3 py-2 text-sm break-all">{msg.link}</p>
+        <p className="rounded-xl border bg-muted/40 px-3.5 py-2.5 font-medium break-all">{msg.link}</p>
         <div className="flex flex-wrap gap-2">
           <CopyButton text={msg.link} label={t("link")} />
           <a href={waLink(msg.text)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg" })}>
@@ -82,25 +86,36 @@ export function SharePanel({
         {isProtected && <p className="text-sm text-muted-foreground">{t("protectedNote")}</p>}
       </section>
 
-      <section className="grid justify-items-start gap-3">
-        <h2 className="font-semibold">{t("qr")}</h2>
+      <section className="grid content-start justify-items-start gap-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
+        <h2 className="text-lg font-semibold">{t("qr")}</h2>
         <p className="text-sm text-muted-foreground">{t("qrHint")}</p>
         {/* eslint-disable-next-line @next/next/no-img-element -- data URL generated on the server */}
-        <img src={qr} alt={`${t("qr")}: ${messages[languages[0]].link}`} width={200} height={200} className="rounded-lg border" />
+        <img src={qr} alt={`${t("qr")}: ${messages[languages[0]].link}`} width={168} height={168} className="rounded-xl border bg-white p-1" />
         <a href={qr} download={`${slug}-qr.png`} className={buttonVariants({ variant: "outline", size: "lg" })}>
           <Download aria-hidden /> {t("downloadQr")}
         </a>
       </section>
+      </div>
 
-      <section className="grid gap-3">
-        <h2 className="font-semibold">{t("personal")}</h2>
-        <p className="text-sm text-muted-foreground">{t("personalHint")}</p>
+      <section className="grid gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="grid gap-1">
+            <h2 className="text-lg font-semibold">{t("personal")}</h2>
+            <p className="max-w-xl text-sm text-muted-foreground">{t("personalHint")}</p>
+          </div>
+          {households.length > 8 && (
+            <label className="relative w-full sm:w-64">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+              <Input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t("search")} aria-label={t("search")} className="h-10 pl-9" />
+            </label>
+          )}
+        </div>
         {households.length === 0 ? (
           <EmptyState icon={Users} body={t("noHouseholds")} className="py-8" />
         ) : (
           <ul className="divide-y rounded-xl border">
-            {households.map((h) => (
-              <li key={h.id} className="flex flex-wrap items-center gap-2 p-3">
+            {shown.map((h) => (
+              <li key={h.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5 transition-colors hover:bg-muted/40">
                 <span className="min-w-40 flex-1 font-medium">{h.name}</span>
                 <CopyButton text={h.url} label={h.name} />
                 <a

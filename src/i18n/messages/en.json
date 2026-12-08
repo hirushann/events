@@ -960,7 +960,8 @@
     "message": "You're invited to {title}! 💌 Open your invitation: {link}",
     "personalMessage": "Dear {name}, you're invited to {title}! 💌 Your invitation: {link}",
     "draftNote": "This event is a draft: links show “not ready yet” until you publish it (button at the top).",
-    "nudgeMessage": "Hi {name}, a gentle reminder to let us know if you can join us for {title}. Please reply here: {link}"
+    "nudgeMessage": "Hi {name}, a gentle reminder to let us know if you can join us for {title}. Please reply here: {link}",
+    "search": "Search households"
   },
   "guestPage": {
     "sections": "Sections",

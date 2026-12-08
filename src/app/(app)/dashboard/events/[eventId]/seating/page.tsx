@@ -1,7 +1,8 @@
-import { Armchair } from "lucide-react";
+import { Armchair, Hourglass, LayoutGrid, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
+import { StatTile } from "@/components/stat-tile";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { autoPosition, readShape, ZONE } from "@/lib/seating";
@@ -86,10 +87,10 @@ export default async function SeatingPage({ params, searchParams }: PageProps<"/
   const seats = tables.reduce((sum, tb) => sum + tb.capacity, 0);
 
   const stats = [
-    { label: t("stats.tables"), value: tables.filter((tb) => tb.shape !== ZONE).length },
-    { label: t("stats.seats"), value: seats },
-    { label: t("stats.seated"), value: t("stats.ofAttending", { seated: seatedAttending, attending }) },
-    { label: t("stats.waiting"), value: unseated.length },
+    { icon: LayoutGrid, label: t("stats.tables"), value: tables.filter((tb) => tb.shape !== ZONE).length },
+    { icon: Armchair, label: t("stats.seats"), value: seats },
+    { icon: UserCheck, label: t("stats.seated"), value: t("stats.ofAttending", { seated: seatedAttending, attending }) },
+    { icon: Hourglass, label: t("stats.waiting"), value: unseated.length },
   ];
 
   return (
@@ -114,12 +115,9 @@ export default async function SeatingPage({ params, searchParams }: PageProps<"/
         </nav>
       )}
 
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {stats.map((s) => (
-          <div key={s.label} className="grid gap-1 rounded-2xl border bg-card p-4">
-            <dt className="text-xs tracking-wide text-muted-foreground uppercase">{s.label}</dt>
-            <dd className="font-heading text-3xl font-semibold lining-nums">{s.value}</dd>
-          </div>
+          <StatTile key={s.label} {...s} />
         ))}
       </dl>
 

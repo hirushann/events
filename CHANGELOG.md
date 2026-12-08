@@ -7,6 +7,7 @@
 - **Events home:** a summary row (events, guests invited, replies, days to the next event).
 - **Event overview:** stat tiles (days to go, invited, attending, awaiting reply), a guest page bar with an Open button, and quick actions to design, guests, share and seating. `rsvpProgress` now also returns `attending`.
 - **Event settings:** grouped into General, Access and replies, and Notifications cards.
+- **Share, Guest page, RSVPs, Seating tabs:** sections are now cards in the same style; Share puts the link and QR code side by side and adds a household search for personal links (shown above 8 households); Seating uses the shared stat tiles.
 - **Guest list:** card-style table with clearer headers and row hover; a household invited to everything shows "All functions". New `StatTile` component.
 
 ### Seven more live templates
