@@ -842,7 +842,8 @@
       "entranceHint": "What guests see first, before the card. Tap Preview to watch it.",
       "entrances": {
         "envelope": "Envelope",
-        "doors": "Royal doors (3D, with sound)"
+        "doors": "Royal doors (3D, with sound)",
+        "gateway": "Starlit gateway (3D fly-through, with sound)"
       }
     },
     "useAsCard": "Use as invitation",

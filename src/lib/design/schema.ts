@@ -42,8 +42,9 @@ export const imageSrcSchema = z.union([
 // (after a delay) and then keep a gentle loop; a page can have one falling effect over everything.
 export const ENTER_ANIMATIONS = ["none", "fade", "rise", "drop", "zoom", "pop", "slideLeft", "slideRight", "blur", "wipe"] as const;
 export const LOOP_ANIMATIONS = ["none", "float", "pulse", "sway", "shimmer", "spin"] as const;
-// How the guest page opens before the card shows: a paper envelope, or 3D doors swinging onto light (with sound).
-export const ENTRANCES = ["envelope", "doors"] as const;
+// How the guest page opens before the card shows: a paper envelope, 3D doors swinging onto light (with sound),
+// or a WebGL gateway the camera flies through (three.js, loaded only for cards that use it).
+export const ENTRANCES = ["envelope", "doors", "gateway"] as const;
 export const PAGE_EFFECTS = ["none", "petals", "confetti", "sparkles", "hearts"] as const;
 export type EnterAnimation = (typeof ENTER_ANIMATIONS)[number];
 export type LoopAnimation = (typeof LOOP_ANIMATIONS)[number];

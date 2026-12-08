@@ -3,7 +3,7 @@
 import { Volume2, VolumeX } from "lucide-react";
 import { AnimatePresence, domAnimation, LazyMotion, m, MotionConfig } from "motion/react";
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
 import { playDoorsSound } from "./entrance-sound";
 
 export type CardImage = { src: string; width: number; height: number };
@@ -12,13 +12,20 @@ export const CARD_SIZES = "(max-width: 480px) 92vw, 440px";
 
 const noSubscribe = () => () => {};
 
-export type EntranceKind = "envelope" | "doors";
+export type EntranceKind = "envelope" | "doors" | "gateway";
+// three.js is only downloaded by guests of a template that uses it. If the download fails, fall back to the doors.
+const Gateway = lazy(() => import("./gateway").catch(() => ({ default: GatewayFailed })));
+function GatewayFailed({ onFail }: { onFail: () => void }) {
+  useEffect(onFail, [onFail]);
+  return <></>;
+}
 type ScenePalette = { primary: string; secondary: string; background: string };
 type Labels = { open: string; openLabel: string; mute: string; unmute: string; dear: string | null };
 
 /**
  * Full-screen entrance over the page. "envelope": tapping it opens the flap, slides the card up and fades away.
  * "doors": tall 3D doors swing open onto a burst of light, with synthesised sound (see Doors below).
+ * "gateway": a WebGL scene the camera flies through (gateway.tsx); without WebGL it becomes "doors".
  * The tap is also the user gesture browsers require before audio can play.
  * Without JS the <noscript> style in GuestView hides it so the page stays readable.
  */
@@ -50,7 +57,10 @@ export function Envelope({
   const [cardFailed, setCardFailed] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const synth = useRef<((muted: boolean) => void) | null>(null);
-  const doors = entrance === "doors" && !!palette;
+  const [noWebgl, setNoWebgl] = useState(false);
+  const gateway = entrance === "gateway" && !!palette && !noWebgl;
+  const doors = (entrance === "doors" || (entrance === "gateway" && noWebgl)) && !!palette;
+  const scene = doors || gateway;
 
   // Keep the page behind the envelope from scrolling until it's open.
   // Also: a live (animated) card waits behind the envelope until it opens (see LiveCard in guest-view).
@@ -76,7 +86,7 @@ export function Envelope({
     setState("opening");
     audio.current?.play().catch(() => setMuted(true));
     try {
-      if (doors) synth.current = playDoorsSound(!musicUrl);
+      if (scene) synth.current = playDoorsSound(!musicUrl);
     } catch {} // sound is a nicety: an old browser's Web Audio must not stop the doors opening
     try {
       localStorage.setItem(storageKey, "1");
@@ -87,7 +97,7 @@ export function Envelope({
       setState("open");
       // Focus lands on the invitation's title instead of being lost on <body>.
       requestAnimationFrame(() => document.getElementById("guest-title")?.focus({ preventScroll: true }));
-    }, reduced ? 0 : doors ? DOORS_MS : 1300);
+    }, reduced ? 0 : scene ? DOORS_MS : 1300);
   }
 
   function toggleMute() {
@@ -110,7 +120,33 @@ export function Envelope({
           {state !== "open" && doors && (
             <Doors key="doors" opening={opening} title={title} labels={labels} latin={latin} palette={palette} onOpen={open} />
           )}
-          {state !== "open" && !doors && (
+          {state !== "open" && gateway && (
+            <m.div
+              key="gateway"
+              data-envelope
+              data-state={opening ? "opening" : "closed"}
+              className="gw"
+              style={{ "--dp": palette.primary } as CSSProperties}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.7 }}
+            >
+              <style href="entrance-gateway" precedence="default">
+                {GATEWAY_CSS}
+              </style>
+              <Suspense fallback={null}>
+                <Gateway opening={opening} duration={DOORS_MS - 200} palette={palette} onFail={() => setNoWebgl(true)} />
+              </Suspense>
+              <button type="button" onClick={open} aria-label={labels.dear ? `${labels.dear} ${labels.openLabel}` : labels.openLabel} className="gw-btn">
+                <span className="gw-title">
+                  {labels.dear && <span className="gw-dear">{labels.dear}</span>}
+                  {title}
+                </span>
+                <span className={latin ? "gw-hint gw-hint-latin" : "gw-hint"}>{labels.open}</span>
+              </button>
+              <span aria-hidden className="gw-flash" />
+            </m.div>
+          )}
+          {state !== "open" && !scene && (
             <m.div
               key="envelope"
               data-envelope
@@ -165,7 +201,7 @@ export function Envelope({
             </m.div>
           )}
         </AnimatePresence>
-        {(musicUrl || doors) && state !== "closed" && (
+        {(musicUrl || scene) && state !== "closed" && (
           <button
             type="button"
             onClick={toggleMute}
@@ -181,8 +217,24 @@ export function Envelope({
   );
 }
 
-// How long the doors scene runs after the tap, before the page takes over.
+// How long the doors (or gateway) scene runs after the tap, before the page takes over.
 const DOORS_MS = 2700;
+
+// The page chrome over the gateway's canvas: the names at the top, the hint at the bottom, a flash at the end.
+const GATEWAY_CSS = `
+.gw{position:fixed;inset:0;z-index:50;overflow:hidden;background:#05080f;color:var(--dp)}
+.gw-btn{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;justify-items:center;padding:14vh 1.5rem max(12vh,3.5rem);cursor:pointer;outline:none;color:inherit;text-align:center;transition:opacity .6s}
+.gw-title{display:grid;gap:.5rem;font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;line-height:1.25;text-shadow:0 2px 16px #000}
+.gw-dear{font-size:1.05rem;opacity:.85}
+.gw-hint{font-size:1.125rem;text-shadow:0 2px 10px #000;animation:gw-glow 1.8s ease-in-out infinite alternate}
+.gw-hint-latin{font-size:.8rem;letter-spacing:.3em;text-transform:uppercase}
+.gw-btn:focus-visible .gw-hint{outline:2px solid var(--dp);outline-offset:8px;border-radius:4px}
+.gw-flash{position:absolute;inset:0;background:#fffaf0;opacity:0;pointer-events:none;transition:opacity .7s ease-in 1.85s}
+.gw[data-state=opening] .gw-btn{opacity:0}
+.gw[data-state=opening] .gw-flash{opacity:1}
+@keyframes gw-glow{from{opacity:.45}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.gw *{animation:none!important;transition:none!important}}
+`;
 
 // Plain CSS (not utilities) so the scene can use keyframes, 3D transforms and the card's own colours.
 // color-mix() lines come second: browsers without it keep the solid colour before them.

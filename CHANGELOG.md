@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Trial: a three.js entrance
+- New entrance **"gateway"** (`src/app/e/[slug]/gateway.tsx`): a WebGL colonnade of golden arches with drifting lights; on the tap the camera flies through into the glow, then the card arrives. Template **Starlit Gateway** uses it; hosts can pick it under "How the invitation opens".
+- three.js is loaded on demand, only for cards with this entrance. Without WebGL, on a lost context, or if the download fails, the CSS doors take over. Pixel ratio is capped at 2 to limit memory on phones.
+
 ### Host dashboard polish
 - **Sidebar:** a New event button, and an account block (name, email, sign out) at the bottom.
 - **Events home:** a summary row (events, guests invited, replies, days to the next event).

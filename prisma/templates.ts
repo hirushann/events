@@ -259,4 +259,28 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
       entrance: "doors",
     },
   },
+  {
+    // Entrance: a real 3D scene (three.js). A colonnade of golden arches under drifting lights; on the tap the
+    // camera flies through it into the glow, and the card arrives. Falls back to the doors without WebGL.
+    key: "wedding-starlit-gateway",
+    name: "Starlit Gateway",
+    eventTypes: ["WEDDING", "ENGAGEMENT", "HOMECOMING"],
+    language: "en",
+    style: "modern",
+    design: {
+      ...portrait("en", { primary: "#E6C36A", secondary: "#1D2B53", text: "#F7F2E6", background: "#0E1630" }, [
+        ...frame(4),
+        sparkle("star-1", 250, 170, 40, 0.5),
+        sparkle("star-2", 517, 130, 46, 0.35),
+        sparkle("star-3", 790, 170, 40, 0.65),
+        text("intro", "Together with their families", 300, 50, "Montserrat", 26, { uppercase: true, letterSpacing: 7, enter: "rise", enterDelay: 0.8 }),
+        text("names", "{{hostNames}}", 390, 280, "Great Vibes", 128, { color: "primary", lineHeight: 1.05, enter: "blur", enterDelay: 1.1 }),
+        shape("rule", "line", 440, 700, 200, 2, { stroke: "primary", strokeWidth: 2, enter: "wipe", enterDelay: 1.6 }),
+        text("invite", "invite you to celebrate their wedding\nunder the stars", 750, 120, "Cormorant Garamond", 40, { italic: true, enter: "rise", enterDelay: 1.8 }),
+        ...details(930, "Playfair Display", "Cormorant Garamond", 2.1, "Auspicious time"),
+      ]),
+      effect: "sparkles",
+      entrance: "gateway",
+    },
+  },
 ];
