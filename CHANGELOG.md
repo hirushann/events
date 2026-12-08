@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Seven more live templates
+- Added **Crimson Mandap** (traditional wedding), **Ivory Chapel** (church wedding), **Blush Promise** (engagement), **Confetti Party** (birthday), **Lotus Blessing** (almsgiving), **Midnight Gala** (corporate) and **රන් දොරටු** (Sinhala wedding) to `prisma/templates.ts`. Each opens with the 3D doors in its own colours and has its own choreography; every event type now has a template. Production: `TEMPLATES_ONLY=1 npx prisma db seed`.
+
 - Fix: animated cards crashed Safari on iPhones ("A problem repeatedly occurred"): each animated element was a card-sized GPU layer. The animation wrappers are now 0×0, and the card stays hidden until the entrance opens.
 - Fix: the invitation entrance crashed on iPhones with iOS older than 15.4 (an unsupported `:has()` selector); entrance sound errors no longer stop the doors opening.
 
