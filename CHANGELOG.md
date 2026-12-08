@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix: the invitation entrance crashed on iPhones with iOS older than 15.4 (an unsupported `:has()` selector); entrance sound errors no longer stop the doors opening.
+
 ### Seating: simpler to use, more to customise
 - **Set up the room in one step:** with no tables yet, the tab asks "how many tables, how many seats each" and creates them all (`createTables`).
 - **"Seat everyone for me"** (`autoSeat`, `planSeating`): seats everyone still waiting, biggest households first, each at the first table that fits them whole; a household too big for any table is split. It reports how many were seated and how many are still waiting. **"Empty all tables"** undoes it (tables and layout stay).

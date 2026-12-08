@@ -60,7 +60,9 @@ export function Envelope({
     root.toggleAttribute("data-envelope-closed", state !== "open");
     // Keyboard and screen-reader users can't wander into the page hidden behind the envelope.
     // (Not when the entrance itself sits inside <main>, as on the host's template preview.)
-    const main = document.querySelector<HTMLElement>("main:not(:has([data-envelope]))");
+    // No :has() selector here: it throws in Safari before 15.4.
+    const found = document.querySelector<HTMLElement>("main");
+    const main = found?.querySelector("[data-envelope]") ? null : found;
     if (main) main.inert = state !== "open";
     return () => {
       root.style.overflow = "";
@@ -73,7 +75,9 @@ export function Envelope({
     if (state !== "closed") return;
     setState("opening");
     audio.current?.play().catch(() => setMuted(true));
-    if (doors) synth.current = playDoorsSound(!musicUrl);
+    try {
+      if (doors) synth.current = playDoorsSound(!musicUrl);
+    } catch {} // sound is a nicety: an old browser's Web Audio must not stop the doors opening
     try {
       localStorage.setItem(storageKey, "1");
     } catch {}
