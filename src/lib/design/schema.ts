@@ -43,8 +43,9 @@ export const imageSrcSchema = z.union([
 export const ENTER_ANIMATIONS = ["none", "fade", "rise", "drop", "zoom", "pop", "slideLeft", "slideRight", "blur", "wipe"] as const;
 export const LOOP_ANIMATIONS = ["none", "float", "pulse", "sway", "shimmer", "spin"] as const;
 // How the guest page opens before the card shows: a paper envelope, 3D doors swinging onto light (with sound),
-// or a WebGL gateway the camera flies through (three.js, loaded only for cards that use it).
-export const ENTRANCES = ["envelope", "doors", "gateway"] as const;
+// a WebGL gateway the camera flies through (three.js, loaded only for cards that use it), an illustrated scene
+// the guest takes part in (light the lamp, receive the betel sheaf, tear open the airmail), or nothing at all.
+export const ENTRANCES = ["envelope", "doors", "gateway", "lamp", "betel", "airmail", "none"] as const;
 export const PAGE_EFFECTS = ["none", "petals", "confetti", "sparkles", "hearts"] as const;
 export type EnterAnimation = (typeof ENTER_ANIMATIONS)[number];
 export type LoopAnimation = (typeof LOOP_ANIMATIONS)[number];

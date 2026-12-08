@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1512">
+<defs><pattern id="s" width="120" height="120" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="120" height="120" fill="#fbf6e9"/><rect width="30" height="120" fill="#c2332d"/><rect x="60" width="30" height="120" fill="#27477a"/></pattern></defs>
+<rect width="1080" height="1512" fill="url(#s)"/><rect x="34" y="34" width="1012" height="1444" fill="#fbf6e9"/>
+<g stroke="#27477a" stroke-opacity=".13" stroke-width="2"><path d="M120 760h840M120 850h840M120 940h840M120 1030h840M120 1120h840M120 1210h840M120 1300h840"/></g>
+</svg>

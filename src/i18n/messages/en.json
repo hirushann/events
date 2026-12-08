@@ -843,7 +843,11 @@
       "entrances": {
         "envelope": "Envelope",
         "doors": "Royal doors (3D, with sound)",
-        "gateway": "Starlit gateway (3D fly-through, with sound)"
+        "gateway": "Starlit gateway (3D fly-through, with sound)",
+        "lamp": "Light the lamp (guest lights three wicks)",
+        "betel": "Betel leaf offering",
+        "airmail": "Airmail letter",
+        "none": "None (the card shows straight away)"
       }
     },
     "useAsCard": "Use as invitation",
@@ -857,6 +861,11 @@
   "guest": {
     "open": "Tap to open",
     "openLabel": "Open the invitation",
+    "openHint": {
+      "lamp": "Touch each wick to light the lamp",
+      "betel": "Tap to receive the invitation",
+      "airmail": "Tap to tear it open"
+    },
     "dear": "Dear {name},",
     "invited": "You're invited",
     "sections": {

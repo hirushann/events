@@ -8,6 +8,7 @@ import { guestPath, visibleFunctions, whatsappNumber, type SectionKey } from "@/
 import type { Locale } from "@/i18n/config";
 import { findHousehold, type GuestEvent } from "@/server/guest";
 import { CARD_SIZES, Envelope } from "./envelope";
+import { sceneKind } from "./scene-kind";
 import { Countdown, LanguageLinks } from "./islands";
 import { LiveCard } from "./live-card";
 import { RsvpSection } from "./rsvp";
@@ -221,6 +222,7 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
       ),
   };
 
+  const scene = sceneKind(event.card?.entrance);
   return (
     <div lang={locale} className="pb-16 text-[17px] leading-relaxed">
       {/* Without JS the envelope can't open, so hide it. A guest who already opened it (this device) skips it. */}
@@ -236,7 +238,7 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
           latin={locale === "en"}
           entrance={event.card?.entrance}
           palette={event.card?.palette}
-          labels={{ open: t("open"), openLabel: t("openLabel"), mute: t("mute"), unmute: t("unmute"), dear: guest.name ? t("dear", { name: guest.name }) : null }}
+          labels={{ open: scene ? t(`openHint.${scene}`) : t("open"), openLabel: t("openLabel"), mute: t("mute"), unmute: t("unmute"), dear: guest.name ? t("dear", { name: guest.name }) : null }}
         />
       ))}
       <main className="mx-auto grid max-w-xl gap-10 px-4 pt-4">

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Four invitations guests take part in
+- New entrances, drawn in SVG/CSS (`src/app/e/[slug]/scenes.tsx`, one chunk loaded on demand; if it fails the plain envelope opens):
+  - **lamp**: a brass oil lamp in the dark; the guest touches each of the three wicks, and the last flame opens the invitation. The hint is also a button that lights the next wick, for keyboards and screen readers.
+  - **betel**: a sheaf of betel leaves on a brass tray; a touch fans them apart and lifts the card out.
+  - **airmail**: an airmail envelope with stamps and a Colombo postmark, addressed to the household; a touch tears the strip and the letter slides out.
+  - **none**: no entrance, for cards that are the show themselves. Music then starts from the sound button.
+- Templates: **Light the Lamp**, **Betel Leaf Welcome**, **Airmail from Home** (a handwritten letter on ruled airmail paper) and **The Wedding Times** (a newspaper front page; every line is editable text).
+- Each scene has its own hint for guests (`guest.openHint.*`, en/si/ta), and a softer opening sound (no door boom).
+
 - Fix: on iPhones the doors showed as a square over the arch (iOS Safari ignores `overflow` + `border-radius` for 3D children); the arch is now cut with `clip-path`. The page behind an entrance scene is dark, so Safari's bars match it.
 
 ### Trial: a three.js entrance

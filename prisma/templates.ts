@@ -283,4 +283,128 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
       entrance: "gateway",
     },
   },
+  {
+    // Entrance: a brass oil lamp in the dark. The guest lights its three wicks, as is done to open a ceremony;
+    // the last flame brings up the light and this card, still glowing.
+    key: "wedding-light-the-lamp",
+    name: "Light the Lamp",
+    eventTypes: ["WEDDING", "ENGAGEMENT", "HOMECOMING", "ALMSGIVING"],
+    language: "en",
+    style: "traditional",
+    design: {
+      ...portrait("en", { primary: "#E2B659", secondary: "#5A3413", text: "#FBEFD5", background: "#1B0F07" }, [
+        img("glow", "/templates/lamp-glow.svg", 40, -260, 1000, 1000, { enter: "fade", loop: "pulse" }),
+        img("lamp", "/templates/brass-lamp.svg", 375, 70, 330, 462, { enter: "fade" }),
+        text("intro", "As the lamp is lit, a new life begins", 560, 60, "Cormorant Garamond", 40, { italic: true, enter: "rise", enterDelay: 0.6 }),
+        text("names", "{{hostNames}}", 625, 250, "Great Vibes", 120, { color: "primary", lineHeight: 1.05, enter: "blur", enterDelay: 0.9 }),
+        shape("rule", "line", 440, 885, 200, 2, { stroke: "primary", strokeWidth: 2, enter: "wipe", enterDelay: 1.4 }),
+        text("invite", "request the honour of your presence\nat their wedding", 915, 120, "Cormorant Garamond", 40, { enter: "rise", enterDelay: 1.6 }),
+        ...details(1070, "Playfair Display", "Cormorant Garamond", 1.9, "Auspicious time"),
+      ]),
+      effect: "sparkles",
+      entrance: "lamp",
+    },
+  },
+  {
+    // Entrance: a sheaf of betel leaves on a brass tray, the way an invitation is handed over in person.
+    // A touch fans the leaves apart and lifts the card out.
+    key: "wedding-betel-welcome",
+    name: "Betel Leaf Welcome",
+    eventTypes: ["WEDDING", "ENGAGEMENT", "HOMECOMING"],
+    language: "en",
+    style: "traditional",
+    design: {
+      ...portrait("en", { primary: "#2F6B3A", secondary: "#DCE8CC", text: "#27301F", background: "#F8F3E3" }, [
+        shape("arch", "ellipse", 90, -520, 900, 900, { fill: "secondary", opacity: 0.7, enter: "fade" }),
+        img("sheaf", "/templates/betel-sheaf.svg", 290, 55, 500, 300, { enter: "zoom", enterDelay: 0.2, loop: "sway" }),
+        text("intro", "With a sheaf of betel, as our elders taught us", 425, 60, "Lora", 34, { italic: true, enter: "rise", enterDelay: 0.7 }),
+        text("names", "{{hostNames}}", 495, 230, "Playfair Display", 92, { bold: true, color: "primary", lineHeight: 1.1, enter: "zoom", enterDelay: 1 }),
+        shape("rule", "line", 440, 740, 200, 3, { stroke: "#C9A23C", strokeWidth: 3, enter: "wipe", enterDelay: 1.4 }),
+        text("invite", "invite you, with love and respect,\nto share in their wedding day", 770, 120, "Lora", 36, { enter: "rise", enterDelay: 1.6 }),
+        ...details(925, "Playfair Display", "Lora", 1.9, "Auspicious time"),
+        img("sheaf-foot", "/templates/betel-sheaf.svg", 440, 1330, 200, 120, { rotation: 180, opacity: 0.85, enter: "fade", enterDelay: 2.8 }),
+      ]),
+      entrance: "betel",
+    },
+  },
+  {
+    // Entrance: an airmail envelope with stamps and a Colombo postmark, addressed to the household by hand.
+    // The guest tears the strip and the letter slides out. The card is that letter, written on ruled paper.
+    key: "wedding-airmail-letter",
+    name: "Airmail from Home",
+    eventTypes: ["WEDDING", "ENGAGEMENT", "HOMECOMING", "BIRTHDAY"],
+    language: "en",
+    style: "playful",
+    design: {
+      ...portrait("en", { primary: "#C2332D", secondary: "#27477A", text: "#1F2A44", background: "#FBF6E9" }, [
+        img("stamps", "/templates/airmail-stamps.svg", 630, 80, 360, 164, { enter: "drop", enterDelay: 0.3 }),
+        shape("label", "rect", 90, 104, 300, 92, { fill: "secondary", radius: 6, enter: "slideRight", enterDelay: 0.2 }),
+        text("label-en", "BY AIR MAIL", 116, 36, "Montserrat", 24, { x: 90, width: 300, bold: true, color: "#FFFFFF", letterSpacing: 5, enter: "slideRight", enterDelay: 0.2 }),
+        text("label-fr", "PAR AVION", 152, 32, "Montserrat", 20, { x: 90, width: 300, italic: true, color: "#FFFFFF", letterSpacing: 5, enter: "slideRight", enterDelay: 0.2 }),
+        text("dear", "Dear family and friends,", 310, 80, "Dancing Script", 56, { x: 120, width: 840, align: "left", color: "secondary", enter: "wipe", enterDelay: 0.7 }),
+        text("news", "We are getting married, and it would not\nbe the same without you.", 400, 130, "Dancing Script", 44, { x: 120, width: 840, align: "left", lineHeight: 1.35, enter: "wipe", enterDelay: 1.1 }),
+        text("names", "{{hostNames}}", 545, 150, "Great Vibes", 112, { color: "primary", lineHeight: 1.05, enter: "blur", enterDelay: 1.6 }),
+        // One block, so the lines keep to the paper's rules (90px apart) even when an address wraps.
+        text("details", "{{date}}\n{{time}}\n{{venue}}\n{{address}}", 700, 450, "Dancing Script", 46, { x: 130, width: 820, align: "left", bold: true, lineHeight: 1.957, enter: "rise", enterDelay: 2 }),
+        text("love", "With all our love", 1240, 90, "Dancing Script", 46, { x: 130, width: 820, align: "right", color: "secondary", lineHeight: 1.957, enter: "rise", enterDelay: 2.6 }),
+        img("heart", "/templates/sticker-heart.svg", 500, 1350, 80, 80, { enter: "pop", enterDelay: 3, loop: "pulse" }),
+      ]),
+      background: { type: "image", src: "/templates/airmail-paper.svg", color: "background" },
+      entrance: "airmail",
+    },
+  },
+  {
+    // No entrance: the card is the show. A newspaper front page whose headline is the couple, with the
+    // details as its columns. Every line is ordinary editable text.
+    key: "wedding-times-front-page",
+    name: "The Wedding Times",
+    eventTypes: ["WEDDING", "ENGAGEMENT", "HOMECOMING"],
+    language: "en",
+    style: "playful",
+    design: {
+      ...portrait("en", { primary: "#1C1A17", secondary: "#D9D2C0", text: "#1C1A17", background: "#F4EFE2" }, [
+        text("vol", "VOL. I · NO. 1", 62, 30, "Montserrat", 19, { x: 60, width: 960, align: "left", letterSpacing: 3, enter: "fade" }),
+        text("edition", "SPECIAL WEDDING EDITION", 62, 30, "Montserrat", 19, { x: 60, width: 960, bold: true, letterSpacing: 3, enter: "fade" }),
+        text("price", "PRICELESS", 62, 30, "Montserrat", 19, { x: 60, width: 960, align: "right", letterSpacing: 3, enter: "fade" }),
+        shape("rule-1", "line", 60, 100, 960, 2, { stroke: "primary", enter: "wipe" }),
+        text("masthead", "The Wedding Times", 108, 140, "Playfair Display", 96, { x: 40, width: 1000, bold: true, enter: "drop", enterDelay: 0.2 }),
+        shape("rule-2", "line", 60, 258, 960, 7, { stroke: "primary", enter: "wipe", enterDelay: 0.5 }),
+        shape("rule-3", "line", 60, 272, 960, 2, { stroke: "primary", enter: "wipe", enterDelay: 0.55 }),
+        text("dateline", "{{date}}", 285, 34, "Montserrat", 21, { x: 60, width: 600, align: "left", uppercase: true, letterSpacing: 2, enter: "fade", enterDelay: 0.7 }),
+        text("city", "LATE CITY EDITION", 285, 34, "Montserrat", 21, { x: 560, width: 460, align: "right", letterSpacing: 2, enter: "fade", enterDelay: 0.7 }),
+        shape("rule-4", "line", 60, 328, 960, 2, { stroke: "primary", enter: "wipe", enterDelay: 0.75 }),
+        text("kicker", "EXTRA! EXTRA!", 350, 40, "Montserrat", 26, { bold: true, letterSpacing: 10, enter: "pop", enterDelay: 0.9 }),
+        text("headline", "{{hostNames}}", 395, 220, "Playfair Display", 100, { x: 60, width: 960, bold: true, uppercase: true, lineHeight: 1.02, enter: "zoom", enterDelay: 1.1 }),
+        text("deck", "are getting married, and you are invited", 622, 60, "Playfair Display", 42, { x: 60, width: 960, italic: true, enter: "rise", enterDelay: 1.5 }),
+        shape("rule-5", "line", 60, 700, 960, 2, { stroke: "primary", enter: "wipe", enterDelay: 1.7 }),
+        shape("col-rule-1", "line", 365, 722, 2, 528, { stroke: "primary", opacity: 0.6, enter: "fade", enterDelay: 1.8 }),
+        shape("col-rule-2", "line", 715, 722, 2, 528, { stroke: "primary", opacity: 0.6, enter: "fade", enterDelay: 1.8 }),
+        // left column
+        text("story-head", "FAMILIES OVERJOYED", 726, 32, "Montserrat", 21, { x: 60, width: 290, align: "left", bold: true, letterSpacing: 2, enter: "rise", enterDelay: 1.9 }),
+        text("story", "COLOMBO. Friends and relations from near and far are summoned to witness what both families call the happiest day in living memory. Dancing shoes are advised.", 766, 290, "Lora", 24, { x: 60, width: 290, align: "left", lineHeight: 1.38, enter: "rise", enterDelay: 2 }),
+        shape("story-rule", "line", 60, 1072, 290, 2, { stroke: "primary", opacity: 0.6, enter: "fade", enterDelay: 2.1 }),
+        text("weather-head", "WEATHER", 1088, 32, "Montserrat", 21, { x: 60, width: 290, align: "left", bold: true, letterSpacing: 2, enter: "rise", enterDelay: 2.1 }),
+        text("weather", "Bright and fair, with a strong chance of happy tears by evening.", 1126, 120, "Lora", 24, { x: 60, width: 290, align: "left", italic: true, lineHeight: 1.38, enter: "rise", enterDelay: 2.2 }),
+        // middle column
+        img("engraving", "/templates/news-engraving.svg", 385, 726, 310, 238, { enter: "blur", enterDelay: 1.9 }),
+        text("caption", "The rings, as imagined by our artist.", 972, 60, "Lora", 20, { x: 385, width: 310, italic: true, enter: "fade", enterDelay: 2.1 }),
+        shape("box", "rect", 385, 1050, 310, 200, { stroke: "primary", strokeWidth: 2, enter: "zoom", enterDelay: 2.2 }),
+        text("box-head", "DINNER, MUSIC & DANCING TO FOLLOW", 1072, 110, "Playfair Display", 27, { x: 400, width: 280, bold: true, lineHeight: 1.2, enter: "rise", enterDelay: 2.3 }),
+        text("box-note", "Kindly reply on this page", 1192, 40, "Lora", 22, { x: 400, width: 280, italic: true, enter: "rise", enterDelay: 2.4 }),
+        // right column: the facts
+        text("when-head", "WHEN & WHERE", 726, 32, "Montserrat", 21, { x: 730, width: 290, align: "left", bold: true, letterSpacing: 2, enter: "rise", enterDelay: 1.9 }),
+        text("date", "{{date}}", 766, 90, "Playfair Display", 32, { x: 730, width: 290, align: "left", bold: true, lineHeight: 1.2, enter: "rise", enterDelay: 2 }),
+        text("time", "{{time}}", 860, 44, "Lora", 28, { x: 730, width: 290, align: "left", enter: "rise", enterDelay: 2.1 }),
+        text("nekath", "Auspicious time {{nekath}}", 908, 76, "Lora", 23, { x: 730, width: 290, align: "left", italic: true, enter: "rise", enterDelay: 2.2 }),
+        shape("when-rule", "line", 730, 996, 290, 2, { stroke: "primary", opacity: 0.6, enter: "fade", enterDelay: 2.3 }),
+        text("venue", "{{venue}}", 1012, 90, "Playfair Display", 30, { x: 730, width: 290, align: "left", bold: true, lineHeight: 1.2, enter: "rise", enterDelay: 2.3 }),
+        text("address", "{{address}}", 1106, 140, "Lora", 24, { x: 730, width: 290, align: "left", lineHeight: 1.38, enter: "rise", enterDelay: 2.4 }),
+        shape("rule-6", "line", 60, 1270, 960, 2, { stroke: "primary", enter: "wipe", enterDelay: 2.5 }),
+        shape("banner", "rect", 60, 1292, 960, 104, { fill: "primary", enter: "wipe", enterDelay: 2.6 }),
+        text("banner-text", "YOU ARE CORDIALLY INVITED", 1316, 60, "Playfair Display", 44, { x: 60, width: 960, bold: true, color: "background", letterSpacing: 4, enter: "fade", enterDelay: 2.9 }),
+        text("footer", "PRINTED WITH LOVE · ALL THE NEWS THAT IS FIT TO CELEBRATE", 1420, 30, "Montserrat", 17, { x: 60, width: 960, letterSpacing: 3, enter: "fade", enterDelay: 3 }),
+      ]),
+      entrance: "none",
+    },
+  },
 ];

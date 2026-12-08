@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Envelope } from "@/app/e/[slug]/envelope";
+import { sceneKind } from "@/app/e/[slug]/scene-kind";
 import { LiveCard } from "@/app/e/[slug]/live-card";
 import { buttonVariants } from "@/components/ui/button";
 import { sampleData } from "@/lib/design/data";
@@ -38,6 +39,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   }
   const back = typeof eventId === "string" ? `/dashboard/events/${eventId}/design?new=1` : "/dashboard/templates";
   const title = data.hostNames || data.eventTitle || template.name;
+  const scene = sceneKind(design.entrance);
 
   return (
     <div className="mx-auto grid w-full max-w-[440px] gap-5">
@@ -49,7 +51,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
         latin={design.language === "en"}
         entrance={design.entrance}
         palette={design.palette}
-        labels={{ open: tGuest("open"), openLabel: tGuest("openLabel"), mute: tGuest("mute"), unmute: tGuest("unmute"), dear: null }}
+        labels={{ open: scene ? tGuest(`openHint.${scene}`) : tGuest("open"), openLabel: tGuest("openLabel"), mute: tGuest("mute"), unmute: tGuest("unmute"), dear: null }}
       />
       <LiveCard
         title={template.name}

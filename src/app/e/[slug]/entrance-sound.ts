@@ -4,8 +4,8 @@
 
 type Ctor = typeof AudioContext;
 
-/** Starts the entrance sound; must be called from a tap. Returns a mute switch, or null where Web Audio is missing. */
-export function playDoorsSound(ambient: boolean): ((muted: boolean) => void) | null {
+/** Starts the entrance sound (`soft`: only the run of notes, for scenes with no doors to swing); must be called from a tap. Returns a mute switch, or null where Web Audio is missing. */
+export function playDoorsSound(ambient: boolean, soft = false): ((muted: boolean) => void) | null {
   const AC: Ctor | undefined = window.AudioContext ?? (window as unknown as { webkitAudioContext?: Ctor }).webkitAudioContext;
   if (!AC) return null;
   const ctx = new AC();
@@ -42,7 +42,7 @@ export function playDoorsSound(ambient: boolean): ((muted: boolean) => void) | n
   };
 
   // Doors unlatch: a deep boom.
-  tone("sine", 82, 0.3, 0.02, 1.1, 0.7, 36);
+  if (!soft) tone("sine", 82, 0.3, 0.02, 1.1, 0.7, 36);
 
   // Air rushing through as they swing: filtered noise sweeping upwards.
   const length = Math.floor(ctx.sampleRate * 1.8);
@@ -58,7 +58,7 @@ export function playDoorsSound(ambient: boolean): ((muted: boolean) => void) | n
   band.frequency.exponentialRampToValueAtTime(2400, now + 1.9);
   const air = ctx.createGain();
   air.gain.setValueAtTime(0.0001, now + 0.35);
-  air.gain.exponentialRampToValueAtTime(0.16, now + 1.1);
+  air.gain.exponentialRampToValueAtTime(soft ? 0.001 : 0.16, now + 1.1);
   air.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
   noise.connect(band).connect(air).connect(master);
   noise.start(now + 0.35);

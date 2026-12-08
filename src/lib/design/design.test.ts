@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { STARTER_TEMPLATES } from "../../../prisma/templates";
 import { placeholderData } from "./data";
 import { designToHtml, fillText, PLACEHOLDERS } from "./render-html";
-import { designSchema, fontsCssUrl, FONTS, type Design } from "./schema";
+import { sceneKind } from "@/app/e/[slug]/scene-kind";
+import en from "@/i18n/messages/en.json";
+import si from "@/i18n/messages/si.json";
+import ta from "@/i18n/messages/ta.json";
+import { designSchema, ENTRANCES, fontsCssUrl, FONTS, type Design } from "./schema";
 
 const base = (elements: unknown[]): Design =>
   designSchema.parse({
@@ -51,6 +55,17 @@ describe("entrance", () => {
   it("defaults to the envelope, so designs saved before entrances existed still open", () => {
     expect(base([]).entrance).toBe("envelope");
     expect(designSchema.safeParse({ ...base([]), entrance: "portal" }).success).toBe(false);
+  });
+
+  it("has a name for the editor in every language, and a hint for guests on the illustrated scenes", () => {
+    for (const messages of [en, si, ta]) {
+      for (const entrance of ENTRANCES) {
+        expect(messages.design.animation.entrances[entrance], entrance).toBeTruthy();
+        const scene = sceneKind(entrance);
+        if (scene) expect(messages.guest.openHint[scene], scene).not.toMatch(/TODO/);
+      }
+    }
+    expect(sceneKind("doors")).toBeNull();
   });
 });
 

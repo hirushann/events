@@ -3,8 +3,10 @@
 import { Volume2, VolumeX } from "lucide-react";
 import { AnimatePresence, domAnimation, LazyMotion, m, MotionConfig } from "motion/react";
 import Image from "next/image";
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties } from "react";
 import { playDoorsSound } from "./entrance-sound";
+import { sceneKind, type SceneKind } from "./scene-kind";
+import type { SceneProps } from "./scenes";
 
 export type CardImage = { src: string; width: number; height: number };
 // Same `sizes` for the envelope and the page so both use one download.
@@ -12,13 +14,15 @@ export const CARD_SIZES = "(max-width: 480px) 92vw, 440px";
 
 const noSubscribe = () => () => {};
 
-export type EntranceKind = "envelope" | "doors" | "gateway";
+export type EntranceKind = "envelope" | "doors" | "gateway" | SceneKind | "none";
 // three.js is only downloaded by guests of a template that uses it. If the download fails, fall back to the doors.
 const Gateway = lazy(() => import("./gateway").catch(() => ({ default: GatewayFailed })));
 function GatewayFailed({ onFail }: { onFail: () => void }) {
   useEffect(onFail, [onFail]);
   return <></>;
 }
+// The illustrated scenes (lamp, betel, airmail) share one chunk. If its download fails, the plain envelope opens instead.
+const Scene = lazy<ComponentType<SceneProps & { onFail: () => void }>>(() => import("./scenes").catch(() => ({ default: GatewayFailed })));
 type ScenePalette = { primary: string; secondary: string; background: string };
 type Labels = { open: string; openLabel: string; mute: string; unmute: string; dear: string | null };
 
@@ -26,6 +30,8 @@ type Labels = { open: string; openLabel: string; mute: string; unmute: string; d
  * Full-screen entrance over the page. "envelope": tapping it opens the flap, slides the card up and fades away.
  * "doors": tall 3D doors swing open onto a burst of light, with synthesised sound (see Doors below).
  * "gateway": a WebGL scene the camera flies through (gateway.tsx); without WebGL it becomes "doors".
+ * "lamp", "betel", "airmail": illustrated scenes the guest takes part in (scenes.tsx).
+ * "none": no entrance; the card is the show. Music then waits for the sound button.
  * The tap is also the user gesture browsers require before audio can play.
  * Without JS the <noscript> style in GuestView hides it so the page stays readable.
  */
@@ -52,15 +58,18 @@ export function Envelope({
   // Opened before on this device (an inline script set the attribute before paint): start open. Read as an
   // external store so hydration uses the server's "closed" and then switches without a mismatch.
   const seen = useSyncExternalStore(noSubscribe, () => document.documentElement.hasAttribute("data-envelope-seen"), () => false);
-  const state = seen ? "open" : opened;
-  const [muted, setMuted] = useState(false);
+  const state = seen || entrance === "none" ? "open" : opened;
+  // Without an entrance there is no tap to start the music with, so it starts muted.
+  const [muted, setMuted] = useState(entrance === "none");
   const [cardFailed, setCardFailed] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const synth = useRef<((muted: boolean) => void) | null>(null);
   const [noWebgl, setNoWebgl] = useState(false);
+  const [noArt, setNoArt] = useState(false);
+  const art = noArt ? null : sceneKind(entrance);
   const gateway = entrance === "gateway" && !!palette && !noWebgl;
   const doors = (entrance === "doors" || (entrance === "gateway" && noWebgl)) && !!palette;
-  const scene = doors || gateway;
+  const scene = doors || gateway || !!art;
 
   // Keep the page behind the envelope from scrolling until it's open.
   // Also: a live (animated) card waits behind the envelope until it opens (see LiveCard in guest-view).
@@ -89,7 +98,7 @@ export function Envelope({
     setState("opening");
     audio.current?.play().catch(() => setMuted(true));
     try {
-      if (scene) synth.current = playDoorsSound(!musicUrl);
+      if (scene) synth.current = playDoorsSound(!musicUrl, !!art);
     } catch {} // sound is a nicety: an old browser's Web Audio must not stop the doors opening
     try {
       localStorage.setItem(storageKey, "1");
@@ -146,6 +155,17 @@ export function Envelope({
                 </span>
                 <span className={latin ? "gw-hint gw-hint-latin" : "gw-hint"}>{labels.open}</span>
               </button>
+              <span aria-hidden className="gw-flash" />
+            </m.div>
+          )}
+          {state !== "open" && art && (
+            <m.div key="scene" data-envelope data-state={opening ? "opening" : "closed"} className="gw" exit={{ opacity: 0 }} transition={{ duration: 0.7 }}>
+              <style href="entrance-gateway" precedence="default">
+                {GATEWAY_CSS}
+              </style>
+              <Suspense fallback={null}>
+                <Scene kind={art} opening={opening} title={title} dear={labels.dear} hint={labels.open} openLabel={labels.dear ? `${labels.dear} ${labels.openLabel}` : labels.openLabel} latin={latin} onOpen={open} onFail={() => setNoArt(true)} />
+              </Suspense>
               <span aria-hidden className="gw-flash" />
             </m.div>
           )}
