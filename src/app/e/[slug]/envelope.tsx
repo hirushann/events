@@ -67,6 +67,8 @@ export function Envelope({
   useEffect(() => {
     const root = document.documentElement;
     root.style.overflow = state === "open" ? "" : "hidden";
+    // Safari tints its status and tool bars from the page background: keep them dark behind a dark scene.
+    root.style.backgroundColor = state !== "open" && scene ? "#050505" : "";
     root.toggleAttribute("data-envelope-closed", state !== "open");
     // Keyboard and screen-reader users can't wander into the page hidden behind the envelope.
     // (Not when the entrance itself sits inside <main>, as on the host's template preview.)
@@ -76,10 +78,11 @@ export function Envelope({
     if (main) main.inert = state !== "open";
     return () => {
       root.style.overflow = "";
+      root.style.backgroundColor = "";
       root.removeAttribute("data-envelope-closed");
       if (main) main.inert = false;
     };
-  }, [state]);
+  }, [state, scene]);
 
   function open() {
     if (state !== "closed") return;
@@ -243,7 +246,8 @@ const DOORS_CSS = `
 .dr-btn{position:relative;display:grid;justify-items:center;gap:1.75rem;cursor:pointer;border-radius:1rem;outline:none;color:inherit}
 .dr-btn:focus-visible{box-shadow:0 0 0 3px var(--dp)}
 .dr-dear{font-family:Georgia,"Times New Roman",serif;font-size:1.5rem;text-shadow:0 2px 12px #000;transition:opacity .5s}
-.dr-portal{position:relative;display:block;width:min(74vw,330px,46vh);aspect-ratio:3/4.5;perspective:1100px;overflow:hidden;border-radius:999px 999px 6px 6px;box-shadow:0 0 0 3px var(--dp),0 0 0 9px #0006,0 0 0 10px var(--dp),0 30px 80px #000,0 0 70px #e0b84f55;transition:transform 1.2s cubic-bezier(.7,0,.3,1) 1.3s}
+.dr-portal{position:relative;display:block;width:min(74vw,330px,46vh);aspect-ratio:3/4.5;border-radius:999px 999px 6px 6px;box-shadow:0 0 0 3px var(--dp),0 0 0 9px #0006,0 0 0 10px var(--dp),0 30px 80px #000,0 0 70px #e0b84f55;transition:transform 1.2s cubic-bezier(.7,0,.3,1) 1.3s}
+.dr-clip{position:absolute;inset:0;display:block;overflow:hidden;border-radius:inherit;perspective:1100px;clip-path:inset(0 round 999px 999px 6px 6px)}
 .dr-light{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 58%,#fffdf3 0,#ffe9a8 38%,var(--dp) 72%,#6d4f0f 100%)}
 .dr-rays{position:absolute;inset:-45%;background:repeating-conic-gradient(from 0deg at 50% 55%,#fff9 0 4deg,transparent 4deg 15deg);mix-blend-mode:screen;opacity:.55;animation:dr-spin 36s linear infinite}
 .dr-leaf{position:absolute;top:0;bottom:0;width:50%;transition:transform 1.6s cubic-bezier(.65,0,.2,1) .35s,filter 1.6s .35s;background:linear-gradient(90deg,#0005,transparent 18%,#ffffff14 48%,transparent 78%,#0006),repeating-linear-gradient(90deg,transparent 0 19px,#00000014 19px 20px),linear-gradient(180deg,var(--ds),var(--db))}
@@ -316,11 +320,14 @@ function Doors({ opening, title, labels, latin, palette, onOpen }: { opening: bo
       <button type="button" onClick={onOpen} aria-label={labels.dear ? `${labels.dear} ${labels.openLabel}` : labels.openLabel} className="dr-btn">
         {labels.dear && <span className="dr-dear">{labels.dear}</span>}
         <span aria-hidden className="dr-portal">
-          <span className="dr-light" />
-          <span className="dr-rays" />
-          {leaf("l")}
-          {leaf("r")}
-          <span className="dr-seam" />
+          {/* The arch is cut with clip-path: iOS Safari ignores overflow + border-radius for 3D children. */}
+          <span className="dr-clip">
+            <span className="dr-light" />
+            <span className="dr-rays" />
+            {leaf("l")}
+            {leaf("r")}
+            <span className="dr-seam" />
+          </span>
           <span className="dr-seal">{initials || "✦"}</span>
         </span>
         <span className={latin ? "dr-hint dr-hint-latin" : "dr-hint"}>{labels.open}</span>

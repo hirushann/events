@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fix: on iPhones the doors showed as a square over the arch (iOS Safari ignores `overflow` + `border-radius` for 3D children); the arch is now cut with `clip-path`. The page behind an entrance scene is dark, so Safari's bars match it.
+
 ### Trial: a three.js entrance
 - New entrance **"gateway"** (`src/app/e/[slug]/gateway.tsx`): a WebGL colonnade of golden arches with drifting lights; on the tap the camera flies through into the glow, then the card arrives. Template **Starlit Gateway** uses it; hosts can pick it under "How the invitation opens".
 - three.js is loaded on demand, only for cards with this entrance. Without WebGL, on a lost context, or if the download fails, the CSS doors take over. Pixel ratio is capped at 2 to limit memory on phones.
