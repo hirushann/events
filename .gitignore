@@ -62,3 +62,7 @@ next-env.d.ts
 
 # prototype-mode uploads (PROTOTYPE_MODE without R2)
 /.uploads/
+
+# Design working files (taste-skill run; full-size originals of public/home photos with their credits)
+/.taste-skill/
+/assets/

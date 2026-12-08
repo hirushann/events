@@ -1,4 +1,4 @@
-import { FileDown } from "lucide-react";
+import { FileDown, MessageCircle } from "lucide-react";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
 import { SIDES } from "@/lib/guests";
@@ -7,20 +7,22 @@ import { rsvpClosed } from "@/lib/rsvp-rules";
 import { rsvpStats, type Breakdown, type QuestionSummary } from "@/lib/rsvp-stats";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
+import { whatsappNumber } from "@/lib/guest-page";
+import { eventLanguages, guestUrl, householdLocale } from "@/server/guest";
 import { loadEventRsvpData } from "@/server/rsvp";
 import { AutoRefresh } from "./auto-refresh";
 import { QuestionsEditor } from "./questions-editor";
 import { RemindersPanel } from "./reminders-panel";
 
-const card = "grid gap-4 rounded-xl border bg-card p-4";
+const card = "grid min-w-0 gap-4 rounded-2xl border bg-card p-5";
 
 /** Stacked bar: attending / declined / pending. Numbers are also in text, so the bar is decorative. */
 function StackedBar({ attending, declined, pending }: { attending: number; declined: number; pending: number }) {
   const total = attending + declined + pending || 1;
   return (
     <div aria-hidden className="flex h-3 overflow-hidden rounded-full bg-muted">
-      <div className="bg-emerald-600" style={{ width: `${(attending / total) * 100}%` }} />
-      <div className="bg-rose-500" style={{ width: `${(declined / total) * 100}%` }} />
+      <div className="bg-success" style={{ width: `${(attending / total) * 100}%` }} />
+      <div className="bg-destructive" style={{ width: `${(declined / total) * 100}%` }} />
       <div className="bg-muted-foreground/30" style={{ width: `${(pending / total) * 100}%` }} />
     </div>
   );
@@ -46,42 +48,89 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
     where: { eventId: event.id, kind: { startsWith: "reminder:" } },
     orderBy: { createdAt: "desc" },
     take: 500,
-    select: { householdId: true, status: true, createdAt: true, to: true, error: true },
+    select: {
+      householdId: true,
+      status: true,
+      createdAt: true,
+      to: true,
+      error: true,
+    },
   });
   const lastReminder = new Map<string, (typeof reminders)[number]>();
   for (const m of reminders) if (m.householdId && !lastReminder.has(m.householdId)) lastReminder.set(m.householdId, m);
   const fnName = new Map(data.functions.map((f) => [f.id, f.name]));
   const sideLabel = (key: string) => (SIDES.includes(key as (typeof SIDES)[number]) ? tGuests(`sides.${key as (typeof SIDES)[number]}`) : key || t("noSide"));
-  const date = (d: Date) => format.dateTime(d, { dateStyle: "medium", timeStyle: "short", timeZone: event.timezone });
+  const date = (d: Date) =>
+    format.dateTime(d, {
+      dateStyle: "medium",
+      timeStyle: "short",
+      timeZone: event.timezone,
+    });
+
+  // One-tap WhatsApp nudges for households that haven't replied: their own link, in their language.
+  const languages = eventLanguages(event);
+  const tokens = await db.household.findMany({
+    where: {
+      eventId: event.id,
+      deletedAt: null,
+      id: { in: stats.pending.map((h) => h.id) },
+      phone: { not: null },
+    },
+    select: {
+      id: true,
+      name: true,
+      phone: true,
+      inviteToken: true,
+      preferredLanguage: true,
+    },
+  });
+  const nudge = new Map(
+    await Promise.all(
+      tokens.map(async (h) => {
+        const l = householdLocale(h.preferredLanguage, languages);
+        const tShare = await getTranslations({ locale: l, namespace: "share" });
+        const text = tShare("nudgeMessage", {
+          name: h.name,
+          title: event.title,
+          link: guestUrl(event.slug, languages, l, h.inviteToken),
+        });
+        return [h.id, `https://wa.me/${whatsappNumber(h.phone!)}?text=${encodeURIComponent(text)}`] as const;
+      }),
+    ),
+  );
 
   const breakdown = (title: string, rows: Breakdown[], label: (k: string) => string) => (
     <section className={card} aria-labelledby={`b-${title}`}>
-      <h3 id={`b-${title}`} className="font-semibold">{title}</h3>
+      <h3 id={`b-${title}`} className="font-semibold">
+        {title}
+      </h3>
       {rows.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("none")}</p>
       ) : (
-        <table className="w-full text-sm">
-          <thead className="text-left text-muted-foreground">
-            <tr>
-              <th className="py-1 font-medium">{t("group")}</th>
-              <th className="py-1 pl-3 text-right font-medium">{t("households")}</th>
-              <th className="py-1 pl-3 text-right font-medium">{t("coming")}</th>
-              <th className="py-1 pl-3 text-right font-medium">{t("declinedHouseholds")}</th>
-              <th className="py-1 pl-3 text-right font-medium">{t("pendingHouseholds")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.key} className="border-t">
-                <td className="py-1.5">{label(r.key)}</td>
-                <td className="py-1.5 pl-3 text-right tabular-nums">{r.households}</td>
-                <td className="py-1.5 pl-3 text-right tabular-nums">{r.coming}</td>
-                <td className="py-1.5 pl-3 text-right tabular-nums">{r.declined}</td>
-                <td className="py-1.5 pl-3 text-right tabular-nums">{r.pending}</td>
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="text-left text-muted-foreground">
+              <tr>
+                <th className="py-1 font-medium">{t("group")}</th>
+                <th className="py-1 pl-3 text-right font-medium">{t("households")}</th>
+                <th className="py-1 pl-3 text-right font-medium">{t("coming")}</th>
+                <th className="py-1 pl-3 text-right font-medium">{t("declinedHouseholds")}</th>
+                <th className="py-1 pl-3 text-right font-medium">{t("pendingHouseholds")}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {rows.map((r) => (
+                <tr key={r.key} className="border-t">
+                  <td className="py-1.5">{label(r.key)}</td>
+                  <td className="py-1.5 pl-3 text-right tabular-nums">{r.households}</td>
+                  <td className="py-1.5 pl-3 text-right tabular-nums">{r.coming}</td>
+                  <td className="py-1.5 pl-3 text-right tabular-nums">{r.declined}</td>
+                  <td className="py-1.5 pl-3 text-right tabular-nums">{r.pending}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </section>
   );
@@ -111,7 +160,10 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
         <ul className="grid max-h-60 gap-1 overflow-y-auto text-sm">
           {s.answers.map((a, i) => (
             <li key={i}>
-              <span className="text-muted-foreground">{a.name} ({a.household}):</span> {a.text}
+              <span className="text-muted-foreground">
+                {a.name} ({a.household}):
+              </span>{" "}
+              {a.text}
             </li>
           ))}
         </ul>
@@ -120,28 +172,64 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
   );
 
   return (
-    <div className="grid max-w-4xl gap-8">
+    <div className="grid max-w-4xl gap-8 *:min-w-0">
       <AutoRefresh seconds={15} label={t("live")} />
 
-      <dl className="grid grid-cols-3 gap-3">
-        {[
-          [t("responded"), `${stats.totals.responded}/${stats.totals.households}`],
-          [t("comingTotal"), stats.totals.coming],
-          [t("notReplied"), stats.pending.length],
-        ].map(([label, value]) => (
-          <div key={String(label)} className="rounded-xl border bg-card p-3">
-            <dt className="text-xs text-muted-foreground">{label}</dt>
-            <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {/* Replies, with a ring showing the share of households that answered. */}
+        <div className="flex items-center gap-4 rounded-2xl border bg-card p-5">
+          <svg viewBox="0 0 36 36" className="size-14 shrink-0 -rotate-90" aria-hidden>
+            <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="4" className="stroke-muted" />
+            <circle
+              cx="18"
+              cy="18"
+              r="15.5"
+              fill="none"
+              strokeWidth="4"
+              strokeLinecap="round"
+              pathLength={100}
+              strokeDasharray={`${stats.totals.households ? (stats.totals.responded / stats.totals.households) * 100 : 0} 100`}
+              className="stroke-primary"
+            />
+          </svg>
+          <div>
+            <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("responded")}</dt>
+            <dd className="font-heading text-4xl font-semibold lining-nums tabular-nums">
+              {stats.totals.responded}
+              <span className="text-xl text-muted-foreground">/{stats.totals.households}</span>
+            </dd>
+          </div>
+        </div>
+        {(
+          [
+            [t("comingTotal"), stats.totals.coming, "text-success"],
+            [t("notReplied"), stats.pending.length, "text-warning"],
+          ] as const
+        ).map(([label, value, tone]) => (
+          <div key={label} className="rounded-2xl border bg-card p-5">
+            <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{label}</dt>
+            <dd className={`font-heading text-4xl font-semibold lining-nums tabular-nums ${tone}`}>{value}</dd>
           </div>
         ))}
       </dl>
 
       <section className="grid gap-3" aria-labelledby="per-function">
-        <h2 id="per-function" className="text-lg font-semibold">{t("perFunction")}</h2>
+        <h2 id="per-function" className="text-lg font-semibold">
+          {t("perFunction")}
+        </h2>
         <p className="flex flex-wrap gap-4 text-xs text-muted-foreground">
-          <span><span className="mr-1 inline-block size-2.5 rounded-full bg-emerald-600" />{t("attending")}</span>
-          <span><span className="mr-1 inline-block size-2.5 rounded-full bg-rose-500" />{t("declined")}</span>
-          <span><span className="mr-1 inline-block size-2.5 rounded-full bg-muted-foreground/30" />{t("pending")}</span>
+          <span>
+            <span className="mr-1 inline-block size-2.5 rounded-full bg-success" />
+            {t("attending")}
+          </span>
+          <span>
+            <span className="mr-1 inline-block size-2.5 rounded-full bg-destructive" />
+            {t("declined")}
+          </span>
+          <span>
+            <span className="mr-1 inline-block size-2.5 rounded-full bg-muted-foreground/30" />
+            {t("pending")}
+          </span>
         </p>
         {stats.perFunction.length === 0 && <p className="text-muted-foreground">{t("noFunctions")}</p>}
         <ul className="grid gap-3">
@@ -155,7 +243,12 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
               </div>
               <StackedBar {...f} />
               <p className="text-sm tabular-nums">
-                {t("functionCounts", { attending: f.attending, declined: f.declined, pending: f.pending, invited: f.invited })}
+                {t("functionCounts", {
+                  attending: f.attending,
+                  declined: f.declined,
+                  pending: f.pending,
+                  invited: f.invited,
+                })}
               </p>
             </li>
           ))}
@@ -164,7 +257,9 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
 
       {stats.questions.length > 0 && (
         <section className={card} aria-labelledby="answers">
-          <h2 id="answers" className="text-lg font-semibold">{t("answers")}</h2>
+          <h2 id="answers" className="text-lg font-semibold">
+            {t("answers")}
+          </h2>
           <ul className="grid gap-6">{stats.questions.map(question)}</ul>
         </section>
       )}
@@ -175,7 +270,9 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
       </div>
 
       <section className={card} aria-labelledby="pending">
-        <h2 id="pending" className="text-lg font-semibold">{t("notRepliedTitle", { count: stats.pending.length })}</h2>
+        <h2 id="pending" className="text-lg font-semibold">
+          {t("notRepliedTitle", { count: stats.pending.length })}
+        </h2>
         {stats.pending.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t("allReplied")}</p>
         ) : (
@@ -183,12 +280,27 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
             {stats.pending.map((h) => {
               const last = lastReminder.get(h.id);
               return (
-                <li key={h.id} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t pt-2">
-                  <span className="font-medium">{h.name}</span>
-                  <span className="text-muted-foreground">
-                    {[h.phone, h.email ?? t("noEmail")].filter(Boolean).join(" · ")}
-                    {last && ` · ${t(last.status === "FAILED" ? "reminderFailed" : "reminderSent", { date: date(last.createdAt) })}`}
+                <li key={h.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t pt-2">
+                  <span className="grid">
+                    <span className="font-medium">{h.name}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {[h.phone, h.email ?? t("noEmail")].filter(Boolean).join(" · ")}
+                      {last && ` · ${t(last.status === "FAILED" ? "reminderFailed" : "reminderSent", { date: date(last.createdAt) })}`}
+                    </span>
                   </span>
+                  {canEdit && nudge.has(h.id) && (
+                    <a
+                      href={nudge.get(h.id)}
+                      target="_blank"
+                      rel="noopener"
+                      className={buttonVariants({
+                        variant: "outline",
+                        size: "sm",
+                      })}
+                    >
+                      <MessageCircle aria-hidden /> {t("nudge")}
+                    </a>
+                  )}
                 </li>
               );
             })}
@@ -212,7 +324,11 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
           recentFailures: reminders
             .filter((m) => m.status === "FAILED")
             .slice(0, 5)
-            .map((m) => ({ to: m.to, at: date(m.createdAt), error: m.error ?? "" })),
+            .map((m) => ({
+              to: m.to,
+              at: date(m.createdAt),
+              error: m.error ?? "",
+            })),
         }}
       />
 
@@ -221,7 +337,10 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
         canEdit={canEdit}
         openRsvp={event.openRsvp}
         functions={data.functions.map((f) => ({ id: f.id, name: f.name }))}
-        questions={data.questions.map((q) => ({ ...q, functionId: q.functionId ?? "" }))}
+        questions={data.questions.map((q) => ({
+          ...q,
+          functionId: q.functionId ?? "",
+        }))}
       />
     </div>
   );

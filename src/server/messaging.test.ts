@@ -41,7 +41,7 @@ vi.mock("./whatsapp", () => ({ sendTemplate, sendText, WhatsAppError, UNREACHABL
 const db = {
   event: { findFirst: vi.fn(), updateMany: vi.fn(), update: vi.fn() },
   household: { findMany: vi.fn(), findFirst: vi.fn(), updateMany: vi.fn() },
-  message: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn() },
+  message: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn<(args: { where: object; data: Record<string, unknown> }) => Promise<{ count: number }>>(async () => ({ count: 1 })) },
   rSVP: { upsert: vi.fn((a: unknown) => a) },
   $transaction: vi.fn(async (ops: unknown) => ops),
 };
@@ -125,14 +125,22 @@ describe("handleWebhook", () => {
   it("moves statuses forward and refunds + falls back to SMS on an async 'not on WhatsApp' failure", async () => {
     db.message.findFirst.mockResolvedValueOnce({ id: "m1", status: "SENT", deliveredAt: null, eventId: "e1", householdId: "a", kind: "wa:invite", cost: 1 });
     await handleWebhook(wrap({ statuses: [{ id: "wamid.1", status: "read", timestamp: "1800000000" }] }));
-    expect(db.message.update.mock.calls[0][0]).toMatchObject({ where: { id: "m1" }, data: { status: "READ", readAt: new Date(1800000000 * 1000) } });
+    expect(db.message.updateMany.mock.calls[0][0]).toMatchObject({ where: { id: "m1", status: "SENT" }, data: { status: "READ", readAt: new Date(1800000000 * 1000) } });
 
     db.message.findFirst.mockResolvedValueOnce({ id: "m2", status: "SENT", deliveredAt: null, eventId: "e1", householdId: "a", kind: "wa:invite", cost: 1 });
     db.household.findFirst.mockResolvedValueOnce(household("a"));
     await handleWebhook(wrap({ statuses: [{ id: "wamid.2", status: "failed", timestamp: "1", errors: [{ code: 131026, title: "undeliverable" }] }] }));
-    expect(db.message.update.mock.calls[1][0].data).toMatchObject({ status: "FAILED", cost: 0 });
+    expect(db.message.updateMany.mock.calls[1][0].data).toMatchObject({ status: "FAILED", cost: 0 });
     expect(db.event.update).toHaveBeenCalledWith({ where: { id: "e1" }, data: { messageCredits: { increment: 1 } } });
     expect(sms.send).toHaveBeenCalledOnce();
+  });
+
+  it("refunds and falls back only once when the same failure arrives twice at the same time", async () => {
+    db.message.findFirst.mockResolvedValueOnce({ id: "m3", status: "SENT", deliveredAt: null, eventId: "e1", householdId: "a", kind: "wa:invite", cost: 1 });
+    db.message.updateMany.mockResolvedValueOnce({ count: 0 }); // the other callback already moved it to FAILED
+    await handleWebhook(wrap({ statuses: [{ id: "wamid.3", status: "failed", timestamp: "1", errors: [{ code: 131026, title: "undeliverable" }] }] }));
+    expect(db.event.update).not.toHaveBeenCalled();
+    expect(sms.send).not.toHaveBeenCalled();
   });
 
   const replyHousehold = (functions = [fn], invitations = [{ functionId: "f1" }]) => ({

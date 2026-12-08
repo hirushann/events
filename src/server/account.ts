@@ -41,7 +41,12 @@ export async function resetPassword(token: string, password: string, now = new D
   const { count } = await db.verificationToken.deleteMany({ where: { identifier: row.identifier, token: row.token } });
   if (!count) return false;
   const userId = row.identifier.slice(RESET_PREFIX.length);
-  const updated = await db.user.updateMany({ where: { id: userId, deletedAt: null }, data: { passwordHash: await hashUserPassword(password) } });
+  const updated = await db.user.updateMany({ where: { id: userId, deletedAt: null }, data: {
+      passwordHash: await hashUserPassword(password),
+      sessionVersion: { increment: 1 }, // signs out every device, including whoever reset could be locking out
+      emailVerified: now, // the link went to this address, so the owner of the inbox set this password
+    },
+  });
   return updated.count === 1;
 }
 

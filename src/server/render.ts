@@ -24,10 +24,20 @@ const MIME: Record<string, string> = { svg: "image/svg+xml", png: "image/png", j
 
 let browser: Promise<Browser> | null = null;
 function getBrowser() {
-  browser ??= chromium.launch().then((b) => {
-    b.on("disconnected", () => (browser = null));
-    return b;
-  });
+  browser ??= chromium
+    .launch()
+    // Local development without `npx playwright install`: use the machine's own Chrome if there is one.
+    .catch((e) => (process.env.NODE_ENV === "production" ? Promise.reject(e) : chromium.launch({ channel: "chrome" })))
+    .then(
+      (b) => {
+        b.on("disconnected", () => (browser = null));
+        return b;
+      },
+      (e) => {
+        browser = null; // don't keep a failed launch: the next render tries again
+        throw e;
+      },
+    );
   return browser;
 }
 

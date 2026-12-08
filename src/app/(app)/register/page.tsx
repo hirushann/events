@@ -9,6 +9,9 @@ import { safeRedirect } from "@/lib/safe-redirect";
 import { currentUserId } from "@/server/access";
 import { RegisterForm } from "../login/password-forms";
 
+// Reads the session per request (signed-in hosts are sent on), so the page blocks instead of prerendering a shell.
+export const instant = false;
+
 export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
   const t = await getTranslations("login");
   const { callbackUrl } = await searchParams;

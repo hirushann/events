@@ -15,7 +15,6 @@ export const householdSchema = z
     email: z.union([z.literal(""), z.email("invalidEmail").max(191, "tooLong")]),
     members: z
       .array(z.object({ id: z.string().max(40).optional(), name: text(120).min(1, "required") }))
-      .min(1, "membersRequired")
       .max(50, "tooMany"),
     seatCap: z.coerce.number().int("invalid").min(1, "invalid").max(50, "invalid"),
     plusOne: z.boolean(),
@@ -23,7 +22,10 @@ export const householdSchema = z
     tags: z.array(tag).max(10, "tooMany").transform((t) => [...new Set(t)]),
     functionIds: z.array(z.string().max(40)).max(50),
   })
-  .refine((h) => h.members.length <= h.seatCap, { path: ["seatCap"], message: "seatCapTooSmall" });
+  // No members typed: a one-person household, named after the household (as import does).
+  .transform((h) => (h.members.length ? h : { ...h, members: [{ name: h.name }] }))
+  // A plus-one the guest added sits outside the cap, so the host can still edit that household.
+  .refine((h) => h.members.length <= h.seatCap + (h.plusOne ? 1 : 0), { path: ["seatCap"], message: "seatCapTooSmall" });
 
 export type HouseholdInput = z.input<typeof householdSchema>;
 export type HouseholdData = z.output<typeof householdSchema>;

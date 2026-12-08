@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Check,
   Copy,
   Download,
   Group as GroupIcon,
@@ -27,9 +28,9 @@ import { commit, createHistory, redo, undo, type History } from "@/lib/design/hi
 import { fontsUsed, type PlaceholderData } from "@/lib/design/render-html";
 import { fontsCssUrl, MAX_PAGES, type Design, type DesignDoc, type DesignElement } from "@/lib/design/schema";
 import { cn } from "@/lib/utils";
-import { adaptDesign, createUpload, deleteDesign, getVersion, removeBackground, saveBrandKit, saveDesign, type VersionInfo } from "./actions";
+import { adaptDesign, createUpload, deleteDesign, getVersion, removeBackground, saveBrandKit, saveDesign, setCardDesign, type VersionInfo } from "./actions";
 import type { Patch } from "./canvas";
-import { BackgroundPanel, CommonPanel, ImagePanel, PaletteEditor, ShapePanel, TextPanel } from "./panels";
+import { AnimationPreview, BackgroundPanel, CommonPanel, EffectPanel, ImagePanel, PaletteEditor, ShapePanel, TextPanel } from "./panels";
 import { AddPanel, BrandPanel, LayersPanel, PagesStrip, VersionsPanel, type NewElement } from "./side-panels";
 
 // Konva needs the DOM; keep it out of the server render and the initial bundle.
@@ -49,6 +50,9 @@ type Props = {
   bgRemoval: boolean;
   brandKit: BrandKit;
   versions: VersionInfo[];
+  revision: number;
+  /** This design is the invitation guests see (cards only). */
+  isCard: boolean;
 };
 
 const newId = () => `el-${crypto.randomUUID().slice(0, 12)}`;
@@ -56,7 +60,7 @@ const AUTOSAVE_MS = 1200;
 const TABS = ["add", "layers", "brand", "history"] as const;
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
-export function DesignEditor({ eventId, designId, format, designs, initial, data, canUpload, bgRemoval, brandKit, versions: initialVersions }: Props) {
+export function DesignEditor({ eventId, designId, format, designs, initial, data, canUpload, bgRemoval, brandKit, versions: initialVersions, revision, isCard }: Props) {
   const t = useTranslations("design");
   const errorText = useErrorText();
   const router = useRouter();
@@ -71,7 +75,8 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
   const [fontsVersion, setFontsVersion] = useState(0);
   const [kit, setKit] = useState(brandKit);
   const [versions, setVersions] = useState(initialVersions);
-  const [save, setSave] = useState<"saved" | "saving" | "unsaved" | "error">("saved");
+  const [save, setSave] = useState<"saved" | "saving" | "unsaved" | "error" | "conflict">("saved");
+  const [settingCard, startSettingCard] = useTransition();
   const [error, setError] = useState<string>();
   const [restoring, setRestoring] = useState<string | null>(null);
   const [applying, startApplying] = useTransition();
@@ -109,7 +114,7 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
 
   const add = (el: NewElement) => {
     const id = newId();
-    const full = { rotation: 0, opacity: 1, locked: false, groupId: null, x: (page.width - el.width) / 2, y: (page.height - el.height) / 2, ...el, id } as DesignElement;
+    const full = { rotation: 0, opacity: 1, locked: false, groupId: null, enter: "none", enterDelay: 0, loop: "none", x: (page.width - el.width) / 2, y: (page.height - el.height) / 2, ...el, id } as DesignElement;
     changePage((p) => ({ ...p, elements: [...p.elements, full] }));
     setSelected([id]);
   };
@@ -188,6 +193,8 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
   const savedDoc = useRef(initial);
   const latest = useRef(doc);
   const inFlight = useRef<Promise<void> | null>(null);
+  const savedRevision = useRef(revision);
+  const conflicted = useRef(false);
   useEffect(() => {
     latest.current = doc;
   }, [doc]);
@@ -195,15 +202,19 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
   const flush = useCallback(async (): Promise<void> => {
     if (inFlight.current) await inFlight.current;
     const target = latest.current;
-    if (target === savedDoc.current) return;
+    if (target === savedDoc.current || conflicted.current) return;
     setSave("saving");
     inFlight.current = (async () => {
-      const res = await saveDesign(eventId, designId, target);
+      const res = await saveDesign(eventId, designId, target, savedRevision.current);
       if (res.ok) {
         savedDoc.current = target;
+        savedRevision.current = res.data.revision;
         setVersions(res.data.versions);
         setSave(latest.current === target ? "saved" : "unsaved");
         setError(undefined);
+      } else if (res.error === "conflict") {
+        conflicted.current = true; // stop saving over the newer copy until the host reloads
+        setSave("conflict");
       } else {
         setSave("error");
         setError(errorText(res.error));
@@ -214,11 +225,11 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
   }, [designId, errorText, eventId]);
 
   useEffect(() => {
-    if (doc === savedDoc.current) return;
+    if (doc === savedDoc.current || save === "conflict") return;
     setSave((s) => (s === "saving" ? s : "unsaved"));
     const timer = setTimeout(() => void flush(), AUTOSAVE_MS);
     return () => clearTimeout(timer);
-  }, [doc, flush]);
+  }, [doc, flush, save]);
 
   useEffect(() => {
     if (save === "saved") return;
@@ -327,7 +338,7 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
     a.download = "";
     a.click();
   };
-  const saveText = { saved: t("saved"), saving: t("saving"), unsaved: t("unsaved"), error: t("saveFailed") }[save];
+  const saveText = { saved: t("saved"), saving: t("saving"), unsaved: t("unsaved"), error: t("saveFailed"), conflict: t("saveFailed") }[save];
 
   return (
     <div className="grid gap-3">
@@ -368,7 +379,30 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
             </option>
           ))}
         </Select>
+        {format === "card" &&
+          (isCard ? (
+            <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-sm font-medium text-primary">
+              <Check aria-hidden className="size-4" /> {t("isCard")}
+            </span>
+          ) : (
+            <Button
+              variant="outline"
+              size="lg"
+              disabled={settingCard}
+              onClick={() =>
+                startSettingCard(async () => {
+                  await flush();
+                  const res = await setCardDesign(eventId, designId);
+                  if (!res.ok) return setError(errorText(res.error));
+                  router.refresh();
+                })
+              }
+            >
+              <Check aria-hidden /> {t("useAsCard")}
+            </Button>
+          ))}
         <span className="flex-1" />
+        <AnimationPreview page={page} data={data} />
         <a href={pngHref} download className={buttonVariants({ variant: "secondary", size: "lg" })} onClick={(e) => void download(e, pngHref)}>
           <Download aria-hidden /> {t("downloadPngPage", { n: pageIndex + 1 })}
         </a>
@@ -401,6 +435,14 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
         <span aria-live="polite" className={cn("px-2 text-sm", save === "error" ? "text-destructive" : "text-muted-foreground")}>{saveText}</span>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {save === "conflict" && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
+          <p className="flex-1 text-destructive">{errorText("conflict")}</p>
+          <Button size="sm" onClick={() => location.reload()}>
+            {t("reload")}
+          </Button>
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_18rem]">
         {/* Left: tools */}
@@ -485,6 +527,11 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
             <>
               <PaletteEditor palette={page.palette} onChange={(palette) => changePage((p) => ({ ...p, palette }))} />
               <BackgroundPanel page={page} canUpload={canUpload} upload={upload} onChange={(background) => changePage((p) => ({ ...p, background }))} />
+              <EffectPanel
+                page={page}
+                onChange={(effect) => changePage((p) => ({ ...p, effect }))}
+                onEntrance={pageIndex === 0 ? (entrance) => changePage((p) => ({ ...p, entrance })) : undefined}
+              />
             </>
           )}
         </aside>

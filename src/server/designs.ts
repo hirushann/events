@@ -10,7 +10,13 @@ export const bgRemovalEnabled = () =>
   !prototypeMode() && process.env.FEATURE_BG_REMOVAL === "1" && !!process.env.REMOVE_BG_API_KEY && storageConfigured();
 
 // `event` must come from requireEventAccess.
-type AccessibleEvent = { id: string; title: string; honorees: unknown; timezone: string };
+type AccessibleEvent = { id: string; title: string; honorees: unknown; timezone: string; cardDesignId: string | null };
+
+/** The invitation card guests see: the one the host picked, else (none picked, or it was deleted) the newest card. */
+export async function findCardDesign(event: { id: string; cardDesignId: string | null }) {
+  const picked = event.cardDesignId && (await db.design.findFirst({ where: { id: event.cardDesignId, eventId: event.id } }));
+  return picked || db.design.findFirst({ where: { eventId: event.id, format: "card" }, orderBy: { createdAt: "desc" } });
+}
 
 /** Placeholder values for the event (first function), per design language. */
 export async function eventDataFor(event: AccessibleEvent) {
@@ -19,14 +25,14 @@ export async function eventDataFor(event: AccessibleEvent) {
 }
 
 /**
- * One of the event's designs (by id), or its invitation card: the most recently edited design in the "card" format.
+ * One of the event's designs (by id), or its invitation card (findCardDesign).
  * Returns the row, the parsed document and the placeholder values for its language.
  */
 export async function loadEventDesign(event: AccessibleEvent, designId?: string | null) {
   const [row, dataFor] = await Promise.all([
     designId
       ? db.design.findFirst({ where: { id: designId, eventId: event.id } })
-      : db.design.findFirst({ where: { eventId: event.id, format: "card" }, orderBy: { updatedAt: "desc" } }),
+      : findCardDesign(event),
     eventDataFor(event),
   ]);
   if (!row) return null;

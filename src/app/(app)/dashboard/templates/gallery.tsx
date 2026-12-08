@@ -1,3 +1,4 @@
+import { Play } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { DesignThumb } from "@/components/design-thumb";
@@ -100,9 +101,18 @@ export async function TemplateGallery({
             const design = designSchema.parse(template.design);
             return (
               <li key={template.id} className="grid content-start gap-2">
-                <div className="flex aspect-[5/7] items-center justify-center overflow-hidden rounded-lg border bg-muted">
+                {/* The thumbnail plays the template as guests will see it: entrance, sound and all.
+                    A plain link (full page load): the live card sizes itself with an inline script. */}
+                <a
+                  href={`/dashboard/templates/${template.id}/preview${use ? `?event=${use.eventId}` : ""}`}
+                  aria-label={t("design.previewOf", { name: template.name })}
+                  className="group relative flex aspect-[5/7] items-center justify-center overflow-hidden rounded-lg border bg-muted"
+                >
                   <DesignThumb design={design} data={dataFor(design.language)} width={150} />
-                </div>
+                  <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-black/55 py-2 text-sm font-medium text-white transition-colors group-hover:bg-black/75">
+                    <Play aria-hidden className="size-4 fill-current" /> {t("design.previewTemplate")}
+                  </span>
+                </a>
                 <p className="text-sm font-medium">{template.name}</p>
                 <p className="text-xs text-muted-foreground">
                   {t(`languages.${design.language}`)} · {t(`design.styles.${template.style}`)}

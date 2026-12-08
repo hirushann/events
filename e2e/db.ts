@@ -3,7 +3,7 @@ import { createPool } from "mariadb";
 
 // Test fixtures in plain SQL: Playwright loads specs as CommonJS and the generated Prisma client is ESM-only.
 // Uses the same DATABASE_URL as the app under test.
-const url = (process.env.DATABASE_URL ?? "mysql://root:root@localhost:3307/event_platform").replace(/^mysql:/, "mariadb:");
+const url = (process.env.DATABASE_URL ?? "mysql://root:root@localhost:3306/event_platform?allowPublicKeyRetrieval=true").replace(/^mysql:/, "mariadb:");
 // One pool per worker, shared by every spec file in it, so specs must not end it; idle connections close by themselves.
 export const pool = createPool(`${url}${url.includes("?") ? "&" : "?"}idleTimeout=5&minimumIdle=0`);
 const json = (v: unknown) => (typeof v === "string" ? JSON.parse(v) : v);

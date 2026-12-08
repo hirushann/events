@@ -1,9 +1,10 @@
 "use client";
 
-import { Copy, Download, FileUp, Link2, MessageCircle, Pencil, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
+import { Copy, Download, FileUp, Link2, MessageCircle, Pencil, Plus, RefreshCw, Search, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useMemo, useState, useTransition } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { Select, useErrorText } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -250,9 +251,20 @@ export function GuestList({
       )}
 
       {households.length === 0 ? (
-        <p className="py-8 text-center text-muted-foreground">{t("empty")}</p>
+        <EmptyState icon={Users} title={t("emptyTitle")} body={t("empty")}>
+          {canEdit && (
+            <>
+              <Button size="lg" onClick={() => setDrawer("new")}>
+                <Plus aria-hidden /> {t("add")}
+              </Button>
+              <Button variant="outline" size="lg" onClick={() => setDrawer("import")}>
+                <FileUp aria-hidden /> {t("import.open")}
+              </Button>
+            </>
+          )}
+        </EmptyState>
       ) : shown.length === 0 ? (
-        <p className="py-8 text-center text-muted-foreground">{t("noMatches")}</p>
+        <EmptyState icon={Search} body={t("noMatches")} />
       ) : (
         <div className="overflow-x-auto rounded-lg border max-md:border-0">
           <table className="w-full text-sm max-md:block">

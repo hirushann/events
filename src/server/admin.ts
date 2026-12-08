@@ -9,8 +9,10 @@ const adminEmails = () => (process.env.PLATFORM_ADMIN_EMAILS ?? "").split(",").m
 
 export const isPlatformAdmin = cache(async () => {
   const userId = await requireUserId();
-  const user = await db.user.findUnique({ where: { id: userId }, select: { email: true } });
-  return !!user && adminEmails().includes(user.email.toLowerCase());
+  const user = await db.user.findUnique({ where: { id: userId }, select: { email: true, emailVerified: true } });
+  // Only a verified address counts (a password reset or a sign-in link verifies it): anyone can register with,
+  // or switch their profile to, an admin address nobody has claimed yet.
+  return !!user?.emailVerified && adminEmails().includes(user.email.toLowerCase());
 });
 
 /** 404 for everyone else, so the admin area isn't discoverable. */

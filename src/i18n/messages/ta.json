@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "[Your app name]",
+    "name": "Aradhana",
     "description": "[TODO] Digital invitations, RSVPs and event tools for weddings, homecomings and every celebration."
   },
   "languages": {
@@ -10,88 +10,297 @@
     "ta": "தமிழ்"
   },
   "marketing": {
-    "title": "[TODO] Invitations your guests open on WhatsApp",
-    "subtitle": "[TODO] Design a card, share one link, collect RSVPs and run the day — in Sinhala, Tamil or English.",
-    "cta": "[TODO] Get started",
-    "signIn": "[TODO] Sign in",
-    "seeHow": "[TODO] See how it works",
-    "heroNote": "[TODO] Free while we're testing. No card needed.",
-    "howTitle": "[TODO] How it works",
-    "steps": {
-      "design": {
-        "title": "[TODO] Design",
-        "body": "[TODO] Pick a template and make it yours: names, photos, colours, in Sinhala, Tamil or English."
+    "nav": {
+      "label": "முகப்பு",
+      "how": "செயல்முறை",
+      "suites": "வடிவமைப்புகள்",
+      "price": "விலை",
+      "faq": "கேள்விகள்",
+      "signIn": "உள்நுழைக",
+      "start": "உங்கள் அழைப்பிதழைத் தொடங்குங்கள்",
+      "currency": "நாணயம்"
+    },
+    "hero": {
+      "eyebrow": "டிஜிட்டல் அழைப்பிதழ் கலைக்கூடம் · கொழும்பு",
+      "line1": "மணமேடையைப் போலவே",
+      "line2": "கவனத்துடன் உருவான",
+      "line3": "அழைப்பிதழ்கள்.",
+      "body": "சிங்களம், தமிழ் அல்லது ஆங்கிலத்தில் ஒரு அட்டையை வடிவமைத்து, WhatsApp-இல் ஒவ்வொரு குடும்பத்துக்கும் ஒரு இணைப்பை அனுப்பி, ஒவ்வொரு சடங்குக்கும் வரும் பதில்களைப் பாருங்கள்.",
+      "start": "உங்கள் அழைப்பிதழைத் தொடங்குங்கள்",
+      "explore": "ஒரு அழைப்பிதழ் எப்படி விரிகிறது என்று பாருங்கள்",
+      "badgeNekath": "சுப நேரம் தயார்",
+      "badgeWhatsapp": "WhatsApp விருந்தினர் இணைப்புகள்",
+      "badgeRsvp": "நேரடி RSVP",
+      "stackLabel": "மாதிரி அழைப்பிதழ் அட்டைகள்"
+    },
+    "card": {
+      "together": "இரு குடும்பத்தாருடன் இணைந்து",
+      "request": "தங்கள் திருமணத்துக்கு உங்கள் வருகையைப் பணிவுடன் வேண்டுகின்றனர்",
+      "nekath": "சுப நேரம் {time}",
+      "sampleNames": "அமாயா & தினுக்",
+      "sampleDate": "வெள்ளி, 12 மார்ச் 2027",
+      "sampleTime": "காலை 9.41",
+      "sampleVenue": "மவுண்ட் லவீனியா ஹோட்டல்"
+    },
+    "anatomy": {
+      "eyebrow": "அழைப்பிதழின் அமைப்பு",
+      "title": "ஒவ்வொரு அழைப்பிதழும் நான்கு அடுக்குகளாகத் திறக்கிறது.",
+      "hint": "திறக்க கீழே உருட்டுங்கள்",
+      "cover": {
+        "title": "அட்டை & மெழுகு முத்திரை",
+        "body": "ஒரு குடும்பம் முதலில் பார்ப்பது: பெயர்கள், தேதி, அட்டை திறக்கும்போது உடையும் முத்திரை."
       },
-      "share": {
-        "title": "[TODO] Share",
-        "body": "[TODO] Send one link on WhatsApp. Each household can get its own personal link."
+      "timeline": {
+        "title": "சடங்குகள் & சுப நேர அட்டவணை",
+        "body": "ஒவ்வொரு நிகழ்வுக்கும் அதன் சொந்த சுப நேரம், விருந்தினர் எங்கிருந்தாலும் இலங்கை நேரத்தில்."
+      },
+      "venue": {
+        "title": "இட வரைபடம் & உடை நெறி",
+        "body": "ஒரே தொடுதலில் வழிகாட்டல், புகைப்படங்களில் நீங்கள் காண விரும்பும் நிறங்களுடன்."
       },
       "rsvp": {
-        "title": "[TODO] RSVP",
-        "body": "[TODO] Guests reply in under a minute, for each function, with no app or account."
+        "title": "உடனடி RSVP அட்டை",
+        "body": "குடும்பங்கள் ஒவ்வொருவருக்கும் ஒவ்வொரு நிகழ்வுக்கும் பதிலளிக்கின்றனர். செயலியோ கணக்கோ தேவையில்லை."
+      },
+      "mapsCta": "வரைபடத்தில் திறக்கவும்",
+      "dressCode": "உடை நெறி",
+      "attend": "நீங்கள் வருவீர்களா?",
+      "accept": "மகிழ்ச்சியுடன் ஏற்கிறேன்",
+      "decline": "வருத்தத்துடன் மறுக்கிறேன்",
+      "guests": "விருந்தினர்"
+    },
+    "ceremonies": {
+      "eyebrow": "ஒரு திருமணம், பல சடங்குகள்",
+      "title": "சடங்குகளுக்கு இடையே மாறுங்கள்.",
+      "body": "இலங்கைத் திருமணங்கள் பல நாட்கள் நீள்கின்றன. ஒரே அழைப்பிதழில் ஒவ்வொரு நிகழ்வுக்கும் அதன் சொந்த நேரம், இடம், உடை நெறி.",
+      "tabsLabel": "சடங்குகள்",
+      "when": "எப்போது",
+      "venue": "இடம்",
+      "coords": "ஆள்கூறுகள்",
+      "dress": "உடை நெறி",
+      "poruwa": {
+        "name": "பொருவ சடங்கு",
+        "when": "வெள்ளி 12 மார்ச் · சுப நேரம் காலை 9.41",
+        "venue": "மவுண்ட் லவீனியா ஹோட்டல், கொழும்பு",
+        "dress": "கண்டிய ஒசரி, தந்தம் மற்றும் தங்க நிறம்"
+      },
+      "reception": {
+        "name": "திருமண வரவேற்பு",
+        "when": "வெள்ளி 12 மார்ச் · மாலை 7.00",
+        "venue": "ஜெட்விங் லைட்ஹவுஸ், காலி",
+        "dress": "முறையான உடை, அடர் நிறங்கள் வரவேற்கப்படும்"
+      },
+      "homecoming": {
+        "name": "மறுவீடு",
+        "when": "ஞாயிறு 14 மார்ச் · சுப நேரம் காலை 10.15",
+        "venue": "மணமகனின் குடும்ப வீடு, கண்டி",
+        "dress": "சேலை மற்றும் தேசிய உடை, மென்மையான நிறங்கள்"
+      }
+    },
+    "seal": {
+      "eyebrow": "முயன்று பாருங்கள்",
+      "title": "மெழுகு முத்திரையை உடையுங்கள்.",
+      "body": "உங்கள் பெயர்களைத் தட்டச்சு செய்து, அழைப்பிதழ் உறையிலிருந்து வெளிவருவதையும், குடும்ப WhatsApp குழுவில் அது எப்படித் தோன்றும் என்பதையும் பாருங்கள்.",
+      "a": "உங்கள் பெயர்",
+      "b": "உங்கள் துணையின் பெயர்",
+      "aDefault": "நெத்மி",
+      "bDefault": "சஹன்",
+      "date": "தேதி",
+      "time": "சுப நேரம்",
+      "venue": "இடம்",
+      "venueDefault": "ஜெட்விங் லைட்ஹவுஸ், காலி",
+      "style": "பாணி",
+      "styles": {
+        "kandyan": "பொருவ & கண்டியன்",
+        "muhurtham": "தமிழ் முகூர்த்தம்",
+        "coastal": "கடலோரக் காலி",
+        "minimal": "நவீன எளிமை"
+      },
+      "preview": "உறையை முன்னோட்டமிடுங்கள்",
+      "reseal": "மீண்டும் முத்திரையிடுங்கள்",
+      "make": "இந்த அழைப்பிதழை உருவாக்குங்கள்",
+      "whatsapp": "WhatsApp பகிர்வு முன்னோட்டம்",
+      "waGroup": "பெரேரா குடும்பம்",
+      "waMessage": "அனைவருக்கும், எங்கள் அழைப்பிதழ் இதோ. திறந்து பதிலளிக்கவும் 🙏",
+      "waTitle": "{a} & {b} · திருமண அழைப்பிதழ்",
+      "waSite": "Aradhana",
+      "envelopeLabel": "உறை முன்னோட்டம்",
+      "note": "நீங்கள் பதிவு செய்யும் வரை எதுவும் சேமிக்கப்படாது."
+    },
+    "rsvp": {
+      "eyebrow": "விருந்தினர் பார்ப்பது",
+      "title": "ஒரு நிமிடத்துக்குள் ஒரு பதில்.",
+      "body": "மெல்பர்னில் உள்ள அத்தையோ குருநாகலில் உள்ள உறவினரோ செய்வது போல RSVP-ஐ முயன்று பாருங்கள்.",
+      "cardTitle": "நீங்கள் எங்களுடன் இணைவீர்களா?",
+      "household": "சில்வா குடும்பத்துக்கு",
+      "meal": "உணவு விருப்பம்",
+      "meals": {
+        "rice": "சோறும் கறியும்",
+        "veg": "சைவம்",
+        "child": "குழந்தைகள் உணவு"
+      },
+      "party": "உங்கள் குழுவில் விருந்தினர்",
+      "less": "ஒரு விருந்தினரைக் குறைக்கவும்",
+      "more": "ஒரு விருந்தினரைச் சேர்க்கவும்",
+      "note": "தம்பதியருக்கு ஒரு வாழ்த்து",
+      "noteDefault": "உங்கள் இல்லம் சிரிப்பாலும் ஒளியாலும் நிறையட்டும்.",
+      "music": "பின்னணி இசை",
+      "tracks": {
+        "traditional": "பாரம்பரிய வாத்திய இசை",
+        "acoustic": "அகூஸ்டிக்"
+      },
+      "play": "இயக்கு",
+      "pause": "நிறுத்து",
+      "musicNote": "காட்சி முன்னோட்டம் மட்டும்",
+      "send": "பதிலை அனுப்புங்கள்",
+      "sent": "பதில் அனுப்பப்பட்டது. தம்பதியர் அதை உடனே தங்கள் டாஷ்போர்டில் பார்ப்பார்கள்.",
+      "summary": "{count, plural, one {# விருந்தினர்} other {# விருந்தினர்கள்}} · {meal}",
+      "edit": "பதிலை மாற்றுங்கள்"
+    },
+    "suites": {
+      "eyebrow": "பாரம்பரிய வடிவமைப்புகள்",
+      "title": "இலங்கைச் சடங்குகளில் இருந்து பிறந்த வடிவமைப்புகள்.",
+      "body": "ஒவ்வொரு வடிவமைப்பும் சிங்களம், தமிழ், ஆங்கிலத்தில், திருத்தத் தயாராக.",
+      "filtersLabel": "வடிவமைப்புகளை வடிகட்டு",
+      "filters": {
+        "all": "அனைத்தும்",
+        "kandyan": "பொருவ & கண்டியன்",
+        "coastal": "கடலோரம் & தோட்டம்",
+        "muhurtham": "முகூர்த்தம்",
+        "minimal": "எளிமை",
+        "chapel": "தேவாலயம்"
+      },
+      "inspect": "{name} பாருங்கள்",
+      "close": "மூடு",
+      "use": "இந்த வடிவமைப்புடன் தொடங்குங்கள்"
+    },
+    "process": {
+      "eyebrow": "எங்கள் செயல்முறை",
+      "title": "வெற்று அட்டையிலிருந்து விருந்தினர் எண்ணிக்கை வரை மூன்று படிகள்."
+    },
+    "steps": {
+      "title": "அட்டையிலிருந்து விருந்தினர் எண்ணிக்கை வரை",
+      "design": {
+        "title": "அட்டையை வடிவமைத்து, உங்களுடையதாக்குங்கள்.",
+        "body": "சிங்களம், தமிழ் அல்லது ஆங்கில வடிவமைப்பைத் தேர்ந்தெடுத்து, உங்கள் புகைப்படத்தைச் சேர்த்து, ஒவ்வொரு நிகழ்வுக்கும் சுப நேரத்தை அமையுங்கள்."
+      },
+      "share": {
+        "title": "WhatsApp-இல் ஒரு இணைப்பை அனுப்புங்கள்.",
+        "body": "ஒவ்வொரு குடும்பத்துக்கும் அதன் சொந்த இணைப்பு, எனவே பெரேரா குடும்பம் ஒரு படிவத்தை அல்ல, தங்கள் பெயர்களையே பார்க்கிறது."
+      },
+      "rsvp": {
+        "title": "குடும்பங்கள் ஒரே தொடுதலில் பதிலளிக்கின்றனர்.",
+        "body": "ஒவ்வொருவருக்கும் ஒவ்வொரு நிகழ்வுக்கும்: பொருவ, வரவேற்பு, மறுவீடு. செயலியோ கணக்கோ இல்லை."
       },
       "manage": {
-        "title": "[TODO] Manage",
-        "body": "[TODO] Watch replies come in, send reminders and hand the caterer a head count."
+        "title": "எண்ணிக்கை உங்கள் கையில்.",
+        "body": "யார் எதற்கு வருகிறார்கள், யார் இன்னும் பதிலளிக்கவில்லை, உணவு வழங்குநருக்கான விருந்தினர் எண்ணிக்கை."
       }
     },
-    "featuresTitle": "[TODO] Made for Sri Lankan celebrations",
-    "features": {
-      "whatsapp": {
-        "title": "[TODO] WhatsApp-first",
-        "body": "[TODO] Invitations open straight from a WhatsApp message and work on any phone."
-      },
-      "languages": {
-        "title": "[TODO] Sinhala, Tamil and English",
-        "body": "[TODO] Guests switch language on the invitation; fonts render properly in all three."
-      },
-      "functions": {
-        "title": "[TODO] Every function in one invitation",
-        "body": "[TODO] Poruwa ceremony, reception and homecoming, each with its own time, venue and replies."
-      },
-      "households": {
-        "title": "[TODO] Invite households, not just people",
-        "body": "[TODO] One link per family, with a seat limit and the functions they're invited to."
-      },
-      "nekath": {
-        "title": "[TODO] Nekath times",
-        "body": "[TODO] Show the auspicious time next to each function."
-      },
-      "dashboard": {
-        "title": "[TODO] Live RSVP dashboard",
-        "body": "[TODO] Counts by function, side and tag, email reminders and a caterer report."
+    "pricing": {
+      "eyebrow": "விலை",
+      "title": "எளிய விலை, ஒரு நிகழ்வுக்கு.",
+      "body": "ஒரு திருமணத்துக்கு ஒரு முறை செலுத்துங்கள். ரூபாயில், அல்லது வெளிநாட்டில் உள்ள குடும்பத்தினருக்காக டாலரில் விலையைப் பாருங்கள்.",
+      "placeholder": "தற்காலிக விலைகள், அறிமுகத்துக்கு முன் உறுதிப்படுத்தப்படும்",
+      "perEvent": "ஒரு நிகழ்வுக்கு",
+      "popular": "அதிகம் தேர்வு செய்யப்படுவது",
+      "cta": "{plan} தேர்வு செய்யுங்கள்",
+      "plans": {
+        "essential": {
+          "name": "அடிப்படை",
+          "desc": "சிறிய நிகழ்வுக்கு.",
+          "f1": "100 குடும்பங்கள் வரை",
+          "f2": "அனைத்து வடிவமைப்புகளும், மூன்று மொழிகளில்",
+          "f3": "WhatsApp இணைப்புகள் மற்றும் RSVP"
+        },
+        "signature": {
+          "name": "சிறப்பு",
+          "desc": "முழுத் திருமணத்துக்கு.",
+          "f1": "400 குடும்பங்கள் வரை",
+          "f2": "ஒவ்வொரு நிகழ்வும் அதன் சுப நேரத்துடன்",
+          "f3": "நினைவூட்டல்கள் மற்றும் உணவு வழங்குநர் அறிக்கை"
+        },
+        "heritage": {
+          "name": "பாரம்பரியம்",
+          "desc": "பெரும் கொண்டாட்டத்துக்கு.",
+          "f1": "வரம்பற்ற குடும்பங்கள்",
+          "f2": "முழு வடிவமைப்புக் கருவி மற்றும் அச்சுக்குத் தயாரான PDF",
+          "f3": "எங்கள் குழுவிடமிருந்து முன்னுரிமை உதவி"
+        }
       }
     },
-    "sampleTitle": "[TODO] What your guests see",
-    "sampleBody": "[TODO] A sample invitation made from one of our templates. Yours uses your names, dates and venue.",
-    "sampleCta": "[TODO] Make yours",
-    "faqTitle": "[TODO] Questions",
+    "stories": {
+      "eyebrow": "தம்பதியர் கதைகள்",
+      "title": "தங்கள் அழைப்பிதழை அனுப்பிய குடும்பங்கள்.",
+      "placeholder": "தற்காலிகக் கதை",
+      "imageAlt": "பொருவ மேடையில் ஒரு பாரம்பரிய இலங்கைத் திருமணச் சடங்கு",
+      "items": {
+        "s1": {
+          "quote": "எங்கள் தாத்தா பாட்டி தங்கள் சொந்த தொலைபேசியில் அட்டையைத் திறந்து பொருவ சடங்குக்குத் தாங்களே பதிலளித்தனர். அதுவே எங்களுக்கு மறக்க முடியாத தருணம்.",
+          "names": "அமாயா & தினுக்",
+          "where": "கொழும்பு · பொருவ மற்றும் வரவேற்பு"
+        },
+        "s2": {
+          "quote": "எங்கள் குடும்பத்தில் பாதிப்பேர் டொரன்டோவில் இருக்கிறார்கள். அனைவரும் அட்டையைத் தமிழில் படித்து, முகூர்த்த நேரத்தைப் பார்த்து, அதே இணைப்பிலிருந்து பதிலளித்தனர்.",
+          "names": "காவ்யா & அர்ஜுன்",
+          "where": "யாழ்ப்பாணம் · முகூர்த்தம்"
+        },
+        "s3": {
+          "quote": "ஒவ்வொரு குடும்பத்துக்கும் ஒரு இணைப்பை அனுப்பினோம், விருந்தினர் எண்ணிக்கை ஒரு வாரம் முன்பே முடிந்தது. உணவு வழங்குநரால் நம்பவே முடியவில்லை.",
+          "names": "தருஷி & ரவின்",
+          "where": "காலி · மறுவீடு"
+        }
+      }
+    },
     "faq": {
+      "title": "கேள்விகளுக்குப் பதில்கள்",
       "account": {
-        "q": "[TODO] Do my guests need to sign up?",
-        "a": "[TODO] No. Guests open your link and reply. Only hosts have an account."
+        "q": "என் விருந்தினர்கள் பதிவு செய்ய வேண்டுமா?",
+        "a": "இல்லை. விருந்தினர்கள் உங்கள் இணைப்பைத் திறந்து பதிலளிக்கிறார்கள். கணக்கு உங்களுக்கு மட்டுமே."
       },
       "cost": {
-        "q": "[TODO] What does it cost?",
-        "a": "[TODO] It's free while we test with early hosts. We'll tell you well before anything changes."
+        "q": "இதன் விலை என்ன?",
+        "a": "இந்தப் பக்கத்தில் உள்ள விலைகள் தற்காலிகமானவை. ஆரம்பப் பயனர்களுடன் நாங்கள் சோதிக்கும் வரை இது இலவசம்."
+      },
+      "whatsapp": {
+        "q": "எனக்கு WhatsApp Business தேவையா?",
+        "a": "இல்லை. உங்கள் சொந்த WhatsApp-இலிருந்து இணைப்பைப் பகிருங்கள், அல்லது வேறு எங்கும் நகலெடுங்கள்."
+      },
+      "languages": {
+        "q": "ஒரு அட்டை இரண்டு மொழிகளில் இருக்க முடியுமா?",
+        "a": "ஆம். நிகழ்வை உருவாக்கும்போது மொழிகளைத் தேர்ந்தெடுங்கள், விருந்தினர்கள் அவற்றுக்கிடையே மாறலாம்."
       },
       "change": {
-        "q": "[TODO] Can guests change their reply?",
-        "a": "[TODO] Yes, from the same link, until your RSVP deadline."
+        "q": "விருந்தினர்கள் தங்கள் பதிலை மாற்றலாமா?",
+        "a": "ஆம், அதே இணைப்பிலிருந்து, உங்கள் RSVP கடைசித் தேதி வரை."
+      },
+      "abroad": {
+        "q": "வெளிநாட்டில் உள்ள உறவினர்கள் பதிலளிக்க முடியுமா?",
+        "a": "ஆம். இணைப்பு எங்கும் வேலை செய்யும், நேரங்கள் இலங்கை நேரத்தில் காட்டப்படும்."
       },
       "privacy": {
-        "q": "[TODO] Who can see my guest list?",
-        "a": "[TODO] Only you and anyone you add to the event. Guests only see their own household."
+        "q": "என் விருந்தினர் பட்டியலை யார் பார்க்க முடியும்?",
+        "a": "நீங்கள் மட்டுமே. ஒவ்வொரு விருந்தினரும் தங்கள் குடும்பத்தை மட்டுமே பார்ப்பார்கள்."
       },
       "print": {
-        "q": "[TODO] Can I print the invitation too?",
-        "a": "[TODO] Yes. Download it as a PNG or a print-ready PDF from the Design tab."
+        "q": "அட்டையை அச்சிடவும் முடியுமா?",
+        "a": "ஆம். PNG அல்லது அச்சுக்குத் தயாரான PDF ஆகப் பதிவிறக்குங்கள்."
       }
     },
+    "cta": {
+      "title": "உங்கள் அழைப்பிதழ் எழுதப்படக் காத்திருக்கிறது.",
+      "body": "இலவசக் கணக்கை உருவாக்குங்கள், உங்கள் நிகழ்வு பெயர்கள், சுப நேரம், விருந்தினர்களுக்குத் தயாராகத் திறக்கும்.",
+      "start": "உங்கள் அழைப்பிதழைத் தொடங்குங்கள்",
+      "signIn": "எனக்கு ஏற்கனவே கணக்கு உள்ளது"
+    },
     "footer": {
-      "privacy": "[TODO] Privacy",
-      "terms": "[TODO] Terms",
-      "contact": "[TODO] Questions? Write to us from the email you signed up with."
+      "what": "இலங்கைக் குடும்பங்களுக்கான டிஜிட்டல் அழைப்பிதழ்கள்",
+      "privacy": "தனியுரிமை",
+      "terms": "விதிமுறைகள்",
+      "signIn": "உள்நுழைக",
+      "photos": "புகைப்படம்",
+      "year": "© {year} Aradhana",
+      "credit": "<link>“{title}”</link>, {by}, {licence}"
     }
   },
   "login": {
@@ -204,7 +413,48 @@
     "slugAvailable": "[TODO] Available",
     "back": "[TODO] Back",
     "next": "[TODO] Next",
-    "create": "[TODO] Create event"
+    "create": "[TODO] Create event",
+    "ceremony": "சடங்கு",
+    "ceremonyHint": "சரியான சொற்களைப் பரிந்துரைக்க. பின்னர் மாற்றலாம்.",
+    "firstFunction": {
+      "poruwa": "போருவ சடங்கு",
+      "hindu": "திருமணச் சடங்கு",
+      "church": "திருமண ஆராதனை",
+      "nikah": "நிக்காஹ் சடங்கு",
+      "civil": "திருமணப் பதிவு",
+      "engagement": "நிச்சயதார்த்தம்",
+      "homecoming": "வீடு திரும்புதல்"
+    },
+    "nekath": "சுப நேரம் (நல்ல நேரம்)",
+    "muhurtham": "முகூர்த்த நேரம்",
+    "auspiciousHint": "விருப்பத்தேர்வு. அழைப்பிதழிலும் விருந்தினர் பக்கத்திலும் காட்டப்படும்.",
+    "fromTemplate": "“{name}” வடிவமைப்புடன் தொடங்குகிறது.",
+    "ceremonies": {
+      "poruwa": {
+        "label": "போருவ",
+        "hint": "பௌத்தம், நல்ல நேரத்துடன்"
+      },
+      "hindu": {
+        "label": "இந்து",
+        "hint": "முகூர்த்தத்துடன்"
+      },
+      "church": {
+        "label": "தேவாலயம்",
+        "hint": "திருமண ஆராதனை"
+      },
+      "nikah": {
+        "label": "நிக்காஹ்",
+        "hint": "முஸ்லிம் திருமணம்"
+      },
+      "civil": {
+        "label": "பதிவுத் திருமணம்",
+        "hint": "பதிவாளர் அல்லது சிவில் சடங்கு"
+      },
+      "other": {
+        "label": "வேறு",
+        "hint": "ஆசீர்வாதம், தோட்டம், வெளியூர்"
+      }
+    }
   },
   "event": {
     "allEvents": "[TODO] All events",
@@ -216,7 +466,8 @@
       "settings": "[TODO] Settings",
       "guestPage": "[TODO] Guest page",
       "share": "[TODO] Share",
-      "messages": "[TODO] Messages"
+      "messages": "[TODO] Messages",
+      "seating": "இருக்கைகள்"
     },
     "status": "[TODO] Status",
     "guestPage": "[TODO] Guest page",
@@ -237,7 +488,7 @@
     "add": "[TODO] Add function",
     "empty": "[TODO] No functions yet.",
     "name": "[TODO] Function name",
-    "nameHint": "[TODO] e.g. Poruwa ceremony, Reception",
+    "nameHint": "எ.கா. போருவ சடங்கு, திருமண ஆராதனை, வரவேற்பு",
     "startsAt": "[TODO] Starts",
     "endsAt": "[TODO] Ends (optional)",
     "auspiciousAt": "[TODO] Auspicious time / nekath (optional)",
@@ -271,7 +522,9 @@
     "delete": "[TODO] Delete event",
     "confirmDelete": "[TODO] Delete ”{title}”? The guest page will stop working.",
     "dailySummary": "[TODO] Daily RSVP summary email",
-    "dailySummaryHint": "[TODO] Owners and co-hosts get one email each morning until the RSVP deadline."
+    "dailySummaryHint": "[TODO] Owners and co-hosts get one email each morning until the RSVP deadline.",
+    "ceremonyHint": "விருந்தினர்கள் சுப நேரத்தை எந்தப் பெயரில் பார்ப்பார்கள் (நல்ல நேரம் அல்லது முகூர்த்தம்) என்பதை மாற்றும்.",
+    "ceremonyUnset": "அமைக்கப்படவில்லை"
   },
   "errors": {
     "invalid": "[TODO] Check this value.",
@@ -319,7 +572,10 @@
     "needsCard": "[TODO] Design the invitation card first: it's the image in the WhatsApp message.",
     "noRecipients": "[TODO] None of these households can get a message (no phone, opted out or already invited).",
     "noCredits": "[TODO] Not enough message credits.",
-    "tooManyRequests": "[TODO] You already have pending requests."
+    "tooManyRequests": "[TODO] You already have pending requests.",
+    "conflict": "இந்த வடிவமைப்பு வேறு இடத்தில் (வேறு டேப் அல்லது இணை விருந்தோம்பல்) மாற்றப்பட்டுள்ளது. சமீபத்திய பதிப்பைப் பெற மீண்டும் ஏற்றவும்.",
+    "tableFull": "அந்த மேசையில் போதுமான காலி இருக்கைகள் இல்லை.",
+    "capacityBelowSeated": "மேசையைச் சிறியதாக்கும் முன் உயர் எண் இருக்கைகளில் உள்ள விருந்தினர்களை நகர்த்தவும்."
   },
   "design": {
     "filterType": "[TODO] Event",
@@ -495,7 +751,59 @@
     "shortcutsHint": "[TODO] Shortcuts: Ctrl/⌘+Z undo · Ctrl/⌘+Shift+Z redo · Ctrl/⌘+D duplicate · Ctrl/⌘+G group · Ctrl/⌘+L lock · arrows nudge (Shift ×10) · Del delete · +/− zoom · Ctrl/⌘+0 fit. Pinch to zoom on tablets.",
     "properties": "[TODO] Properties",
     "multiSelected": "[TODO] {count} elements selected. Drag, resize or rotate them together, or group them.",
-    "startBlank": "[TODO] Start from a blank design"
+    "startBlank": "[TODO] Start from a blank design",
+    "animation": {
+      "title": "[TODO] Animation",
+      "enter": "[TODO] Entrance",
+      "delay": "[TODO] Starts after (seconds)",
+      "loop": "[TODO] Keeps moving",
+      "effect": "[TODO] Page effect",
+      "hint": "[TODO] Animations play on the guest page. Downloads and link previews stay still.",
+      "preview": "[TODO] Preview animation",
+      "replay": "[TODO] Play again",
+      "close": "[TODO] Close",
+      "none": "[TODO] Add an animation or a page effect to preview it.",
+      "enters": {
+        "none": "[TODO] None",
+        "fade": "[TODO] Fade in",
+        "rise": "[TODO] Rise up",
+        "drop": "[TODO] Drop down",
+        "zoom": "[TODO] Zoom in",
+        "pop": "[TODO] Pop",
+        "slideLeft": "[TODO] Slide in from the left",
+        "slideRight": "[TODO] Slide in from the right",
+        "blur": "[TODO] Come into focus",
+        "wipe": "[TODO] Wipe in"
+      },
+      "loops": {
+        "none": "[TODO] None",
+        "float": "[TODO] Float",
+        "pulse": "[TODO] Pulse",
+        "sway": "[TODO] Sway",
+        "shimmer": "[TODO] Shimmer",
+        "spin": "[TODO] Slow spin"
+      },
+      "effects": {
+        "none": "[TODO] None",
+        "petals": "[TODO] Falling petals",
+        "confetti": "[TODO] Confetti",
+        "sparkles": "[TODO] Sparkles",
+        "hearts": "[TODO] Floating hearts"
+      },
+      "entrance": "அழைப்பிதழ் திறக்கும் விதம்",
+      "entranceHint": "அட்டைக்கு முன் விருந்தினர்கள் முதலில் பார்ப்பது. பார்க்க Preview-ஐத் தட்டவும்.",
+      "entrances": {
+        "envelope": "உறை",
+        "doors": "அரச கதவுகள் (3D, ஒலியுடன்)"
+      }
+    },
+    "useAsCard": "அழைப்பிதழாகப் பயன்படுத்து",
+    "isCard": "விருந்தினர்கள் இந்த அட்டையைப் பார்ப்பார்கள்",
+    "reload": "மீண்டும் ஏற்று",
+    "previewTemplate": "முன்னோட்டம்",
+    "previewOf": "{name} முன்னோட்டம்",
+    "backToTemplates": "வார்ப்புருக்களுக்குத் திரும்பு",
+    "previewHint": "விருந்தினர்கள் உங்கள் அழைப்பிதழை இப்படித்தான் காண்பார்கள். தேர்ந்தெடுத்த பின் ஒவ்வொரு வரியையும் திருத்தலாம்."
   },
   "guest": {
     "open": "திறக்க தட்டவும்",
@@ -565,20 +873,26 @@
         "generic": "ஏதோ தவறு நடந்தது. மீண்டும் முயற்சிக்கவும்.",
         "required": "இதை நிரப்பவும்.",
         "invalidPhone": "சரியான தொலைபேசி எண்ணை உள்ளிடவும்.",
-        "notPublished": "இந்த அழைப்பு இன்னும் வெளியிடப்படாததால் பதில்களைச் சேமிக்க முடியாது."
+        "notPublished": "இந்த அழைப்பு இன்னும் வெளியிடப்படாததால் பதில்களைச் சேமிக்க முடியாது.",
+        "alreadyInvited": "இந்த எண் ஏற்கனவே விருந்தினர் பட்டியலில் உள்ளது. விருந்தோம்புநர்கள் அனுப்பிய தனிப்பட்ட இணைப்பைப் பயன்படுத்துங்கள், அல்லது மீண்டும் அனுப்பும்படி அவர்களிடம் கேளுங்கள்."
       },
       "open": {
         "intro": "பதிலளிக்க உங்கள் பெயரையும் தொலைபேசி எண்ணையும் உள்ளிடவும்.",
         "name": "உங்கள் பெயர்",
         "phone": "தொலைபேசி எண் (WhatsApp)",
         "submit": "தொடரவும்"
-      }
+      },
+      "nobodyComing": "யாராலும் வர இயலாது"
     },
     "draft": {
       "title": "இந்த அழைப்பு இன்னும் தயாராகவில்லை",
       "body": "விருந்தோம்புநர்கள் இதை இன்னும் வெளியிடவில்லை. சிறிது நேரம் கழித்து மீண்டும் பார்க்கவும்.",
       "banner": "முன்னோட்டம்: வெளியிடப்படும் வரை விருந்தினர்களுக்கு இந்தப் பக்கம் தெரியாது."
-    }
+    },
+    "muhurtham": "முகூர்த்தம்: {time}",
+    "madeWith": "{app} மூலம் உருவாக்கப்பட்டது",
+    "createOwn": "உங்கள் சொந்த அழைப்பிதழை உருவாக்குங்கள்",
+    "loveDesign": "இந்த வடிவமைப்பு பிடித்ததா? இலவசமாக உங்களுடையதாக்குங்கள்"
   },
   "share": {
     "link": "[TODO] Guest link",
@@ -597,7 +911,8 @@
     "protectedNote": "[TODO] This page is password protected. Personal links open without the password.",
     "message": "{title} நிகழ்வுக்கு உங்களை அன்புடன் அழைக்கிறோம்! 💌 அழைப்பிதழ்: {link}",
     "personalMessage": "அன்புள்ள {name}, {title} நிகழ்வுக்கு உங்களை அன்புடன் அழைக்கிறோம்! 💌 உங்கள் அழைப்பிதழ்: {link}",
-    "draftNote": "[TODO] This event is a draft: links show “not ready yet” until you publish it (button at the top)."
+    "draftNote": "[TODO] This event is a draft: links show “not ready yet” until you publish it (button at the top).",
+    "nudgeMessage": "வணக்கம் {name}, {title} நிகழ்வில் நீங்கள் கலந்துகொள்ள முடியுமா என்று தெரிவிக்க அன்பான நினைவூட்டல். இங்கே பதிலளிக்கவும்: {link}"
   },
   "guestPage": {
     "sections": "[TODO] Sections",
@@ -756,7 +1071,8 @@
       "DELIVERED": "[TODO] delivered",
       "READ": "[TODO] read",
       "FAILED": "[TODO] failed"
-    }
+    },
+    "emptyTitle": "யாரை அழைக்கிறீர்கள்?"
   },
   "rsvpSettings": {
     "openTitle": "[TODO] Open RSVP link",
@@ -845,7 +1161,8 @@
       "notes": "[TODO] Dietary notes",
       "noNotes": "[TODO] No dietary notes.",
       "guests": "[TODO] Guests attending"
-    }
+    },
+    "nudge": "நினைவூட்டு"
   },
   "email": {
     "reminder": {
@@ -1066,6 +1383,96 @@
       "publish": "[TODO] Publish your invitation"
     },
     "doneLabel": "[TODO] Done",
-    "todoLabel": "[TODO] To do"
+    "todoLabel": "[TODO] To do",
+    "stepOf": "படி {n} / {total}",
+    "allSteps": "உங்கள் அமைப்புப் படிகள்",
+    "next": {
+      "functions": {
+        "body": "போருவ சடங்கு, வரவேற்பு அல்லது வீடு திரும்புதல் போன்ற ஒவ்வொரு நிகழ்வின் தேதி, நேரம் மற்றும் இடத்தைச் சேர்க்கவும். விருந்தினர்கள் அவற்றை அழைப்பிதழில் பார்ப்பார்கள்.",
+        "cta": "நிகழ்வைச் சேர்"
+      },
+      "design": {
+        "body": "கண்டிய, தமிழ், கடற்கரை அல்லது நவீன வடிவமைப்பைத் தேர்ந்தெடுத்து, உங்கள் பெயர்கள், நிறங்கள் மற்றும் புகைப்படங்களுடன் அதை உங்களுடையதாக்குங்கள்.",
+        "cta": "வடிவமைப்பைத் தேர்ந்தெடு"
+      },
+      "guests": {
+        "body": "குடும்பங்களை ஒவ்வொன்றாகச் சேர்க்கவும் அல்லது உங்கள் விரிதாளை இறக்குமதி செய்யவும். ஒவ்வொரு குடும்பத்துக்கும் தனி இணைப்பு கிடைக்கும்.",
+        "cta": "விருந்தினர்களைச் சேர்"
+      },
+      "publish": {
+        "body": "உங்கள் அழைப்பிதழை முன்னோட்டமிட்டு, வெளியிட்டு, ஒவ்வொரு குடும்பத்துக்கும் அதன் இணைப்பை WhatsApp இல் அனுப்புங்கள்.",
+        "cta": "சரிபார்த்து வெளியிடு"
+      }
+    }
+  },
+  "seating": {
+    "title": "வரவேற்பு இருக்கைகள்",
+    "subtitle": "அறையை அமைத்து, விருந்தினர்களை அமர்த்துங்கள்: இழுக்கலாம், தட்டலாம், அல்லது அனைவரையும் நாங்களே அமர்த்தலாம்.",
+    "noFunctions": "முதலில் ஒரு நிகழ்வைச் (வரவேற்பு போன்ற) சேர்த்து, அதன் மேசைகளை இங்கே திட்டமிடுங்கள்.",
+    "addFunction": "நிகழ்வைச் சேர்",
+    "pickFunction": "நிகழ்வு",
+    "waitingTitle": "இருக்கைக்காகக் காத்திருப்பவர்கள் ({count})",
+    "noTables": "இன்னும் மேசைகள் இல்லை. மேலே முதல் மேசையைச் சேர்த்து, அதை இடத்திற்கு இழுக்கவும்.",
+    "allSeated": "வருகை தரும் அனைவருக்கும் இருக்கை உள்ளது.",
+    "emptyTable": "இன்னும் யாரும் இல்லை.",
+    "tablePrefix": "மேசை",
+    "tableName": "மேசையின் பெயர்",
+    "capacity": "இருக்கைகள்",
+    "addTable": "மேசையைச் சேர்",
+    "save": "சேமி",
+    "cancel": "ரத்து செய்",
+    "seatAt": "இருக்கை…",
+    "tableOption": "{name} ({free} காலி)",
+    "seatHousehold": "{name} அனைவரையும் அமர்த்து",
+    "seatGuest": "{name} ஐ அமர்த்து",
+    "unseat": "{name} ஐ இந்த மேசையிலிருந்து நீக்கு",
+    "editTable": "{name} ஐத் திருத்து",
+    "deleteTable": "{name} ஐ நீக்கு",
+    "confirmDelete": "{name} ஐ நீக்கவா? அதன் விருந்தினர்கள் காத்திருப்புப் பட்டியலுக்குத் திரும்புவார்கள்.",
+    "occupancy": "{capacity} இல் {used} இருக்கைகள்",
+    "child": "குழந்தை",
+    "awaiting": "பதிலுக்குக் காத்திருக்கிறது",
+    "declined": "மறுத்தார்",
+    "removed": "பட்டியலிலிருந்து நீக்கப்பட்டது",
+    "stats": {
+      "tables": "மேசைகள்",
+      "seats": "இருக்கைகள்",
+      "seated": "அமர்ந்தவர்கள்",
+      "ofAttending": "{seated}/{attending}",
+      "waiting": "காத்திருப்பு"
+    },
+    "seatSeparately": "தனித்தனியாக அமர்த்து",
+    "seatTogether": "ஒன்றாக அமர்த்து",
+    "floorTitle": "அரங்கு அமைப்பு",
+    "floorHint": "ஒருவரை அமர்த்த: மேசையின் மீது இழுத்து விடுங்கள், அல்லது அவரைத் தட்டி பின்னர் மேசையைத் தட்டுங்கள். அறையை அமைக்க மேசைகளை இழுக்கவும்; யார் இருக்கிறார்கள் என்று பார்க்க ஒன்றைத் தட்டவும்.",
+    "floorHintView": "யார் இருக்கிறார்கள் என்று பார்க்க மேசையைத் தட்டவும்.",
+    "tableLabel": "{name}, {capacity} இல் {used} இருக்கைகள் நிரம்பியுள்ளன",
+    "shape": "வடிவம்",
+    "shapes": {
+      "round": "வட்டம்",
+      "square": "சதுரம்",
+      "rect": "நீளம்",
+      "tall": "நீளம் (நிமிர்ந்த)"
+    },
+    "quickTitle": "அறையை அமைக்கவும்",
+    "quickBody": "உங்களிடம் எத்தனை மேசைகள் உள்ளன என்று சொல்லுங்கள். பின்னர் மேசைகளை மறுபெயரிடலாம், அளவை மாற்றலாம், நகர்த்தலாம் அல்லது சேர்க்கலாம்.",
+    "quickCount": "மேசைகள்",
+    "quickCapacity": "ஒவ்வொன்றிலும் இருக்கைகள்",
+    "quickCreate": "மேசைகளை உருவாக்கு",
+    "autoSeat": "அனைவரையும் அமர்த்து",
+    "autoDone": "{seated} விருந்தினர்கள் அமர்த்தப்பட்டனர். முடிந்த இடங்களில் குடும்பங்கள் ஒன்றாக வைக்கப்பட்டன.",
+    "autoLeft": "இன்னும் {left} பேர் காத்திருக்கிறார்கள்: மேலும் மேசைகள் அல்லது இருக்கைகளைச் சேர்க்கவும்.",
+    "clearSeats": "எல்லா மேசைகளையும் காலி செய்",
+    "confirmClear": "எல்லா விருந்தினர்களையும் மேசைகளிலிருந்து நீக்கவா? மேசைகளும் அமைப்பும் அப்படியே இருக்கும்.",
+    "addArea": "அறையில் சேர்:",
+    "zones": {
+      "stage": "மேடை",
+      "dance": "நடன அரங்கு",
+      "buffet": "பஃபே",
+      "entrance": "நுழைவாயில்"
+    },
+    "tapHint": "இப்போது {name} ஐ அமர்த்த ஒரு மேசையைத் தட்டவும்.",
+    "areaName": "பெயர்",
+    "areaNote": "அறையின் பகுதி (இருக்கைகள் இல்லை)"
   }
 }

@@ -7,7 +7,8 @@ vi.mock("@/server/access", () => ({ requireUserId: async () => "u1" }));
 const deleteAccountRecords = vi.fn();
 vi.mock("@/server/account", () => ({ deleteAccount: deleteAccountRecords }));
 const signOut = vi.fn();
-vi.mock("@/server/auth", () => ({ signOut }));
+const signIn = vi.fn();
+vi.mock("@/server/auth", () => ({ signIn, signOut }));
 const db = { user: { findUnique: vi.fn(), findUniqueOrThrow: vi.fn(), update: vi.fn() } };
 vi.mock("@/server/db", () => ({ db }));
 const rateLimit = vi.fn(() => true);
@@ -64,8 +65,14 @@ describe("changePassword", () => {
       fieldErrors: { confirm: "passwordMismatch" },
     });
     expect(db.user.update).not.toHaveBeenCalled();
+    db.user.update.mockResolvedValueOnce({ email: "host@example.com" });
     await expect(changePassword(null, form({ currentPassword: "current pw", password: "new password", confirm: "new password" }))).resolves.toEqual({ ok: true });
-    expect(db.user.update).toHaveBeenCalledWith({ where: { id: "u1" }, data: { passwordHash: "hashed:new password" } });
+    expect(db.user.update).toHaveBeenCalledWith({
+      where: { id: "u1" },
+      data: { passwordHash: "hashed:new password", sessionVersion: { increment: 1 } }, // signs out other devices
+      select: { email: true },
+    });
+    expect(signIn).toHaveBeenCalledWith("credentials", { email: "host@example.com", password: "new password", redirect: false });
   });
 
   it("rate-limits password guesses", async () => {

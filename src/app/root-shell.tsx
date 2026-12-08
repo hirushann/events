@@ -25,7 +25,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export async function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang={await getLocale()} className={`${fontVariables} h-full antialiased`}>
+    // suppressHydrationWarning: the template preview's live card marks <html> before hydration, as guest pages do.
+    <html lang={await getLocale()} className={`${fontVariables} h-full antialiased`} suppressHydrationWarning>
       <body className="min-h-full flex flex-col">
         {/* Only shared namespaces here; pages add their own with <ClientMessages>. */}
         <ClientMessages namespaces={[]}>{children}</ClientMessages>

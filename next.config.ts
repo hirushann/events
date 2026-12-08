@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   // Guest page card (src/app/e/[slug]/card): the hash is in the path, so no query strings are allowed.
-  images: { localPatterns: [{ pathname: "/e/*/card/*", search: "" }] },
+  images: { localPatterns: [{ pathname: "/e/*/card/*", search: "" }, { pathname: "/home/**", search: "" }] },
   partialPrefetching: true,
   turbopack: {
     rules: {

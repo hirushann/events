@@ -56,7 +56,8 @@ export function HouseholdForm({
       name,
       phone,
       email,
-      members: members.map(({ id, name }) => ({ id, name })),
+      // Empty new rows are ignored; with none left, the household name becomes its one member.
+      members: members.filter((m) => m.id || m.name.trim()).map(({ id, name }) => ({ id, name })),
       seatCap,
       plusOne,
       side,

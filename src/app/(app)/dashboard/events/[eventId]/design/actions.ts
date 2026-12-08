@@ -42,7 +42,7 @@ export async function chooseTemplate(eventId: unknown, templateId: unknown): Pro
     data: { eventId: event.id, templateId: template.id, format: "card", name: template.name, design: doc },
     select: { id: true },
   });
-  updateTag(eventTag(event.id)); // the newest card becomes the guest page card
+  await makeInvitationCard(event.id, created.id); // a newly chosen template becomes the guest page card
   redirect(editorUrl(event.id, created.id));
 }
 
@@ -62,8 +62,24 @@ export async function createBlankDesign(eventId: unknown, input: unknown): Promi
     elements: [],
   });
   const created = await db.design.create({ data: { eventId: event.id, format: f.data, design: { version: 2, pages: [page] } }, select: { id: true } });
-  if (f.data === "card") updateTag(eventTag(event.id));
+  if (f.data === "card") await makeInvitationCard(event.id, created.id);
   redirect(editorUrl(event.id, created.id));
+}
+
+async function makeInvitationCard(eventId: string, designId: string) {
+  await db.event.update({ where: { id: eventId }, data: { cardDesignId: designId } });
+  updateTag(eventTag(eventId));
+}
+
+/** Makes one of the event's card designs the invitation guests see. */
+export async function setCardDesign(eventId: unknown, designId: unknown): Promise<Result> {
+  const { event } = await access(eventId);
+  const did = id.safeParse(designId);
+  if (!did.success) return invalid(did.error);
+  const row = await db.design.findFirst({ where: { id: did.data, eventId: event.id, format: "card" }, select: { id: true } });
+  if (!row) return fail("notFound");
+  await makeInvitationCard(event.id, row.id);
+  return ok();
 }
 
 export type VersionInfo = { id: string; at: string };
@@ -74,25 +90,36 @@ const versionList = async (designId: string): Promise<VersionInfo[]> =>
 
 /**
  * Autosave: stores the document and keeps a version history (one version per minute of editing, last 20 kept).
- * Returns the version list so the history panel stays current.
+ * `revision` is the one the editor loaded or last saved: if the design changed since (another tab, a co-host,
+ * a brand-kit restyle), nothing is written and the editor is told to reload instead of overwriting that work.
+ * Returns the new revision and the version list so the history panel stays current.
  */
-export async function saveDesign(eventId: unknown, designId: unknown, input: unknown): Promise<Result<{ versions: VersionInfo[] }>> {
+export async function saveDesign(
+  eventId: unknown,
+  designId: unknown,
+  input: unknown,
+  revision: unknown,
+): Promise<Result<{ versions: VersionInfo[]; revision: number }>> {
   const { event } = await access(eventId);
   const did = id.safeParse(designId);
   const parsed = designDocSchema.safeParse(input);
+  const rev = z.number().int().min(0).safeParse(revision);
   if (!did.success) return invalid(did.error);
   if (!parsed.success) return invalid(parsed.error);
+  if (!rev.success) return invalid(rev.error);
   const row = await db.design.findFirst({ where: { id: did.data, eventId: event.id }, select: { id: true, format: true } });
   if (!row) return fail("notFound");
   const doc = parsed.data;
 
   const last = await db.designVersion.findFirst({ where: { designId: row.id }, orderBy: { createdAt: "desc" }, select: { id: true, createdAt: true } });
-  await db.$transaction([
-    db.design.update({ where: { id: row.id }, data: { design: doc } }),
-    last && Date.now() - last.createdAt.getTime() < VERSION_GAP_MS
-      ? db.designVersion.update({ where: { id: last.id }, data: { design: doc } })
-      : db.designVersion.create({ data: { designId: row.id, design: doc } }),
-  ]);
+  const saved = await db.$transaction(async (tx) => {
+    const { count } = await tx.design.updateMany({ where: { id: row.id, revision: rev.data }, data: { design: doc, revision: { increment: 1 } } });
+    if (count === 0) return false;
+    if (last && Date.now() - last.createdAt.getTime() < VERSION_GAP_MS) await tx.designVersion.update({ where: { id: last.id }, data: { design: doc } });
+    else await tx.designVersion.create({ data: { designId: row.id, design: doc } });
+    return true;
+  });
+  if (!saved) return fail("conflict");
   const stale = await db.designVersion.findMany({ where: { designId: row.id }, orderBy: { createdAt: "desc" }, skip: MAX_VERSIONS, select: { id: true } });
   if (stale.length) await db.designVersion.deleteMany({ where: { id: { in: stale.map((v) => v.id) } } });
 
@@ -106,7 +133,7 @@ export async function saveDesign(eventId: unknown, designId: unknown, input: unk
       });
     }
   }
-  return ok({ versions: await versionList(row.id) });
+  return ok({ versions: await versionList(row.id), revision: rev.data + 1 });
 }
 
 /** A saved version's document, for "restore" (the editor loads it and autosaves it as a new change). */
@@ -131,7 +158,7 @@ export async function adaptDesign(eventId: unknown, designId: unknown, input: un
     data: { eventId: event.id, templateId: row.templateId, format: f.data, name: row.name, design: adaptDoc(designDocSchema.parse(row.design), f.data) },
     select: { id: true },
   });
-  if (f.data === "card") updateTag(eventTag(event.id));
+  if (f.data === "card") await makeInvitationCard(event.id, created.id);
   redirect(editorUrl(event.id, created.id));
 }
 
@@ -152,7 +179,9 @@ export async function saveBrandKit(eventId: unknown, input: unknown, exceptDesig
   const rows = await db.design.findMany({ where: { eventId: event.id, ...(typeof exceptDesignId === "string" && { id: { not: exceptDesignId } }) } });
   await db.$transaction([
     db.event.update({ where: { id: event.id }, data: { brandKit: kit.data } }),
-    ...rows.map((r) => db.design.update({ where: { id: r.id }, data: { design: applyBrandKit(designDocSchema.parse(r.design), kit.data) } })),
+    ...rows.map((r) =>
+      db.design.update({ where: { id: r.id }, data: { design: applyBrandKit(designDocSchema.parse(r.design), kit.data), revision: { increment: 1 } } }),
+    ),
   ]);
   updateTag(eventTag(event.id));
   return ok();

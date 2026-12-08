@@ -21,10 +21,15 @@ const FAMILIES = [
 const FIRST = ["Nimal", "Kamala", "Sunil", "Chamari", "Ruwan", "Dilani", "Kasun", "Ishara"];
 
 async function main() {
+  // The list in templates.ts is the whole catalogue: older templates go (designs made from them are kept, unlinked).
+  await db.template.deleteMany({ where: { key: { notIn: STARTER_TEMPLATES.map((t) => t.key) } } });
   for (const [sortOrder, { key, design, ...template }] of STARTER_TEMPLATES.entries()) {
     const data = { ...template, design: designSchema.parse(design), sortOrder, isActive: true };
     await db.template.upsert({ where: { key }, update: data, create: { key, ...data } });
   }
+
+  // Production: `TEMPLATES_ONLY=1 npx prisma db seed` adds the templates without the demo login and event.
+  if (process.env.TEMPLATES_ONLY) return;
 
   const passwordHash = await bcrypt.hash(DEMO_PASSWORD, 12);
   const user = await db.user.upsert({
@@ -39,6 +44,7 @@ async function main() {
   const event = await db.event.create({
     data: {
       type: "WEDDING",
+      ceremony: "poruwa",
       slug: SLUG,
       title: "Amaya & Dinuk",
       honorees: ["Amaya", "Dinuk"],
@@ -56,7 +62,15 @@ async function main() {
         ],
         contact: { name: "Nadeesha (bride's sister)", phone: "077 123 4567", whatsapp: true, email: "" },
       },
-      designs: { create: { format: "card", name: STARTER_TEMPLATES[0].name, design: { version: 2, pages: [designSchema.parse(STARTER_TEMPLATES[0].design)] } } },
+      designs: {
+        create: {
+          format: "card",
+          name: STARTER_TEMPLATES[0].name,
+          // Linked to its template, so the guest page offers "Love this design?" like a real event would.
+          template: { connect: { key: STARTER_TEMPLATES[0].key } },
+          design: { version: 2, pages: [designSchema.parse(STARTER_TEMPLATES[0].design)] },
+        },
+      },
       members: { create: { userId: user.id, role: "OWNER", side: "bride" } },
     },
   });
@@ -128,5 +142,5 @@ async function main() {
 }
 
 main()
-  .then(() => console.log(`\nDemo login: ${DEMO_EMAIL} / ${DEMO_PASSWORD}  (http://localhost:3000/login)\n`))
+  .then(() => process.env.TEMPLATES_ONLY || console.log(`\nDemo login: ${DEMO_EMAIL} / ${DEMO_PASSWORD}  (http://localhost:3000/login)\n`))
   .finally(() => db.$disconnect());

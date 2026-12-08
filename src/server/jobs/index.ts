@@ -33,7 +33,8 @@ export const dailyRsvp = inngest.createFunction(
 
 /** Host pressed "Send reminder now". */
 export const remindersNow = inngest.createFunction(
-  { id: "rsvp-reminders-now", triggers: [{ event: REMINDERS_NOW }] },
+  // One run per event at a time: two quick clicks would otherwise both pass the "already sent" check.
+  { id: "rsvp-reminders-now", triggers: [{ event: REMINDERS_NOW }], concurrency: { limit: 1, key: "event.data.eventId" } },
   async ({ event, step }) => step.run("send", () => sendReminders(String(event.data.eventId), "now")),
 );
 

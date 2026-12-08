@@ -6,7 +6,7 @@ import { FORMAT_KEYS, isFormat } from "@/lib/design/formats";
 import { fontsCssUrl } from "@/lib/design/schema";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
-import { bgRemovalEnabled, eventDataFor, loadEventDesign } from "@/server/designs";
+import { bgRemovalEnabled, eventDataFor, findCardDesign, loadEventDesign } from "@/server/designs";
 import { uploadsAvailable } from "@/server/local-uploads";
 import { TemplateGallery } from "../../../templates/gallery";
 import { BlankDesignButtons } from "./blank-design";
@@ -71,6 +71,7 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
   const versions = await db.designVersion.findMany({ where: { designId: loaded.row.id }, orderBy: { createdAt: "desc" }, take: 20, select: { id: true, updatedAt: true } });
   const names = Array.isArray(event.honorees) ? event.honorees.filter((n): n is string => typeof n === "string") : [];
   const kit = readBrandKit(event.brandKit) ?? kitFromPage(loaded.design, names);
+  const card = loaded.row.format === "card" ? await findCardDesign(event) : null;
 
   return (
     <DesignEditor
@@ -85,6 +86,8 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
       bgRemoval={bgRemovalEnabled()}
       brandKit={kit}
       versions={versions.map((v) => ({ id: v.id, at: v.updatedAt.toISOString() }))}
+      revision={loaded.row.revision}
+      isCard={card?.id === loaded.row.id}
     />
   );
 }

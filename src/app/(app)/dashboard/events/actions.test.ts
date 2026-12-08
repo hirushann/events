@@ -17,6 +17,8 @@ vi.mock("@/server/access", () => ({ requireEventAccess, requireUserId }));
 
 const db = {
   event: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn() },
+  template: { findFirst: vi.fn() },
+  design: { create: vi.fn() },
   function: {
     aggregate: vi.fn(),
     create: vi.fn(),
@@ -45,7 +47,7 @@ beforeEach(() => {
 describe("createEvent", () => {
   it("creates the event with the user as OWNER and the first function in UTC, then redirects", async () => {
     db.event.create.mockResolvedValue({ id: "e9" });
-    await expect(actions.createEvent(newEvent)).rejects.toThrow("REDIRECT /dashboard/events/e9");
+    await expect(actions.createEvent(newEvent)).rejects.toThrow("REDIRECT /dashboard/events/e9/design");
     const { data } = db.event.create.mock.calls[0][0];
     expect(data).toMatchObject({
       type: "WEDDING",
@@ -57,6 +59,34 @@ describe("createEvent", () => {
     // 09:30 in Colombo (UTC+5:30) is 04:00 UTC; empty optional fields become null.
     expect(data.functions.create.startsAt.toISOString()).toBe("2026-12-05T04:00:00.000Z");
     expect(data.functions.create).toMatchObject({ endsAt: null, mapUrl: null, venueName: "Galle Face Hotel" });
+  });
+
+  it("keeps the ceremony style and its auspicious time; drops the time where the ceremony has none", async () => {
+    db.event.create.mockResolvedValue({ id: "e9" });
+    const nekath = { ...fn, auspiciousAt: "2026-12-05T09:47" };
+    await expect(actions.createEvent({ ...newEvent, ceremony: "poruwa", function: nekath })).rejects.toThrow("REDIRECT");
+    expect(db.event.create.mock.calls[0][0].data).toMatchObject({ ceremony: "poruwa" });
+    expect(db.event.create.mock.calls[0][0].data.functions.create.auspiciousAt.toISOString()).toBe("2026-12-05T04:17:00.000Z");
+
+    await expect(actions.createEvent({ ...newEvent, ceremony: "church", function: { ...nekath, name: "Holy Matrimony" } })).rejects.toThrow("REDIRECT");
+    expect(db.event.create.mock.calls[1][0].data).toMatchObject({ ceremony: "church", functions: { create: { auspiciousAt: null } } });
+
+    await expect(actions.createEvent({ ...newEvent, type: "BIRTHDAY", honorees: ["Kasun"], ceremony: "church" })).rejects.toThrow("REDIRECT");
+    expect(db.event.create.mock.calls[2][0].data.ceremony).toBeNull();
+    await expect(actions.createEvent({ ...newEvent, ceremony: "druid" })).resolves.toMatchObject({ ok: false });
+  });
+
+  it("starts from a template seen on someone's invitation, opened in the editor as the card", async () => {
+    db.event.create.mockResolvedValue({ id: "e9" });
+    db.template.findFirst.mockResolvedValue({ id: "t1", name: "Royal Doors", design: (await import("../../../../../prisma/templates")).STARTER_TEMPLATES[0].design });
+    db.design.create.mockResolvedValue({ id: "d1" });
+    await expect(actions.createEvent({ ...newEvent, template: "wedding-royal-doors" })).rejects.toThrow("REDIRECT /dashboard/events/e9/design?d=d1");
+    expect(db.template.findFirst).toHaveBeenCalledWith({ where: { key: "wedding-royal-doors", isActive: true } });
+    expect(db.design.create.mock.calls[0][0].data).toMatchObject({ eventId: "e9", templateId: "t1", format: "card", design: { version: 2 } });
+    expect(db.event.update).toHaveBeenCalledWith({ where: { id: "e9" }, data: { cardDesignId: "d1" } });
+
+    db.template.findFirst.mockResolvedValue(null); // retired or unknown template: the normal picker
+    await expect(actions.createEvent({ ...newEvent, template: "gone" })).rejects.toThrow("REDIRECT /dashboard/events/e9/design");
   });
 
   it("returns field errors without touching the DB", async () => {
@@ -101,7 +131,7 @@ describe("event settings", () => {
       [() => actions.deleteEvent("e1").catch(() => {}), "OWNER"],
       [() => actions.createFunction("e1", fn), "COHOST"],
       [() => actions.updateFunction("e1", "f1", fn), "COHOST"],
-      [() => actions.deleteFunction("e1", "f1"), "COHOST"],
+      [() => actions.deleteFunction("e1", "f1"), "OWNER"],
       [() => actions.reorderFunctions("e1", []), "COHOST"],
     ];
     db.function.aggregate.mockResolvedValue({ _max: { sortOrder: null } });
@@ -226,6 +256,25 @@ describe("setPublished", () => {
     requireEventAccess.mockResolvedValue({ event: { ...event, status: "ARCHIVED" }, role: "OWNER", userId: "u1" });
     await expect(actions.setPublished("e1", true)).resolves.toMatchObject({ ok: false });
     await expect(actions.setPublished("e1", "yes")).resolves.toMatchObject({ ok: false });
+    expect(db.event.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("setCeremony", () => {
+  it("sets or clears a wedding's ceremony style and refreshes the guest page", async () => {
+    requireEventAccess.mockResolvedValue({ event: { ...event, type: "WEDDING" }, role: "COHOST", userId: "u1" });
+    await expect(actions.setCeremony("e1", { ceremony: "church" })).resolves.toMatchObject({ ok: true });
+    expect(requireEventAccess).toHaveBeenCalledWith("e1", "COHOST");
+    expect(db.event.update).toHaveBeenCalledWith({ where: { id: "e1" }, data: { ceremony: "church" } });
+    expect(updateTag).toHaveBeenCalledWith("event:e1");
+    await actions.setCeremony("e1", { ceremony: "" });
+    expect(db.event.update).toHaveBeenLastCalledWith({ where: { id: "e1" }, data: { ceremony: null } });
+    await expect(actions.setCeremony("e1", { ceremony: "druid" })).resolves.toMatchObject({ ok: false });
+  });
+
+  it("doesn't apply to birthdays and other types", async () => {
+    requireEventAccess.mockResolvedValue({ event: { ...event, type: "BIRTHDAY" }, role: "COHOST", userId: "u1" });
+    await expect(actions.setCeremony("e1", { ceremony: "church" })).resolves.toMatchObject({ ok: false });
     expect(db.event.update).not.toHaveBeenCalled();
   });
 });

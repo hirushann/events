@@ -60,7 +60,11 @@ describe("password reset", () => {
   it("sets the password once; the link can't be reused", async () => {
     const { token } = (await createPasswordReset("host@example.com", now))!;
     expect(await resetPassword(token, "new password 1", now)).toBe(true);
-    expect(db.user.updateMany).toHaveBeenCalledWith({ where: { id: "u1", deletedAt: null }, data: { passwordHash: "hashed:new password 1" } });
+    expect(db.user.updateMany).toHaveBeenCalledWith({
+      where: { id: "u1", deletedAt: null },
+      // Signs out every device, and the reset proves the inbox is theirs.
+      data: { passwordHash: "hashed:new password 1", sessionVersion: { increment: 1 }, emailVerified: now },
+    });
     expect(await resetPassword(token, "new password 2", now)).toBe(false);
     expect(db.user.updateMany).toHaveBeenCalledTimes(1);
   });

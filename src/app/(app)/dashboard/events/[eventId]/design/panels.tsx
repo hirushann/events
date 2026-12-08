@@ -1,14 +1,19 @@
 "use client";
 
-import { AlignCenter, AlignLeft, AlignRight, Bold, Eraser, ImageUp, Italic, CaseUpper } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Bold, Eraser, ImageUp, Italic, CaseUpper, Play, RotateCcw, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Field, Select, Textarea, useErrorText } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { PLACEHOLDERS } from "@/lib/design/render-html";
+import { ANIMATION_CSS, designToHtml, PLACEHOLDERS, type PlaceholderData } from "@/lib/design/render-html";
 import {
+  ENTER_ANIMATIONS,
   FONTS,
+  hasAnimation,
+  LOOP_ANIMATIONS,
+  ENTRANCES,
+  PAGE_EFFECTS,
   PALETTE_KEYS,
   PALETTES,
   type Design,
@@ -64,8 +69,19 @@ function ColorPicker({ label, value, onChange, allowNone }: { label: string; val
             {t(`paletteColors.${k}`)}
           </button>
         ))}
-        <label className="flex items-center gap-1 text-xs">
-          <input type="color" value={value && !isPalette ? value : "#000000"} onChange={(e) => onChange(e.target.value.toUpperCase())} className="size-8 cursor-pointer rounded border" />
+        <label className="flex items-center gap-1.5 text-xs">
+          {/* Until a custom colour is picked, a rainbow swatch (not a misleading black one) invites picking one. */}
+          <span
+            className={cn("relative size-8 overflow-hidden rounded-md border", value && !isPalette && "ring-2 ring-ring")}
+            style={{ background: value && !isPalette ? value : "conic-gradient(#e5484d, #f5d90a, #30a46c, #0091ff, #8e4ec6, #e5484d)" }}
+          >
+            <input
+              type="color"
+              value={value && !isPalette ? value : "#B69658"}
+              onChange={(e) => onChange(e.target.value.toUpperCase())}
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+            />
+          </span>
           {t("customColor")}
         </label>
       </div>
@@ -254,14 +270,128 @@ export function ShapePanel({ el, onChange }: { el: Shape; onChange: (patch: Part
   );
 }
 
-/** Opacity and rotation, shared by every element type. */
+/** Opacity, rotation and animation, shared by every element type. */
 export function CommonPanel({ el, onChange }: { el: DesignElement; onChange: (patch: Partial<DesignElement>) => void }) {
   const t = useTranslations("design");
   return (
-    <section className="grid gap-4">
-      <NumberField id="el-opacity" label={t("opacity")} value={Math.round(el.opacity * 100)} min={0} max={100} onChange={(v) => onChange({ opacity: v / 100 })} />
-      <NumberField id="el-rotation" label={t("rotation")} value={Math.round(el.rotation)} min={-180} max={180} onChange={(rotation) => onChange({ rotation })} />
+    <>
+      <section className="grid gap-4">
+        <NumberField id="el-opacity" label={t("opacity")} value={Math.round(el.opacity * 100)} min={0} max={100} onChange={(v) => onChange({ opacity: v / 100 })} />
+        <NumberField id="el-rotation" label={t("rotation")} value={Math.round(el.rotation)} min={-180} max={180} onChange={(rotation) => onChange({ rotation })} />
+      </section>
+      <section className="grid gap-3" aria-labelledby="anim-title">
+        <h3 id="anim-title" className="text-sm font-semibold">
+          {t("animation.title")}
+        </h3>
+        <Field id="el-enter" label={t("animation.enter")}>
+          <Select id="el-enter" value={el.enter} onChange={(e) => onChange({ enter: e.target.value as DesignElement["enter"] })}>
+            {ENTER_ANIMATIONS.map((a) => (
+              <option key={a} value={a}>
+                {t(`animation.enters.${a}`)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+        {el.enter !== "none" && (
+          <NumberField id="el-delay" label={t("animation.delay")} value={el.enterDelay} min={0} max={10} step={0.1} onChange={(enterDelay) => onChange({ enterDelay })} />
+        )}
+        <Field id="el-loop" label={t("animation.loop")}>
+          <Select id="el-loop" value={el.loop} onChange={(e) => onChange({ loop: e.target.value as DesignElement["loop"] })}>
+            {LOOP_ANIMATIONS.map((a) => (
+              <option key={a} value={a}>
+                {t(`animation.loops.${a}`)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      </section>
+    </>
+  );
+}
+
+/** A falling (or twinkling) effect over the whole page. */
+export function EffectPanel({
+  page,
+  onChange,
+  onEntrance,
+}: {
+  page: Design;
+  onChange: (effect: Design["effect"]) => void;
+  onEntrance?: (entrance: Design["entrance"]) => void; // first page only: it decides how the invitation opens
+}) {
+  const t = useTranslations("design");
+  return (
+    <section className="grid gap-3">
+      {onEntrance && (
+        <Field id="page-entrance" label={t("animation.entrance")} hint={t("animation.entranceHint")}>
+          <Select id="page-entrance" value={page.entrance} onChange={(e) => onEntrance(e.target.value as Design["entrance"])}>
+            {ENTRANCES.map((a) => (
+              <option key={a} value={a}>
+                {t(`animation.entrances.${a}`)}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      )}
+      <Field id="page-effect" label={t("animation.effect")} hint={t("animation.hint")}>
+        <Select id="page-effect" value={page.effect} onChange={(e) => onChange(e.target.value as Design["effect"])}>
+          {PAGE_EFFECTS.map((a) => (
+            <option key={a} value={a}>
+              {t(`animation.effects.${a}`)}
+            </option>
+          ))}
+        </Select>
+      </Field>
     </section>
+  );
+}
+
+/** Plays the page as guests will see it (the canvas itself stays still while you edit). */
+export function AnimationPreview({ page, data }: { page: Design; data: PlaceholderData }) {
+  const t = useTranslations("design");
+  const [open, setOpen] = useState(false);
+  const [run, setRun] = useState(0);
+  const [scale, setScale] = useState(0.4);
+  const show = () => {
+    setScale(Math.min((window.innerHeight * 0.78) / page.height, (window.innerWidth * 0.9) / page.width));
+    setRun((r) => r + 1);
+    setOpen(true);
+  };
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+  return (
+    <>
+      <Button variant="secondary" size="lg" onClick={show} disabled={!hasAnimation(page)} title={hasAnimation(page) ? undefined : t("animation.none")}>
+        <Play aria-hidden /> {t("animation.preview")}
+      </Button>
+      {open && (
+        <div role="dialog" aria-modal="true" aria-label={t("animation.preview")} className="fixed inset-0 z-50 grid place-items-center gap-4 bg-black/70 p-4" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
+          <style>{ANIMATION_CSS}</style>
+          <div className="grid justify-items-center gap-3">
+            <div className="overflow-hidden rounded-md bg-white shadow-2xl" style={{ width: page.width * scale, height: page.height * scale }}>
+              <div
+                key={run}
+                style={{ width: page.width, transform: `scale(${scale})`, transformOrigin: "0 0" }}
+                // designToHtml escapes all text and only emits validated values.
+                dangerouslySetInnerHTML={{ __html: designToHtml(page, data, undefined, { animate: true }) }}
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button variant="secondary" onClick={() => setRun((r) => r + 1)}>
+                <RotateCcw aria-hidden /> {t("animation.replay")}
+              </Button>
+              <Button variant="secondary" onClick={() => setOpen(false)} autoFocus>
+                <X aria-hidden /> {t("animation.close")}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

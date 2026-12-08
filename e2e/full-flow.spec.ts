@@ -26,19 +26,22 @@ const thanks = (page: Page) => expect(page.getByText("Thank you! We've received 
 test("new host: register, set up a wedding, collect RSVPs, sign out and back in", async ({ page, browser }) => {
   test.setTimeout(180_000);
 
+  // The names typed on the home page write onto the card, then carry through sign-up into the wizard.
   await page.goto("/");
-  await page.getByRole("link", { name: "Get started" }).click();
+  await page.getByLabel("Your name").fill("Nethmi");
+  await page.getByLabel("Your partner's name").fill("Sahan");
+  await page.getByRole("button", { name: "Make this invitation" }).click();
+  await expect(page).toHaveURL(/\/register\?callbackUrl=/);
   await page.getByLabel("Your name").fill("Flow Host");
   await page.getByLabel("Email").fill(EMAIL);
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Confirm password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create an account" }).click();
-  await expect(page).toHaveURL(/\/dashboard\/events$/);
+  await expect(page).toHaveURL(/\/dashboard\/events\/new\?/);
 
   // Wedding with its first function from the wizard, the second from the overview.
-  await page.getByRole("link", { name: "New event" }).click();
-  await page.getByLabel("Name", { exact: true }).fill("Nethmi");
-  await page.getByLabel("Partner's name").fill("Sahan");
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Nethmi");
+  await expect(page.getByLabel("Partner's name")).toHaveValue("Sahan");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("Function name").fill("Poruwa ceremony");
   await page.getByLabel("Starts").fill("2030-04-10T09:30");
@@ -46,8 +49,10 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("Event link").fill(SLUG);
   await page.getByRole("button", { name: "Create event" }).click();
-  await expect(page).toHaveURL(/\/dashboard\/events\/(?!new$)[^/]+$/);
-  eventId = page.url().split("/").pop()!;
+  // A new event opens on the template picker.
+  await expect(page).toHaveURL(/\/dashboard\/events\/(?!new\b)[^/?]+\/design$/);
+  eventId = page.url().split("/").at(-2)!;
+  await page.goto(`/dashboard/events/${eventId}`);
 
   await page.getByRole("button", { name: "Add function" }).click();
   await page.getByLabel("Function name").fill("Reception");
@@ -58,10 +63,10 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
 
   // Template, then edit a line of text and add a photo; autosave stores both.
   await page.getByRole("link", { name: "Design", exact: true }).click();
-  await page.getByRole("listitem").filter({ hasText: "Blush Garden" }).getByRole("button", { name: "Use this template" }).click();
+  await page.getByRole("listitem").filter({ hasText: "Royal Doors" }).getByRole("button", { name: "Use this template" }).click();
   await page.getByLabel("Upload image").setInputFiles({ name: "couple.png", mimeType: "image/png", buffer: PNG });
   await page.getByRole("tab", { name: "Layers" }).click();
-  await page.getByRole("button", { name: /^You're invited/ }).click();
+  await page.getByRole("button", { name: /^Together with their families/ }).click();
   await page.locator("#el-text").fill("Together with our families, we invite you to the wedding of");
   await expect(page.getByText("All changes saved")).toBeVisible({ timeout: 15_000 });
   await expect.poll(() => designText(eventId!)).toContain("Together with our families, we invite you");

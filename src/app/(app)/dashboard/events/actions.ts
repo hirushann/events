@@ -5,7 +5,11 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { MemberRole } from "@/generated/prisma/client";
 import { zonedToUtc } from "@/lib/datetime";
+import { designSchema } from "@/lib/design/schema";
 import {
+  auspiciousKind,
+  CEREMONIES,
+  CEREMONY_TYPES,
   createEventSchema,
   DEFAULT_TIMEZONE,
   deadlineSchema,
@@ -54,20 +58,24 @@ export async function createEvent(input: unknown): Promise<Result> {
   const userId = await requireUserId();
   const parsed = createEventSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const { type, honorees, function: fn, languages, slug } = parsed.data;
+  const { type, honorees, function: fn, languages, slug, template: templateKey } = parsed.data;
+  const ceremony = CEREMONY_TYPES.includes(type) ? (parsed.data.ceremony ?? null) : null;
+  // The wizard hides the auspicious time for church, Nikah and registry weddings; drop one left over from a switch.
+  const first = { ...fn, auspiciousAt: auspiciousKind(type, ceremony) ? fn.auspiciousAt : null };
 
   let eventId: string;
   try {
     ({ id: eventId } = await db.event.create({
       data: {
         type,
+        ceremony,
         slug,
         title: honorees.join(" & "),
         honorees,
         languages,
         timezone: DEFAULT_TIMEZONE,
         members: { create: { userId, role: "OWNER" } },
-        functions: { create: functionData(fn, DEFAULT_TIMEZONE) },
+        functions: { create: functionData(first, DEFAULT_TIMEZONE) },
       },
       select: { id: true },
     }));
@@ -76,7 +84,17 @@ export async function createEvent(input: unknown): Promise<Result> {
     throw e;
   }
   updateTag(slugTag(slug));
-  redirect(`/dashboard/events/${eventId}`);
+  // Came from "Create your own" on someone's invitation: start from that template, already open in the editor.
+  const template = templateKey && (await db.template.findFirst({ where: { key: templateKey, isActive: true } }));
+  if (template) {
+    const design = await db.design.create({
+      data: { eventId, templateId: template.id, format: "card", name: template.name, design: { version: 2, pages: [designSchema.parse(template.design)] } },
+      select: { id: true },
+    });
+    await db.event.update({ where: { id: eventId }, data: { cardDesignId: design.id } });
+    redirect(`/dashboard/events/${eventId}/design?d=${design.id}`);
+  }
+  redirect(`/dashboard/events/${eventId}/design`); // straight to picking the invitation, the fun part
 }
 
 export async function renameEvent(eventId: unknown, input: unknown): Promise<Result> {
@@ -84,6 +102,17 @@ export async function renameEvent(eventId: unknown, input: unknown): Promise<Res
   const parsed = renameSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   await db.event.update({ where: { id: event.id }, data: { title: parsed.data.title } });
+  changed(event.id);
+  return ok();
+}
+
+/** Wedding/engagement ceremony style ("" clears it); it changes how guests see the auspicious time named. */
+export async function setCeremony(eventId: unknown, input: unknown): Promise<Result> {
+  const { event } = await access(eventId, "COHOST");
+  const parsed = z.object({ ceremony: z.union([z.literal(""), z.enum(CEREMONIES)]) }).safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  if (!CEREMONY_TYPES.includes(event.type)) return fail("invalid");
+  await db.event.update({ where: { id: event.id }, data: { ceremony: parsed.data.ceremony || null } });
   changed(event.id);
   return ok();
 }
@@ -190,7 +219,8 @@ export async function updateFunction(eventId: unknown, functionId: unknown, inpu
 }
 
 export async function deleteFunction(eventId: unknown, functionId: unknown): Promise<Result> {
-  const { event } = await access(eventId, "COHOST");
+  // Owner only: it permanently deletes the function's replies, seating and check-ins.
+  const { event } = await access(eventId, "OWNER");
   const { count } = await db.function.deleteMany({ where: { id: String(functionId), eventId: event.id } });
   if (!count) return fail("notFound");
   changed(event.id);

@@ -17,8 +17,15 @@ export function rateLimit(key: string, limit: number, windowMs: number, now = Da
   return hit.count <= limit;
 }
 
-/** Client IP from the proxy headers (first hop of X-Forwarded-For); "unknown" when absent. */
+/**
+ * Client IP for rate limits. X-Real-IP (set by our own proxy) first, else the LAST X-Forwarded-For entry: that is
+ * the address the nearest proxy saw. The first entry is whatever the client sent, so a random value per request
+ * would reset every limit.
+ */
+export function ipFromHeaders(h: Headers | undefined): string {
+  return h?.get("x-real-ip")?.trim() || h?.get("x-forwarded-for")?.split(",").at(-1)?.trim() || "unknown";
+}
+
 export async function clientIp(): Promise<string> {
-  const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0].trim() || h.get("x-real-ip") || "unknown";
+  return ipFromHeaders(await headers());
 }

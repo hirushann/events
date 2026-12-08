@@ -21,6 +21,9 @@ model User {
   // Set when the account is deleted (Settings): email anonymised, password cleared, memberships removed. The row
   // stays because Payment rows restrict deletes; requireUserId treats it as gone.
   deletedAt     DateTime?
+  // Bumped on every password change/reset; sessions (JWTs) carry the value they were issued with and stop
+  // working once it no longer matches, which signs out every other device.
+  sessionVersion Int      @default(0)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -140,6 +143,7 @@ enum PaymentStatus {
 model Event {
   id                String      @id @default(cuid())
   type              EventType
+  ceremony          String?     @db.VarChar(16) // weddings/engagements: poruwa, hindu, church, nikah, civil, other (src/lib/events.ts)
   slug              String      @unique @db.VarChar(100)
   title             String
   honorees          Json? // names being celebrated, e.g. ["Kasun","Nadeesha"]
@@ -155,6 +159,7 @@ model Event {
   dailySummary      Boolean     @default(true) // email hosts an RSVP summary each day until the deadline
   page              Json? // guest page sections & text; see src/lib/guest-page.ts
   brandKit          Json? // palette, fonts, monogram applied to every design; see src/lib/design/brand.ts
+  cardDesignId      String?     @db.VarChar(30) // the Design guests see as the invitation; null or deleted = newest card (no FK on purpose)
   // WhatsApp/SMS: each send spends credits (src/lib/messaging.ts); hosts top up via Payment.
   messageCredits    Int         @default(0)
   messagingSchedule Json? // { reminderDays: number[], dayBefore: boolean } for WhatsApp/SMS; see src/lib/messaging.ts
@@ -251,6 +256,7 @@ model Design {
   name       String?  @db.VarChar(100)
   design     Json // { version: 2, pages: [page, ...] }; see src/lib/design/schema.ts (v1 = one page, migrated)
   renderUrls Json? // { png?: { hash, url }, pdf?: { hash, url } }; see src/server/render.ts
+  revision   Int      @default(0) // bumped on every content change; saves send the revision they started from
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
@@ -418,6 +424,9 @@ model Table {
   functionId String
   name       String
   capacity   Int
+  x          Int? // floor-plan position (see FLOOR in src/lib/seating.ts); null = placed automatically
+  y          Int?
+  shape      String   @default("round") @db.VarChar(8) // round | rect
   sortOrder  Int      @default(0)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt

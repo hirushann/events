@@ -33,12 +33,13 @@ const db = {
   designVersion: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn((a: unknown) => a), update: vi.fn((a: unknown) => a), deleteMany: vi.fn() },
   event: { update: vi.fn((a: unknown) => a) },
   media: { create: vi.fn() },
-  $transaction: vi.fn(async (ops: unknown) => ops),
+  $transaction: vi.fn(async (ops: unknown): Promise<unknown> => (typeof ops === "function" ? ops(db) : ops)),
 };
 vi.mock("@/server/db", () => ({ db }));
 
 const actions = await import("./actions");
-const { chooseTemplate, saveDesign, createUpload } = actions;
+const { chooseTemplate, saveDesign: save4, setCardDesign, createUpload } = actions;
+const saveDesign = (e: unknown, d: unknown, input: unknown) => save4(e, d, input, 3);
 const { designSchema } = await import("@/lib/design/schema");
 const { DEFAULT_BRAND_KIT } = await import("@/lib/design/brand");
 
@@ -55,7 +56,7 @@ beforeEach(() => {
 describe("chooseTemplate", () => {
   it("adds a new card design from an active template, in the brand kit, and opens it", async () => {
     requireEventAccess.mockResolvedValue({ event: { ...event, brandKit: { ...DEFAULT_BRAND_KIT, headingFont: "Great Vibes" } }, role: "COHOST", userId: "u1" });
-    db.template.findFirst.mockResolvedValue({ id: "t1", name: "Classic Ivory", design });
+    db.template.findFirst.mockResolvedValue({ id: "t1", name: "Royal Doors", design });
     db.design.create.mockResolvedValue({ id: "d9" });
     await expect(chooseTemplate("e1", "t1")).rejects.toThrow("REDIRECT /dashboard/events/e1/design?d=d9");
     expect(requireEventAccess).toHaveBeenCalledWith("e1", "COHOST");
@@ -64,6 +65,7 @@ describe("chooseTemplate", () => {
     expect(data).toMatchObject({ eventId: "e1", templateId: "t1", format: "card", design: { version: 2 } });
     expect(data.design.pages[0].palette).toEqual(DEFAULT_BRAND_KIT.palette);
     expect(updateTag).toHaveBeenCalledWith("event:e1");
+    expect(db.event.update).toHaveBeenCalledWith({ where: { id: "e1" }, data: { cardDesignId: "d9" } }); // becomes the invitation
   });
 
   it("rejects unknown or inactive templates", async () => {
@@ -75,17 +77,18 @@ describe("chooseTemplate", () => {
 describe("saveDesign", () => {
   beforeEach(() => {
     db.design.findFirst.mockResolvedValue({ id: "d1", format: "card" });
+    db.design.updateMany.mockResolvedValue({ count: 1 });
     db.designVersion.findMany.mockResolvedValue([]);
   });
 
   it("saves within the event, accepts v1 pages, adds a version and warms the card render", async () => {
     db.designVersion.findFirst.mockResolvedValue(null);
-    await expect(saveDesign("e1", "d1", design)).resolves.toMatchObject({ ok: true, data: { versions: [] } });
+    await expect(saveDesign("e1", "d1", design)).resolves.toMatchObject({ ok: true, data: { versions: [], revision: 4 } });
     expect(db.design.findFirst.mock.calls[0][0].where).toEqual({ id: "d1", eventId: "e1" });
-    const [save, version] = db.$transaction.mock.calls[0][0] as { data: { design: unknown } }[];
-    expect(save.data.design).toMatchObject({ version: 2, pages: [{ width: 1080 }] });
+    const { where, data } = db.design.updateMany.mock.calls[0][0];
+    expect(where).toEqual({ id: "d1", revision: 3 });
+    expect(data).toMatchObject({ design: { version: 2, pages: [{ width: 1080 }] }, revision: { increment: 1 } });
     expect(db.designVersion.create).toHaveBeenCalledOnce();
-    expect(version).toBeDefined();
     expect(after).toHaveBeenCalledOnce();
     expect(updateTag).toHaveBeenCalledWith("event:e1");
   });
@@ -120,10 +123,35 @@ describe("saveDesign", () => {
     expect(db.$transaction).not.toHaveBeenCalled();
   });
 
+  it("refuses to overwrite a design that changed since the editor loaded it", async () => {
+    db.designVersion.findFirst.mockResolvedValue(null);
+    db.design.updateMany.mockResolvedValue({ count: 0 });
+    await expect(saveDesign("e1", "d1", doc)).resolves.toEqual({ ok: false, error: "conflict" });
+    expect(db.designVersion.create).not.toHaveBeenCalled();
+    expect(updateTag).not.toHaveBeenCalled();
+    await expect(save4("e1", "d1", doc, "3")).resolves.toMatchObject({ ok: false, error: "invalid" });
+  });
+
   it("requires COHOST", async () => {
     requireEventAccess.mockRejectedValue(new Error("NOT_FOUND"));
     await expect(saveDesign("e1", "d1", design)).rejects.toThrow("NOT_FOUND");
     expect(db.$transaction).not.toHaveBeenCalled();
+  });
+});
+
+describe("setCardDesign", () => {
+  it("makes one of the event's cards the invitation", async () => {
+    db.design.findFirst.mockResolvedValue({ id: "d2" });
+    await expect(setCardDesign("e1", "d2")).resolves.toEqual({ ok: true, data: undefined });
+    expect(db.design.findFirst.mock.calls[0][0].where).toEqual({ id: "d2", eventId: "e1", format: "card" });
+    expect(db.event.update).toHaveBeenCalledWith({ where: { id: "e1" }, data: { cardDesignId: "d2" } });
+    expect(updateTag).toHaveBeenCalledWith("event:e1");
+  });
+
+  it("ignores other formats and other events' designs", async () => {
+    db.design.findFirst.mockResolvedValue(null);
+    await expect(setCardDesign("e1", "story1")).resolves.toEqual({ ok: false, error: "notFound" });
+    expect(db.event.update).not.toHaveBeenCalled();
   });
 });
 

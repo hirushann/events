@@ -3,43 +3,96 @@
 import { Volume2, VolumeX } from "lucide-react";
 import { AnimatePresence, domAnimation, LazyMotion, m, MotionConfig } from "motion/react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from "react";
+import { playDoorsSound } from "./entrance-sound";
 
 export type CardImage = { src: string; width: number; height: number };
 // Same `sizes` for the envelope and the page so both use one download.
 export const CARD_SIZES = "(max-width: 480px) 92vw, 440px";
 
-type Labels = { open: string; openLabel: string; mute: string; unmute: string };
+const noSubscribe = () => () => {};
+
+export type EntranceKind = "envelope" | "doors";
+type ScenePalette = { primary: string; secondary: string; background: string };
+type Labels = { open: string; openLabel: string; mute: string; unmute: string; dear: string | null };
 
 /**
- * Full-screen envelope over the page; tapping it opens the flap, slides the card up and fades away.
+ * Full-screen entrance over the page. "envelope": tapping it opens the flap, slides the card up and fades away.
+ * "doors": tall 3D doors swing open onto a burst of light, with synthesised sound (see Doors below).
  * The tap is also the user gesture browsers require before audio can play.
  * Without JS the <noscript> style in GuestView hides it so the page stays readable.
  */
-export function Envelope({ card, title, labels, musicUrl }: { card: CardImage | null; title: string; labels: Labels; musicUrl: string | null }) {
-  const [state, setState] = useState<"closed" | "opening" | "open">("closed");
+export function Envelope({
+  card,
+  title,
+  labels,
+  musicUrl,
+  storageKey,
+  latin,
+  entrance = "envelope",
+  palette,
+}: {
+  card: CardImage | null;
+  title: string;
+  labels: Labels;
+  musicUrl: string | null;
+  storageKey: string;
+  latin: boolean;
+  entrance?: EntranceKind;
+  palette?: ScenePalette;
+}) {
+  const [opened, setState] = useState<"closed" | "opening" | "open">("closed");
+  // Opened before on this device (an inline script set the attribute before paint): start open. Read as an
+  // external store so hydration uses the server's "closed" and then switches without a mismatch.
+  const seen = useSyncExternalStore(noSubscribe, () => document.documentElement.hasAttribute("data-envelope-seen"), () => false);
+  const state = seen ? "open" : opened;
   const [muted, setMuted] = useState(false);
+  const [cardFailed, setCardFailed] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
+  const synth = useRef<((muted: boolean) => void) | null>(null);
+  const doors = entrance === "doors" && !!palette;
 
   // Keep the page behind the envelope from scrolling until it's open.
+  // Also: a live (animated) card waits behind the envelope until it opens (see LiveCard in guest-view).
   useEffect(() => {
-    document.documentElement.style.overflow = state === "open" ? "" : "hidden";
-    return () => void (document.documentElement.style.overflow = "");
+    const root = document.documentElement;
+    root.style.overflow = state === "open" ? "" : "hidden";
+    root.toggleAttribute("data-envelope-closed", state !== "open");
+    // Keyboard and screen-reader users can't wander into the page hidden behind the envelope.
+    // (Not when the entrance itself sits inside <main>, as on the host's template preview.)
+    const main = document.querySelector<HTMLElement>("main:not(:has([data-envelope]))");
+    if (main) main.inert = state !== "open";
+    return () => {
+      root.style.overflow = "";
+      root.removeAttribute("data-envelope-closed");
+      if (main) main.inert = false;
+    };
   }, [state]);
 
   function open() {
     if (state !== "closed") return;
     setState("opening");
     audio.current?.play().catch(() => setMuted(true));
-    // A timer rather than onAnimationComplete: with reduced motion the animations are skipped.
-    setTimeout(() => setState("open"), 1300);
+    if (doors) synth.current = playDoorsSound(!musicUrl);
+    try {
+      localStorage.setItem(storageKey, "1");
+    } catch {}
+    // A timer rather than onAnimationComplete: with reduced motion the animations are skipped (so no wait either).
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(() => {
+      setState("open");
+      // Focus lands on the invitation's title instead of being lost on <body>.
+      requestAnimationFrame(() => document.getElementById("guest-title")?.focus({ preventScroll: true }));
+    }, reduced ? 0 : doors ? DOORS_MS : 1300);
   }
 
   function toggleMute() {
     const el = audio.current;
-    if (!el) return;
-    el.muted = !muted;
-    if (muted) el.play().catch(() => {});
+    if (el) {
+      el.muted = !muted;
+      if (muted) el.play().catch(() => {});
+    }
+    synth.current?.(!muted);
     setMuted(!muted);
   }
 
@@ -50,7 +103,10 @@ export function Envelope({ card, title, labels, musicUrl }: { card: CardImage | 
       <MotionConfig reducedMotion="user">
         {musicUrl && <audio ref={audio} src={musicUrl} loop preload="none" />}
         <AnimatePresence>
-          {state !== "open" && (
+          {state !== "open" && doors && (
+            <Doors key="doors" opening={opening} title={title} labels={labels} latin={latin} palette={palette} onOpen={open} />
+          )}
+          {state !== "open" && !doors && (
             <m.div
               key="envelope"
               data-envelope
@@ -58,7 +114,13 @@ export function Envelope({ card, title, labels, musicUrl }: { card: CardImage | 
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
             >
-              <button type="button" onClick={open} aria-label={labels.openLabel} className="grid cursor-pointer justify-items-center gap-8 outline-none">
+              <button
+                type="button"
+                onClick={open}
+                aria-label={labels.dear ? `${labels.dear} ${labels.openLabel}` : labels.openLabel}
+                className="grid cursor-pointer justify-items-center gap-8 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-[#8c2f39]/40 focus-visible:ring-offset-8 focus-visible:ring-offset-[#f7f1e8]"
+              >
+                {labels.dear && <span className="font-serif text-2xl text-[#2f2a24]">{labels.dear}</span>}
                 <div className="relative aspect-[4/3] w-[min(82vw,360px)]" style={{ perspective: 900 }}>
                   <div className="absolute inset-0 rounded-md bg-[#cdb68f] shadow-2xl" />
                   {/* The card sits inside; only its top shows until it slides out. */}
@@ -67,8 +129,8 @@ export function Envelope({ card, title, labels, musicUrl }: { card: CardImage | 
                     animate={{ y: opening ? "-58%" : "0%" }}
                     transition={{ delay: 0.45, duration: 0.7, ease: "easeOut" }}
                   >
-                    {card ? (
-                      <Image src={card.src} width={card.width} height={card.height} sizes={CARD_SIZES} preload alt="" className="w-full" />
+                    {card && !cardFailed ? (
+                      <Image src={card.src} width={card.width} height={card.height} sizes={CARD_SIZES} preload alt="" className="w-full" onError={() => setCardFailed(true)} />
                     ) : (
                       <div className="grid h-full place-items-center bg-white p-4 text-center font-serif text-xl">{title}</div>
                     )}
@@ -93,12 +155,13 @@ export function Envelope({ card, title, labels, musicUrl }: { card: CardImage | 
                     ♥
                   </m.span>
                 </div>
-                <span className="text-sm tracking-[0.2em] text-[#6b5b45] uppercase">{labels.open}</span>
+                {/* Spacing and capitals only for Latin script: they break Sinhala/Tamil vowel signs. */}
+                <span className={latin ? "text-sm tracking-[0.2em] text-[#6b5b45] uppercase" : "text-lg text-[#6b5b45]"}>{labels.open}</span>
               </button>
             </m.div>
           )}
         </AnimatePresence>
-        {musicUrl && state !== "closed" && (
+        {(musicUrl || doors) && state !== "closed" && (
           <button
             type="button"
             onClick={toggleMute}
@@ -111,5 +174,102 @@ export function Envelope({ card, title, labels, musicUrl }: { card: CardImage | 
         )}
       </MotionConfig>
     </LazyMotion>
+  );
+}
+
+// How long the doors scene runs after the tap, before the page takes over.
+const DOORS_MS = 2700;
+
+// Plain CSS (not utilities) so the scene can use keyframes, 3D transforms and the card's own colours.
+// color-mix() lines come second: browsers without it keep the solid colour before them.
+const DOORS_CSS = `
+.dr{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;padding:1.5rem;color:var(--dp);background:#04140f;background:radial-gradient(120% 90% at 50% 42%,color-mix(in srgb,var(--db) 60%,#000) 0%,color-mix(in srgb,var(--db) 10%,#000) 72%)}
+.dr-btn{position:relative;display:grid;justify-items:center;gap:1.75rem;cursor:pointer;border-radius:1rem;outline:none;color:inherit}
+.dr-btn:focus-visible{box-shadow:0 0 0 3px var(--dp)}
+.dr-dear{font-family:Georgia,"Times New Roman",serif;font-size:1.5rem;text-shadow:0 2px 12px #000;transition:opacity .5s}
+.dr-portal{position:relative;display:block;width:min(74vw,330px,46vh);aspect-ratio:3/4.5;perspective:1100px;overflow:hidden;border-radius:999px 999px 6px 6px;box-shadow:0 0 0 3px var(--dp),0 0 0 9px #0006,0 0 0 10px var(--dp),0 30px 80px #000,0 0 70px #e0b84f55;transition:transform 1.2s cubic-bezier(.7,0,.3,1) 1.3s}
+.dr-light{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 58%,#fffdf3 0,#ffe9a8 38%,var(--dp) 72%,#6d4f0f 100%)}
+.dr-rays{position:absolute;inset:-45%;background:repeating-conic-gradient(from 0deg at 50% 55%,#fff9 0 4deg,transparent 4deg 15deg);mix-blend-mode:screen;opacity:.55;animation:dr-spin 36s linear infinite}
+.dr-leaf{position:absolute;top:0;bottom:0;width:50%;transition:transform 1.6s cubic-bezier(.65,0,.2,1) .35s,filter 1.6s .35s;background:linear-gradient(90deg,#0005,transparent 18%,#ffffff14 48%,transparent 78%,#0006),repeating-linear-gradient(90deg,transparent 0 19px,#00000014 19px 20px),linear-gradient(180deg,var(--ds),var(--db))}
+.dr-leaf-l{left:0;transform-origin:left center;box-shadow:inset -1px 0 0 #000a}
+.dr-leaf-r{right:0;transform-origin:right center;box-shadow:inset 1px 0 0 #000a}
+.dr-panel{position:absolute;left:16%;right:14%;border:1.5px solid var(--dp);opacity:.85;box-shadow:inset 3px 3px 8px #000a,inset -1px -1px 2px #ffffff26,0 1px 0 #ffffff1f}
+.dr-leaf-r .dr-panel{left:14%;right:16%}
+.dr-panel-t{top:13%;height:42%;border-radius:999px 0 0 0}
+.dr-leaf-r .dr-panel-t{border-radius:0 999px 0 0}
+.dr-panel-b{bottom:6%;height:33%}
+.dr-handle{position:absolute;top:50%;right:7%;width:5%;height:15%;border-radius:99px;background:linear-gradient(90deg,#6d4f0f,var(--dp) 35%,#fff6c9 50%,var(--dp) 65%,#6d4f0f);box-shadow:0 2px 6px #000b}
+.dr-leaf-r .dr-handle{right:auto;left:7%}
+.dr-seam{position:absolute;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#fff3c4;box-shadow:0 0 14px 3px #ffe9a8;animation:dr-glow 2.4s ease-in-out infinite alternate}
+.dr-seal{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:25%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);font:700 .95rem Georgia,"Times New Roman",serif;color:#3d2b05;background:radial-gradient(circle at 35% 30%,#fff6c9,var(--dp) 48%,#6d4f0f 100%);box-shadow:0 5px 16px #000c,inset 0 0 0 3px #ffffff40,inset 0 0 0 6px #6d4f0f55;transition:transform .7s cubic-bezier(.5,0,.2,1),opacity .6s .1s;animation:dr-breathe 2.4s ease-in-out infinite alternate}
+.dr-hint{font-size:1.125rem;text-shadow:0 2px 10px #000;animation:dr-glow 1.8s ease-in-out infinite alternate;transition:opacity .4s}
+.dr-hint-latin{font-size:.8rem;letter-spacing:.3em;text-transform:uppercase}
+.dr-dust{position:absolute;bottom:-3%;width:5px;height:5px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 8px 2px #e0b84f99;opacity:0;animation:dr-rise linear infinite;pointer-events:none}
+.dr-flash{position:absolute;inset:0;background:#fffaf0;opacity:0;pointer-events:none;transition:opacity .8s ease-in 1.75s}
+.dr[data-state=opening] .dr-leaf-l{transform:rotateY(84deg);filter:brightness(1.5)}
+.dr[data-state=opening] .dr-leaf-r{transform:rotateY(-84deg);filter:brightness(1.5)}
+.dr[data-state=opening] .dr-seal{transform:translate(-50%,-50%) scale(1.9) rotate(120deg);opacity:0;animation:none}
+.dr[data-state=opening] .dr-seam,.dr[data-state=opening] .dr-hint,.dr[data-state=opening] .dr-dear{opacity:0;animation:none}
+.dr[data-state=opening] .dr-portal{transform:scale(7)}
+.dr[data-state=opening] .dr-flash{opacity:1}
+@keyframes dr-spin{to{rotate:360deg}}
+@keyframes dr-glow{from{opacity:.45}to{opacity:1}}
+@keyframes dr-breathe{from{box-shadow:0 5px 16px #000c,inset 0 0 0 3px #ffffff40,inset 0 0 0 6px #6d4f0f55,0 0 0 0 #ffe9a800}to{box-shadow:0 5px 16px #000c,inset 0 0 0 3px #ffffff40,inset 0 0 0 6px #6d4f0f55,0 0 26px 6px #ffe9a8aa}}
+@keyframes dr-rise{0%{opacity:0;translate:0 0}12%{opacity:.9}100%{opacity:0;translate:var(--dx) -105vh}}
+@media (prefers-reduced-motion:reduce){.dr *{animation:none!important;transition:none!important}.dr-dust{display:none}}
+`;
+
+// Fixed pseudo-random spread, so server and client render the same dust.
+const DUST = Array.from({ length: 16 }, (_, i) => ({
+  left: `${(i * 37 + 11) % 100}%`,
+  "--dx": `${((i * 53) % 60) - 30}px`,
+  animationDuration: `${7 + ((i * 29) % 8)}s`,
+  animationDelay: `${-((i * 17) % 12)}s`,
+  scale: `${0.5 + ((i * 13) % 10) / 10}`,
+}));
+
+/**
+ * The "doors" entrance: a lit archway with two carved doors, a seal on the seam and gold dust in the air.
+ * On the tap the seal breaks, the doors swing inwards in 3D, and the view pushes through into the light.
+ */
+function Doors({ opening, title, labels, latin, palette, onOpen }: { opening: boolean; title: string; labels: Labels; latin: boolean; palette: ScenePalette; onOpen: () => void }) {
+  // "Amaya & Dinuk" -> "A&D". Other scripts get a star: cutting their first letter can split a syllable.
+  const initials = latin ? title.split(/\s*(?:&|\band\b)\s*/i).map((part) => part.trim().charAt(0).toUpperCase()).filter(Boolean).slice(0, 2).join("&") : "";
+  const leaf = (side: "l" | "r") => (
+    <span className={`dr-leaf dr-leaf-${side}`}>
+      <span className="dr-panel dr-panel-t" />
+      <span className="dr-panel dr-panel-b" />
+      <span className="dr-handle" />
+    </span>
+  );
+  return (
+    <m.div
+      data-envelope
+      data-state={opening ? "opening" : "closed"}
+      className="dr"
+      style={{ "--dp": palette.primary, "--ds": palette.secondary, "--db": palette.background } as CSSProperties}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.7 }}
+    >
+      <style href="entrance-doors" precedence="default">
+        {DOORS_CSS}
+      </style>
+      {DUST.map((style, i) => (
+        <span key={i} aria-hidden className="dr-dust" style={style as CSSProperties} />
+      ))}
+      <button type="button" onClick={onOpen} aria-label={labels.dear ? `${labels.dear} ${labels.openLabel}` : labels.openLabel} className="dr-btn">
+        {labels.dear && <span className="dr-dear">{labels.dear}</span>}
+        <span aria-hidden className="dr-portal">
+          <span className="dr-light" />
+          <span className="dr-rays" />
+          {leaf("l")}
+          {leaf("r")}
+          <span className="dr-seam" />
+          <span className="dr-seal">{initials || "✦"}</span>
+        </span>
+        <span className={latin ? "dr-hint dr-hint-latin" : "dr-hint"}>{labels.open}</span>
+      </button>
+      <span aria-hidden className="dr-flash" />
+    </m.div>
   );
 }

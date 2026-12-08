@@ -1,5 +1,6 @@
 // WhatsApp/SMS messaging rules shared by the send pipeline, the webhook and the host UI. No I/O here.
 import { z } from "zod";
+import { whatsappNumber } from "./guest-page";
 
 // ─── Credits ────────────────────────────────────────────────────────
 
@@ -115,8 +116,5 @@ export function parseWebhook(body: unknown): { statuses: StatusUpdate[]; inbound
   };
 }
 
-/** Phone → WhatsApp/SMS digits with country code ("077 123 4567" → "94771234567"). */
-export const toMsisdn = (phone: string) => {
-  const digits = phone.replace(/\D/g, "");
-  return digits.startsWith("0") ? `94${digits.slice(1)}` : digits;
-};
+/** Phone → WhatsApp/SMS digits with country code ("077 123 4567" → "94771234567"); same rules as wa.me links. */
+export const toMsisdn = whatsappNumber;

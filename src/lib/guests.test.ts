@@ -18,9 +18,11 @@ describe("parseCsv / toCsv", () => {
 
 describe("householdSchema", () => {
   const base = { name: "Perera family", phone: "", email: "", members: [{ name: "Sunil" }], seatCap: 2, plusOne: false, side: "", tags: [], functionIds: [] };
-  it("requires a member and enough seats for every member", () => {
+  it("uses the household name when no members are given, and needs enough seats for every member", () => {
     expect(householdSchema.safeParse(base).success).toBe(true);
-    expect(householdSchema.safeParse({ ...base, members: [] }).success).toBe(false);
+    expect(householdSchema.parse({ ...base, members: [] }).members).toEqual([{ name: "Perera family" }]);
+    // The guest's own plus-one doesn't block the host from editing the household.
+    expect(householdSchema.safeParse({ ...base, seatCap: 1, plusOne: true, members: [{ name: "A" }, { name: "A's guest" }] }).success).toBe(true);
     const tooSmall = householdSchema.safeParse({ ...base, seatCap: 1, members: [{ name: "A" }, { name: "B" }] });
     expect(tooSmall.error?.issues[0]).toMatchObject({ path: ["seatCap"], message: "seatCapTooSmall" });
   });

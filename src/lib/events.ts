@@ -9,6 +9,21 @@ export const DEFAULT_TIMEZONE = "Asia/Colombo";
 // Event types whose invitation names two people.
 export const COUPLE_TYPES: string[] = [EventType.WEDDING, EventType.ENGAGEMENT, EventType.HOMECOMING];
 
+/**
+ * How a wedding or engagement is solemnised. Sri Lankan weddings aren't all Poruwa ceremonies: the style
+ * picks the first function's suggested name, whether the wizard asks for an auspicious time (nekath for a
+ * Poruwa, muhurtham for a Hindu wedding; never for a church, Nikah or registry wedding) and what guests see it called.
+ */
+export const CEREMONIES = ["poruwa", "hindu", "church", "nikah", "civil", "other"] as const;
+export type Ceremony = (typeof CEREMONIES)[number];
+export const CEREMONY_TYPES: string[] = [EventType.WEDDING, EventType.ENGAGEMENT];
+
+/** Which auspicious-time wording applies, or null when the wizard shouldn't ask for one. */
+export function auspiciousKind(type: string, ceremony: Ceremony | null | undefined): "nekath" | "muhurtham" | null {
+  if (CEREMONY_TYPES.includes(type)) return ceremony === "poruwa" ? "nekath" : ceremony === "hindu" ? "muhurtham" : null;
+  return type === EventType.HOMECOMING ? "nekath" : null; // homecomings keep their nekath; other types don't use one
+}
+
 const text = (max: number) => z.string().trim().max(max, "tooLong");
 const required = (max: number) => text(max).min(1, "required");
 // Empty form fields become null in the DB.
@@ -41,6 +56,9 @@ export const functionSchema = z
 
 export const createEventSchema = z.object({
   type: z.enum(EventType),
+  ceremony: z.enum(CEREMONIES).nullish(),
+  // Started from a template seen elsewhere (e.g. "Create your own" on a guest page): its key.
+  template: z.string().regex(/^[a-z0-9-]{1,100}$/).nullish(),
   honorees: z
     .array(text(90))
     .transform((names) => names.filter(Boolean))
@@ -73,3 +91,21 @@ export function slugify(value: string): string {
     .slice(0, 60)
     .replace(/-+$/, "");
 }
+
+/**
+ * Optional defaults for the create-event wizard, from links on the home page (/start → sign-up → wizard).
+ * Anything invalid is dropped rather than rejected: these are only suggestions.
+ */
+export function wizardPrefill(params: Record<string, string | string[] | undefined>) {
+  const one = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 90) : "");
+  const type = z.enum(EventType).safeParse(params.type);
+  const lang = z.enum(["si", "ta"]).safeParse(params.lang);
+  const template = z.string().regex(/^[a-z0-9-]{1,100}$/).safeParse(params.tpl);
+  return {
+    type: type.success ? type.data : undefined,
+    template: template.success ? template.data : undefined,
+    honorees: [one(params.a), one(params.b)] as [string, string],
+    extraLanguage: lang.success ? lang.data : undefined,
+  };
+}
+export type WizardPrefill = ReturnType<typeof wizardPrefill>;

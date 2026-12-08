@@ -44,10 +44,18 @@ export function readGuestPage(json: unknown): GuestPage {
   return parsed.success ? parsed.data : DEFAULT_GUEST_PAGE;
 }
 
-/** "077 123 4567" -> "94771234567" for wa.me links (Sri Lankan local numbers get +94). */
+/**
+ * Any way a Sri Lankan number gets typed or imported -> international digits for wa.me and SMS ("94771234567"):
+ * "077 123 4567", "+94 77…", "+94 (0)77…", "0094 77…", and "771234567" (Excel stores 077… as a number and
+ * drops the 0). Numbers with another country code pass through as digits.
+ */
 export function whatsappNumber(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  return digits.startsWith("0") ? `94${digits.slice(1)}` : digits;
+  let digits = phone.replace(/\D/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2); // international call prefix
+  if (digits.startsWith("940") && digits.length === 12) return `94${digits.slice(3)}`; // +94 (0)77…
+  if (digits.startsWith("0") && digits.length === 10) return `94${digits.slice(1)}`;
+  if (digits.length === 9 && !digits.startsWith("0")) return `94${digits}`; // local number that lost its 0
+  return digits;
 }
 
 /**

@@ -1,6 +1,7 @@
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { StatusBadge } from "@/components/status-badge";
 import { ClientMessages } from "@/i18n/client-messages";
 import { prototypeMode } from "@/lib/flags";
 import { guestPath } from "@/lib/guest-page";
@@ -21,9 +22,10 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">{event.title}</h1>
-          <p className="text-sm text-muted-foreground">
-            {t(`events.types.${event.type}`)} · {t(`events.status.${event.status}`)}
+          <h1 className="text-4xl font-semibold">{event.title}</h1>
+          <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+            {t(`events.types.${event.type}`)}
+            <StatusBadge status={event.status} label={t(`events.status.${event.status}`)} />
           </p>
         </div>
         {event.status !== "ARCHIVED" && (
@@ -32,7 +34,7 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
             eventId={event.id}
             published={event.status === "PUBLISHED"}
             canPublish={role !== "HELPER"}
-            previewUrl={`${guestPath(event.slug, eventLanguages(event)[0], eventLanguages(event))}?preview=${previewKey(event.id)}`}
+            previewUrl={`${guestPath(event.slug, eventLanguages(event)[0], eventLanguages(event))}?preview=${previewKey(event.id)}&replay`} // replay: hosts see the entrance every time
           />
           </ClientMessages>
         )}

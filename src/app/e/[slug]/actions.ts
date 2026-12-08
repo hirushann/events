@@ -5,7 +5,7 @@ import { phoneKey } from "@/lib/guests";
 import { fail, invalid, ok, type Result } from "@/lib/result";
 import { openRsvpSchema, planRsvp, rsvpClosed, rsvpSchema } from "@/lib/rsvp";
 import { db } from "@/server/db";
-import { getGuestEvent, grantGatePass, newInviteToken } from "@/server/guest";
+import { getGuestEvent, grantGatePass, hasGatePass, newInviteToken } from "@/server/guest";
 import { verifyPassword } from "@/server/password";
 import { clientIp, rateLimit } from "@/server/rate-limit";
 import { loadRsvp, saveRsvp } from "@/server/rsvp";
@@ -44,18 +44,20 @@ export async function submitRsvp(slug: unknown, token: unknown, input: unknown):
     questions: state.questions,
   });
   if (!result.ok) return fail(result.error, result.path);
-  await saveRsvp(state.household.id, result.plan);
+  if (!(await saveRsvp(state.household.id, result.plan))) return fail("generic");
   return ok();
 }
 
 /**
- * Open-link RSVP (host turned it on): find the household by phone, or add a "self-added" one, and hand back
- * its personal-link token so the guest continues on the normal form. In open mode the phone number is the
- * proof of who you are, so lookups are rate-limited per IP to stop people guessing numbers.
+ * Open-link RSVP (host turned it on): add a "self-added" household and hand back its personal-link token so the
+ * guest continues on the normal form. A phone number already on the guest list never returns that household's
+ * link (anyone could type someone else's number): the guest is asked to use the link the hosts sent.
+ * A password-protected event needs the same pass as the page, since the returned token opens the page.
  */
 export async function startOpenRsvp(slug: unknown, input: unknown): Promise<Result<{ token: string }>> {
   const event = await guestEvent(slug);
   if (!event?.openRsvp) return fail("notFound");
+  if (event.passwordHash && !(await hasGatePass(event.id, event.passwordHash))) return fail("notFound");
   if (!event.published) return fail("notPublished");
   if (rsvpClosed(event.rsvpDeadline)) return fail("closed");
   const parsed = openRsvpSchema.safeParse(input);
@@ -65,10 +67,9 @@ export async function startOpenRsvp(slug: unknown, input: unknown): Promise<Resu
   const key = phoneKey(parsed.data.phone);
   const households = await db.household.findMany({
     where: { eventId: event.id, deletedAt: null, phone: { not: null } },
-    select: { inviteToken: true, phone: true },
+    select: { phone: true },
   });
-  const match = households.find((h) => phoneKey(h.phone!) === key);
-  if (match) return ok({ token: match.inviteToken });
+  if (households.some((h) => phoneKey(h.phone!) === key)) return fail("alreadyInvited");
 
   const token = newInviteToken();
   await db.household.create({

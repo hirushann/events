@@ -1,7 +1,8 @@
 "use client";
 
-import { Check, Copy, Download, ExternalLink, MessageCircle } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, MessageCircle, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { EmptyState } from "@/components/empty-state";
 import { useState } from "react";
 import { Select } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -95,7 +96,7 @@ export function SharePanel({
         <h2 className="font-semibold">{t("personal")}</h2>
         <p className="text-sm text-muted-foreground">{t("personalHint")}</p>
         {households.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("noHouseholds")}</p>
+          <EmptyState icon={Users} body={t("noHouseholds")} className="py-8" />
         ) : (
           <ul className="divide-y rounded-xl border">
             {households.map((h) => (

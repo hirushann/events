@@ -175,8 +175,10 @@ export async function handleWebhook(body: unknown) {
     if (!msg) continue;
     const status = advance(msg.status as Status, s.status);
     if (status === msg.status) continue;
-    await db.message.update({
-      where: { id: msg.id },
+    // Conditional on the status we read: of two concurrent callbacks for one message, only one moves it on (and
+    // so only one refunds and falls back to SMS).
+    const { count } = await db.message.updateMany({
+      where: { id: msg.id, status: msg.status },
       data: {
         status,
         ...(status === "SENT" && { sentAt: s.at }),
@@ -185,7 +187,7 @@ export async function handleWebhook(body: unknown) {
         ...(status === "FAILED" && { error: s.error ?? "failed", cost: 0 }),
       },
     });
-    if (status !== "FAILED") continue;
+    if (!count || status !== "FAILED") continue;
     if (msg.cost) await refund(msg.eventId, msg.cost);
     // Number not on WhatsApp (reported after the send): try SMS once, same kind so the dedupe still holds.
     if (s.errorCode && UNREACHABLE_CODES.has(s.errorCode) && msg.householdId && msg.kind !== KINDS.reply) {

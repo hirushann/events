@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ cacheLife: vi.fn(), cacheTag: vi.fn() }));
+vi.mock("next/server", async (orig) => ({ ...(await orig<object>()), connection: async () => {} }));
 const jar = new Map<string, { value: string; opts?: Record<string, unknown> }>();
 vi.mock("next/headers", () => ({
   cookies: async () => ({
@@ -12,10 +13,11 @@ vi.mock("next/headers", () => ({
 }));
 const db = {
   event: { findFirst: vi.fn() },
+  design: { findFirst: vi.fn(async () => null) },
   household: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn() },
   function: { findMany: vi.fn() },
   question: { findMany: vi.fn() },
-  $transaction: vi.fn(),
+  $transaction: vi.fn(async () => true), // saveRsvp reports whether it wrote
 };
 vi.mock("@/server/db", () => ({ db }));
 vi.mock("@/server/render", () => ({ renderHash: () => "hash" }));
@@ -43,7 +45,7 @@ const eventRow = (passwordHash: string | null) => ({
   status: "PUBLISHED",
   page: null,
   functions: [],
-  designs: [],
+  cardDesignId: null,
 });
 
 beforeEach(() => {
@@ -146,10 +148,10 @@ describe("startOpenRsvp", () => {
     await expect(startOpenRsvp("amaya-dinuk", input)).resolves.toMatchObject({ ok: false, error: "notFound" });
   });
 
-  it("matches a household by phone in any format, else creates a self-added one", async () => {
+  it("never hands out an invited household's link for its phone (in any format); else creates a self-added one", async () => {
     db.event.findFirst.mockResolvedValue({ ...eventRow(null), openRsvp: true, functions: [{ id: "f1" }] });
-    db.household.findMany.mockResolvedValueOnce([{ inviteToken: "existing", phone: "+94771234567" }]);
-    await expect(startOpenRsvp("amaya-dinuk", input)).resolves.toEqual({ ok: true, data: { token: "existing" } });
+    db.household.findMany.mockResolvedValueOnce([{ phone: "+94771234567" }]);
+    await expect(startOpenRsvp("amaya-dinuk", input)).resolves.toEqual({ ok: false, error: "alreadyInvited" });
     expect(db.household.create).not.toHaveBeenCalled();
 
     db.household.findMany.mockResolvedValueOnce([]);
@@ -163,6 +165,12 @@ describe("startOpenRsvp", () => {
       invitations: { create: [{ functionId: "f1" }] },
     });
     expect(res.ok && res.data.token).toMatch(/^[A-Za-z0-9_-]{32}$/);
+  });
+
+  it("needs the password pass on a protected event (its token would open the page)", async () => {
+    db.event.findFirst.mockResolvedValue({ ...eventRow(await hashPassword("secret123")), openRsvp: true, functions: [] });
+    await expect(startOpenRsvp("amaya-dinuk", input)).resolves.toMatchObject({ ok: false, error: "notFound" });
+    expect(db.household.findMany).not.toHaveBeenCalled();
   });
 
   it("rate-limits lookups per IP", async () => {

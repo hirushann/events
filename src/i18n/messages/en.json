@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "[Your app name]",
+    "name": "Aradhana",
     "description": "Digital invitations, RSVPs and event tools for weddings, homecomings and every celebration."
   },
   "languages": {
@@ -10,88 +10,297 @@
     "ta": "தமிழ்"
   },
   "marketing": {
-    "title": "Invitations your guests open on WhatsApp",
-    "subtitle": "Design a card, share one link, collect RSVPs and run the day — in Sinhala, Tamil or English.",
-    "cta": "Get started",
-    "signIn": "Sign in",
-    "seeHow": "See how it works",
-    "heroNote": "Free while we're testing. No card needed.",
-    "howTitle": "How it works",
-    "steps": {
-      "design": {
-        "title": "Design",
-        "body": "Pick a template and make it yours: names, photos, colours, in Sinhala, Tamil or English."
+    "nav": {
+      "label": "Home",
+      "how": "Process",
+      "suites": "Suites",
+      "price": "Pricing",
+      "faq": "Questions",
+      "signIn": "Sign in",
+      "start": "Begin your invitation",
+      "currency": "Currency"
+    },
+    "hero": {
+      "eyebrow": "Digital invitation atelier · Colombo",
+      "line1": "Invitations",
+      "line2": "as considered as",
+      "line3": "the Poruwa itself.",
+      "body": "Design a card in Sinhala, Tamil or English, send one link to every family on WhatsApp, and watch the replies arrive for each ceremony.",
+      "start": "Begin your invitation",
+      "explore": "See how an invitation unfolds",
+      "badgeNekath": "Nekatha ready",
+      "badgeWhatsapp": "WhatsApp guest links",
+      "badgeRsvp": "Live RSVP",
+      "stackLabel": "Sample invitation cards"
+    },
+    "card": {
+      "together": "Together with their families",
+      "request": "request the honour of your presence at their wedding",
+      "nekath": "Nekatha {time}",
+      "sampleNames": "Amaya & Dinuk",
+      "sampleDate": "Friday, 12 March 2027",
+      "sampleTime": "9.41 a.m.",
+      "sampleVenue": "Mount Lavinia Hotel"
+    },
+    "anatomy": {
+      "eyebrow": "The anatomy",
+      "title": "Every invitation opens in four layers.",
+      "hint": "Scroll to open",
+      "cover": {
+        "title": "Cover & wax seal",
+        "body": "The first thing a family sees: names, a date and a seal that breaks as the card opens."
       },
-      "share": {
-        "title": "Share",
-        "body": "Send one link on WhatsApp. Each household can get its own personal link."
+      "timeline": {
+        "title": "Poruwa & nekatha timeline",
+        "body": "Each function with its own auspicious time, shown in Sri Lanka time wherever the guest is."
+      },
+      "venue": {
+        "title": "Venue map & dress code",
+        "body": "One tap to directions, and the colours you'd love to see in the photographs."
       },
       "rsvp": {
-        "title": "RSVP",
-        "body": "Guests reply in under a minute, for each function, with no app or account."
+        "title": "Instant RSVP card",
+        "body": "Families reply per person and per function. No app, no account."
+      },
+      "mapsCta": "Open in Maps",
+      "dressCode": "Dress code",
+      "attend": "Will you attend?",
+      "accept": "Joyfully accept",
+      "decline": "Regretfully decline",
+      "guests": "Guests"
+    },
+    "ceremonies": {
+      "eyebrow": "One wedding, many ceremonies",
+      "title": "Switch between ceremonies.",
+      "body": "Sri Lankan weddings span days. Each function keeps its own time, venue and dress code inside one invitation.",
+      "tabsLabel": "Ceremonies",
+      "when": "When",
+      "venue": "Venue",
+      "coords": "Coordinates",
+      "dress": "Dress code",
+      "poruwa": {
+        "name": "Poruwa ceremony",
+        "when": "Friday 12 March · nekatha 9.41 a.m.",
+        "venue": "Mount Lavinia Hotel, Colombo",
+        "dress": "Kandyan osariya, ivory and gold"
+      },
+      "reception": {
+        "name": "Wedding reception",
+        "when": "Friday 12 March · 7.00 p.m.",
+        "venue": "Jetwing Lighthouse, Galle",
+        "dress": "Black tie, jewel tones welcome"
+      },
+      "homecoming": {
+        "name": "Homecoming",
+        "when": "Sunday 14 March · nekatha 10.15 a.m.",
+        "venue": "The groom's family home, Kandy",
+        "dress": "Saree and national dress, soft pastels"
+      }
+    },
+    "seal": {
+      "eyebrow": "Try it",
+      "title": "Break the wax seal.",
+      "body": "Type your names and watch your invitation slide out of its envelope, then see how it looks in the family WhatsApp group.",
+      "a": "Your name",
+      "b": "Your partner's name",
+      "aDefault": "Nethmi",
+      "bDefault": "Sahan",
+      "date": "Date",
+      "time": "Auspicious time",
+      "venue": "Venue",
+      "venueDefault": "Jetwing Lighthouse, Galle",
+      "style": "Style",
+      "styles": {
+        "kandyan": "Poruwa & Kandyan",
+        "muhurtham": "Tamil Muhurtham",
+        "coastal": "Coastal Galle",
+        "minimal": "Modern Minimal"
+      },
+      "preview": "Preview envelope",
+      "reseal": "Seal it again",
+      "make": "Make this invitation",
+      "whatsapp": "Simulate WhatsApp share preview",
+      "waGroup": "Perera Family",
+      "waMessage": "Dear all, our invitation is here. Please tap to open and reply 🙏",
+      "waTitle": "{a} & {b} · Wedding invitation",
+      "waSite": "Aradhana",
+      "envelopeLabel": "Envelope preview",
+      "note": "Nothing is saved until you sign up."
+    },
+    "rsvp": {
+      "eyebrow": "What guests see",
+      "title": "A reply in under a minute.",
+      "body": "Try the RSVP the way an aunt in Melbourne or a cousin in Kurunegala would.",
+      "cardTitle": "Will you join us?",
+      "household": "For the Silva household",
+      "meal": "Meal preference",
+      "meals": {
+        "rice": "Rice and curry",
+        "veg": "Vegetarian",
+        "child": "Children's plate"
+      },
+      "party": "Guests in your party",
+      "less": "One fewer guest",
+      "more": "One more guest",
+      "note": "A blessing for the couple",
+      "noteDefault": "May your home be filled with laughter and light.",
+      "music": "Background music",
+      "tracks": {
+        "traditional": "Traditional instrumental",
+        "acoustic": "Acoustic"
+      },
+      "play": "Play",
+      "pause": "Pause",
+      "musicNote": "Visual preview only",
+      "send": "Send reply",
+      "sent": "Reply sent. The couple sees it on their dashboard straight away.",
+      "summary": "{count, plural, one {# guest} other {# guests}} · {meal}",
+      "edit": "Change reply"
+    },
+    "suites": {
+      "eyebrow": "Heritage suites",
+      "title": "Designs drawn from Sri Lankan ceremony.",
+      "body": "Every suite comes in Sinhala, Tamil and English, ready to edit.",
+      "filtersLabel": "Filter suites",
+      "filters": {
+        "all": "All",
+        "kandyan": "Poruwa & Kandyan",
+        "coastal": "Coastal & Estate",
+        "muhurtham": "Muhurtham",
+        "minimal": "Minimalist",
+        "chapel": "Church"
+      },
+      "inspect": "Inspect {name}",
+      "close": "Close",
+      "use": "Start with this design"
+    },
+    "process": {
+      "eyebrow": "The atelier process",
+      "title": "Three steps from blank card to head count."
+    },
+    "steps": {
+      "title": "From card to head count",
+      "design": {
+        "title": "Design the card, then make it yours.",
+        "body": "Pick a template in Sinhala, Tamil or English, add your photo, and set the nekath for each function."
+      },
+      "share": {
+        "title": "Send one link on WhatsApp.",
+        "body": "Every household gets its own link, so the Pereras see their own names, not a form."
+      },
+      "rsvp": {
+        "title": "Families reply in a tap.",
+        "body": "Per person and per function: the Poruwa, the reception, the homecoming. No app and no account."
       },
       "manage": {
-        "title": "Manage",
-        "body": "Watch replies come in, send reminders and hand the caterer a head count."
+        "title": "You get the numbers.",
+        "body": "Who is coming to what, who is still quiet, and a head count for the caterer."
       }
     },
-    "featuresTitle": "Made for Sri Lankan celebrations",
-    "features": {
-      "whatsapp": {
-        "title": "WhatsApp-first",
-        "body": "Invitations open straight from a WhatsApp message and work on any phone."
-      },
-      "languages": {
-        "title": "Sinhala, Tamil and English",
-        "body": "Guests switch language on the invitation; fonts render properly in all three."
-      },
-      "functions": {
-        "title": "Every function in one invitation",
-        "body": "Poruwa ceremony, reception and homecoming, each with its own time, venue and replies."
-      },
-      "households": {
-        "title": "Invite households, not just people",
-        "body": "One link per family, with a seat limit and the functions they're invited to."
-      },
-      "nekath": {
-        "title": "Nekath times",
-        "body": "Show the auspicious time next to each function."
-      },
-      "dashboard": {
-        "title": "Live RSVP dashboard",
-        "body": "Counts by function, side and tag, email reminders and a caterer report."
+    "pricing": {
+      "eyebrow": "Pricing",
+      "title": "Simple pricing, per event.",
+      "body": "Pay once per wedding. Show prices in rupees, or in dollars for family abroad.",
+      "placeholder": "Placeholder prices, to be confirmed before launch",
+      "perEvent": "per event",
+      "popular": "Most chosen",
+      "cta": "Choose {plan}",
+      "plans": {
+        "essential": {
+          "name": "Essential",
+          "desc": "For an intimate function.",
+          "f1": "Up to 100 households",
+          "f2": "Every template, in three languages",
+          "f3": "WhatsApp links and RSVPs"
+        },
+        "signature": {
+          "name": "Signature",
+          "desc": "For the full wedding.",
+          "f1": "Up to 400 households",
+          "f2": "Every function, each with its own nekatha",
+          "f3": "Reminders and the caterer report"
+        },
+        "heritage": {
+          "name": "Heritage",
+          "desc": "For the grand celebration.",
+          "f1": "Unlimited households",
+          "f2": "Full canvas editor and print-ready PDF",
+          "f3": "Priority help from our team"
+        }
       }
     },
-    "sampleTitle": "What your guests see",
-    "sampleBody": "A sample invitation made from one of our templates. Yours uses your names, dates and venue.",
-    "sampleCta": "Make yours",
-    "faqTitle": "Questions",
+    "stories": {
+      "eyebrow": "Couple stories",
+      "title": "Families who sent theirs.",
+      "placeholder": "Placeholder story",
+      "imageAlt": "A traditional Sri Lankan wedding ceremony on the Poruwa",
+      "items": {
+        "s1": {
+          "quote": "Our grandparents opened the card on their own phones and replied for the Poruwa themselves. That was the moment for us.",
+          "names": "Amaya & Dinuk",
+          "where": "Colombo · Poruwa and reception"
+        },
+        "s2": {
+          "quote": "Half our family lives in Toronto. Everyone read the card in Tamil, saw the muhurtham time, and replied from the same link.",
+          "names": "Kavya & Arjun",
+          "where": "Jaffna · Muhurtham"
+        },
+        "s3": {
+          "quote": "We sent one link per household and the head count was done a week early. The caterer couldn't believe it.",
+          "names": "Tharushi & Ravin",
+          "where": "Galle · Homecoming"
+        }
+      }
+    },
     "faq": {
+      "title": "Questions, answered",
       "account": {
         "q": "Do my guests need to sign up?",
-        "a": "No. Guests open your link and reply. Only hosts have an account."
+        "a": "No. Guests open your link and reply. Only you have an account."
       },
       "cost": {
         "q": "What does it cost?",
-        "a": "It's free while we test with early hosts. We'll tell you well before anything changes."
+        "a": "The prices on this page are placeholders. While we test with early hosts, it's free."
+      },
+      "whatsapp": {
+        "q": "Do I need WhatsApp Business?",
+        "a": "No. You share the link from your own WhatsApp, or copy it anywhere else."
+      },
+      "languages": {
+        "q": "Can one card be in two languages?",
+        "a": "Yes. Choose the languages when you create the event, and guests switch between them."
       },
       "change": {
         "q": "Can guests change their reply?",
         "a": "Yes, from the same link, until your RSVP deadline."
       },
+      "abroad": {
+        "q": "Can relatives abroad reply?",
+        "a": "Yes. The link works anywhere, and times are shown in Sri Lanka time."
+      },
       "privacy": {
         "q": "Who can see my guest list?",
-        "a": "Only you and anyone you add to the event. Guests only see their own household."
+        "a": "Only you. Each guest sees their own household and nothing else."
       },
       "print": {
-        "q": "Can I print the invitation too?",
-        "a": "Yes. Download it as a PNG or a print-ready PDF from the Design tab."
+        "q": "Can I print the card too?",
+        "a": "Yes. Download it as a PNG or a print-ready PDF."
       }
     },
+    "cta": {
+      "title": "Your invitation is waiting to be written.",
+      "body": "Create a free account, and your event opens ready for names, nekatha and guests.",
+      "start": "Begin your invitation",
+      "signIn": "I already have an account"
+    },
     "footer": {
+      "what": "Digital invitations for Sri Lankan families",
       "privacy": "Privacy",
       "terms": "Terms",
-      "contact": "Questions? Write to us from the email you signed up with."
+      "signIn": "Sign in",
+      "photos": "Photo",
+      "year": "© {year} Aradhana",
+      "credit": "<link>“{title}”</link> by {by}, {licence}"
     }
   },
   "login": {
@@ -204,7 +413,48 @@
     "slugAvailable": "Available",
     "back": "Back",
     "next": "Next",
-    "create": "Create event"
+    "create": "Create event",
+    "ceremony": "Ceremony",
+    "ceremonyHint": "So we can suggest the right wording. You can change it later.",
+    "firstFunction": {
+      "poruwa": "Poruwa ceremony",
+      "hindu": "Wedding ceremony",
+      "church": "Holy Matrimony",
+      "nikah": "Nikah ceremony",
+      "civil": "Marriage registration",
+      "engagement": "Engagement ceremony",
+      "homecoming": "Homecoming"
+    },
+    "nekath": "Nekath (auspicious time)",
+    "muhurtham": "Muhurtham time",
+    "auspiciousHint": "Optional. Shown on the invitation and the guest page.",
+    "fromTemplate": "Starting with the “{name}” design.",
+    "ceremonies": {
+      "poruwa": {
+        "label": "Poruwa",
+        "hint": "Buddhist, with nekath"
+      },
+      "hindu": {
+        "label": "Hindu",
+        "hint": "With muhurtham"
+      },
+      "church": {
+        "label": "Church",
+        "hint": "Holy Matrimony or Nuptial Mass"
+      },
+      "nikah": {
+        "label": "Nikah",
+        "hint": "Muslim wedding"
+      },
+      "civil": {
+        "label": "Registration",
+        "hint": "Registry or civil ceremony"
+      },
+      "other": {
+        "label": "Something else",
+        "hint": "Blessing, garden, destination"
+      }
+    }
   },
   "event": {
     "allEvents": "All events",
@@ -216,7 +466,8 @@
       "settings": "Settings",
       "guestPage": "Guest page",
       "share": "Share",
-      "messages": "Messages"
+      "messages": "Messages",
+      "seating": "Seating"
     },
     "status": "Status",
     "guestPage": "Guest page",
@@ -237,7 +488,7 @@
     "add": "Add function",
     "empty": "No functions yet.",
     "name": "Function name",
-    "nameHint": "e.g. Poruwa ceremony, Reception",
+    "nameHint": "e.g. Poruwa ceremony, Holy Matrimony, Reception",
     "startsAt": "Starts",
     "endsAt": "Ends (optional)",
     "auspiciousAt": "Auspicious time / nekath (optional)",
@@ -271,7 +522,9 @@
     "delete": "Delete event",
     "confirmDelete": "Delete “{title}”? The guest page will stop working.",
     "dailySummary": "Daily RSVP summary email",
-    "dailySummaryHint": "Owners and co-hosts get one email each morning until the RSVP deadline."
+    "dailySummaryHint": "Owners and co-hosts get one email each morning until the RSVP deadline.",
+    "ceremonyHint": "Changes how guests see the auspicious time named (nekath or muhurtham).",
+    "ceremonyUnset": "Not set"
   },
   "errors": {
     "invalid": "Check this value.",
@@ -319,7 +572,10 @@
     "needsCard": "Design the invitation card first: it's the image in the WhatsApp message.",
     "noRecipients": "None of these households can get a message (no phone, opted out or already invited).",
     "noCredits": "Not enough message credits.",
-    "tooManyRequests": "You already have pending requests."
+    "tooManyRequests": "You already have pending requests.",
+    "conflict": "Someone else changed this design (another tab or a co-host). Reload to get the latest version.",
+    "tableFull": "That table doesn't have enough free seats.",
+    "capacityBelowSeated": "Move guests off the higher-numbered seats before making this table smaller."
   },
   "design": {
     "filterType": "Event",
@@ -495,7 +751,59 @@
     "shortcutsHint": "Shortcuts: Ctrl/⌘+Z undo · Ctrl/⌘+Shift+Z redo · Ctrl/⌘+D duplicate · Ctrl/⌘+G group · Ctrl/⌘+L lock · arrows nudge (Shift ×10) · Del delete · +/− zoom · Ctrl/⌘+0 fit. Pinch to zoom on tablets.",
     "properties": "Properties",
     "multiSelected": "{count} elements selected. Drag, resize or rotate them together, or group them.",
-    "startBlank": "Start from a blank design"
+    "startBlank": "Start from a blank design",
+    "animation": {
+      "title": "Animation",
+      "enter": "Entrance",
+      "delay": "Starts after (seconds)",
+      "loop": "Keeps moving",
+      "effect": "Page effect",
+      "hint": "Animations play on the guest page. Downloads and link previews stay still.",
+      "preview": "Preview animation",
+      "replay": "Play again",
+      "close": "Close",
+      "none": "Add an animation or a page effect to preview it.",
+      "enters": {
+        "none": "None",
+        "fade": "Fade in",
+        "rise": "Rise up",
+        "drop": "Drop down",
+        "zoom": "Zoom in",
+        "pop": "Pop",
+        "slideLeft": "Slide in from the left",
+        "slideRight": "Slide in from the right",
+        "blur": "Come into focus",
+        "wipe": "Wipe in"
+      },
+      "loops": {
+        "none": "None",
+        "float": "Float",
+        "pulse": "Pulse",
+        "sway": "Sway",
+        "shimmer": "Shimmer",
+        "spin": "Slow spin"
+      },
+      "effects": {
+        "none": "None",
+        "petals": "Falling petals",
+        "confetti": "Confetti",
+        "sparkles": "Sparkles",
+        "hearts": "Floating hearts"
+      },
+      "entrance": "How the invitation opens",
+      "entranceHint": "What guests see first, before the card. Tap Preview to watch it.",
+      "entrances": {
+        "envelope": "Envelope",
+        "doors": "Royal doors (3D, with sound)"
+      }
+    },
+    "useAsCard": "Use as invitation",
+    "isCard": "Guests see this card",
+    "reload": "Reload",
+    "previewTemplate": "Preview",
+    "previewOf": "Preview {name}",
+    "backToTemplates": "Back to templates",
+    "previewHint": "This is how guests will meet your invitation. Every line can be edited after you choose it."
   },
   "guest": {
     "open": "Tap to open",
@@ -565,20 +873,26 @@
         "generic": "Something went wrong. Please try again.",
         "required": "Please fill this in.",
         "invalidPhone": "Please enter a valid phone number.",
-        "notPublished": "This invitation isn't published yet, so replies can't be saved."
+        "notPublished": "This invitation isn't published yet, so replies can't be saved.",
+        "alreadyInvited": "This number is already on the guest list. Please use the personal link the hosts sent you, or ask them to send it again."
       },
       "open": {
         "intro": "Enter your name and phone number to reply.",
         "name": "Your name",
         "phone": "Phone number (WhatsApp)",
         "submit": "Continue"
-      }
+      },
+      "nobodyComing": "No one can come"
     },
     "draft": {
       "title": "This invitation isn't ready yet",
       "body": "The hosts haven't published it. Please check back soon.",
       "banner": "Preview: guests can't see this page until it's published."
-    }
+    },
+    "muhurtham": "Muhurtham: {time}",
+    "madeWith": "Made with {app}",
+    "createOwn": "Create your own invitation",
+    "loveDesign": "Love this design? Make it yours, free"
   },
   "share": {
     "link": "Guest link",
@@ -597,7 +911,8 @@
     "protectedNote": "This page is password protected. Personal links open without the password.",
     "message": "You're invited to {title}! 💌 Open your invitation: {link}",
     "personalMessage": "Dear {name}, you're invited to {title}! 💌 Your invitation: {link}",
-    "draftNote": "This event is a draft: links show “not ready yet” until you publish it (button at the top)."
+    "draftNote": "This event is a draft: links show “not ready yet” until you publish it (button at the top).",
+    "nudgeMessage": "Hi {name}, a gentle reminder to let us know if you can join us for {title}. Please reply here: {link}"
   },
   "guestPage": {
     "sections": "Sections",
@@ -756,7 +1071,8 @@
       "DELIVERED": "delivered",
       "READ": "read",
       "FAILED": "failed"
-    }
+    },
+    "emptyTitle": "Who's invited?"
   },
   "rsvpSettings": {
     "openTitle": "Open RSVP link",
@@ -845,7 +1161,8 @@
       "notes": "Dietary notes",
       "noNotes": "No dietary notes.",
       "guests": "Guests attending"
-    }
+    },
+    "nudge": "Nudge"
   },
   "email": {
     "reminder": {
@@ -1066,6 +1383,96 @@
       "publish": "Publish your invitation"
     },
     "doneLabel": "Done",
-    "todoLabel": "To do"
+    "todoLabel": "To do",
+    "stepOf": "Step {n} of {total}",
+    "allSteps": "Your setup steps",
+    "next": {
+      "functions": {
+        "body": "Add the date, time and venue of each function, such as the Poruwa ceremony, reception or homecoming. Guests see them on the invitation.",
+        "cta": "Add a function"
+      },
+      "design": {
+        "body": "Pick a Kandyan, Tamil, coastal or modern design, then make it yours with your names, colours and photos.",
+        "cta": "Choose a design"
+      },
+      "guests": {
+        "body": "Add households one by one or import your spreadsheet. Each household gets its own personal link.",
+        "cta": "Add guests"
+      },
+      "publish": {
+        "body": "Preview your invitation, publish it, then send each household its link on WhatsApp.",
+        "cta": "Review and publish"
+      }
+    }
+  },
+  "seating": {
+    "title": "Reception seating",
+    "subtitle": "Set up the room, then seat your guests: drag them, tap them, or let us seat everyone for you.",
+    "noFunctions": "Add a function (like the reception) first, then plan its tables here.",
+    "addFunction": "Add a function",
+    "pickFunction": "Function",
+    "waitingTitle": "Waiting for a seat ({count})",
+    "noTables": "No tables yet. Add your first table above, then drag it into place.",
+    "allSeated": "Everyone who's coming has a seat.",
+    "emptyTable": "No one seated yet.",
+    "tablePrefix": "Table",
+    "tableName": "Table name",
+    "capacity": "Seats",
+    "addTable": "Add table",
+    "save": "Save",
+    "cancel": "Cancel",
+    "seatAt": "Seat at…",
+    "tableOption": "{name} ({free} free)",
+    "seatHousehold": "Seat everyone in {name} at",
+    "seatGuest": "Seat {name} at",
+    "unseat": "Remove {name} from this table",
+    "editTable": "Edit {name}",
+    "deleteTable": "Delete {name}",
+    "confirmDelete": "Delete {name}? Its guests go back to the waiting list.",
+    "occupancy": "{used} of {capacity} seats",
+    "child": "child",
+    "awaiting": "awaiting reply",
+    "declined": "declined",
+    "removed": "removed from list",
+    "stats": {
+      "tables": "Tables",
+      "seats": "Seats",
+      "seated": "Seated",
+      "ofAttending": "{seated}/{attending}",
+      "waiting": "Waiting"
+    },
+    "seatSeparately": "Seat separately",
+    "seatTogether": "Seat together",
+    "floorTitle": "Floor plan",
+    "floorHint": "To seat someone: drag them onto a table, or tap them and then tap the table. Drag tables to arrange the room; tap one to see who's there.",
+    "floorHintView": "Tap a table to see who's there.",
+    "tableLabel": "{name}, {used} of {capacity} seats taken",
+    "shape": "Shape",
+    "shapes": {
+      "round": "Round",
+      "square": "Square",
+      "rect": "Long",
+      "tall": "Long (upright)"
+    },
+    "quickTitle": "Set up the room",
+    "quickBody": "Tell us how many tables you have. You can rename, resize, move or add tables afterwards.",
+    "quickCount": "Tables",
+    "quickCapacity": "Seats at each",
+    "quickCreate": "Create tables",
+    "autoSeat": "Seat everyone for me",
+    "autoDone": "{seated, plural, =0 {No one could be seated.} one {# guest seated.} other {# guests seated.}} Households were kept together where they fit.",
+    "autoLeft": "{left} still waiting: add more tables or seats.",
+    "clearSeats": "Empty all tables",
+    "confirmClear": "Take every guest off their table? The tables and layout stay.",
+    "addArea": "Add to the room:",
+    "zones": {
+      "stage": "Stage",
+      "dance": "Dance floor",
+      "buffet": "Buffet",
+      "entrance": "Entrance"
+    },
+    "tapHint": "Now tap a table to seat {name}.",
+    "areaName": "Name",
+    "areaNote": "Part of the room (no seats)"
   }
 }

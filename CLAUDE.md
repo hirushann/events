@@ -1,13 +1,13 @@
 @AGENTS.md
 
-> **Current phase: Phase 1 — MVP (in progress).** Done: event management; template-based invitation design; guest page and sharing; guest list; RSVP; RSVP dashboard and email reminders. Pulled forward from Phase 2 by request: full canvas editor (Konva); WhatsApp API with SMS fallback and message credits (manual top-ups). The rest of Phase 2 (card payments, co-hosts, check-in, seating, AI wording) stays parked. Update this line when the phase changes.
+> **Current phase: Phase 1 — MVP (in progress).** Done: event management; template-based invitation design; guest page and sharing; guest list; RSVP; RSVP dashboard and email reminders. Pulled forward from Phase 2 by request: full canvas editor (Konva); WhatsApp API with SMS fallback and message credits (manual top-ups); reception seating (tables per function). The rest of Phase 2 (card payments, co-hosts, check-in, AI wording) stays parked. Update this line when the phase changes.
 
-# [Your app name]
+# Aradhana
 
-The app's name is a placeholder: change `app.name` in `src/i18n/messages/{en,si,ta}.json`, this file, the logo (`src/components/logo.tsx`, `src/app/icon.svg`) and the OG image (`src/app/(marketing)/opengraph-image.png`).
+Aradhana (ආරාධනා) is Sinhala for "invitation". The name lives in `app.name` in `src/i18n/messages/{en,si,ta}.json`; the logo is a placeholder (`src/components/logo.tsx`, `src/app/icon.svg`, OG image `src/app/(marketing)/opengraph-image.png`).
 
 ## Product
-[Your app name] is a platform where hosts register, design digital invitation cards for weddings, engagements, homecomings, birthdays, almsgivings and corporate events, share one link, collect RSVPs, and manage the event (guest list, seating, check-in, checklist, budget).
+Aradhana is a platform where hosts register, design digital invitation cards for weddings, engagements, homecomings, birthdays, almsgivings and corporate events, share one link, collect RSVPs, and manage the event (guest list, seating, check-in, checklist, budget).
 
 - **Primary market:** Sri Lanka and its diaspora.
 - **Differentiators:** WhatsApp-first sharing and reminders; Sinhala/Tamil/English; events with multiple functions (e.g. Poruwa ceremony, reception, homecoming); household-based guest lists; auspicious (nekath) times; LKR payments; event-day tools.
@@ -17,7 +17,7 @@ The app's name is a placeholder: change `app.name` in `src/i18n/messages/{en,si,
 |---|---|
 | User | Host-side account. Guests are never Users. |
 | EventMember | User ↔ Event. `role: OWNER \| COHOST \| HELPER`, `side` (e.g. bride/groom). |
-| Event | `type`, `slug`, `languages`, `status`, `plan`. |
+| Event | `type`, `ceremony` (weddings/engagements: poruwa, hindu, church, nikah, civil, other), `slug`, `languages`, `status`, `plan`, `cardDesignId`. |
 | Function | Sub-event with its own date, venue, auspicious time, dress code. |
 | Template | Base invitation design. |
 | Design | Design JSON + render URLs. |
@@ -40,12 +40,12 @@ Don't rename these or introduce synonyms (no "Invitee", "Party", "SubEvent").
 ## Tech stack
 - Next.js App Router + Server Actions, TypeScript strict
 - Tailwind + shadcn/ui, Framer Motion
-- MySQL 8 (utf8mb4_unicode_ci) + Prisma 7 (`@prisma/adapter-mariadb`; client generated to `src/generated/prisma`). Local setup: `npm install && npm run setup` (creates `.env.local`, starts MySQL on :3307 + Adminer on :8080 via Docker, migrates, seeds), then `npm run dev`
+- MySQL 8 (utf8mb4_unicode_ci) + Prisma 7 (`@prisma/adapter-mariadb`; client generated to `src/generated/prisma`). Local setup: `npm install && npm run setup` (needs a local MySQL 8 on :3306, e.g. Homebrew; creates `.env.local`, migrates, seeds), then `npm run dev`
 - Auth.js — email + password (Credentials, bcrypt) with JWT sessions; `requireUserId` re-checks the user exists. Magic link and Google behind `AUTH_EMAIL_LINK_ENABLED` / `AUTH_GOOGLE_ENABLED` (off by default); phone OTP later
 - next-intl — locales `en`, `si`, `ta`
 - Zod for all input validation, React Hook Form
 - S3-compatible storage (Cloudflare R2) via `aws4fetch` (`src/server/storage.ts`); browser uploads use presigned PUTs
-- Invitation designs: JSON (`src/lib/design/schema.ts`; a design is `{ version: 2, pages }`, each page the v1 single-card shape), edited on a Konva canvas (`design/canvas.tsx`, client-only) → HTML (`designToHtml`, one renderer for preview and export) → PNG/PDF via headless Chromium (`playwright-core`, `src/server/render.ts`). Servers need `npx playwright install --with-deps chromium`. Not satori: it can't shape Sinhala/Tamil.
+- Invitation designs: JSON (`src/lib/design/schema.ts`; a design is `{ version: 2, pages }`, each page the v1 single-card shape; the first page's `entrance` picks the guest page's opening scene: `envelope` or 3D `doors`, in `src/app/e/[slug]/envelope.tsx`), edited on a Konva canvas (`design/canvas.tsx`, client-only) → HTML (`designToHtml`, one renderer for preview and export) → PNG/PDF via headless Chromium (`playwright-core`, `src/server/render.ts`). Servers need `npx playwright install --with-deps chromium`. Not satori: it can't shape Sinhala/Tamil.
 - Messaging: WhatsApp Cloud API (`src/server/whatsapp.ts`) + SMS behind `SmsProvider` (`src/server/sms`, Notify.lk); all sends go through `src/server/messaging.ts` (credits, opt-outs, dedupe, fallback). Channel credentials live encrypted in `ChannelAccount`, entered by platform admins (`PLATFORM_ADMIN_EMAILS`), not in env vars.
 - Background jobs: Inngest (`src/server/jobs`, `/api/inngest`; locally `npx inngest-cli@latest dev` + `INNGEST_DEV=1`). Job logic lives in plain functions (`src/server/reminders.ts`) so it is unit-testable.
 - Email: Resend HTTP API via `sendEmail` (`src/server/email.ts`); every outbound email to a guest or host is recorded as a `Message`. Without a key, emails are logged (dev / `EMAIL_LOG_ONLY=1`).

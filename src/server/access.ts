@@ -1,5 +1,6 @@
 import "server-only";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import type { MemberRole } from "@/generated/prisma/client";
 import { auth } from "./auth";
@@ -9,8 +10,12 @@ const RANK: Record<MemberRole, number> = { HELPER: 1, COHOST: 2, OWNER: 3 };
 
 /** The signed-in user's id if the session is valid and the account still exists, else null (no redirect). */
 export const currentUserId = cache(async (): Promise<string | null> => {
-  const userId = (await auth())?.user?.id;
-  const user = userId ? await db.user.findFirst({ where: { id: userId, deletedAt: null }, select: { id: true } }) : null;
+  await connection(); // per request: Auth.js uses crypto randomness, which Next refuses while prerendering
+  const session = await auth();
+  const userId = session?.user?.id;
+  // A session issued before the last password change/reset carries an older version and is rejected.
+  const sessionVersion = (session as { sv?: number } | null)?.sv ?? 0;
+  const user = userId ? await db.user.findFirst({ where: { id: userId, deletedAt: null, sessionVersion }, select: { id: true } }) : null;
   return user?.id ?? null;
 });
 

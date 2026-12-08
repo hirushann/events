@@ -27,7 +27,7 @@ export default async function AdminPage() {
 
   return (
     <div className="grid max-w-3xl gap-10">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
+      <h1 className="text-4xl font-semibold">{t("title")}</h1>
 
       <section className="grid gap-3" aria-labelledby="wa">
         <h2 id="wa" className="text-lg font-semibold">{t("whatsapp")}</h2>

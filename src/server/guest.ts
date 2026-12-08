@@ -2,12 +2,15 @@ import "server-only";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { cacheLife, cacheTag } from "next/cache";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { cache } from "react";
 import { placeholderData } from "@/lib/design/data";
-import { designDocSchema } from "@/lib/design/schema";
+import { designText, designToHtml, fontsUsed } from "@/lib/design/render-html";
+import { designDocSchema, fontsCssUrl, hasAnimation } from "@/lib/design/schema";
 import { guestPath, readGuestPage } from "@/lib/guest-page";
 import { isLocale, type Locale } from "@/i18n/config";
 import { db } from "./db";
+import { findCardDesign } from "./designs";
 import { renderHash } from "./render";
 
 // Cache tags for the public guest page. Every host mutation that changes what guests see calls
@@ -25,26 +28,34 @@ export async function getGuestEvent(slug: string) {
     where: { slug, deletedAt: null, status: { not: "ARCHIVED" } },
     include: {
       functions: { orderBy: [{ sortOrder: "asc" }, { startsAt: "asc" }] },
-      // The invitation card: the most recently edited design in the card format (first page).
-      designs: { where: { format: "card" }, orderBy: { updatedAt: "desc" }, take: 1, select: { id: true, design: true } },
     },
   });
   if (!event) return null;
   cacheTag(eventTag(event.id));
 
   const languages = (Array.isArray(event.languages) ? event.languages : []).filter(isLocale);
-  const designRow = event.designs[0];
+  const designRow = await findCardDesign(event); // first page is the card
   let card = null;
   if (designRow) {
     const design = designDocSchema.parse(designRow.design).pages[0];
     const data = placeholderData(event, event.functions[0], design.language);
-    card = { designId: designRow.id, width: design.width, height: design.height, hash: renderHash([design], data), data };
+    // A card that moves is shown live (HTML, fonts cut to its own characters); a still one stays the cached image.
+    const animated = hasAnimation(design)
+      ? { html: designToHtml(design, data, undefined, { animate: true }), fontsUrl: fontsCssUrl(fontsUsed(design), designText(design, data)) }
+      : null;
+    card = { designId: designRow.id, width: design.width, height: design.height, hash: renderHash([design], data), data, animated, entrance: design.entrance, palette: design.palette };
   }
+  // The template the card started from, offered to guests as "Create your own" (free events only).
+  const template = designRow?.templateId
+    ? await db.template.findFirst({ where: { id: designRow.templateId, isActive: true }, select: { key: true } })
+    : null;
 
   return {
     id: event.id,
     slug: event.slug,
     title: event.title,
+    type: event.type,
+    ceremony: event.ceremony,
     timezone: event.timezone,
     languages: languages.length ? languages : (["en"] as Locale[]),
     passwordHash: event.passwordHash,
@@ -66,6 +77,8 @@ export async function getGuestEvent(slug: string) {
       notes: f.notes,
     })),
     card,
+    // Free events carry a small "Made with" line; paid plans are unbranded.
+    branding: event.plan === "FREE" ? { templateKey: template?.key ?? null } : null,
   };
 }
 export type GuestEvent = NonNullable<Awaited<ReturnType<typeof getGuestEvent>>>;
@@ -94,6 +107,7 @@ export const guestUrl = (slug: string, languages: Locale[], locale: Locale, toke
 /** Household for a personal link (?t=). Not cached: tokens are per guest and revocable. Deduped per request. */
 export const findHousehold = cache(async (eventId: string, token: unknown) => {
   if (typeof token !== "string" || !TOKEN.test(token)) return null;
+  await connection(); // the DB driver reads the clock; without this, dev's runtime prerender rejects it
   return db.household.findFirst({
     where: { eventId, inviteToken: token, deletedAt: null },
     select: { name: true, invitations: { select: { functionId: true } } },

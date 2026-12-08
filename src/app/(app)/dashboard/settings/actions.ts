@@ -5,7 +5,7 @@ import { changePasswordSchema, deleteAccountSchema, profileSchema } from "@/lib/
 import { formText as text, zodFieldErrors as fieldErrors, type FormResult } from "@/lib/form-data";
 import { requireUserId } from "@/server/access";
 import { deleteAccount as deleteAccountRecords } from "@/server/account";
-import { signOut } from "@/server/auth";
+import { signIn, signOut } from "@/server/auth";
 import { db } from "@/server/db";
 import { eventTag } from "@/server/guest";
 import { rateLimit } from "@/server/rate-limit";
@@ -57,7 +57,13 @@ export async function changePassword(_prev: FormResult, formData: FormData): Pro
   const wrong = await currentPasswordOk(userId, parsed.data.currentPassword);
   if (wrong === "rateLimited") return { ok: false, error: wrong };
   if (wrong) return { ok: false, error: "invalid", fieldErrors: { currentPassword: wrong } };
-  await db.user.update({ where: { id: userId }, data: { passwordHash: await hashUserPassword(parsed.data.password) } });
+  const { email } = await db.user.update({
+    where: { id: userId },
+    data: { passwordHash: await hashUserPassword(parsed.data.password), sessionVersion: { increment: 1 } },
+    select: { email: true },
+  });
+  // The new version signs out every other device; re-issue this device's session so the host stays signed in.
+  await signIn("credentials", { email, password: parsed.data.password, redirect: false });
   return { ok: true };
 }
 

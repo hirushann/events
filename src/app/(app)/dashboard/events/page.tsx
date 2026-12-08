@@ -1,11 +1,15 @@
-import { Plus } from "lucide-react";
+import { CalendarDays, Plus } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
+import { DesignThumb } from "@/components/design-thumb";
+import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { fontsCssUrl } from "@/lib/design/schema";
 import { daysUntil } from "@/lib/datetime";
 import { requireUserId } from "@/server/access";
 import { db } from "@/server/db";
+import { loadEventDesign } from "@/server/designs";
 import { rsvpProgress } from "@/server/events";
 import { RsvpBar } from "./rsvp-bar";
 
@@ -21,12 +25,16 @@ export default async function EventsPage() {
     orderBy: { createdAt: "desc" },
     include: { functions: { orderBy: { startsAt: "asc" }, take: 1, select: { startsAt: true } } },
   });
-  const progress = await Promise.all(events.map((e) => rsvpProgress(e.id)));
+  const [progress, cards] = await Promise.all([
+    Promise.all(events.map((e) => rsvpProgress(e.id))),
+    Promise.all(events.map((e) => loadEventDesign(e))), // each event's invitation card, as its cover
+  ]);
 
   return (
     <>
+      {cards.some(Boolean) && <link rel="stylesheet" href={fontsCssUrl()} precedence="default" />}
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">{t("nav.events")}</h1>
+        <h1 className="text-4xl font-semibold">{t("nav.events")}</h1>
         <Link href="/dashboard/events/new" className={buttonVariants({ size: "lg" })}>
           <Plus aria-hidden /> {t("events.new")}
         </Link>
@@ -61,23 +69,38 @@ export default async function EventsPage() {
           </CardContent>
         </Card>
       ) : (
-        <ul className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {events.map((event, i) => {
             const startsAt = event.functions[0]?.startsAt;
             const days = startsAt && daysUntil(startsAt, event.timezone);
+            const card = cards[i];
             return (
               <li key={event.id}>
-                <Link href={`/dashboard/events/${event.id}`} className="block rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none">
-                  <Card className="h-full transition-colors hover:bg-muted/50">
-                    <CardHeader>
-                      <CardTitle>{event.title}</CardTitle>
+                <Link
+                  href={`/dashboard/events/${event.id}`}
+                  className="group block h-full rounded-2xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                >
+                  <Card className="h-full gap-0 rounded-2xl py-0 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:shadow-lg group-hover:shadow-ink/5">
+                    {/* The invitation itself, on a paper ground; an empty event shows a quiet placeholder. */}
+                    <div className="relative grid h-48 place-items-center overflow-hidden bg-paper">
+                      {card ? (
+                        <div className="translate-y-6 rotate-[-2deg] shadow-xl shadow-ink/15 transition-transform duration-500 group-hover:translate-y-4 group-hover:rotate-0">
+                          <DesignThumb design={card.design} data={card.data} width={150} />
+                        </div>
+                      ) : (
+                        <CalendarDays className="size-10 text-brass" aria-hidden />
+                      )}
+                      <StatusBadge status={event.status} label={t(`events.status.${event.status}`)} className="absolute top-3 left-3 bg-card/90" />
+                    </div>
+                    <CardHeader className="pt-4">
+                      <CardTitle className="truncate text-2xl font-semibold">{event.title}</CardTitle>
                       <CardDescription>{t(`events.types.${event.type}`)}</CardDescription>
                     </CardHeader>
-                    <CardContent className="grid gap-3 text-sm">
+                    <CardContent className="grid gap-3 pb-5 text-sm">
                       {startsAt ? (
-                        <p className="flex flex-wrap justify-between gap-2">
-                          <span>{format.dateTime(startsAt, { dateStyle: "medium", timeZone: event.timezone })}</span>
-                          <span className="font-medium">
+                        <p className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-muted-foreground">{format.dateTime(startsAt, { dateStyle: "medium", timeZone: event.timezone })}</span>
+                          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold">
                             {days! >= 0 ? t("events.daysToGo", { count: days }) : t("events.daysAgo", { count: -days! })}
                           </span>
                         </p>

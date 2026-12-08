@@ -15,7 +15,9 @@ import { cn } from "@/lib/utils";
 import { FontSelect, PaletteEditor, type Upload } from "./panels";
 
 // Omit per member of the union (plain Omit would keep only the keys all element types share).
-type Fresh<T> = T extends unknown ? Omit<T, "id" | "x" | "y" | "rotation" | "opacity" | "locked" | "groupId"> & Partial<Pick<DesignElement, "x" | "y">> : never;
+type Fresh<T> = T extends unknown
+  ? Omit<T, "id" | "x" | "y" | "rotation" | "opacity" | "locked" | "groupId" | "enter" | "enterDelay" | "loop"> & Partial<Pick<DesignElement, "x" | "y">>
+  : never;
 /** An element the Add panel creates; the editor gives it an id and centres it. */
 export type NewElement = Fresh<DesignElement>;
 

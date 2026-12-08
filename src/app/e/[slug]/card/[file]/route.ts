@@ -18,8 +18,13 @@ export async function GET(_req: Request, { params }: RouteContext<"/e/[slug]/car
   // Fresh row (not the cached page data) so a render stored in R2 is reused, not redone.
   const row = await db.design.findUnique({ where: { id: event.card.designId } });
   if (!row) notFound();
-  const render = await getRender(row, event.card.data, "jpg");
-  if (!render) notFound();
+  // A failed render (no Chromium, a timeout) is a 404, not a 500: the guest page falls back to the title card and
+  // WhatsApp simply shows no picture. Not cached, so the next request tries again.
+  const render = await getRender(row, event.card.data, "jpg").catch((e) => {
+    console.error("[card] render failed", e);
+    return null;
+  });
+  if (!render) return new Response(null, { status: 404, headers: { "cache-control": "no-store" } });
   const { url, body } = render;
   const bytes = body ?? new Uint8Array(await (await fetch(url!)).arrayBuffer());
 

@@ -13,6 +13,9 @@ import { signInWithGoogle } from "./actions";
 import { EmailForm } from "./email-form";
 import { LoginForm } from "./password-forms";
 
+// Reads the session per request (signed-in hosts are sent on), so the page blocks instead of prerendering a shell.
+export const instant = false;
+
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const t = await getTranslations("login");
   const { sent, reset, callbackUrl } = await searchParams;

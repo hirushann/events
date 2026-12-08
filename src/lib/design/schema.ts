@@ -38,6 +38,17 @@ export const imageSrcSchema = z.union([
   z.string().regex(/^\/uploads\/events\/[A-Za-z0-9_-]{1,40}\/media\/[0-9a-f-]{36}\.(png|jpg|webp)$/),
 ]);
 
+// Motion on the guest page (exports, thumbnails and link previews stay still). Each element can enter once
+// (after a delay) and then keep a gentle loop; a page can have one falling effect over everything.
+export const ENTER_ANIMATIONS = ["none", "fade", "rise", "drop", "zoom", "pop", "slideLeft", "slideRight", "blur", "wipe"] as const;
+export const LOOP_ANIMATIONS = ["none", "float", "pulse", "sway", "shimmer", "spin"] as const;
+// How the guest page opens before the card shows: a paper envelope, or 3D doors swinging onto light (with sound).
+export const ENTRANCES = ["envelope", "doors"] as const;
+export const PAGE_EFFECTS = ["none", "petals", "confetti", "sparkles", "hearts"] as const;
+export type EnterAnimation = (typeof ENTER_ANIMATIONS)[number];
+export type LoopAnimation = (typeof LOOP_ANIMATIONS)[number];
+export type PageEffect = (typeof PAGE_EFFECTS)[number];
+
 const box = {
   id: z.string().min(1).max(40),
   x: z.number().min(-4000).max(8000),
@@ -50,6 +61,9 @@ const box = {
   name: z.string().max(60).optional(),
   locked: z.boolean().default(false),
   groupId: z.string().max(40).nullable().default(null),
+  enter: z.enum(ENTER_ANIMATIONS).default("none"),
+  enterDelay: z.number().min(0).max(10).default(0), // seconds after the card appears
+  loop: z.enum(LOOP_ANIMATIONS).default("none"),
 };
 
 export const textElementSchema = z.object({
@@ -101,7 +115,13 @@ export const designSchema = z.object({
     z.object({ type: z.literal("image"), src: imageSrcSchema, color: colorSchema }),
   ]),
   elements: z.array(elementSchema).max(80),
+  effect: z.enum(PAGE_EFFECTS).default("none"),
+  entrance: z.enum(ENTRANCES).default("envelope"), // read from the card's first page
 });
+
+/** Whether a page moves at all (the guest page then shows the live card instead of the still image). */
+export const hasAnimation = (design: z.output<typeof designSchema>) =>
+  design.effect !== "none" || design.elements.some((el) => el.enter !== "none" || el.loop !== "none");
 
 export const MAX_PAGES = 10;
 
@@ -135,13 +155,18 @@ export const PALETTES: Record<string, Palette> = {
   emerald: { primary: "#E0B84F", secondary: "#1F5D4C", text: "#FDF8EC", background: "#0F3D33" },
   sunny: { primary: "#F2994A", secondary: "#56CCF2", text: "#2D2A32", background: "#FFF9E6" },
   mono: { primary: "#111111", secondary: "#E5E5E5", text: "#111111", background: "#FFFFFF" },
+  chapel: { primary: "#A88B4C", secondary: "#DCE4EE", text: "#26303D", background: "#FFFFFF" },
 };
 
-/** Google Fonts stylesheet for the given families (all allowlisted fonts when omitted). */
-export function fontsCssUrl(families: FontFamily[] = fontNames): string {
+/**
+ * Google Fonts stylesheet for the given families (all allowlisted fonts when omitted). With `text`, Google
+ * serves only those characters' glyphs: a few KB instead of whole Sinhala/Tamil fonts on guest pages.
+ */
+export function fontsCssUrl(families: FontFamily[] = fontNames, text?: string): string {
   const params = [...new Set(families)]
     .sort()
     .map((f) => `family=${f.replace(/ /g, "+")}${FONTS[f].bold ? ":wght@400;700" : ""}`)
     .join("&");
-  return `https://fonts.googleapis.com/css2?${params}&display=block`;
+  const subset = text ? `&text=${encodeURIComponent([...new Set(text)].sort().join(""))}` : "";
+  return `https://fonts.googleapis.com/css2?${params}&display=block${subset}`;
 }

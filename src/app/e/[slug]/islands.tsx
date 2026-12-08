@@ -40,10 +40,12 @@ export function LanguageLinks({ links, current, label }: { links: { locale: stri
           style={{ fontFamily: "system-ui, sans-serif" }}
           aria-current={l.locale === current ? "page" : undefined}
           onClick={(e) => {
+            // The server already puts the personal token in the href; this only covers the static fallback.
+            if (l.href.includes("?")) return;
             e.preventDefault();
             window.location.href = l.href + window.location.search;
           }}
-          className={l.locale === current ? "rounded-full bg-[#2f2a24] px-3 py-1 text-white" : "rounded-full px-3 py-1 hover:bg-black/5"}
+          className={`inline-flex min-h-11 items-center rounded-full px-4 ${l.locale === current ? "bg-[#2f2a24] text-white" : "hover:bg-black/5"}`}
         >
           {l.name}
         </a>

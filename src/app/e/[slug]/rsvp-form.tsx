@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import type { Result } from "@/lib/result";
 import { maxPeople, planRsvp, questionsFor, type Answer, type QuestionDef, type Reply } from "@/lib/rsvp-rules";
 
@@ -11,7 +11,7 @@ type Person = { key: number; id?: string; name: string; addedByGuest: boolean; r
 type Fn = { id: string; name: string; when: string; google: string };
 type Errors = Record<string, string>;
 type Labels = {
-  title: string; intro: string; everyone: string; attending: string; declined: string; addGuest: string; guestName: string;
+  title: string; intro: string; everyone: string; nobodyComing: string; attending: string; declined: string; addGuest: string; guestName: string;
   remove: string; seatsLeft: string[]; submit: string; sending: string; thanks: string; summary: string; nobody: string;
   change: string; changeUntil: string; calendar: string; ics: string; google: string; yes: string; no: string;
   required: string; closed: string; errors: Errors;
@@ -53,19 +53,36 @@ export function RsvpForm({
   const [view, setView] = useState<"form" | "summary" | "thanks">(replied || closed ? "summary" : "form");
   const [error, setError] = useState<{ key: string; path?: string }>();
   const [pending, startTransition] = useTransition();
+  const section = useRef<HTMLElement>(null);
+  // After sending, the long form becomes a short summary: bring the thank-you into view and announce it.
+  useEffect(() => {
+    if (view !== "thanks") return;
+    section.current?.scrollIntoView({ block: "start" });
+    section.current?.querySelector<HTMLElement>("[role=status]")?.focus();
+  }, [view]);
   const fnIds = functions.map((f) => f.id);
   const max = maxPeople(context);
   const left = Math.max(0, max - people.length);
 
   const update = (key: number, patch: (p: Person) => Partial<Person>) => setPeople((ps) => ps.map((p) => (p.key === key ? { ...p, ...patch(p) } : p)));
-  const everyone = () => setPeople((ps) => ps.map((p) => ({ ...p, responses: Object.fromEntries(fnIds.map((f) => [f, "ATTENDING" as const])) })));
+  const all = (r: Reply) => setPeople((ps) => ps.map((p) => ({ ...p, responses: Object.fromEntries(fnIds.map((f) => [f, r])) })));
+  const missing = error?.key === "answerAll";
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const input = { people: people.map(({ id, name, responses, answers }) => ({ id, name, responses, answers })) };
     // Same rules as the server, for instant feedback; the server checks again.
     const check = planRsvp(input, { members: initial.map((p) => ({ id: p.id!, addedByGuest: p.addedByGuest })), ...context, functionIds: fnIds, questions });
-    if (!check.ok) return setError({ key: check.error, path: check.path });
+    if (!check.ok) {
+      setError({ key: check.error, path: check.path });
+      // Point at the first unanswered person/function (outlined below) rather than only saying "everyone".
+      requestAnimationFrame(() => {
+        const first = document.querySelector<HTMLElement>("[data-missing]");
+        first?.scrollIntoView({ block: "center" });
+        first?.querySelector("button")?.focus({ preventScroll: true });
+      });
+      return;
+    }
     setError(undefined);
     startTransition(async () => {
       const res = await action(input);
@@ -78,9 +95,13 @@ export function RsvpForm({
     const going = (fid: string) => people.filter((p) => p.responses[fid] === "ATTENDING").map((p) => p.name);
     const anyGoing = fnIds.some((f) => going(f).length);
     return (
-      <section aria-labelledby="rsvp-title" id="rsvp" className="grid gap-4 scroll-mt-4">
+      <section ref={section} aria-labelledby="rsvp-title" id="rsvp" className="grid gap-4 scroll-mt-4">
         <h2 id="rsvp-title" className="text-center font-serif text-2xl font-semibold">{l.title}</h2>
-        {view === "thanks" && <p role="status" className="text-center text-lg font-medium">{l.thanks}</p>}
+        {view === "thanks" && (
+          <p role="status" tabIndex={-1} className="rounded-2xl bg-[#2f6b3a]/10 p-4 text-center text-lg font-medium text-[#2f6b3a] outline-none">
+            ✓ {l.thanks}
+          </p>
+        )}
         {closed && !replied && view !== "thanks" ? (
           <p className="text-center">{l.closed}</p>
         ) : (
@@ -93,7 +114,7 @@ export function RsvpForm({
                   <span className="text-sm text-[#6b5b45]">{f.when}</span>
                   <span>{going(f.id).join(", ") || l.nobody}</span>
                   {going(f.id).length > 0 && (
-                    <a href={f.google} target="_blank" rel="noopener noreferrer" className="text-sm underline underline-offset-2">{l.google}</a>
+                    <a href={f.google} target="_blank" rel="noopener noreferrer" className={`${secondary} mt-1 inline-flex items-center justify-self-start`}>{l.google}</a>
                   )}
                 </li>
               ))}
@@ -118,7 +139,10 @@ export function RsvpForm({
       <h2 id="rsvp-title" className="text-center font-serif text-2xl font-semibold">{l.title}</h2>
       <p className="text-center">{l.intro}</p>
       <form onSubmit={submit} noValidate className="grid gap-4">
-        <button type="button" className={`${secondary} justify-self-center`} onClick={everyone}>{l.everyone}</button>
+        <div className="flex flex-wrap justify-center gap-2">
+          <button type="button" className={secondary} onClick={() => all("ATTENDING")}>{l.everyone}</button>
+          <button type="button" className={secondary} onClick={() => all("DECLINED")}>{l.nobodyComing}</button>
+        </div>
 
         {people.map((p, i) => {
           const fieldErr = (qid: string) => (error?.path === `people.${i}.${qid}` ? errorText(l.errors, error.key) : undefined);
@@ -145,8 +169,17 @@ export function RsvpForm({
               )}
 
               {functions.map((f) => (
-                <div key={f.id} role="group" aria-label={`${p.name || l.guestName} – ${f.name}`} className="grid gap-1.5">
-                  <span className="text-sm text-[#6b5b45]">{f.name}</span>
+                <div
+                  key={f.id}
+                  role="group"
+                  aria-label={`${p.name || l.guestName} – ${f.name}`}
+                  data-missing={(missing && !p.responses[f.id]) || undefined}
+                  className={`grid gap-1.5 rounded-xl ${missing && !p.responses[f.id] ? "-mx-2 p-2 ring-2 ring-[#8c2f39]/70" : ""}`}
+                >
+                  {/* The function's name and time, so nobody answers without knowing which day it is. */}
+                  <span className="font-medium">
+                    {f.name} <span className="font-normal text-[#6b5b45]">· {f.when}</span>
+                  </span>
                   <div className="flex gap-2">
                     {(["ATTENDING", "DECLINED"] as const).map((r) => (
                       <button

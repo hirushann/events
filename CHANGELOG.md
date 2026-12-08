@@ -2,6 +2,65 @@
 
 ## Unreleased
 
+### Seating: simpler to use, more to customise
+- **Set up the room in one step:** with no tables yet, the tab asks "how many tables, how many seats each" and creates them all (`createTables`).
+- **"Seat everyone for me"** (`autoSeat`, `planSeating`): seats everyone still waiting, biggest households first, each at the first table that fits them whole; a household too big for any table is split. It reports how many were seated and how many are still waiting. **"Empty all tables"** undoes it (tables and layout stay).
+- **Tap to seat:** tap a guest or a household, then tap a table. Tables that can take them light up. Dragging and the "Seat at…" pickers still work.
+- **More shapes:** round, square, long and long-upright tables, with seats drawn along the right sides. **Room areas** (stage, dance floor, buffet, entrance, renameable) can be added and dragged like tables; they have no seats (`Table.shape = "zone"`, capacity 0) and aren't counted as tables.
+- Taken seats show the guest's initial (hover for the name). The floor grows downward as tables are added, with a spare row to drag into.
+
+### Seating: drag-and-drop floor plan
+- The Seating tab is now a **floor plan** (migration `20261208100000_table_layout`: `Table.x`, `Table.y`, `Table.shape`). Hosts drag tables to arrange the room; positions snap to a grid, stay on the floor and are saved (`moveTable`). Tables are round or long, sized by their seats, with a dot per seat that fills as guests are seated. New tables are placed in rows until moved.
+- **Guests are dragged onto tables**: a single guest, or a household's header to seat everyone together. Guests already seated can be dragged from the selected table's list to another table. The target table lights up, or shows red when it has too few free seats. Tapping a table shows who sits there, with rename, resize, shape and delete.
+- Dragging is pointer-based (mouse and touch; on touch, rows drag by their grip so the page still scrolls). The "Seat at…" pickers remain, and arrow keys move a focused table, so everything works without dragging.
+
+### Live templates: the "Royal Doors" entrance
+- **All 13 starter templates are removed.** The catalogue (`prisma/templates.ts`) is now pre-made "live" templates, starting with one: **Royal Doors**. `npx prisma db seed` deletes templates that are no longer listed; designs already made from them are kept (unlinked).
+- **Entrances.** A design's first page has an `entrance` (`envelope`, the default, or `doors`). With `doors`, guests first see tall carved doors with a gold seal showing the couple's initials, gold dust in the air and light leaking through the seam. A tap breaks the seal, the doors swing open in 3D onto rays of light, the view pushes through, and the card arrives from depth while its lines appear one by one. The scene takes its colours from the card's palette. It is CSS only (`Doors` in `src/app/e/[slug]/envelope.tsx`), so no 3D library is added to the guest page, and it respects reduced motion.
+- **Sound** is synthesised with Web Audio (`entrance-sound.ts`): a boom, rushing air and a rising harp-like run, plus a fading chord when the host hasn't uploaded music. No audio files. The mute button covers it.
+- **Editing.** The card inside is an ordinary design: every line, colour, image and animation is editable in the editor, and "How the invitation opens" (first page) switches the entrance. The host's Preview link replays the entrance every time (`&replay`).
+- The home page's suites show only the filters that have a template.
+- **Template preview.** Every template in the gallery has a Preview that plays it as a guest will meet it: the entrance with sound, then the live card (`/dashboard/templates/[templateId]/preview`). Opened from an event, it uses that event's names and dates and offers "Use this template". "Play again" replays it. The live card (`src/app/e/[slug]/live-card.tsx`) now sizes itself with a ResizeObserver, so it also works when it streams in hidden.
+
+### Reception seating
+- A new **Seating** tab (pulled forward from Phase 2), using the existing `Table`/`Seat` models, so no migration is needed. For each function (the reception is the default), hosts add tables with a name and a seat count, then seat guests from the "Waiting for a seat" list. That list holds everyone invited who hasn't declined, grouped by household, so a whole household can be seated in one pick. Guests who haven't replied, who declined later, or who were removed from the list are marked on the table. Stats show tables, seats, seated vs. attending, and how many are waiting.
+- Rules (`seatGuests` and `freeSeats`): a guest sits at one table per function, and seating them again moves them. A table can't be overfilled. A table can't shrink below an occupied seat. Only guests of this event who are invited to that function can be seated. Co-hosts and owners edit; helpers can view.
+
+### Every ceremony, nekath in the wizard, and "Made with Aradhana"
+- **Ceremony style** for weddings and engagements (`Event.ceremony`, migration `20261205090000_event_ceremony`): Poruwa, Hindu, Church, Nikah, Registration or something else. Chosen in the wizard and changeable in event settings. It suggests the first function's name (Poruwa ceremony, Holy Matrimony, Nikah ceremony…). It also decides whether the wizard asks for an auspicious time: nekath for a Poruwa, muhurtham for a Hindu wedding, none for church, Nikah or registry weddings; a leftover time is dropped. Guests see a Hindu event's time labelled "Muhurtham". Rules in `auspiciousKind` (`src/lib/events.ts`).
+- **Church template** "Chapel White" (cross, verse, Holy Matrimony wording, rings, "Reception to follow"; no nekath line) with a new `chapel` palette. The home page's suites get a "Church" filter. Run `npx prisma db seed` to add it.
+- **Guest page branding** on free events: a footer "Love this design? Make it yours, free" (or "Create your own invitation") and "Made with Aradhana". It links through `/start` with the card's template (`tpl`), so the new host's event opens already on that design (`createEvent` takes an optional template key). Paid-plan events are unbranded.
+- The seeded demo wedding is a Poruwa wedding whose card is linked to its template.
+
+### Commercial-readiness pass: security, correctness, guest and host UX
+- **Sessions:** `User.sessionVersion` (migration `20261204120000_session_version`) is stamped into the JWT; a password change or reset bumps it, signing out every other device (the current one is re-issued). Platform admin needs a verified email.
+- **Guest RSVPs:** the open-RSVP lookup never hands out an invited household's link for its phone (`alreadyInvited`) and respects the password gate; `saveRsvp` locks the household row and refuses stale member lists; rate limits use the proxy's IP (`ipFromHeaders`), not a spoofable first `X-Forwarded-For` entry.
+- **Messaging:** WhatsApp status webhooks update conditionally, so a repeated "failed" no longer refunds a credit twice or sends a second SMS; reminder runs are serialised per event.
+- **Stats and imports:** caterer and respondent counts only include households still invited; phone numbers in every Sri Lankan format normalise the same way; a household with no members gets one named after it.
+- **Invitation card:** `Event.cardDesignId` (migration `20261204150000_card_design_revision`) records which design guests see. New cards become it; "Use as invitation" in the editor switches it. Before, the card was "last updated", so re-rendering or a brand-kit restyle could swap it.
+- **Design saves:** `Design.revision` makes autosave optimistic. A save from a stale tab, a co-host or after a brand-kit restyle is refused with "Reload to get the latest" instead of overwriting newer work.
+- **Guest page:** personal envelope ("Dear … family"), seen-once envelope, focus and `inert` handling, a "No one can come" button, missing answers outlined and focused, function name and time on each reply, a clear message plus contact buttons for revoked links, language links that keep the personal token, and time zones on start times. Fixed dev hydration and `Date.now()` prerender errors.
+- **Host app look:** the dashboard and sign-in pages use the atelier palette and type (Cormorant titles, Plus Jakarta Sans text, Ceylon green actions, brass focus rings) through the theme tokens. The logo is recoloured. Status badges, empty states and loading skeletons (`loading.tsx` per dashboard segment, which also clears Cache Components' blocking-route errors) are shared components.
+- **Host UX:** event cards show the real invitation as a cover, with a countdown. The overview leads with the next setup step and one button. RSVP stats are big with a reply ring. Households that haven't replied get a one-tap "Nudge" WhatsApp link (their own link, in their language). A new event opens straight on the template picker. Event tabs stay in view on phones, and the custom-colour swatch no longer shows a misleading black.
+
+### Local MySQL instead of Docker
+- Removed `docker-compose.yml` (MySQL + Adminer). Local development uses a MySQL 8 installed on the machine (e.g. Homebrew) on :3306; `npm run setup` no longer starts Docker. Set `DATABASE_URL` in `.env.local` to your local credentials.
+
+### Animated invitations
+- Every element can have an entrance (fade, rise, drop, zoom, pop, slide in from either side, come into focus, wipe), a delay, and a gentle loop (float, pulse, sway, shimmer, slow spin); a page can have falling petals, confetti, sparkles or floating hearts. Set in the editor's property panel and page panel; "Preview animation" plays the page as guests will see it.
+- Guest page: a card that moves is shown as live HTML (scaled by a few lines of inline script, fonts subset to the card's own characters) and waits behind the envelope until it opens; still cards keep the cached image. Reduced-motion settings turn it all off. PNG/PDF exports, thumbnails and link previews stay still.
+- All starter templates now come with motion (staggered entrances; petals for floral, confetti for playful, sparkles for traditional). Re-run `npx prisma db seed` to update existing template rows.
+- Lint ignores `.claude/**` (other sessions' working copies).
+
+### New home page: the atelier
+- Editorial "atelier" look: alabaster and cotton-paper cards with brass hairlines and a paper-grain overlay, Ceylon emerald and cinnamon accents (`--alabaster`…`--cinnamon` in `globals.css`), Cormorant Garamond over Plus Jakarta Sans on this page only.
+- Motion sections in `src/components/home/` (`motion/react`, wrapped in `MotionConfig reducedMotion="user"`): hero with three scroll-parallax planes (Kandyan arches, a pointer-tilting card stack with wax seal and foil sheen, floating badges); a sticky "anatomy" that peels an invitation's four layers as you scroll; a "break the wax seal" previewer (names, date, nekatha, venue, style → envelope opens, card slides out, optional WhatsApp link-preview mock) whose "Make this invitation" still goes through `/start` into the wizard; a ceremony switcher (Poruwa, reception, homecoming); an RSVP simulator (meal, party size, blessing, a visual-only music wave); heritage suites built from real seeded templates with filters and an inspect drawer; a three-step process with a scroll-linked hairline; pricing with an LKR/USD switch; couple stories; an accordion FAQ.
+- Prices and couple stories are placeholders, labelled as such on the page, until real ones exist. All text in en/si/ta (the whole `marketing` namespace now has Sinhala and Tamil).
+- The templates stream in behind `<Suspense>`, so the rest of the page no longer waits on the database.
+
+### Name: Aradhana
+- The app is now called Aradhana (ආරාධනා, Sinhala for "invitation"), replacing the "[Your app name]" placeholder in the locale files, metadata, emails, OG image, `.env.example` and CLAUDE.md. Local database URLs add `allowPublicKeyRetrieval=true` so MySQL 8 logins work after a container restart.
+
 ### Ready for testers
 - App name is the placeholder "[Your app name]" everywhere (`app.name` in the three locale files, CLAUDE.md, `.env.example`). Placeholder logo (`src/components/logo.tsx`), favicon (`src/app/icon.svg`) and Open Graph image (`src/app/(marketing)/opengraph-image.png`) to swap later; title template, Open Graph and Twitter tags in the root metadata.
 - Landing page: hero, how it works (design → share → RSVP → manage), feature highlights, a sample invitation rendered from the seeded Blush Garden template, FAQ, and a footer linking new plain-language Privacy and Terms drafts (marked as not yet reviewed by a lawyer).

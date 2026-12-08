@@ -62,7 +62,7 @@ describe("saveHousehold", () => {
   });
 
   it("rejects invalid input and households from other events", async () => {
-    await expect(actions.saveHousehold("e1", null, { ...household, seatCap: 1 })).resolves.toMatchObject({
+    await expect(actions.saveHousehold("e1", null, { ...household, seatCap: 1, plusOne: false })).resolves.toMatchObject({
       ok: false,
       fieldErrors: { seatCap: "seatCapTooSmall" },
     });

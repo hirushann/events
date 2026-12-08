@@ -36,7 +36,8 @@ function respondents(households: StatsHousehold[], q: Pick<QuestionDef, "functio
   return households.flatMap((h) =>
     h.guests
       .filter((g) => {
-        if (onlyFunction) return attends(g, onlyFunction);
+        // A reply stays stored when the host later un-invites the household; only current invitations count.
+        if (onlyFunction) return h.functionIds.includes(onlyFunction) && attends(g, onlyFunction);
         return q.functionId ? h.functionIds.includes(q.functionId) && attends(g, q.functionId) : attendsAny(g, h.functionIds);
       })
       .map((g) => ({ household: h.name, guest: g })),
@@ -120,7 +121,9 @@ export function rsvpStats(households: StatsHousehold[], functions: { id: string;
 
 /** Caterer report for one function: headcount, meal (choice) counts and dietary notes of the people attending it. */
 export function catererReport(households: StatsHousehold[], functionId: string, questions: QuestionDef[], yesNo?: [string, string]) {
-  const attending = households.flatMap((h) => h.guests.filter((g) => attends(g, functionId)).map((guest) => ({ household: h.name, guest })));
+  const attending = households
+    .filter((h) => h.functionIds.includes(functionId)) // matches the dashboard: un-invited households don't count
+    .flatMap((h) => h.guests.filter((g) => attends(g, functionId)).map((guest) => ({ household: h.name, guest })));
   // Questions about this function, or the whole event; for this report only this function's attendees count.
   const relevant = questions.filter((q) => q.functionId === functionId || !q.functionId);
   const summaries = relevant.map((q) => summarizeQuestion(households, q, functionId, yesNo));

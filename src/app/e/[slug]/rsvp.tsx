@@ -60,6 +60,7 @@ export async function RsvpSection({ event, locale, token }: { event: GuestEvent;
         title: t("title"),
         intro: t("intro"),
         everyone: t("everyone"),
+        nobodyComing: t("nobodyComing"),
         attending: t("attending"),
         declined: t("declined"),
         addGuest: state.household.plusOne && max - state.people.length === 1 ? t("addPlusOne") : t("addGuest"),

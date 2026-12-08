@@ -53,10 +53,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers,
   pages: { signIn: "/login", verifyRequest: "/login?sent=1" },
   callbacks: {
-    // The user id is the token subject; expose it as session.user.id for requireUserId.
+    // At sign-in, stamp the token with the account's session version (see User.sessionVersion).
+    async jwt({ token, user }) {
+      if (user?.id) {
+        const row = await db.user.findUnique({ where: { id: user.id }, select: { sessionVersion: true } });
+        token.sv = row?.sessionVersion ?? 0;
+      }
+      return token;
+    },
+    // The user id is the token subject; expose it as session.user.id for requireUserId, with the session version.
     session({ session, token }) {
       if (token.sub && session.user) session.user.id = token.sub;
-      return session;
+      return Object.assign(session, { sv: typeof token.sv === "number" ? token.sv : 0 });
     },
   },
 });

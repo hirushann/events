@@ -1,8 +1,9 @@
 import { getTranslations } from "next-intl/server";
 import { utcToZoned } from "@/lib/datetime";
 import { requireEventAccess } from "@/server/access";
-import { changeSlug, deleteEvent, renameEvent, setDailySummary, setEventPassword, setRsvpDeadline } from "../../actions";
-import { DeleteEventButton, SettingForm, SlugForm, ToggleSetting } from "./forms";
+import { CEREMONY_TYPES } from "@/lib/events";
+import { changeSlug, deleteEvent, renameEvent, setCeremony, setDailySummary, setEventPassword, setRsvpDeadline } from "../../actions";
+import { CeremonySetting, DeleteEventButton, SettingForm, SlugForm, ToggleSetting } from "./forms";
 
 export default async function EventSettingsPage({ params }: PageProps<"/dashboard/events/[eventId]/settings">) {
   const { eventId } = await params;
@@ -14,6 +15,7 @@ export default async function EventSettingsPage({ params }: PageProps<"/dashboar
     <div className="grid max-w-lg gap-10">
       <SettingForm action={renameEvent.bind(null, id)} name="title" label={t("title")} defaultValue={event.title} />
       <SlugForm action={changeSlug.bind(null, id)} current={event.slug} />
+      {CEREMONY_TYPES.includes(event.type) && <CeremonySetting action={setCeremony.bind(null, id)} current={event.ceremony ?? ""} />}
       <SettingForm
         action={setEventPassword.bind(null, id)}
         name="password"

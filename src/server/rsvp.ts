@@ -60,9 +60,17 @@ export async function loadRsvp(eventId: string, token: unknown) {
 }
 export type RsvpState = NonNullable<Awaited<ReturnType<typeof loadRsvp>>>;
 
-/** Writes a checked plan (see planRsvp) for one household in one transaction. */
-export async function saveRsvp(householdId: string, plan: RsvpPlan, now = new Date()) {
-  await db.$transaction(async (tx) => {
+/**
+ * Writes a checked plan (see planRsvp) for one household in one transaction. False when the household's people
+ * changed since the plan was made (two submits at once, e.g. a double tap adding a plus-one twice): nothing is
+ * written, and a retry plans again from the fresh state.
+ */
+export async function saveRsvp(householdId: string, plan: RsvpPlan, now = new Date()): Promise<boolean> {
+  return db.$transaction(async (tx) => {
+    // Serialise submits for this household, then check nobody was added or removed since loadRsvp.
+    await tx.$queryRaw`SELECT id FROM Household WHERE id = ${householdId} FOR UPDATE`;
+    const active = await tx.guest.count({ where: { householdId, deletedAt: null, id: { notIn: plan.removeIds } } });
+    if (active !== plan.people.filter((p) => p.id).length) return false;
     if (plan.removeIds.length) {
       await tx.guest.updateMany({ where: { householdId, id: { in: plan.removeIds } }, data: { deletedAt: now } });
     }
@@ -79,6 +87,7 @@ export async function saveRsvp(householdId: string, plan: RsvpPlan, now = new Da
         });
       }
     }
+    return true;
   });
 }
 

@@ -21,7 +21,7 @@ export default async function SettingsPage() {
   return (
     <div className="grid max-w-lg gap-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">{t("nav.settings")}</h1>
+        <h1 className="text-4xl font-semibold">{t("nav.settings")}</h1>
         <form
           action={async () => {
             "use server";

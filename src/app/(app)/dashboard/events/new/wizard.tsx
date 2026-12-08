@@ -9,7 +9,8 @@ import { describe, Field, Select, useErrorText } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EventType } from "@/generated/prisma/enums";
-import { COUPLE_TYPES, createEventSchema, slugify } from "@/lib/events";
+import { auspiciousKind, CEREMONIES, CEREMONY_TYPES, COUPLE_TYPES, createEventSchema, slugify, type Ceremony, type WizardPrefill } from "@/lib/events";
+import { cn } from "@/lib/utils";
 import { locales } from "@/i18n/config";
 import { createEvent } from "../actions";
 import { SlugStatusText, useSlugStatus } from "../use-slug-status";
@@ -17,9 +18,16 @@ import { SlugStatusText, useSlugStatus } from "../use-slug-status";
 type FormInput = z.input<typeof createEventSchema>;
 const STEPS = ["basics", "function", "share"] as const;
 // Validated before leaving each step; also used to jump back to a step the server rejected.
-const STEP_FIELDS = [["type", "honorees"], ["function"], ["languages", "slug"]] as const;
+const STEP_FIELDS = [["type", "ceremony", "honorees"], ["function"], ["languages", "slug"]] as const;
 
-export function CreateEventWizard() {
+/** The first function's suggested name for this kind of event, as a key under wizard.firstFunction. */
+function firstFunctionKey(type: string, ceremony: Ceremony | null | undefined) {
+  if (type === "ENGAGEMENT") return "engagement";
+  if (type === "HOMECOMING") return "homecoming";
+  return type === "WEDDING" && ceremony && ceremony !== "other" ? ceremony : null;
+}
+
+export function CreateEventWizard({ prefill, templateName }: { prefill?: WizardPrefill; templateName?: string }) {
   const t = useTranslations("wizard");
   const tf = useTranslations("functions");
   const tTypes = useTranslations("events.types");
@@ -35,17 +43,22 @@ export function CreateEventWizard() {
     resolver: zodResolver(createEventSchema),
     mode: "onTouched",
     defaultValues: {
-      type: "WEDDING",
-      honorees: ["", ""],
-      function: { name: "", startsAt: "", venueName: "", venueAddress: "" },
-      languages: [locale as FormInput["languages"][number]],
+      type: prefill?.type ?? "WEDDING",
+      ceremony: null,
+      template: prefill?.template ?? null,
+      honorees: prefill?.honorees ?? ["", ""],
+      function: { name: "", startsAt: "", auspiciousAt: "", venueName: "", venueAddress: "" },
+      languages: [...new Set([locale, prefill?.extraLanguage].filter(Boolean))] as FormInput["languages"],
       slug: "",
     },
   });
   const { register, control, setValue, formState } = form;
   const { errors, isSubmitting } = formState;
-  const [type, honorees, slug] = useWatch({ control, name: ["type", "honorees", "slug"] });
+  const [type, honorees, slug, ceremony] = useWatch({ control, name: ["type", "honorees", "slug", "ceremony"] });
   const couple = COUPLE_TYPES.includes(type);
+  const asksCeremony = CEREMONY_TYPES.includes(type);
+  const auspicious = auspiciousKind(type, asksCeremony ? ceremony : null);
+  const suggestedName = useRef("");
   const slugStatus = useSlugStatus(slug);
 
   // Suggest a slug from the names until the host types their own.
@@ -57,14 +70,28 @@ export function CreateEventWizard() {
   useEffect(() => heading.current?.focus(), [step]);
 
   async function next() {
-    if (await form.trigger(STEP_FIELDS[step])) setStep(step + 1);
+    if (!(await form.trigger(STEP_FIELDS[step]))) return;
+    if (step === 0) {
+      // Suggest the first function's name from the ceremony, unless the host already typed their own.
+      const key = firstFunctionKey(type, asksCeremony ? ceremony : null);
+      const name = key ? t(`firstFunction.${key}`) : "";
+      const current = form.getValues("function.name");
+      if (!current || current === suggestedName.current) setValue("function.name", name);
+      suggestedName.current = name;
+    }
+    setStep(step + 1);
   }
 
   async function submit() {
     setFormError(undefined);
     const values = form.getValues();
     // Raw values: the action parses them itself. Hidden partner field is dropped for non-couple types.
-    const res = await createEvent({ ...values, honorees: values.honorees.slice(0, couple ? 2 : 1) });
+    const res = await createEvent({
+      ...values,
+      honorees: values.honorees.slice(0, couple ? 2 : 1),
+      ceremony: asksCeremony ? values.ceremony : null,
+      function: { ...values.function, auspiciousAt: auspicious ? values.function.auspiciousAt : "" },
+    });
     if (res.ok) return; // the action redirects
     const fieldErrors = Object.entries(res.fieldErrors ?? {});
     for (const [path, key] of fieldErrors) form.setError(path as never, { message: key });
@@ -84,6 +111,11 @@ export function CreateEventWizard() {
       onSubmit={step < STEPS.length - 1 ? (e) => (e.preventDefault(), next()) : form.handleSubmit(submit)}
       className="mx-auto grid w-full max-w-lg gap-6"
     >
+      {templateName && (
+        <p role="note" className="rounded-xl border border-brass/40 bg-paper px-3 py-2 text-sm">
+          {t("fromTemplate", { name: templateName })}
+        </p>
+      )}
       <div className="grid gap-1">
         <p className="text-sm text-muted-foreground">{t("step", { current: step + 1, total: STEPS.length })}</p>
         <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">
@@ -115,6 +147,29 @@ export function CreateEventWizard() {
               <Input className="h-10" autoComplete="off" {...describe("honoree-1")} {...register("honorees.1")} />
             </Field>
           )}
+          {asksCeremony && (
+            <fieldset className="grid gap-2" aria-describedby="ceremony-hint">
+              <legend className="mb-1 text-sm font-medium">{t("ceremony")}</legend>
+              <p id="ceremony-hint" className="-mt-1 text-xs text-muted-foreground">
+                {t("ceremonyHint")}
+              </p>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {CEREMONIES.map((c) => (
+                  <label
+                    key={c}
+                    className={cn(
+                      "grid cursor-pointer gap-0.5 rounded-xl border bg-card p-3 text-sm transition-colors hover:border-primary/40 has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                      ceremony === c && "border-primary bg-primary/5 ring-1 ring-primary",
+                    )}
+                  >
+                    <input type="radio" value={c} className="sr-only" {...register("ceremony")} />
+                    <span className="font-semibold">{t(`ceremonies.${c}.label`)}</span>
+                    <span className="text-xs leading-snug text-muted-foreground">{t(`ceremonies.${c}.hint`)}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
         </div>
       )}
 
@@ -132,6 +187,16 @@ export function CreateEventWizard() {
               {...register("function.startsAt")}
             />
           </Field>
+          {auspicious && (
+            <Field id="fn-auspicious" label={t(auspicious)} hint={t("auspiciousHint")} error={errorText(fnErr?.auspiciousAt?.message)}>
+              <Input
+                type="datetime-local"
+                className="h-10"
+                {...describe("fn-auspicious", fnErr?.auspiciousAt?.message)}
+                {...register("function.auspiciousAt")}
+              />
+            </Field>
+          )}
           <Field id="fn-venue" label={tf("venueName")} error={errorText(fnErr?.venueName?.message)}>
             <Input className="h-10" {...describe("fn-venue", fnErr?.venueName?.message)} {...register("function.venueName")} />
           </Field>

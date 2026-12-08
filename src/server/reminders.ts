@@ -38,7 +38,17 @@ async function deliver(eventId: string, householdId: string | null, kind: string
  * Emails every household that hasn't replied and has an email address, in its language, with its personal link.
  * Skips households that already got this reminder (or a "now" reminder within the last hour).
  */
-export async function sendReminders(eventId: string, days: number | "now", now = new Date()) {
+export function sendReminders(eventId: string, days: number | "now", now = new Date()) {
+  // In-process runs (prototype mode's timer and after()) queue per event, so the "already sent" check below sees
+  // the previous run's messages. Across instances, Inngest's per-event concurrency does the same.
+  const run = (running.get(eventId) ?? Promise.resolve()).catch(() => {}).then(() => sendRemindersNow(eventId, days, now));
+  running.set(eventId, run);
+  void run.finally(() => running.get(eventId) === run && running.delete(eventId)).catch(() => {});
+  return run;
+}
+const running = new Map<string, Promise<unknown>>();
+
+async function sendRemindersNow(eventId: string, days: number | "now", now: Date) {
   const event = await db.event.findFirst({ where: { id: eventId, deletedAt: null } });
   if (!event || event.status !== "PUBLISHED" || rsvpClosed(event.rsvpDeadline, now)) return { sent: 0, failed: 0, skipped: 0 };
   const kind = reminderKind(days);

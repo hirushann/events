@@ -16,6 +16,7 @@ export default function GuestRootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
+      suppressHydrationWarning // inline scripts flag the envelope state on <html> before hydration
       className={`${guestFontVariables} h-full antialiased`}
       style={{ "--font-sinhala": "system-ui", "--font-tamil": "system-ui" } as React.CSSProperties}
     >

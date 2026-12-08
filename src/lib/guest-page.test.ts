@@ -63,5 +63,9 @@ describe("guest page settings", () => {
   it("turns local Sri Lankan numbers into wa.me numbers", () => {
     expect(whatsappNumber("077 123 4567")).toBe("94771234567");
     expect(whatsappNumber("+44 7700 900123")).toBe("447700900123");
+    // Every way a Sri Lankan mobile number shows up, including Excel dropping the leading 0.
+    for (const typed of ["0771234567", "+94 77 123 4567", "+94 (0)77 123 4567", "0094771234567", "771234567", "94771234567"])
+      expect(whatsappNumber(typed)).toBe("94771234567");
+    expect(whatsappNumber("011 234 5678")).toBe("94112345678"); // landline
   });
 });

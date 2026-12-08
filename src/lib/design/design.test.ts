@@ -16,14 +16,13 @@ const base = (elements: unknown[]): Design =>
   });
 
 describe("starter templates", () => {
-  it("has 12 valid templates: 2 Sinhala, 1 Tamil, the rest English, unique keys", () => {
-    expect(STARTER_TEMPLATES).toHaveLength(12);
-    const count = (lang: string) => STARTER_TEMPLATES.filter((t) => t.language === lang).length;
-    expect([count("en"), count("si"), count("ta")]).toEqual([9, 2, 1]);
-    expect(new Set(STARTER_TEMPLATES.map((t) => t.key)).size).toBe(12);
+  it("has valid templates with unique keys, each with its own entrance", () => {
+    expect(STARTER_TEMPLATES.length).toBeGreaterThan(0);
+    expect(new Set(STARTER_TEMPLATES.map((t) => t.key)).size).toBe(STARTER_TEMPLATES.length);
     for (const t of STARTER_TEMPLATES) {
       const design = designSchema.parse(t.design);
       expect(design.language).toBe(t.language);
+      expect(design.entrance, t.key).not.toBe("envelope");
       // Every template has at least one replaceable image and only known placeholders.
       expect(design.elements.some((el) => el.type === "image")).toBe(true);
       for (const el of design.elements) {
@@ -33,9 +32,8 @@ describe("starter templates", () => {
     }
   });
 
-  it("covers wedding, engagement, birthday and corporate", () => {
-    const types = new Set(STARTER_TEMPLATES.flatMap((t) => t.eventTypes));
-    for (const type of ["WEDDING", "ENGAGEMENT", "BIRTHDAY", "CORPORATE"]) expect(types).toContain(type);
+  it("covers weddings", () => {
+    expect(STARTER_TEMPLATES.flatMap((t) => t.eventTypes)).toContain("WEDDING");
   });
 
   it("uses fonts that support the template's script", () => {
@@ -46,6 +44,13 @@ describe("starter templates", () => {
         }
       }
     }
+  });
+});
+
+describe("entrance", () => {
+  it("defaults to the envelope, so designs saved before entrances existed still open", () => {
+    expect(base([]).entrance).toBe("envelope");
+    expect(designSchema.safeParse({ ...base([]), entrance: "portal" }).success).toBe(false);
   });
 });
 

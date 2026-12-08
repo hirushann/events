@@ -67,4 +67,12 @@ describe("catererReport", () => {
     expect(r.notes).toEqual([{ household: "Perera", name: "Sunil", text: "Allergies: Nuts" }]);
     expect(r.byHousehold).toEqual([{ household: "Perera", names: ["Sunil", "Nimal"] }]);
   });
+
+  it("leaves out a household that replied but was later un-invited from the function", () => {
+    const uninvited = h("Fernando", null, [], ["poruwa"], [g("Mahesh", [["rec", "ATTENDING", { meal: "Fish" }]], { dietary: "Halal" })]);
+    const r = catererReport([...households, uninvited], "rec", [meal, allergy]);
+    expect(r.headcount.total).toBe(2);
+    expect(r.meals[0].counts).toEqual([{ option: "Veg", count: 1 }, { option: "Fish", count: 1 }]);
+    expect(r.notes.map((n) => n.name)).not.toContain("Mahesh");
+  });
 });

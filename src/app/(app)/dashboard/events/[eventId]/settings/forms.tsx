@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 import { useState, useTransition, type FormEvent } from "react";
-import { describe, Field, useErrorText } from "@/components/form";
+import { describe, Field, Select, useErrorText } from "@/components/form";
+import { CEREMONIES } from "@/lib/events";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { Result } from "@/lib/result";
@@ -162,5 +163,40 @@ export function ToggleSetting({ action, label, hint, defaultChecked }: { action:
       </label>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </div>
+  );
+}
+
+/** Ceremony style for weddings and engagements; saves as soon as it changes. */
+export function CeremonySetting({ action, current }: { action: Action; current: string }) {
+  const t = useTranslations("eventSettings");
+  const tw = useTranslations("wizard");
+  const errorText = useErrorText();
+  const [state, setState] = useState<{ saved?: boolean; error?: string }>({});
+  const [pending, startTransition] = useTransition();
+  return (
+    <Field id="setting-ceremony" label={tw("ceremony")} hint={t("ceremonyHint")} error={state.error}>
+      <Select
+        {...describe("setting-ceremony", state.error)}
+        defaultValue={current}
+        disabled={pending}
+        onChange={(e) => {
+          const ceremony = e.target.value;
+          startTransition(async () => {
+            const res = await action({ ceremony });
+            setState(res.ok ? { saved: true } : { error: errorText(res.error) });
+          });
+        }}
+      >
+        <option value="">{t("ceremonyUnset")}</option>
+        {CEREMONIES.map((c) => (
+          <option key={c} value={c}>
+            {tw(`ceremonies.${c}.label`)}
+          </option>
+        ))}
+      </Select>
+      <p aria-live="polite" className="text-sm text-muted-foreground">
+        {state.saved && t("saved")}
+      </p>
+    </Field>
   );
 }
