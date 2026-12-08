@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Removed the eight door-and-frame templates (Royal Doors, Crimson Mandap, Ivory Chapel, Blush Promise, Confetti Party, Lotus Blessing, Midnight Gala, රන් දොරටු). The catalogue is now the four participatory templates plus Starlit Gateway. Designs already made from the removed ones are kept. The home page suites show the new templates.
+
 ### Four invitations guests take part in
 - New entrances, drawn in SVG/CSS (`src/app/e/[slug]/scenes.tsx`, one chunk loaded on demand; if it fails the plain envelope opens):
   - **lamp**: a brass oil lamp in the dark; the guest touches each of the three wicks, and the last flame opens the invitation. The hint is also a button that lights the next wick, for keyboards and screen readers.

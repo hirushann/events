@@ -22,11 +22,11 @@ import { db } from "@/server/db";
 
 // Seeded templates (prisma/templates.ts) shown in the heritage suites, with the filter each belongs under.
 const SUITES: Record<string, SuiteCategory> = {
-  "wedding-royal-doors": "kandyan",
-  "wedding-ran-doratu-si": "kandyan",
-  "wedding-ivory-chapel": "chapel",
-  "wedding-crimson-mandap": "muhurtham",
-  "almsgiving-lotus-blessing": "minimal",
+  "wedding-light-the-lamp": "kandyan",
+  "wedding-betel-welcome": "kandyan",
+  "wedding-airmail-letter": "coastal",
+  "wedding-times-front-page": "minimal",
+  "wedding-starlit-gateway": "chapel",
 };
 // The one photograph on the page, from Wikimedia Commons (credit required by its licence).
 const CREDIT = { title: "A traditional Sri Lankan wedding ceremony", by: "Chethikapri", licence: "CC BY-SA 4.0", href: "https://commons.wikimedia.org/w/index.php?curid=129301714" };

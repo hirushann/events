@@ -63,7 +63,7 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
 
   // Template, then edit a line of text and add a photo; autosave stores both.
   await page.getByRole("link", { name: "Design", exact: true }).click();
-  await page.getByRole("listitem").filter({ hasText: "Royal Doors" }).getByRole("button", { name: "Use this template" }).click();
+  await page.getByRole("listitem").filter({ hasText: "Starlit Gateway" }).getByRole("button", { name: "Use this template" }).click();
   await page.getByLabel("Upload image").setInputFiles({ name: "couple.png", mimeType: "image/png", buffer: PNG });
   await page.getByRole("tab", { name: "Layers" }).click();
   await page.getByRole("button", { name: /^Together with their families/ }).click();
