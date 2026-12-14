@@ -12,25 +12,30 @@ export type SceneProps = Props;
 type Props = { kind: SceneKind; opening: boolean; title: string; dear: string | null; hint: string; openLabel: string; latin: boolean; onOpen: () => void };
 
 const CSS = `
-.sn{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:1rem;padding:max(7vh,2.5rem) 1.25rem max(7vh,2.5rem);text-align:center;color:#f0d79a;-webkit-tap-highlight-color:transparent}
-.sn-title{display:grid;gap:.4rem;font-family:Georgia,"Times New Roman",serif;font-size:clamp(1.35rem,6vw,1.9rem);line-height:1.25;text-shadow:0 2px 14px #000;transition:opacity .8s}
+.sn{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;justify-items:center;align-items:center;gap:1rem;padding:max(7vh,2.5rem) 1.25rem max(10vh,5rem);text-align:center;color:#f0d79a;-webkit-tap-highlight-color:transparent}
+.sn-title{display:grid;gap:.4rem;font-family:var(--font-cormorant),Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(1.35rem,6vw,1.9rem);line-height:1.25;text-shadow:0 2px 14px #000;transition:opacity .8s}
 .sn-dear{font-size:.62em;opacity:.85}
-.sn-hint{font-size:1.05rem;text-shadow:0 2px 10px #000;animation:sn-glow 1.8s ease-in-out infinite alternate;transition:opacity .4s;background:none;border:0;color:inherit;cursor:pointer;padding:.75rem 1rem;border-radius:.75rem}
+.sn-hint{font-size:1.15rem;text-shadow:0 2px 10px #000;animation:sn-glow 1.8s ease-in-out infinite alternate;transition:opacity .4s;background:none;border:0;color:inherit;cursor:pointer;padding:.75rem 1rem;border-radius:.75rem}
 .sn-hint:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.sn-hint-latin{font-size:.78rem;letter-spacing:.28em;text-transform:uppercase}
+.sn-hint-latin{font-size:.9rem;letter-spacing:.22em;text-transform:uppercase}
 .sn-art{display:block;width:auto;height:auto;max-width:100%;max-height:100%;min-height:0;overflow:visible}
 .sn[data-opening] .sn-hint{opacity:0;animation:none}
-@keyframes sn-glow{from{opacity:.5}to{opacity:1}}
+@keyframes sn-glow{from{opacity:.72}to{opacity:1}}
 
 /* lamp */
 .sn-lamp{background:radial-gradient(60% 45% at 50% 46%,rgba(255,170,60,calc(var(--lit)*.2)) 0,transparent 70%),radial-gradient(120% 90% at 50% 50%,#1a0f06 0,#050302 75%);transition:background 1s}
-.sn-lamp .sn-title{opacity:calc(.18 + var(--lit)*.27)}
+.sn-lamp .sn-title{color:#ffe9b8}
+.sn-lamp .sn-hint{color:#ffe9b8}
 .lp-flame{transform-box:fill-box;transform-origin:50% 100%;transform:scale(.1);opacity:0;transition:transform .5s cubic-bezier(.3,1.6,.5,1),opacity .3s}
 .lp-on .lp-flame{transform:none;opacity:1;animation:lp-flicker 1.1s ease-in-out infinite alternate}
 .lp-halo{opacity:0;transition:opacity .8s}
 .lp-on .lp-halo{opacity:.55;animation:sn-glow 1.4s ease-in-out infinite alternate}
-.lp-wick{cursor:pointer}
-.lp-body{filter:brightness(calc(.42 + var(--lit)*.2));transition:filter 1s}
+.lp-wick,.lp-bowl{cursor:pointer}
+/* An unlit wick asks to be touched: a soft ring breathes around it. */
+.lp-ring{transform-box:fill-box;transform-origin:50% 50%;animation:lp-pulse 1.6s ease-out infinite}
+.lp-on .lp-ring{display:none}
+@keyframes lp-pulse{0%{transform:scale(.55);opacity:.95}100%{transform:scale(1.5);opacity:0}}
+.lp-body{filter:brightness(calc(.72 + var(--lit)*.1));transition:filter 1s}
 @keyframes lp-flicker{0%{transform:scale(1,1) skewX(0)}40%{transform:scale(.94,1.06) skewX(2deg)}70%{transform:scale(1.05,.95) skewX(-3deg)}100%{transform:scale(.97,1.04) skewX(1deg)}}
 .sn-lamp[data-opening] .lp-halo{opacity:1;transition:opacity 1s}
 
@@ -134,12 +139,15 @@ function Lamp({ opening, title, dear, hint, openLabel, latin, onOpen }: Omit<Pro
             <ellipse key={x} cx={x} cy={y} rx="13" ry="6" />
           ))}
         </g>
+        {/* The whole bowl is a target: a touch anywhere on it lights the next wick. */}
+        <rect className="lp-bowl" x="20" y="30" width="260" height="160" fill="transparent" onClick={() => light(lit.indexOf(false))} />
         {WICKS.map(([x, y], i) => (
           <g key={x} className={lit[i] ? "lp-on" : undefined}>
+            <circle className="lp-ring" cx={x} cy={y - 14} r="20" fill="none" stroke="#ffd98a" strokeWidth="2.5" />
             <rect x={x - 1.5} y={y - 9} width="3" height="9" rx="1.5" fill="#efe6cf" />
             <circle className="lp-halo" cx={x} cy={y - 26} r="46" fill="url(#lp-halo)" />
             <path className="lp-flame" d={`M${x} ${y - 6}c-11-13-8-30 0-44c8 14 11 31 0 44Z`} fill="url(#lp-fire)" />
-            <circle className="lp-wick" cx={x} cy={y - 18} r="34" fill="transparent" onClick={() => light(i)} />
+            <circle className="lp-wick" cx={x} cy={y - 18} r="40" fill="transparent" onClick={() => light(i)} />
           </g>
         ))}
       </svg>

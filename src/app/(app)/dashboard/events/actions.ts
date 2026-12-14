@@ -44,7 +44,9 @@ const isUniqueViolation = (e: unknown) => (e as { code?: string })?.code === "P2
 
 function functionData(fn: z.output<typeof functionSchema>, timeZone: string) {
   const at = (v: string | null) => (v ? zonedToUtc(v, timeZone) : null);
-  return { ...fn, startsAt: zonedToUtc(fn.startsAt, timeZone), endsAt: at(fn.endsAt), auspiciousAt: at(fn.auspiciousAt) };
+  const { nameSi, nameTa, ...rest } = fn;
+  const translations = { ...(nameSi && { si: { name: nameSi } }), ...(nameTa && { ta: { name: nameTa } }) };
+  return { ...rest, translations, startsAt: zonedToUtc(fn.startsAt, timeZone), endsAt: at(fn.endsAt), auspiciousAt: at(fn.auspiciousAt) };
 }
 
 // ─── Events ─────────────────────────────────────────────────────────

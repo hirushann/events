@@ -11,16 +11,19 @@ export async function GET(_req: Request, { params }: RouteContext<"/e/[slug]/car
   // Password-protected events keep their card private too. Drafts don't: the host preview needs it, and the
   // URL holds a 16-hex hash of the design that only the (preview) page reveals.
   if (!event?.card) notFound();
+  // The main card, or a language's own card: whichever this hash names.
+  const card = [event.card, ...Object.values(event.cards)].find((c) => file.startsWith(c.hash));
+  if (!card) notFound();
   // <hash>.jpg for the public page; <hash>-<sig>.jpg (signed) for WhatsApp messages, also for password-protected events.
-  const signed = file === `${event.card.hash}-${cardSig(event.id, event.card.hash)}.jpg`;
-  if (!signed && (event.passwordHash || file !== `${event.card.hash}.jpg`)) notFound();
+  const signed = file === `${card.hash}-${cardSig(event.id, card.hash)}.jpg`;
+  if (!signed && (event.passwordHash || file !== `${card.hash}.jpg`)) notFound();
 
   // Fresh row (not the cached page data) so a render stored in R2 is reused, not redone.
-  const row = await db.design.findUnique({ where: { id: event.card.designId } });
+  const row = await db.design.findUnique({ where: { id: card.designId } });
   if (!row) notFound();
   // A failed render (no Chromium, a timeout) is a 404, not a 500: the guest page falls back to the title card and
   // WhatsApp simply shows no picture. Not cached, so the next request tries again.
-  const render = await getRender(row, event.card.data, "jpg").catch((e) => {
+  const render = await getRender(row, card.data, "jpg").catch((e) => {
     console.error("[card] render failed", e);
     return null;
   });

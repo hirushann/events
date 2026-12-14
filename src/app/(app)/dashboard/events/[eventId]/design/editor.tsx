@@ -34,6 +34,7 @@ import { commit, createHistory, redo, undo, type History } from "@/lib/design/hi
 import { fontsUsed, usedPlaceholders, type PlaceholderData } from "@/lib/design/render-html";
 import { fontsCssUrl, MAX_PAGES, type Design, type DesignDoc, type DesignElement } from "@/lib/design/schema";
 import { cn } from "@/lib/utils";
+import { LanguageCards, type LanguageCard } from "./language-cards";
 import { adaptDesign, createUpload, deleteDesign, getVersion, removeBackground, saveBrandKit, saveDesign, setCardDesign, type VersionInfo } from "./actions";
 import type { Patch } from "./canvas";
 import { AnimationPreview, BackgroundPanel, CommonPanel, EffectPanel, ImagePanel, MissingDetails, PaletteEditor, ShapePanel, TextPanel, type Detail } from "./panels";
@@ -70,6 +71,8 @@ type Props = {
   revision: number;
   /** This design is the invitation guests see (cards only). */
   isCard: boolean;
+  /** The event's other languages and the card each one's guests see (card designs only). */
+  languageCards: LanguageCard[];
   /** Whether this event's ceremony has an auspicious time at all (not a church, Nikah or registry wedding). */
   usesAuspicious: boolean;
 };
@@ -91,7 +94,7 @@ const SHORTCUTS = [
 ] as const;
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
-export function DesignEditor({ eventId, designId, format, designs, initial, data, canUpload, bgRemoval, brandKit, versions: initialVersions, revision, isCard, usesAuspicious }: Props) {
+export function DesignEditor({ eventId, designId, format, designs, initial, data, canUpload, bgRemoval, brandKit, versions: initialVersions, revision, isCard, languageCards, usesAuspicious }: Props) {
   const t = useTranslations("design");
   const errorText = useErrorText();
   const router = useRouter();
@@ -455,6 +458,9 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
               <Check aria-hidden /> {t("useAsCard")}
             </Button>
           ))}
+        {format === "card" && languageCards.length > 0 && (
+          <LanguageCards eventId={eventId} designId={designId} cards={languageCards} flush={flush} onError={(key) => setError(errorText(key))} />
+        )}
         <span className="flex-1" />
         <AnimationPreview page={page} data={data} />
         <Menu.Root>

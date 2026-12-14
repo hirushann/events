@@ -4,7 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { StatusBadge } from "@/components/status-badge";
 import { ClientMessages } from "@/i18n/client-messages";
 import { prototypeMode } from "@/lib/flags";
-import { guestPath } from "@/lib/guest-page";
+import { guestPath, missingGuestInfo, readGuestPage } from "@/lib/guest-page";
+import { db } from "@/server/db";
 import { requireEventAccess } from "@/server/access";
 import { eventLanguages, previewKey } from "@/server/guest";
 import { paymentsEnabled } from "@/server/payhere";
@@ -18,6 +19,8 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
   const { event, role } = await requireEventAccess(eventId);
   const t = await getTranslations();
   const steps = await loadSteps(event);
+  // Asked about before publishing: what guests look for that is still empty.
+  const missing = event.status === "DRAFT" ? missingGuestInfo(readGuestPage(event.page), await db.function.findMany({ where: { eventId: event.id }, select: { dressCode: true } })) : [];
 
   return (
     // The card designer wants the room: with it on the page, the header above tightens up (group-has-… below).
@@ -39,6 +42,7 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
             eventId={event.id}
             slug={event.slug}
             hasGuests={steps.households > 0}
+            missing={missing}
             published={event.status === "PUBLISHED"}
             canPublish={role !== "HELPER"}
             needsPlan={event.plan === "FREE" && paymentsEnabled()}

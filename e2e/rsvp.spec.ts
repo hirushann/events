@@ -106,7 +106,9 @@ test("open link: a new guest adds themself, and a known phone finds its househol
   await expect(page).toHaveURL(/\?t=[A-Za-z0-9_-]{32}/);
   await expect(page.getByText("Walk-in Guest", { exact: true })).toBeVisible();
 
-  await page.getByRole("button", { name: "Everyone's coming" }).click();
+  // One person: no "Everyone's coming" shortcut, they answer each function themselves.
+  await expect(page.getByRole("button", { name: "Everyone's coming" })).toHaveCount(0);
+  for (const yes of await page.getByRole("button", { name: "Attending", exact: true }).all()) await yes.click();
   await page.getByText("Chicken", { exact: true }).click();
   await page.getByRole("button", { name: "Send reply" }).click();
   await thanks(page);

@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_GUEST_PAGE,
+  functionName,
   guestLocale,
   guestPageSchema,
   guestPath,
+  missingGuestInfo,
+  readCardByLanguage,
+  readFunctionNames,
   readGuestPage,
+  siblingTemplateKey,
   visibleFunctions,
   whatsappNumber,
 } from "./guest-page";
@@ -67,5 +72,39 @@ describe("guest page settings", () => {
     for (const typed of ["0771234567", "+94 77 123 4567", "+94 (0)77 123 4567", "0094771234567", "771234567", "94771234567"])
       expect(whatsappNumber(typed)).toBe("94771234567");
     expect(whatsappNumber("011 234 5678")).toBe("94112345678"); // landline
+  });
+});
+
+describe("languages on the guest page", () => {
+  it("shows a function's name in the guest's language when the host gave one", () => {
+    const names = readFunctionNames({ si: { name: " පෝරුව චාරිත්‍රය " }, ta: { name: "" }, fr: { name: "x" } });
+    expect(names).toEqual({ si: "පෝරුව චාරිත්‍රය" });
+    const fn = { name: "Poruwa ceremony", names };
+    expect(functionName(fn, "si")).toBe("පෝරුව චාරිත්‍රය");
+    expect(functionName(fn, "ta")).toBe("Poruwa ceremony");
+    expect(functionName({ name: "Reception" }, "si")).toBe("Reception");
+    expect(readFunctionNames(null)).toEqual({});
+    expect(readFunctionNames("si")).toEqual({});
+  });
+
+  it("reads which design is a language's card, ignoring anything else", () => {
+    expect(readCardByLanguage({ si: "d2", ta: 5, xx: "d9" })).toEqual({ si: "d2" });
+    expect(readCardByLanguage(null)).toEqual({});
+  });
+
+  it("finds a template's version in another language by its key", () => {
+    expect(siblingTemplateKey("wedding-royal-doors", "si")).toBe("wedding-royal-doors-si");
+    expect(siblingTemplateKey("wedding-royal-doors-si", "ta")).toBe("wedding-royal-doors-ta");
+    expect(siblingTemplateKey("wedding-royal-doors-ta", "en")).toBe("wedding-royal-doors");
+  });
+});
+
+describe("missingGuestInfo", () => {
+  it("lists what guests look for that is still empty", () => {
+    expect(missingGuestInfo(DEFAULT_GUEST_PAGE, [{ dressCode: null }])).toEqual(["welcome", "dressCode", "contact"]);
+    const page = { ...DEFAULT_GUEST_PAGE, welcome: "Join us", contact: { ...DEFAULT_GUEST_PAGE.contact, email: "hosts@example.com" } };
+    // A dress code on any function counts.
+    expect(missingGuestInfo(page, [{ dressCode: null }, { dressCode: "Formal" }])).toEqual([]);
+    expect(missingGuestInfo(page, [])).toEqual(["dressCode"]);
   });
 });

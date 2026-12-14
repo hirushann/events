@@ -12,11 +12,12 @@ import { appUrl } from "@/lib/app-url";
 export default async function AdminPage() {
   await requirePlatformAdmin();
   if (prototypeMode()) notFound(); // everything here (WhatsApp, SMS, credit top-ups) is off in prototype mode
-  const [t, format, wa, sms, topUps] = await Promise.all([
+  const [t, format, wa, sms, sources, topUps] = await Promise.all([
     getTranslations("admin"),
     getFormatter(),
     channelSummary("whatsapp"),
     channelSummary("sms"),
+    db.user.groupBy({ by: ["signupSource"], where: { signupSource: { not: null } }, _count: true, orderBy: { _count: { signupSource: "desc" } }, take: 50 }),
     db.payment.findMany({
       where: { credits: { not: null }, status: "PENDING" },
       orderBy: { createdAt: "asc" },
@@ -44,6 +45,21 @@ export default async function AdminPage() {
         <h2 id="sms" className="text-lg font-semibold">{t("sms")}</h2>
         <p className="text-sm text-muted-foreground">{t("smsHint")}</p>
         <SmsForm config={sms?.config ?? null} storedSecrets={sms?.storedSecrets ?? []} />
+      </section>
+
+      <section className="grid gap-3" aria-labelledby="sources">
+        <h2 id="sources" className="text-lg font-semibold">{t("signups", { count: sources.reduce((n, s) => n + s._count, 0) })}</h2>
+        <p className="text-sm text-muted-foreground">{t("signupsHint")}</p>
+        {sources.length > 0 && (
+          <ul className="grid gap-1 text-sm">
+            {sources.map((s) => (
+              <li key={s.signupSource} className="flex justify-between gap-3 rounded-lg border px-3 py-2">
+                <span className="break-all">{s.signupSource}</span>
+                <span className="font-medium tabular-nums">{s._count}</span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="grid gap-3" aria-labelledby="topups">

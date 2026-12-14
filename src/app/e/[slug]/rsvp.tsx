@@ -1,8 +1,9 @@
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { googleCalendarUrl } from "@/lib/calendar";
-import { clockTime } from "@/lib/datetime";
+import { clockTime, longDate } from "@/lib/datetime";
 import { INTL_LOCALE } from "@/lib/design/data";
+import { functionName, guestPath } from "@/lib/guest-page";
 import { maxPeople, rsvpClosed } from "@/lib/rsvp";
 import type { Locale } from "@/i18n/config";
 import type { GuestEvent } from "@/server/guest";
@@ -27,8 +28,8 @@ export async function RsvpSection({ event, locale, token }: { event: GuestEvent;
     if (!event.openRsvp || token) {
       return (
         <section aria-labelledby="rsvp-title" id="rsvp" className="grid scroll-mt-4 gap-4 text-center">
-          <h2 id="rsvp-title" className="font-serif text-2xl font-semibold">{t("title")}</h2>
-          <p className="mx-auto max-w-md rounded-2xl border border-black/10 bg-white/70 px-5 py-4">{token ? t("badLink") : t("needLink")}</p>
+          <h2 id="rsvp-title" className="font-heading text-4xl font-medium">{t("title")}</h2>
+          <p className="mx-auto max-w-md rounded-2xl border border-brass/30 bg-white px-5 py-4">{token ? t("badLink") : t("needLink")}</p>
         </section>
       );
     }
@@ -41,18 +42,18 @@ export async function RsvpSection({ event, locale, token }: { event: GuestEvent;
   }
 
   const intl = INTL_LOCALE[locale];
-  const day = new Intl.DateTimeFormat(intl, { dateStyle: "medium", timeZone: event.timezone });
-  const deadline = event.rsvpDeadline && new Intl.DateTimeFormat(intl, { dateStyle: "long", timeZone: event.timezone }).format(event.rsvpDeadline);
-  const pageUrl = `${appUrl()}/e/${event.slug}`;
+  const deadline = event.rsvpDeadline && longDate(event.rsvpDeadline, event.timezone, intl, false);
+  const pageUrl = `${appUrl()}${guestPath(event.slug, locale, event.languages)}`;
+  const couple = event.type === "WEDDING" || event.type === "ENGAGEMENT";
   const functions = event.functions
     .filter((f) => state.functionIds.includes(f.id))
     .map((f) => {
       const location = [f.venueName, f.venueAddress].filter(Boolean).join(", ");
       return {
         id: f.id,
-        name: f.name,
-        when: `${day.format(f.startsAt)}, ${clockTime(f.startsAt, event.timezone, intl)}`,
-        google: googleCalendarUrl(event.title, { id: f.id, name: f.name, startsAt: f.startsAt, endsAt: f.endsAt, location }, pageUrl),
+        name: functionName(f, locale),
+        when: `${longDate(f.startsAt, event.timezone, intl, false)}, ${clockTime(f.startsAt, event.timezone, intl)}`,
+        google: googleCalendarUrl(event.title, { id: f.id, name: functionName(f, locale), startsAt: f.startsAt, endsAt: f.endsAt, location }, pageUrl),
       };
     });
   const max = maxPeople(state.household);
@@ -65,8 +66,10 @@ export async function RsvpSection({ event, locale, token }: { event: GuestEvent;
       questions={state.questions}
       context={{ seatCap: state.household.seatCap, plusOne: state.household.plusOne }}
       replied={state.replied}
+      note={state.note}
+      latin={locale === "en"}
       closed={closed}
-      icsUrl={`/e/${event.slug}/calendar?t=${encodeURIComponent(String(token))}`}
+      icsUrl={`/e/${event.slug}/calendar?t=${encodeURIComponent(String(token))}&l=${locale}`}
       labels={{
         title: t("title"),
         intro: t("intro"),
@@ -81,6 +84,9 @@ export async function RsvpSection({ event, locale, token }: { event: GuestEvent;
         submit: t("submit"),
         sending: t("sending"),
         thanks: t("thanks"),
+        note: t(couple ? "blessing" : "note"),
+        noteHint: t("noteHint"),
+        yourNote: t("yourNote"),
         summary: t("summary"),
         nobody: t("nobody"),
         change: t("change"),

@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import { expect, it } from "vitest";
 import { GET } from "./route";
 
+const ref = (qs: string) => new URL(GET(new NextRequest(`http://localhost/start?${qs}`)).headers.get("location")!).searchParams.get("ref");
 const go = (qs: string) => {
   const res = GET(new NextRequest(`http://localhost/start?${qs}`));
   const to = new URL(res.headers.get("location")!);
@@ -24,4 +25,10 @@ it("passes on only known keys, and stays on this site", () => {
 
 it("carries the template from a guest page's \"Create your own\" link", () => {
   expect(go("type=WEDDING&tpl=wedding-royal-doors&ref=invite").callback).toBe("/dashboard/events/new?type=WEDDING&tpl=wedding-royal-doors");
+});
+
+it("keeps where the visitor came from for the new account, and drops anything odd", () => {
+  expect(ref("type=WEDDING&ref=invite:demo-wedding")).toBe("invite:demo-wedding");
+  expect(ref("ref=%3Cscript%3E")).toBeNull();
+  expect(ref("a=Nethmi")).toBeNull();
 });

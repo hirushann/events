@@ -2,7 +2,7 @@ import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { getTranslations } from "next-intl/server";
 import { INTL_LOCALE } from "@/lib/design/data";
-import { daysUntil } from "@/lib/datetime";
+import { daysUntil, longDate } from "@/lib/datetime";
 import { prototypeMode } from "@/lib/flags";
 import { readSchedule } from "@/lib/messaging";
 import { dueReminder, readReminderDays, reminderKind, summaryKind } from "@/lib/reminders";
@@ -78,7 +78,7 @@ async function sendRemindersNow(eventId: string, days: number | "now", now: Date
     const t = await getTranslations({ locale, namespace: "email.reminder" });
     const link = guestUrl(event.slug, languages, locale, full.inviteToken);
     const deadline = event.rsvpDeadline
-      ? new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "long", timeZone: event.timezone }).format(event.rsvpDeadline)
+      ? longDate(event.rsvpDeadline, event.timezone, INTL_LOCALE[locale], false)
       : "";
     const lines = [t("greeting", { name: h.name }), t("body", { title: event.title }), deadline ? t("deadline", { date: deadline }) : ""].filter(Boolean);
     const ok = await deliver(event.id, h.id, kind, {

@@ -17,6 +17,7 @@ const db = {
   household: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
   function: { findMany: vi.fn() },
   question: { findMany: vi.fn() },
+  wish: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), deleteMany: vi.fn() },
   $transaction: vi.fn(async () => true), // saveRsvp reports whether it wrote
 };
 vi.mock("@/server/db", () => ({ db }));
@@ -107,6 +108,7 @@ describe("submitRsvp", () => {
     seatCap: 2,
     plusOne: false,
     invitations: [{ functionId: "f1" }],
+    wishes: [] as { message: string }[],
     guests: [{ id: "g1", name: "Sunil", addedByGuest: false, answers: null, rsvps: [] }],
   };
   beforeEach(() => {
@@ -123,6 +125,26 @@ describe("submitRsvp", () => {
     await expect(submitRsvp("amaya-dinuk", TOKEN, reply({ q1: "Veg" }))).resolves.toEqual({ ok: true, data: undefined });
     expect(db.household.findFirst.mock.calls[0][0].where).toEqual({ eventId: "e1", inviteToken: TOKEN, deletedAt: null });
     expect(db.$transaction).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the household's note to the hosts as one Wish, replaced or removed on a later reply", async () => {
+    db.wish.findFirst.mockResolvedValueOnce(null);
+    await submitRsvp("amaya-dinuk", TOKEN, { ...reply({ q1: "Veg" }), note: "  Wishing you both every happiness  " });
+    expect(db.wish.create).toHaveBeenCalledWith({ data: { eventId: "e1", householdId: "h1", authorName: "Perera family", message: "Wishing you both every happiness" } });
+
+    db.wish.findFirst.mockResolvedValueOnce({ id: "w1" });
+    await submitRsvp("amaya-dinuk", TOKEN, { ...reply({ q1: "Veg" }), note: "Congratulations!" });
+    expect(db.wish.update).toHaveBeenCalledWith({ where: { id: "w1" }, data: { message: "Congratulations!", authorName: "Perera family" } });
+
+    db.wish.findFirst.mockResolvedValueOnce({ id: "w1" });
+    await submitRsvp("amaya-dinuk", TOKEN, { ...reply({ q1: "Veg" }), note: "" });
+    expect(db.wish.deleteMany).toHaveBeenCalledWith({ where: { eventId: "e1", householdId: "h1" } });
+
+    // A reply sent without the note field (an old open tab) leaves an earlier note alone.
+    vi.clearAllMocks();
+    await submitRsvp("amaya-dinuk", TOKEN, reply({ q1: "Veg" }));
+    expect(db.wish.findFirst).not.toHaveBeenCalled();
+    await expect(submitRsvp("amaya-dinuk", TOKEN, { ...reply({ q1: "Veg" }), note: "x".repeat(601) })).resolves.toMatchObject({ ok: false });
   });
 
   it("refuses replies while the event is a draft", async () => {

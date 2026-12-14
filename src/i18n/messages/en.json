@@ -517,7 +517,14 @@
       "downloadQr": "Download QR",
       "sendPersonal": "Send personal links",
       "done": "Done",
-      "addGuests": "Add your guests"
+      "addGuests": "Add your guests",
+      "missingTitle": "Guests usually look for these, and they are still empty:",
+      "missing": {
+        "welcome": "A welcome message",
+        "dressCode": "The dress code",
+        "contact": "A phone number or email to contact"
+      },
+      "missingLink": "Add them on the Guest page tab"
     },
     "stats": {
       "daysToGo": "Days to go",
@@ -588,7 +595,10 @@
       "clear": "Clear",
       "done": "Done",
       "past": "This date has already passed."
-    }
+    },
+    "nameSi": "Name in Sinhala (optional)",
+    "nameTa": "Name in Tamil (optional)",
+    "nameOtherHint": "Shown to guests who read the page in this language."
   },
   "eventSettings": {
     "title": "Event name",
@@ -996,6 +1006,14 @@
       "delete": "Delete",
       "zoom": "Zoom in and out",
       "fit": "Fit to screen"
+    },
+    "languages": {
+      "button": "Languages",
+      "cardFor": "Card for {language} guests",
+      "hint": "Guests who read the page in another language see the main card unless you choose one for them here.",
+      "make": "Make a {language} version of this card",
+      "use": "Show this card to {language} guests",
+      "stop": "Stop showing this card to {language} guests"
     }
   },
   "guest": {
@@ -1082,18 +1100,31 @@
       },
       "nobodyComing": "No one can come",
       "needLink": "To reply, please open the personal link the hosts sent you. If you can't find it, ask them to send it again.",
-      "badLink": "This link no longer works. Please ask the hosts to send you your new link."
+      "badLink": "This link no longer works. Please ask the hosts to send you your new link.",
+      "blessing": "A blessing for the couple",
+      "note": "A note for the hosts",
+      "noteHint": "Optional. Only the hosts will see it.",
+      "yourNote": "Your note"
     },
     "draft": {
       "title": "This invitation isn't ready yet",
       "body": "The hosts haven't published it. Please check back soon.",
-      "banner": "Preview: guests can't see this page until it's published."
+      "banner": "Preview: guests can't see this page until it's published.",
+      "guestHelp": "If you were invited, please ask the hosts to tell you when it is ready.",
+      "hostHelp": "Is this your event?",
+      "hostLink": "Sign in to publish it"
     },
     "muhurtham": "Muhurtham: {time}",
     "madeWith": "Made with {app}",
     "createOwn": "Create your own invitation",
     "loveDesign": "Love this design? Make it yours, free",
-    "sriLankaTime": "Sri Lanka time"
+    "sriLankaTime": "Sri Lanka time",
+    "countdown": {
+      "title": "Until {name}",
+      "days": "days",
+      "hours": "hours",
+      "minutes": "minutes"
+    }
   },
   "share": {
     "link": "General link",
@@ -1431,7 +1462,10 @@
     "nudge": "Remind on WhatsApp",
     "emptyTitle": "No replies to show yet",
     "empty": "Add guests to see replies here. Each household you add gets a personal link to reply from.",
-    "addGuests": "Add guests"
+    "addGuests": "Add guests",
+    "blessings": "Blessings for the couple",
+    "notes": "Notes from guests",
+    "notesHint": "Written by guests when they replied. Only you and your co-hosts see these."
   },
   "email": {
     "reminder": {
@@ -1509,7 +1543,9 @@
     "credits": "{count} credits",
     "approve": "Approve",
     "reject": "Reject",
-    "confirmApprove": "Mark this request as paid and add the credits?"
+    "confirmApprove": "Mark this request as paid and add the credits?",
+    "signups": "Sign-ups from links ({count})",
+    "signupsHint": "Accounts created after following a tracked link, such as “Create your own invitation” on a guest page (invite:event-link)."
   },
   "messages": {
     "channels": "Channels",

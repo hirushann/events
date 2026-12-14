@@ -1,17 +1,19 @@
-import { CalendarDays, Mail, MapPin, Navigation, Phone, Shirt } from "lucide-react";
+import { CalendarDays, CalendarPlus, Mail, MapPin, Navigation, Phone, Shirt } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Fragment, Suspense, type ReactNode } from "react";
-import { clockTime, zoneOffsetMinutes } from "@/lib/datetime";
+import { appUrl } from "@/lib/app-url";
+import { googleCalendarUrl } from "@/lib/calendar";
+import { clockTime, longDate, zoneOffsetMinutes } from "@/lib/datetime";
 import { INTL_LOCALE } from "@/lib/design/data";
-import { guestPath, visibleFunctions, whatsappNumber, type SectionKey } from "@/lib/guest-page";
+import { functionName, guestPath, visibleFunctions, whatsappNumber, type SectionKey } from "@/lib/guest-page";
 import type { Locale } from "@/i18n/config";
 import { findHousehold, type GuestEvent } from "@/server/guest";
 import { CARD_SIZES, Envelope } from "./envelope";
 import { sceneKind } from "./scene-kind";
 import { markOpened } from "./actions";
-import { Countdown, LanguageLinks, MarkOpened, ZoneNote } from "./islands";
+import { BigCountdown, Countdown, LanguageLinks, MarkOpened, ZoneNote } from "./islands";
 import { LiveCard } from "./live-card";
 import { RsvpSection } from "./rsvp";
 
@@ -59,16 +61,21 @@ async function Rsvp({ event, locale, searchParams }: { event: GuestEvent; locale
 
 const mapsSearch = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 const mapsDirections = (q: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
-const pill = "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#2f2a24]/20 bg-white px-4 text-sm font-medium";
+// The page below the card wears the brand: Cormorant titles over Plus Jakarta Sans, ivory paper, deep green and brass.
+const pill = "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ceylon/25 bg-white px-4 text-sm font-medium text-ceylon";
+const box = "rounded-2xl border border-brass/30 bg-white p-5 shadow-[0_1px_3px_rgba(23,21,19,0.05)]";
+const textLink = "inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ceylon underline decoration-brass/60 underline-offset-4";
 
-export async function GuestView({ event, locale, searchParams }: { event: GuestEvent; locale: Locale; searchParams: Search }) {
+export async function GuestView({ event, locale, searchParams, preview }: { event: GuestEvent; locale: Locale; searchParams: Search; /** The host's draft preview key: kept on links that stay on this page. */ preview?: string }) {
   const [t, tLang, tApp] = await Promise.all([
     getTranslations({ locale, namespace: "guest" }),
     getTranslations({ locale, namespace: "languages" }),
     getTranslations({ locale, namespace: "app" }),
   ]);
   const intl = INTL_LOCALE[locale];
-  const dateFmt = new Intl.DateTimeFormat(intl, { dateStyle: "full", timeZone: event.timezone });
+  const dateFmt = { format: (d: Date) => longDate(d, event.timezone, intl) };
+  const latin = locale === "en";
+  const pageUrl = `${appUrl()}${guestPath(event.slug, locale, event.languages)}`;
   const time = (d: Date) => clockTime(d, event.timezone, intl);
   // Relatives abroad are told whose time this is ("Sri Lanka time"); guests in the same zone are not (see ZoneNote).
   const zoneName =
@@ -76,8 +83,13 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
       ? t("sriLankaTime")
       : (new Intl.DateTimeFormat(intl, { timeZoneName: "short", timeZone: event.timezone }).formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value ?? event.timezone);
   // Letter-spacing and capitals are for Latin script only: spacing pulls Sinhala/Tamil vowel signs off their letters.
-  const eyebrow = locale === "en" ? "text-sm tracking-[0.2em] text-[#6b5b45] uppercase" : "text-base text-[#6b5b45]";
-  const card = event.card && { src: `/e/${event.slug}/card/${event.card.hash}.jpg`, width: event.card.width, height: event.card.height };
+  const eyebrow = latin ? "text-xs font-medium tracking-[0.22em] text-stone uppercase" : "text-base text-stone";
+  // This language's own card when the host made one, else the main card.
+  const shown = event.cards[locale] ?? event.card;
+  const card = shown && { src: `/e/${event.slug}/card/${shown.hash}.jpg`, width: shown.width, height: shown.height };
+  const name = (f: Fn) => functionName(f, locale);
+  // The big countdown runs to the first function that has not started (the per-function chips cover the rest).
+  const next = event.functions[0];
   const { page } = event;
   const personal = (render: (fns: Fn[], guest: Guest) => ReactNode) => (
     <Suspense fallback={render(event.functions, { name: null, token: null, badLink: false })}>
@@ -87,16 +99,18 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
     </Suspense>
   );
 
-  const schedule = (fns: Fn[]) =>
+  const schedule = (fns: Fn[], guest: Guest) =>
     fns.length === 0 ? (
-      <p>{t("noFunctions")}</p>
+      <p className="text-center text-stone">{t("noFunctions")}</p>
     ) : (
       <ol className="grid gap-4">
-        {fns.map((f) => (
-          <li key={f.id} className="grid gap-1 rounded-2xl bg-white p-4 shadow-sm">
+        {fns.map((f) => {
+          const location = [f.venueName, f.venueAddress].filter(Boolean).join(", ");
+          return (
+          <li key={f.id} className={`grid gap-1.5 ${box}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-lg font-semibold">{f.name}</h3>
-              <Countdown at={f.startsAt.toISOString()} locale={intl} />
+              <h3 className={latin ? "font-heading text-2xl font-semibold" : "text-xl font-semibold"}>{name(f)}</h3>
+              {f.id !== next?.id && <Countdown at={f.startsAt.toISOString()} locale={intl} />}
             </div>
             <p className="flex items-start gap-2">
               <CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden />
@@ -107,16 +121,31 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
               </span>
             </p>
             {f.auspiciousAt && (
-              <p className="font-medium text-[#8c2f39]">{t(event.ceremony === "hindu" ? "muhurtham" : "nekath", { time: time(f.auspiciousAt) })}</p>
+              <p className="font-medium text-[#8a6d2f]">{t(event.ceremony === "hindu" ? "muhurtham" : "nekath", { time: time(f.auspiciousAt) })}</p>
             )}
             {f.venueName && (
               <p className="flex items-start gap-2">
                 <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden /> {f.venueName}
               </p>
             )}
-            {f.notes && <p className="whitespace-pre-line text-sm text-[#6b5b45]">{f.notes}</p>}
+            {f.notes && <p className="whitespace-pre-line text-sm text-stone">{f.notes}</p>}
+            {/* Save the date straight from the Programme, before (or without) replying. */}
+            <div className="mt-1 flex flex-wrap gap-x-5 border-t border-brass/20 pt-1">
+              <a
+                className={textLink}
+                href={googleCalendarUrl(event.title, { id: f.id, name: name(f), startsAt: f.startsAt, endsAt: f.endsAt, location }, pageUrl)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <CalendarPlus className="size-4" aria-hidden /> {t("rsvp.google")}
+              </a>
+              <a className={textLink} href={`/e/${event.slug}/calendar?f=${f.id}&l=${locale}${guest.token ? `&t=${encodeURIComponent(guest.token)}` : ""}`} download>
+                {t("rsvp.ics")}
+              </a>
+            </div>
           </li>
-        ))}
+          );
+        })}
       </ol>
     );
 
@@ -126,7 +155,7 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
       if (!f.venueName && !f.venueAddress) continue;
       const key = `${f.venueName}|${f.venueAddress}`;
       const v = unique.get(key) ?? { name: f.venueName, address: f.venueAddress, mapUrl: f.mapUrl, functions: [] };
-      v.functions.push(f.name);
+      v.functions.push(name(f));
       v.mapUrl ??= f.mapUrl;
       unique.set(key, v);
     }
@@ -136,10 +165,10 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
         {[...unique.values()].map((v) => {
           const query = [v.name, v.address].filter(Boolean).join(", ");
           return (
-            <li key={query} className="grid gap-2 rounded-2xl bg-white p-4 shadow-sm">
-              {v.name && <h3 className="text-lg font-semibold">{v.name}</h3>}
+            <li key={query} className={`grid gap-2 ${box}`}>
+              {v.name && <h3 className={latin ? "font-heading text-2xl font-semibold" : "text-xl font-semibold"}>{v.name}</h3>}
               {v.address && <p className="whitespace-pre-line">{v.address}</p>}
-              <p className="text-sm text-[#6b5b45]">{v.functions.join(" · ")}</p>
+              <p className="text-sm text-stone">{v.functions.join(" · ")}</p>
               <div className="flex flex-wrap gap-2">
                 <a className={pill} href={v.mapUrl ?? mapsSearch(query)} target="_blank" rel="noopener noreferrer">
                   <MapPin className="size-4" aria-hidden /> {t("map")}
@@ -167,7 +196,7 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
               <li key={f.id} className="flex items-start gap-2">
                 <Shirt className="mt-0.5 size-4 shrink-0" aria-hidden />
                 <span>
-                  <span className="font-medium">{f.name}:</span> {f.dressCode}
+                  <span className="font-medium">{name(f)}:</span> {f.dressCode}
                 </span>
               </li>
             ))}
@@ -206,15 +235,17 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
           // The personal token is in the href itself, so an early tap (before JS loads) keeps the guest's link.
           links={event.languages.map((l) => {
             const href = guestPath(event.slug, l, event.languages);
-            return { locale: l, href: token ? `${href}?t=${encodeURIComponent(token)}` : href, name: tLang(l) };
+            // A host previewing a draft stays in the preview when switching language.
+            const query = [token && `t=${encodeURIComponent(token)}`, preview && `preview=${encodeURIComponent(preview)}`].filter(Boolean).join("&");
+            return { locale: l, href: query ? `${href}?${query}` : href, name: tLang(l) };
           })}
         />
       </div>
     );
   // What each section shows, given the functions this guest sees. A section with nothing to show returns
   // nothing, and then its heading is left out too.
-  const content: Record<SectionKey, (fns: Fn[]) => ReactNode> = {
-    welcome: () => page.welcome && <p className="text-lg whitespace-pre-line">{page.welcome}</p>,
+  const content: Record<SectionKey, (fns: Fn[], guest: Guest) => ReactNode> = {
+    welcome: () => page.welcome && <p className={`text-center whitespace-pre-line ${latin ? "font-heading text-2xl leading-relaxed italic" : "text-lg"}`}>{page.welcome}</p>,
     schedule,
     venue: venues,
     dressCode,
@@ -222,7 +253,7 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
       page.faq.length > 0 && (
         <div className="grid gap-2">
           {page.faq.map((item, i) => (
-            <details key={i} className="rounded-2xl bg-white p-4 shadow-sm">
+            <details key={i} className={box}>
               <summary className="-my-2 cursor-pointer py-2 font-medium">{item.q}</summary>
               <p className="mt-2 whitespace-pre-line">{item.a}</p>
             </details>
@@ -241,7 +272,7 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
   const scene = sceneKind(event.card?.entrance);
   const seenKey = `envelope:${event.slug}:${event.card?.entrance ?? "envelope"}`;
   return (
-    <div lang={locale} className="pb-16 text-[17px] leading-relaxed">
+    <div lang={locale} className="bg-alabaster pb-16 font-sans text-[17px] leading-relaxed text-ink">
       {/* Without JS the envelope can't open, so hide it. A guest who already opened it (this device) skips it. */}
       <noscript dangerouslySetInnerHTML={{ __html: "<style>[data-envelope]{display:none!important}html{overflow:auto!important}</style>" }} />
       <style href="envelope-seen" precedence="default">{"html[data-envelope-seen] [data-envelope]{display:none!important}"}</style>
@@ -256,15 +287,15 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
           musicUrl={page.musicUrl || null}
           latin={locale === "en"}
           entrance={event.card?.entrance}
-          palette={event.card?.palette}
+          palette={shown?.palette}
           labels={{ open: scene ? t(`openHint.${scene}`) : t("open"), openLabel: t("openLabel"), mute: t("mute"), unmute: t("unmute"), dear: guest.name ? t("dear", { name: guest.name }) : null }}
         />
       ))}
       <main className="mx-auto grid max-w-xl gap-10 px-4 pt-4">
         <header className="grid gap-5">
           {personal((_, guest) => languageLinks(guest.token))}
-          {event.card?.animated ? (
-            <LiveCard title={event.title} width={event.card.width} height={event.card.height} entrance={event.card.entrance} {...event.card.animated} />
+          {shown?.animated ? (
+            <LiveCard title={event.title} width={shown.width} height={shown.height} entrance={shown.entrance} {...shown.animated} />
           ) : card && (
             <Image
               src={card.src}
@@ -286,15 +317,21 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
                       {contactButtons}
                     </div>
                   ) : (
-                    guest.name && <p className="text-lg">{t("dear", { name: guest.name })}</p>
+                    guest.name && <p className={latin ? "font-heading text-2xl italic" : "text-lg"}>{t("dear", { name: guest.name })}</p>
                   )
                 }
               </Personal>
             </Suspense>
             <p className={eyebrow}>{t("invited")}</p>
-            <h1 id="guest-title" tabIndex={-1} className="font-serif text-3xl font-semibold outline-none">{event.title}</h1>
+            <h1 id="guest-title" tabIndex={-1} className={`font-heading font-medium outline-none ${latin ? "text-5xl leading-tight" : "text-3xl leading-snug"}`}>{event.title}</h1>
+            {next && (
+              <BigCountdown
+                at={next.startsAt.getTime()}
+                labels={{ title: t("countdown.title", { name: name(next) }), days: t("countdown.days"), hours: t("countdown.hours"), minutes: t("countdown.minutes") }}
+              />
+            )}
             {event.rsvpDeadline && (
-              <p className="text-sm text-[#6b5b45]">{t("replyBy", { date: dateFmt.format(event.rsvpDeadline) })}</p>
+              <p className="text-sm text-stone">{t("replyBy", { date: dateFmt.format(event.rsvpDeadline) })}</p>
             )}
           </div>
         </header>
@@ -306,29 +343,36 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
         {page.sections
           .filter((s) => s.visible)
           .map((s) => {
-            const frame = (fns: Fn[]) => {
-              const body = content[s.key](fns);
+            const frame = (fns: Fn[], guest: Guest) => {
+              const body = content[s.key](fns, guest);
               return body ? (
                 <section aria-labelledby={`s-${s.key}`} className="grid gap-4">
-                  <h2 id={`s-${s.key}`} className="text-center font-serif text-2xl font-semibold">
-                    {s.title || t(`sections.${s.key}`)}
-                  </h2>
+                  <div className="grid justify-items-center gap-2">
+                    <h2 id={`s-${s.key}`} className={`text-center font-heading font-medium ${latin ? "text-4xl" : "text-2xl"}`}>
+                      {s.title || t(`sections.${s.key}`)}
+                    </h2>
+                    <span aria-hidden className="flex items-center gap-2">
+                      <span className="h-px w-10 bg-brass/60" />
+                      <span className="size-1.5 rotate-45 bg-brass" />
+                      <span className="h-px w-10 bg-brass/60" />
+                    </span>
+                  </div>
                   {body}
                 </section>
               ) : null;
             };
             // These three depend on which functions the household is invited to, so they resolve per request.
             const perGuest = s.key === "schedule" || s.key === "venue" || s.key === "dressCode";
-            return <Fragment key={s.key}>{perGuest ? personal(frame) : frame(event.functions)}</Fragment>;
+            return <Fragment key={s.key}>{perGuest ? personal(frame) : frame(event.functions, { name: null, token: null, badLink: false })}</Fragment>;
           })}
       </main>
       {event.branding && (
         // Every guest of a free event sees where the invitation came from: the product's main way of being found.
-        <footer className="mx-auto grid max-w-md justify-items-center gap-2 px-6 pt-4 pb-10 text-center text-sm text-[#6b5b45]">
-          <span aria-hidden className="mb-2 h-px w-16 bg-[#2f2a24]/15" />
+        <footer className="mx-auto grid max-w-md justify-items-center gap-2 px-6 pt-4 pb-10 text-center text-sm text-stone">
+          <span aria-hidden className="mb-2 h-px w-16 bg-brass/40" />
           <a
-            href={`/start?type=${event.type}${event.branding.templateKey ? `&tpl=${event.branding.templateKey}` : ""}&ref=invite`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#2f2a24]/15 bg-white/70 px-4 font-medium text-[#2f2a24]"
+            href={`/start?type=${event.type}${event.branding.templateKey ? `&tpl=${event.branding.templateKey}` : ""}&ref=${encodeURIComponent(`invite:${event.slug}`)}`}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brass/40 bg-white px-4 font-medium text-ink"
           >
             <LogoMark className="size-5" />
             {event.branding.templateKey ? t("loveDesign") : t("createOwn")}

@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
+import { longDate } from "@/lib/datetime";
 import { INTL_LOCALE } from "@/lib/design/data";
 import { guestLocale, guestPath } from "@/lib/guest-page";
 import { findHousehold, getGuestEvent, hasGatePass, isPreview, type GuestEvent } from "@/server/guest";
 import type { Locale } from "@/i18n/config";
 import { unlockEvent } from "../actions";
 import { GuestView } from "../guest-view";
-import { PasswordForm } from "../islands";
+import { PasswordForm, TabTitle } from "../islands";
+import { Notice, PageLoading } from "../../notice";
 
 // Rendering (Cache Components + ISR): event data is "use cache"d and tagged per event (src/server/guest.ts),
 // so after the first visit each /e/:slug[/:lang] is served as a prerendered page and refreshed when the host
@@ -40,10 +43,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!event.published) return { title: t("draft.title") };
 
   const first = event.functions[0];
-  const date = first && new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "full", timeZone: event.timezone }).format(first.startsAt);
+  const date = first && longDate(first.startsAt, event.timezone, INTL_LOCALE[locale]);
   const description = date ? t("ogDescription", { date }) : t("invited");
-  const images = event.card
-    ? [{ url: `/e/${event.slug}/card/${event.card.hash}.jpg`, width: event.card.width, height: event.card.height, alt: event.title }]
+  const shown = event.cards[locale] ?? event.card; // this language's own card in its link preview
+  const images = shown
+    ? [{ url: `/e/${event.slug}/card/${shown.hash}.jpg`, width: shown.width, height: shown.height, alt: event.title }]
     : undefined;
   const url = guestPath(event.slug, locale, event.languages);
   return {
@@ -64,7 +68,7 @@ export default async function GuestPage({ params, searchParams }: Props) {
   // Drafts: only the host's preview link shows the page, so nothing about them goes into the static shell.
   if (!event.published) {
     return (
-      <Suspense fallback={<div className="min-h-dvh" />}>
+      <Suspense fallback={<PageLoading />}>
         <Draft event={event} locale={locale} searchParams={searchParams} />
       </Suspense>
     );
@@ -72,7 +76,7 @@ export default async function GuestPage({ params, searchParams }: Props) {
   if (!event.passwordHash) return <GuestView event={event} locale={locale} searchParams={searchParams} />;
   // Nothing about a protected event goes into the static shell: the gate reads the request.
   return (
-    <Suspense fallback={<div className="min-h-dvh" />}>
+    <Suspense fallback={<PageLoading />}>
       <Gate event={event} locale={locale} searchParams={searchParams} />
     </Suspense>
   );
@@ -83,19 +87,26 @@ async function Draft({ event, locale, searchParams }: { event: GuestEvent; local
   const t = await getTranslations({ locale, namespace: "guest.draft" });
   if (!isPreview(event.id, preview)) {
     return (
-      <main lang={locale} className="mx-auto grid min-h-dvh max-w-sm place-content-center gap-2 p-6 text-center">
-        <h1 className="text-xl font-semibold">{t("title")}</h1>
+      <Notice lang={locale} title={t("title")}>
         <p>{t("body")}</p>
-      </main>
+        <p className="text-sm text-stone">{t("guestHelp")}</p>
+        <p className="text-sm text-stone">
+          {t("hostHelp")}{" "}
+          <Link href={`/dashboard/events/${event.id}`} className="font-medium text-ceylon underline underline-offset-4">
+            {t("hostLink")}
+          </Link>
+        </p>
+      </Notice>
     );
   }
   // The preview skips the password gate: the key already proves it's the host (or someone they shared it with).
   return (
     <>
-      <p role="status" lang={locale} className="sticky top-0 z-[60] bg-[#8c2f39] px-4 py-2 text-center text-sm font-medium text-white">
+      <TabTitle title={event.title} />
+      <p role="status" lang={locale} className="sticky top-0 z-[60] bg-ceylon px-4 py-2 text-center text-sm font-medium text-white">
         {t("banner")}
       </p>
-      <GuestView event={event} locale={locale} searchParams={searchParams} />
+      <GuestView event={event} locale={locale} searchParams={searchParams} preview={String(preview)} />
     </>
   );
 }

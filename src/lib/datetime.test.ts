@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { clockTime, daysUntil, utcToZoned, zoneOffsetMinutes, zonedToUtc } from "./datetime";
+import { clockTime, daysUntil, utcToZoned, zoneOffsetMinutes, zonedToUtc, longDate } from "./datetime";
 
 it("converts wall-clock time in a zone to UTC and back", () => {
   expect(zonedToUtc("2026-12-05T09:30", "Asia/Colombo").toISOString()).toBe("2026-12-05T04:00:00.000Z");
@@ -27,6 +27,18 @@ it("writes times the same 12-hour way everywhere: 2:46 PM", () => {
   expect(clockTime(at, "Asia/Colombo", "ta-LK")).toBe("2:46 PM");
   expect(clockTime(at, "Asia/Colombo", "si-LK")).toMatch(/2[.:]46/); // Sinhala keeps its own words for am/pm
   expect(clockTime(at, "Asia/Colombo", "si-LK")).not.toMatch(/14/);
+});
+
+it("writes dates the way each language does, never with a time zone", () => {
+  const at = new Date("2027-03-10T09:16:00Z"); // Wednesday afternoon in Colombo
+  expect(longDate(at, "Asia/Colombo", "en-GB")).toMatch(/^Wednesday,? 10 March 2027$/);
+  expect(longDate(at, "Asia/Colombo", "en-GB", false)).toBe("10 March 2027");
+  expect(longDate(at, "Asia/Colombo", "si-LK")).toBe("2027 මාර්තු 10, බදාදා");
+  expect(longDate(at, "Asia/Colombo", "si-LK", false)).toBe("2027 මාර්තු 10");
+  expect(longDate(at, "Asia/Colombo", "ta-LK")).toMatch(/புதன்.*10.*மார்ச்.*2027/);
+  for (const locale of ["en-GB", "si-LK", "ta-LK"]) expect(longDate(at, "Asia/Colombo", locale)).not.toMatch(/GMT|\+5|ග්‍රිමවේ/);
+  // The day is the event's, not the server's: 20:00 UTC is already the 11th in Colombo.
+  expect(longDate(new Date("2027-03-10T20:00:00Z"), "Asia/Colombo", "si-LK")).toBe("2027 මාර්තු 11, බ්‍රහස්පතින්දා");
 });
 
 it("knows how far a zone is from UTC, to tell guests abroad whose time it is", () => {

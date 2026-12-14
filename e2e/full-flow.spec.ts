@@ -138,7 +138,9 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
   await guest.getByLabel("Your name").fill("Ruwan Jayasinghe");
   await guest.getByLabel("Phone number (WhatsApp)").fill("0779998877");
   await guest.getByRole("button", { name: "Continue", exact: true }).click();
-  await guest.getByRole("button", { name: "Everyone's coming" }).click();
+  // One person: no "Everyone's coming" shortcut, they answer each function themselves.
+  await expect(guest.getByRole("button", { name: "Attending", exact: true }).first()).toBeVisible();
+  for (const yes of await guest.getByRole("button", { name: "Attending", exact: true }).all()) await yes.click();
   await guest.getByRole("button", { name: "Send reply" }).click();
   await thanks(guest);
   await guest.close();

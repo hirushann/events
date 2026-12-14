@@ -1,7 +1,7 @@
 import "server-only";
 import { getTranslations } from "next-intl/server";
 import { INTL_LOCALE } from "@/lib/design/data";
-import { clockTime } from "@/lib/datetime";
+import { clockTime, longDate } from "@/lib/datetime";
 import { CREDIT_COST, KINDS, advance, optKeyword, parseReplyPayload, parseWebhook, replyPayload, toMsisdn, type Status } from "@/lib/messaging";
 import { rsvpClosed } from "@/lib/rsvp-rules";
 import type { Locale } from "@/i18n/config";
@@ -52,20 +52,19 @@ async function content(ctx: NonNullable<Ctx>, h: HouseholdRow, spec: Spec) {
   const locale: Locale = householdLocale(h.preferredLanguage, ctx.languages);
   const t = await getTranslations({ locale, namespace: "messaging.sms" });
   const { event } = ctx;
-  const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(INTL_LOCALE[locale], { ...o, timeZone: event.timezone }).format(d);
   const link = shortLink(h.inviteToken);
   if (spec.type === "dayBefore") {
     const fn = event.functions.find((f) => f.id === spec.functionId)!;
-    const params = [h.name, fn.name, `${fmt(fn.startsAt, { dateStyle: "medium" })}, ${clockTime(fn.startsAt, event.timezone, INTL_LOCALE[locale])}`, fn.venueName ?? ""];
+    const params = [h.name, fn.name, `${longDate(fn.startsAt, event.timezone, INTL_LOCALE[locale], false)}, ${clockTime(fn.startsAt, event.timezone, INTL_LOCALE[locale])}`, fn.venueName ?? ""];
     const map = shortLink(h.inviteToken, `/map/${fn.id}`);
     return { locale, params, sms: t("dayBefore", { name: h.name, fn: fn.name, when: params[2], venue: params[3], map }), urlSuffix: `${h.inviteToken}/map/${fn.id}` };
   }
   const first = event.functions.find((f) => h.invitations.some((i) => i.functionId === f.id)) ?? event.functions[0];
-  const date = first ? fmt(first.startsAt, { dateStyle: "long" }) : "";
+  const date = first ? longDate(first.startsAt, event.timezone, INTL_LOCALE[locale], false) : "";
   if (spec.type === "invite") {
     return { locale, params: [h.name, event.title, date], sms: t("invite", { name: h.name, title: event.title, date, link }), urlSuffix: h.inviteToken };
   }
-  const deadline = event.rsvpDeadline ? fmt(event.rsvpDeadline, { dateStyle: "long" }) : date;
+  const deadline = event.rsvpDeadline ? longDate(event.rsvpDeadline, event.timezone, INTL_LOCALE[locale], false) : date;
   return { locale, params: [h.name, event.title, deadline], sms: t("reminder", { name: h.name, title: event.title, deadline, link }), urlSuffix: h.inviteToken };
 }
 

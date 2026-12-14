@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Pre-launch fixes, group E: guest page
+- **Lamp opening (E1):** the names and "Touch each wick to light the lamp" are bright; unlit wicks have a pulsing ring; a tap anywhere on the bowl lights the next wick.
+- **Open button (E2):** every opening scene shows an "Open the invitation" button after 5 seconds.
+- **No blank start (E3):** the names and a loader show while a scene loads; draft and password-protected pages show the mark while they are checked.
+- **Brand look (E4):** the page below the card is set in Cormorant Garamond and Plus Jakarta Sans on ivory, with brass-edged cards and deep green buttons like the home page demo. The Times fallback came from a font variable the guest layout never defined, which voided the whole font stack.
+- **RSVP (E5–E8):** "Everyone's coming" / "No one can come" only show for two or more people. The confirmation lists each person with "Attending" or "Can't make it" per function. Guests can add "A blessing for the couple" (other events: "A note for the hosts"), saved as one `Wish` per household and listed on the host's RSVPs tab. Petals fall on the thank-you when someone is coming (off for reduced motion).
+- **Calendar (E9):** each function in Programme has "Add to Google Calendar" and ".ics" (`/e/:slug/calendar?f=<functionId>`).
+- **Countdown (E10):** days, hours and minutes to the first function, under the title.
+- **Before publishing (E11):** the publish dialog lists what is still empty (welcome message, dress code, contact) with a link to the Guest page tab.
+- **Languages (E12, E13):** functions can have a Sinhala and a Tamil name (`Function.translations`), used on the page, RSVP, countdown and calendar. A card can have its own version per language (`Event.cardByLanguage`; Design tab → Languages), started from the template's translation when there is one. Dates use `longDate`: "2027 පෙබරවාරි 14, ඉරිදා", with no time zone.
+- **Draft preview (E14):** language links keep `?preview=`, and the tab shows the event's name.
+- **Not ready / not available (E15):** both pages carry the mark and say what to do, in the guest's language (all three when unknown).
+- **Sign-ups from invitations (E16):** "Create your own invitation" carries `ref=invite:<slug>` through `/start` and sign-up into `User.signupSource`; totals per source are on the admin page.
+- Migration: `20261214190000_guest_languages`.
+
 ### Pre-launch fixes, group D: guests, share, RSVPs, seating
 - **Send next (D1):** the Share tab has a queue that opens each household's WhatsApp message in turn, with Skip. The wa.me links already used the household's phone number; that is unchanged.
 - **Sent, opened, replied (D2):** each household shows how far its invitation has got, on Share (chips and totals) and Guests. Sent = the host pressed WhatsApp or "Send next" (or "Mark as sent" after copying the link), or an API invite was queued. Opened = the personal link was opened in a browser (link previews fetched by chat apps don't count). Replied = attending or declined, the same rule the RSVPs tab uses. A new personal link starts over. Migration `20261214150000_household_tracking` (`Household.sentAt`, `openedAt`).

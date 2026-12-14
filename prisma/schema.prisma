@@ -26,6 +26,8 @@ model User {
   sessionVersion Int      @default(0)
   // The plan picked on the pricing page before signing up; preselected when the host pays for an event.
   intendedPlan  Plan?
+  // Where the sign-up came from, e.g. "invite:<event slug>" (guest page footer link). Null = direct.
+  signupSource  String?   @db.VarChar(100)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -164,6 +166,7 @@ model Event {
   dailySummary      Boolean     @default(true) // email hosts an RSVP summary each day until the deadline
   page              Json? // guest page sections & text; see src/lib/guest-page.ts
   brandKit          Json? // palette, fonts, monogram applied to every design; see src/lib/design/brand.ts
+  cardByLanguage    Json? // { si?: designId, ta?: designId }: a different card for that language's guest page
   cardDesignId      String?     @db.VarChar(30) // the Design guests see as the invitation; null or deleted = newest card (no FK on purpose)
   // WhatsApp/SMS: each send spends credits (src/lib/messaging.ts); hosts top up via Payment.
   messageCredits    Int         @default(0)
@@ -217,6 +220,7 @@ model Function {
   mapUrl         String?   @db.Text
   dressCode      String?
   notes          String?   @db.Text
+  translations   Json? // { si?: { name }, ta?: { name } }: the name guests see in the event's other languages
   sortOrder      Int       @default(0)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt

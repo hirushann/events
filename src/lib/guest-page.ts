@@ -72,6 +72,46 @@ export function guestPath(slug: string, locale: string, languages: readonly stri
   return locale === languages[0] ? `/e/${slug}` : `/e/${slug}/${locale}`;
 }
 
+/** A function's names in the event's other languages, as stored in Function.translations. Unknown shapes read as none. */
+export function readFunctionNames(value: unknown): Partial<Record<"si" | "ta", string>> {
+  const names: Partial<Record<"si" | "ta", string>> = {};
+  if (!value || typeof value !== "object") return names;
+  for (const lang of ["si", "ta"] as const) {
+    const name = (value as Record<string, { name?: unknown } | undefined>)[lang]?.name;
+    if (typeof name === "string" && name.trim()) names[lang] = name.trim();
+  }
+  return names;
+}
+
+/** The name a guest reads: the host's translation for their language when there is one, else the name as entered. */
+export const functionName = (fn: { name: string; names?: Partial<Record<string, string>> }, locale: string) => fn.names?.[locale] || fn.name;
+
+/** Event.cardByLanguage: which design is the card for a language's guest page. */
+export function readCardByLanguage(value: unknown): Partial<Record<"si" | "ta" | "en", string>> {
+  const out: Partial<Record<"si" | "ta" | "en", string>> = {};
+  if (!value || typeof value !== "object") return out;
+  for (const lang of ["en", "si", "ta"] as const) {
+    const id = (value as Record<string, unknown>)[lang];
+    if (typeof id === "string" && id) out[lang] = id;
+  }
+  return out;
+}
+
+/** Template keys: English is the bare key, its Sinhala and Tamil versions end in -si / -ta. */
+export const siblingTemplateKey = (key: string, lang: "en" | "si" | "ta") => {
+  const base = key.replace(/-(si|ta)$/, "");
+  return lang === "en" ? base : `${base}-${lang}`;
+};
+
+/** What guests look for that the host has not filled in yet (asked before publishing). */
+export function missingGuestInfo(page: GuestPage, functions: { dressCode: string | null }[]): ("welcome" | "dressCode" | "contact")[] {
+  return [
+    !page.welcome && ("welcome" as const),
+    !page.dressCode && !functions.some((f) => f.dressCode) && ("dressCode" as const),
+    !page.contact.phone && !page.contact.email && ("contact" as const),
+  ].filter((x) => x !== false);
+}
+
 /** Personal links show only the functions the household is invited to; the public link shows all. */
 export function visibleFunctions<F extends { id: string }>(
   functions: F[],

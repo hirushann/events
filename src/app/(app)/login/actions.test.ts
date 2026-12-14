@@ -59,7 +59,7 @@ describe("register", () => {
   it("creates the user with a hashed password and signs them in", async () => {
     signIn.mockRejectedValueOnce(new Error("NEXT_REDIRECT"));
     await expect(register(null, form(valid))).rejects.toThrow("NEXT_REDIRECT");
-    expect(db.user.create).toHaveBeenCalledWith({ data: { name: "Amaya", email: "amaya@example.com", passwordHash: "hashed:long enough", intendedPlan: null } });
+    expect(db.user.create).toHaveBeenCalledWith({ data: { name: "Amaya", email: "amaya@example.com", passwordHash: "hashed:long enough", intendedPlan: null, signupSource: null } });
     expect(signIn.mock.calls[0][0]).toBe("credentials");
   });
 

@@ -8,6 +8,7 @@ import { z } from "zod";
 import { credentialsSchema, forgotPasswordSchema, registerSchema, resetPasswordSchema } from "@/lib/auth-schemas";
 import { formText as text, zodFieldErrors as fieldErrors, type FormResult } from "@/lib/form-data";
 import { safeRedirect } from "@/lib/safe-redirect";
+import { signupSource } from "@/lib/signup-source";
 import { createPasswordReset, resetPassword } from "@/server/account";
 import { emailLinkEnabled, googleEnabled, signIn } from "@/server/auth";
 import { db } from "@/server/db";
@@ -52,7 +53,8 @@ export async function register(_prev: AuthFormResult, formData: FormData): Promi
   }
   try {
     // The plan chosen on the pricing page, if any: preselected when they later pay for an event.
-    await db.user.create({ data: { name, email, passwordHash: await hashUserPassword(password), intendedPlan: planFromParam(formData.get("plan")) } });
+    // signupSource: the link that brought them here (a guest page's "Create your own invitation").
+    await db.user.create({ data: { name, email, passwordHash: await hashUserPassword(password), intendedPlan: planFromParam(formData.get("plan")), signupSource: signupSource(formData.get("ref")) } });
   } catch (e) {
     if ((e as { code?: string })?.code === "P2002") return { ok: false, error: "invalid", fieldErrors: { email: "emailTaken" }, values };
     throw e;

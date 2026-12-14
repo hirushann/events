@@ -8,7 +8,7 @@ import { db } from "@/server/db";
 import { getGuestEvent, grantGatePass, hasGatePass, newInviteToken } from "@/server/guest";
 import { verifyPassword } from "@/server/password";
 import { clientIp, rateLimit } from "@/server/rate-limit";
-import { loadRsvp, saveRsvp } from "@/server/rsvp";
+import { loadRsvp, saveNote, saveRsvp } from "@/server/rsvp";
 
 const MINUTE = 60_000;
 const guestEvent = (slug: unknown) => (typeof slug === "string" && slug.length <= 100 ? getGuestEvent(slug) : null);
@@ -45,6 +45,8 @@ export async function submitRsvp(slug: unknown, token: unknown, input: unknown):
   });
   if (!result.ok) return fail(result.error, result.path);
   if (!(await saveRsvp(state.household.id, result.plan))) return fail("generic");
+  // The note is not sent when the form did not offer it, so an old open tab never wipes one.
+  if (parsed.data.note !== undefined) await saveNote(event.id, state.household, parsed.data.note);
   return ok();
 }
 

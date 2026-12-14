@@ -15,6 +15,7 @@ export async function loadRsvp(eventId: string, token: unknown) {
       seatCap: true,
       plusOne: true,
       invitations: { select: { functionId: true } },
+      wishes: { orderBy: { createdAt: "desc" }, take: 1, select: { message: true } },
       guests: {
         where: { deletedAt: null },
         orderBy: [{ addedByGuest: "asc" }, { sortOrder: "asc" }],
@@ -54,6 +55,7 @@ export async function loadRsvp(eventId: string, token: unknown) {
       .filter((q) => !q.functionId || invited.has(q.functionId))
       .map((q): QuestionDef => ({ id: q.id, label: q.label, type: q.type, options: readOptions(q.options), required: q.required, functionId: q.functionId })),
     people,
+    note: household.wishes[0]?.message ?? "",
     // Replied = everyone has an answer for every invited function.
     replied: people.length > 0 && functionIds.length > 0 && people.every((p) => functionIds.every((f) => p.responses[f])),
   };
@@ -88,6 +90,27 @@ export async function saveRsvp(householdId: string, plan: RsvpPlan, now = new Da
       }
     }
     return true;
+  });
+}
+
+/** The household's note to the hosts, sent with its reply: one Wish per household, replaced on each reply; empty removes it. */
+export async function saveNote(eventId: string, household: { id: string; name: string }, message: string) {
+  const existing = await db.wish.findFirst({ where: { eventId, householdId: household.id }, orderBy: { createdAt: "desc" }, select: { id: true } });
+  if (!message) {
+    if (existing) await db.wish.deleteMany({ where: { eventId, householdId: household.id } });
+  } else if (existing) {
+    await db.wish.update({ where: { id: existing.id }, data: { message, authorName: household.name } });
+  } else {
+    await db.wish.create({ data: { eventId, householdId: household.id, authorName: household.name, message } });
+  }
+}
+
+/** Notes guests sent with their replies, newest first, for the host's RSVPs tab. Caller checks access. */
+export function loadNotes(eventId: string) {
+  return db.wish.findMany({
+    where: { eventId, isHidden: false, household: { deletedAt: null } },
+    orderBy: { updatedAt: "desc" },
+    select: { id: true, authorName: true, message: true, updatedAt: true },
   });
 }
 

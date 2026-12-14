@@ -7,6 +7,7 @@ import { prototypeMode } from "@/lib/flags";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { planFromParam } from "@/lib/plans";
 import { safeRedirect } from "@/lib/safe-redirect";
+import { signupSource } from "@/lib/signup-source";
 import { currentUserId } from "@/server/access";
 import { db } from "@/server/db";
 import { RegisterForm } from "../login/password-forms";
@@ -16,7 +17,7 @@ export const instant = false;
 
 export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
   const [t, tPlans] = await Promise.all([getTranslations("login"), getTranslations("plans")]);
-  const { callbackUrl, plan: planParam } = await searchParams;
+  const { callbackUrl, plan: planParam, ref } = await searchParams;
   const callback = typeof callbackUrl === "string" ? callbackUrl : undefined;
   // The plan picked on the pricing page (?plan=signature); kept through sign-up and stored on the account.
   const plan = planFromParam(planParam);
@@ -39,7 +40,7 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
         </CardHeader>
         <CardContent className="grid gap-4">
           {plan && <p className="rounded-lg border border-brass/40 bg-paper px-3 py-2 text-sm">{t("planNote", { plan: tPlans(`names.${plan}`) })}</p>}
-          <RegisterForm callbackUrl={callback} plan={plan ?? undefined} />
+          <RegisterForm callbackUrl={callback} plan={plan ?? undefined} source={signupSource(ref) ?? undefined} />
           <p className="text-center text-sm">
             {t("haveAccount")}{" "}
             <Link href={`/login${query}`} className="font-medium underline underline-offset-4">

@@ -51,7 +51,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
   );
 }
 
-export function RegisterForm({ callbackUrl, plan }: { callbackUrl?: string; plan?: string }) {
+export function RegisterForm({ callbackUrl, plan, source }: { callbackUrl?: string; plan?: string; source?: string }) {
   const t = useTranslations("login");
   const [state, action, pending] = useActionState(register, null);
   const e = useErrors(state);
@@ -59,6 +59,7 @@ export function RegisterForm({ callbackUrl, plan }: { callbackUrl?: string; plan
     <form action={action} noValidate className="grid gap-4">
       <input type="hidden" name="callbackUrl" value={callbackUrl ?? ""} />
       <input type="hidden" name="plan" value={plan ?? ""} />
+      <input type="hidden" name="ref" value={source ?? ""} />
       <FormError text={e.form} />
       <Field id="name" label={t("nameLabel")} error={e.field("name")}>
         <Input {...describe("name", e.field("name"))} name="name" autoComplete="name" required defaultValue={e.value("name")} key={`n${e.value("name")}`} className="h-10" />

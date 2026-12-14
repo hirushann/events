@@ -66,6 +66,12 @@ export function Envelope({
   const [cardFailed, setCardFailed] = useState(false);
   const audio = useRef<HTMLAudioElement>(null);
   const synth = useRef<((muted: boolean) => void) | null>(null);
+  // A plain "Open invitation" button appears after a few seconds, for anyone the scene leaves unsure what to do.
+  const [skip, setSkip] = useState(false);
+  useEffect(() => {
+    const timer = setTimeout(() => setSkip(true), 5000);
+    return () => clearTimeout(timer);
+  }, []);
   const [noWebgl, setNoWebgl] = useState(false);
   const [noArt, setNoArt] = useState(false);
   const art = noArt ? null : sceneKind(entrance);
@@ -149,7 +155,7 @@ export function Envelope({
               <style href="entrance-gateway" precedence="default">
                 {GATEWAY_CSS}
               </style>
-              <Suspense fallback={null}>
+              <Suspense fallback={<SceneLoading title={title} dear={labels.dear} />}>
                 <Gateway opening={opening} duration={DOORS_MS - 200} palette={palette} onFail={() => setNoWebgl(true)} />
               </Suspense>
               <button type="button" onClick={open} aria-label={labels.dear ? `${labels.dear} ${labels.openLabel}` : labels.openLabel} className="gw-btn">
@@ -167,7 +173,7 @@ export function Envelope({
               <style href="entrance-gateway" precedence="default">
                 {GATEWAY_CSS}
               </style>
-              <Suspense fallback={null}>
+              <Suspense fallback={<SceneLoading title={title} dear={labels.dear} />}>
                 <Scene kind={art} opening={opening} title={title} dear={labels.dear} hint={labels.open} openLabel={labels.dear ? `${labels.dear} ${labels.openLabel}` : labels.openLabel} latin={latin} onOpen={open} onFail={() => setNoArt(true)} />
               </Suspense>
               <span aria-hidden className="gw-flash" />
@@ -177,7 +183,7 @@ export function Envelope({
             <m.div
               key="envelope"
               data-envelope
-              className="fixed inset-0 z-50 grid place-items-center bg-[#f7f1e8] p-6"
+              className="fixed inset-0 z-50 grid place-items-center bg-[#faf8f5] p-6"
               exit={{ opacity: 0 }}
               transition={{ duration: 0.4 }}
             >
@@ -185,9 +191,9 @@ export function Envelope({
                 type="button"
                 onClick={open}
                 aria-label={labels.dear ? `${labels.dear} ${labels.openLabel}` : labels.openLabel}
-                className="grid cursor-pointer justify-items-center gap-8 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-[#8c2f39]/40 focus-visible:ring-offset-8 focus-visible:ring-offset-[#f7f1e8]"
+                className="grid cursor-pointer justify-items-center gap-8 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-[#143d32]/40 focus-visible:ring-offset-8 focus-visible:ring-offset-[#faf8f5]"
               >
-                {labels.dear && <span className="font-serif text-2xl text-[#2f2a24]">{labels.dear}</span>}
+                {labels.dear && <span className="font-heading text-3xl text-[#171513]">{labels.dear}</span>}
                 <div className="relative aspect-[4/3] w-[min(82vw,360px)]" style={{ perspective: 900 }}>
                   <div className="absolute inset-0 rounded-md bg-[#cdb68f] shadow-2xl" />
                   {/* The card sits inside; only its top shows until it slides out. */}
@@ -199,7 +205,7 @@ export function Envelope({
                     {card && !cardFailed ? (
                       <Image src={card.src} width={card.width} height={card.height} sizes={CARD_SIZES} preload alt="" className="w-full" onError={() => setCardFailed(true)} />
                     ) : (
-                      <div className="grid h-full place-items-center bg-white p-4 text-center font-serif text-xl">{title}</div>
+                      <div className="grid h-full place-items-center bg-white p-4 text-center font-heading text-2xl">{title}</div>
                     )}
                   </m.div>
                   {/* Front pocket */}
@@ -228,6 +234,16 @@ export function Envelope({
             </m.div>
           )}
         </AnimatePresence>
+        {state === "closed" && skip && (
+          <button
+            type="button"
+            onClick={open}
+            data-envelope
+            className="fixed bottom-[max(0.9rem,env(safe-area-inset-bottom))] left-1/2 z-[55] min-h-11 -translate-x-1/2 animate-in rounded-full border border-white/40 bg-white/95 px-5 text-sm font-semibold whitespace-nowrap text-[#143d32] shadow-lg fade-in"
+          >
+            {labels.openLabel}
+          </button>
+        )}
         {(musicUrl || scene) && state !== "closed" && (
           <button
             type="button"
@@ -244,14 +260,31 @@ export function Envelope({
   );
 }
 
+/** While a scene's code downloads: the names and a small pulse, so the screen is never blank. */
+function SceneLoading({ title, dear }: { title: string; dear: string | null }) {
+  return (
+    <div className="gw-btn" style={{ cursor: "default", color: "#ffe9b8" }}>
+      <span className="gw-title">
+        {dear && <span className="gw-dear">{dear}</span>}
+        {title}
+      </span>
+      <span className="gw-load" aria-hidden>
+        <i />
+        <i />
+        <i />
+      </span>
+    </div>
+  );
+}
+
 // How long the doors (or gateway) scene runs after the tap, before the page takes over.
 const DOORS_MS = 2700;
 
 // The page chrome over the gateway's canvas: the names at the top, the hint at the bottom, a flash at the end.
 const GATEWAY_CSS = `
 .gw{position:fixed;inset:0;z-index:50;overflow:hidden;background:#05080f;color:var(--dp)}
-.gw-btn{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;justify-items:center;padding:14vh 1.5rem max(12vh,3.5rem);cursor:pointer;outline:none;color:inherit;text-align:center;transition:opacity .6s}
-.gw-title{display:grid;gap:.5rem;font-family:Georgia,"Times New Roman",serif;font-size:1.75rem;line-height:1.25;text-shadow:0 2px 16px #000}
+.gw-btn{position:absolute;inset:0;display:grid;grid-template-rows:1fr auto;justify-items:center;padding:14vh 1.5rem max(12vh,5rem);cursor:pointer;outline:none;color:inherit;text-align:center;transition:opacity .6s}
+.gw-title{display:grid;gap:.5rem;font-family:var(--font-cormorant),Georgia,"Times New Roman",serif;font-weight:500;font-size:1.75rem;line-height:1.25;text-shadow:0 2px 16px #000}
 .gw-dear{font-size:1.05rem;opacity:.85}
 .gw-hint{font-size:1.125rem;text-shadow:0 2px 10px #000;animation:gw-glow 1.8s ease-in-out infinite alternate}
 .gw-hint-latin{font-size:.8rem;letter-spacing:.3em;text-transform:uppercase}
@@ -259,7 +292,12 @@ const GATEWAY_CSS = `
 .gw-flash{position:absolute;inset:0;background:#fffaf0;opacity:0;pointer-events:none;transition:opacity .7s ease-in 1.85s}
 .gw[data-state=opening] .gw-btn{opacity:0}
 .gw[data-state=opening] .gw-flash{opacity:1}
-@keyframes gw-glow{from{opacity:.45}to{opacity:1}}
+@keyframes gw-glow{from{opacity:.7}to{opacity:1}}
+.gw-load{display:flex;gap:.5rem}
+.gw-load i{width:.5rem;height:.5rem;border-radius:50%;background:currentColor;animation:gw-dot 1s ease-in-out infinite alternate}
+.gw-load i:nth-child(2){animation-delay:.2s}
+.gw-load i:nth-child(3){animation-delay:.4s}
+@keyframes gw-dot{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
 @media (prefers-reduced-motion:reduce){.gw *{animation:none!important;transition:none!important}}
 `;
 
@@ -269,7 +307,7 @@ const DOORS_CSS = `
 .dr{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:hidden;padding:1.5rem;color:var(--dp);background:#04140f;background:radial-gradient(120% 90% at 50% 42%,color-mix(in srgb,var(--db) 60%,#000) 0%,color-mix(in srgb,var(--db) 10%,#000) 72%)}
 .dr-btn{position:relative;display:grid;justify-items:center;gap:1.75rem;cursor:pointer;border-radius:1rem;outline:none;color:inherit}
 .dr-btn:focus-visible{box-shadow:0 0 0 3px var(--dp)}
-.dr-dear{font-family:Georgia,"Times New Roman",serif;font-size:1.5rem;text-shadow:0 2px 12px #000;transition:opacity .5s}
+.dr-dear{font-family:var(--font-cormorant),Georgia,"Times New Roman",serif;font-size:1.5rem;text-shadow:0 2px 12px #000;transition:opacity .5s}
 .dr-portal{position:relative;display:block;width:min(74vw,330px,46vh);aspect-ratio:3/4.5;border-radius:999px 999px 6px 6px;box-shadow:0 0 0 3px var(--dp),0 0 0 9px #0006,0 0 0 10px var(--dp),0 30px 80px #000,0 0 70px #e0b84f55;transition:transform 1.2s cubic-bezier(.7,0,.3,1) 1.3s}
 .dr-clip{position:absolute;inset:0;display:block;overflow:hidden;border-radius:inherit;perspective:1100px;clip-path:inset(0 round 999px 999px 6px 6px)}
 .dr-light{position:absolute;inset:0;background:radial-gradient(70% 55% at 50% 58%,#fffdf3 0,#ffe9a8 38%,var(--dp) 72%,#6d4f0f 100%)}

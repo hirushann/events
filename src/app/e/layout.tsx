@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }, // private invitations
 };
 
-export const viewport: Viewport = { themeColor: "#f7f1e8" };
+export const viewport: Viewport = { themeColor: "#faf8f5" };
 
 export default function GuestRootLayout({ children }: { children: ReactNode }) {
   return (
@@ -19,9 +19,11 @@ export default function GuestRootLayout({ children }: { children: ReactNode }) {
       lang="en"
       suppressHydrationWarning // inline scripts flag the envelope state on <html> before hydration
       className={`${guestFontVariables} h-full antialiased`}
-      style={{ "--font-sinhala": "system-ui", "--font-tamil": "system-ui" } as React.CSSProperties}
+      // Every variable the theme's font stacks name must exist here: one missing var() voids the whole
+      // font-family and the page falls back to Times.
+      style={{ "--font-sinhala": "system-ui", "--font-tamil": "system-ui", "--font-geist-sans": "system-ui", "--font-geist-mono": "ui-monospace" } as React.CSSProperties}
     >
-      <body className="min-h-full bg-[#f7f1e8] text-[#2f2a24]">{children}</body>
+      <body className="min-h-full bg-alabaster font-sans text-ink">{children}</body>
     </html>
   );
 }

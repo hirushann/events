@@ -23,10 +23,10 @@ export type FunctionRow = {
 };
 
 const EMPTY: FunctionRow["values"] = {
-  name: "", startsAt: "", endsAt: "", auspiciousAt: "", venueName: "", venueAddress: "", mapUrl: "", dressCode: "", notes: "",
+  name: "", nameSi: "", nameTa: "", startsAt: "", endsAt: "", auspiciousAt: "", venueName: "", venueAddress: "", mapUrl: "", dressCode: "", notes: "",
 };
 
-export function FunctionsEditor({ eventId, functions, canEdit }: { eventId: string; functions: FunctionRow[]; canEdit: boolean }) {
+export function FunctionsEditor({ eventId, functions, canEdit, languages }: { eventId: string; functions: FunctionRow[]; canEdit: boolean; /** The event's guest languages: a Sinhala / Tamil name is asked for when guests can read the page in it. */ languages: readonly string[] }) {
   const t = useTranslations("functions");
   const errorText = useErrorText();
   const [editing, setEditing] = useState<string | "new" | null>(null);
@@ -68,6 +68,7 @@ export function FunctionsEditor({ eventId, functions, canEdit }: { eventId: stri
                 {editing === fn.id ? (
                   <FunctionForm
                     existing
+                    languages={languages}
                     defaultValues={fn.values}
                     action={(values) => updateFunction(eventId, fn.id, values)}
                     onDone={() => setEditing(null)}
@@ -113,7 +114,7 @@ export function FunctionsEditor({ eventId, functions, canEdit }: { eventId: stri
       {editing === "new" && (
         <Card>
           <CardContent>
-            <FunctionForm defaultValues={EMPTY} action={(values) => createFunction(eventId, values)} onDone={() => setEditing(null)} />
+            <FunctionForm languages={languages} defaultValues={EMPTY} action={(values) => createFunction(eventId, values)} onDone={() => setEditing(null)} />
           </CardContent>
         </Card>
       )}
@@ -126,7 +127,9 @@ function FunctionForm({
   action,
   onDone,
   existing,
+  languages,
 }: {
+  languages: readonly string[];
   /** Editing a saved function: past dates stay allowed (and are flagged), since the event may be over. */
   existing?: boolean;
   defaultValues: FunctionRow["values"];
@@ -157,7 +160,7 @@ function FunctionForm({
     const id = `fn-${name}`;
     const err = errors[name]?.message;
     return (
-      <Field id={id} label={t(name)} hint={name === "name" ? t("nameHint") : undefined} error={errorText(err)}>
+      <Field id={id} label={t(name)} hint={name === "name" ? t("nameHint") : name === "nameSi" || name === "nameTa" ? t("nameOtherHint") : undefined} error={errorText(err)}>
         {type === "datetime-local" ? (
           <DateTimePicker
             {...describe(id, err)}
@@ -179,6 +182,12 @@ function FunctionForm({
   return (
     <form noValidate onSubmit={form.handleSubmit(submit)} className="grid gap-4">
       {field("name")}
+      {(languages.includes("si") || languages.includes("ta")) && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {languages.includes("si") && field("nameSi")}
+          {languages.includes("ta") && field("nameTa")}
+        </div>
+      )}
       <div className="grid gap-4 sm:grid-cols-2">
         {field("startsAt", "datetime-local")}
         {field("endsAt", "datetime-local")}

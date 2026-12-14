@@ -517,7 +517,14 @@
       "downloadQr": "[TODO] Download QR",
       "sendPersonal": "[TODO] Send personal links",
       "done": "[TODO] Done",
-      "addGuests": "[TODO] Add your guests"
+      "addGuests": "[TODO] Add your guests",
+      "missingTitle": "[TODO] Guests usually look for these, and they are still empty:",
+      "missing": {
+        "welcome": "[TODO] A welcome message",
+        "dressCode": "[TODO] The dress code",
+        "contact": "[TODO] A phone number or email to contact"
+      },
+      "missingLink": "[TODO] Add them on the Guest page tab"
     },
     "stats": {
       "daysToGo": "மீதமுள்ள நாட்கள்",
@@ -588,7 +595,10 @@
       "clear": "[TODO] Clear",
       "done": "[TODO] Done",
       "past": "[TODO] This date has already passed."
-    }
+    },
+    "nameSi": "[TODO] Name in Sinhala (optional)",
+    "nameTa": "[TODO] Name in Tamil (optional)",
+    "nameOtherHint": "[TODO] Shown to guests who read the page in this language."
   },
   "eventSettings": {
     "title": "[TODO] Event name",
@@ -996,6 +1006,14 @@
       "delete": "[TODO] Delete",
       "zoom": "[TODO] Zoom in and out",
       "fit": "[TODO] Fit to screen"
+    },
+    "languages": {
+      "button": "[TODO] Languages",
+      "cardFor": "[TODO] Card for {language} guests",
+      "hint": "[TODO] Guests who read the page in another language see the main card unless you choose one for them here.",
+      "make": "[TODO] Make a {language} version of this card",
+      "use": "[TODO] Show this card to {language} guests",
+      "stop": "[TODO] Stop showing this card to {language} guests"
     }
   },
   "guest": {
@@ -1082,18 +1100,31 @@
       },
       "nobodyComing": "யாராலும் வர இயலாது",
       "needLink": "பதிலளிக்க, விருந்தோம்புநர்கள் உங்களுக்கு அனுப்பிய தனிப்பட்ட இணைப்பைத் திறக்கவும். அது கிடைக்கவில்லை என்றால், மீண்டும் அனுப்புமாறு அவர்களிடம் கேளுங்கள்.",
-      "badLink": "இந்த இணைப்பு இனி வேலை செய்யாது. உங்கள் புதிய இணைப்பை அனுப்புமாறு விருந்தோம்புநர்களிடம் கேளுங்கள்."
+      "badLink": "இந்த இணைப்பு இனி வேலை செய்யாது. உங்கள் புதிய இணைப்பை அனுப்புமாறு விருந்தோம்புநர்களிடம் கேளுங்கள்.",
+      "blessing": "மணமக்களுக்கு ஒரு வாழ்த்து",
+      "note": "விருந்தோம்புநர்களுக்கு ஒரு குறிப்பு",
+      "noteHint": "விருப்பத்திற்குரியது. விருந்தோம்புநர்கள் மட்டுமே இதைப் பார்ப்பார்கள்.",
+      "yourNote": "உங்கள் குறிப்பு"
     },
     "draft": {
       "title": "இந்த அழைப்பு இன்னும் தயாராகவில்லை",
       "body": "விருந்தோம்புநர்கள் இதை இன்னும் வெளியிடவில்லை. சிறிது நேரம் கழித்து மீண்டும் பார்க்கவும்.",
-      "banner": "முன்னோட்டம்: வெளியிடப்படும் வரை விருந்தினர்களுக்கு இந்தப் பக்கம் தெரியாது."
+      "banner": "முன்னோட்டம்: வெளியிடப்படும் வரை விருந்தினர்களுக்கு இந்தப் பக்கம் தெரியாது.",
+      "guestHelp": "நீங்கள் அழைக்கப்பட்டிருந்தால், அது தயாரானதும் தெரிவிக்குமாறு விருந்தோம்புநர்களிடம் கேளுங்கள்.",
+      "hostHelp": "இது உங்கள் நிகழ்வா?",
+      "hostLink": "வெளியிட உள்நுழையவும்"
     },
     "muhurtham": "முகூர்த்தம்: {time}",
     "madeWith": "{app} மூலம் உருவாக்கப்பட்டது",
     "createOwn": "உங்கள் சொந்த அழைப்பிதழை உருவாக்குங்கள்",
     "loveDesign": "இந்த வடிவமைப்பு பிடித்ததா? இலவசமாக உங்களுடையதாக்குங்கள்",
-    "sriLankaTime": "இலங்கை நேரம்"
+    "sriLankaTime": "இலங்கை நேரம்",
+    "countdown": {
+      "title": "{name} வரை இன்னும்",
+      "days": "நாட்கள்",
+      "hours": "மணி",
+      "minutes": "நிமிடங்கள்"
+    }
   },
   "share": {
     "link": "[TODO] General link",
@@ -1431,7 +1462,10 @@
     "nudge": "[TODO] Remind on WhatsApp",
     "emptyTitle": "[TODO] No replies to show yet",
     "empty": "[TODO] Add guests to see replies here. Each household you add gets a personal link to reply from.",
-    "addGuests": "[TODO] Add guests"
+    "addGuests": "[TODO] Add guests",
+    "blessings": "[TODO] Blessings for the couple",
+    "notes": "[TODO] Notes from guests",
+    "notesHint": "[TODO] Written by guests when they replied. Only you and your co-hosts see these."
   },
   "email": {
     "reminder": {
@@ -1509,7 +1543,9 @@
     "credits": "[TODO] {count} credits",
     "approve": "[TODO] Approve",
     "reject": "[TODO] Reject",
-    "confirmApprove": "[TODO] Mark this request as paid and add the credits?"
+    "confirmApprove": "[TODO] Mark this request as paid and add the credits?",
+    "signups": "[TODO] Sign-ups from links ({count})",
+    "signupsHint": "[TODO] Accounts created after following a tracked link, such as “Create your own invitation” on a guest page (invite:event-link)."
   },
   "messages": {
     "channels": "[TODO] Channels",

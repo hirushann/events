@@ -11,7 +11,7 @@ import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { whatsappNumber } from "@/lib/guest-page";
 import { eventLanguages, guestUrl, householdLocale } from "@/server/guest";
-import { loadEventRsvpData } from "@/server/rsvp";
+import { loadEventRsvpData, loadNotes } from "@/server/rsvp";
 import { AutoRefresh } from "./auto-refresh";
 import { QuestionsEditor } from "./questions-editor";
 import { RemindersPanel, WhatsappReminder } from "./reminders-panel";
@@ -44,6 +44,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
   const canEdit = role !== "HELPER";
   const [t, tGuests, format] = await Promise.all([getTranslations("rsvpDashboard"), getTranslations("guests"), getFormatter()]);
   const data = await loadEventRsvpData(event.id);
+  const notes = await loadNotes(event.id);
   const stats = rsvpStats(data.households, data.functions, data.questions, [tGuests("yes"), tGuests("no")]);
 
   const reminders = await db.message.findMany({
@@ -292,6 +293,27 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
             {t("answers")}
           </h2>
           <ul className="grid gap-6">{stats.questions.map(question)}</ul>
+        </section>
+      )}
+
+      {notes.length > 0 && (
+        <section className={card} aria-labelledby="notes">
+          <div className="grid gap-1">
+            <h2 id="notes" className="text-lg font-semibold">
+              {t(event.type === "WEDDING" || event.type === "ENGAGEMENT" ? "blessings" : "notes")} ({notes.length})
+            </h2>
+            <p className="text-sm text-muted-foreground">{t("notesHint")}</p>
+          </div>
+          <ul className="grid gap-3">
+            {notes.map((n) => (
+              <li key={n.id} className="grid gap-1 rounded-xl border bg-muted/30 p-3.5">
+                <p className="whitespace-pre-line">{n.message}</p>
+                <p className="text-sm text-muted-foreground">
+                  {n.authorName} · {format.dateTime(n.updatedAt, { dateStyle: "medium", timeZone: event.timezone })}
+                </p>
+              </li>
+            ))}
+          </ul>
         </section>
       )}
 

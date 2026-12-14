@@ -38,6 +38,8 @@ export const rsvpSchema = z.object({
     )
     .min(1)
     .max(60),
+  /** Optional words for the hosts (a blessing for the couple). Empty removes an earlier one. */
+  note: z.string().trim().max(600).optional(),
 });
 export type RsvpInput = z.input<typeof rsvpSchema>;
 

@@ -5,6 +5,7 @@ import { kitFromPage, readBrandKit } from "@/lib/design/brand";
 import { FORMAT_KEYS, isFormat } from "@/lib/design/formats";
 import { fontsCssUrl } from "@/lib/design/schema";
 import { skipsAuspicious } from "@/lib/events";
+import { readCardByLanguage } from "@/lib/guest-page";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { bgRemovalEnabled, eventDataFor, findCardDesign, loadEventDesign } from "@/server/designs";
@@ -20,6 +21,7 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
   const { event, role } = await requireEventAccess(eventId);
   const canEdit = role !== "HELPER";
   const t = await getTranslations("design");
+  const tLang = await getTranslations("languages");
   const base = `/dashboard/events/${event.id}/design`;
   const designs = await db.design.findMany({ where: { eventId: event.id }, orderBy: { updatedAt: "desc" }, select: { id: true, format: true, name: true } });
   const requested = typeof query.d === "string" ? query.d : null;
@@ -93,6 +95,7 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
       versions={versions.map((v) => ({ id: v.id, at: v.updatedAt.toISOString() }))}
       revision={loaded.row.revision}
       isCard={card?.id === loaded.row.id}
+      languageCards={eventLanguages(event).slice(1).map((lang) => ({ lang, name: tLang(lang), designId: readCardByLanguage(event.cardByLanguage)[lang] ?? null }))}
       usesAuspicious={!skipsAuspicious(event.type, event.ceremony)}
     />
   );

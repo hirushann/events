@@ -12,8 +12,9 @@ import { designDocSchema, designSchema, type DesignDoc } from "@/lib/design/sche
 import { fail, invalid, ok, type Result } from "@/lib/result";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
-import { bgRemovalEnabled, loadEventDesign } from "@/server/designs";
-import { eventTag } from "@/server/guest";
+import { bgRemovalEnabled, findCardDesign, loadEventDesign } from "@/server/designs";
+import { readCardByLanguage, siblingTemplateKey } from "@/lib/guest-page";
+import { eventLanguages, eventTag } from "@/server/guest";
 import { getRender } from "@/server/render";
 import { localPath, localUploadsEnabled, signLocalUpload } from "@/server/local-uploads";
 import { presignUpload, publicHost, publicUrl, putObject, storageConfigured } from "@/server/storage";
@@ -84,6 +85,71 @@ export async function setCardDesign(eventId: unknown, designId: unknown): Promis
   if (!row) return fail("notFound");
   await makeInvitationCard(event.id, row.id);
   return ok();
+}
+
+const otherLanguage = z.enum(["en", "si", "ta"]);
+
+async function saveLanguageCard(event: { id: string; cardDesignId: string | null; cardByLanguage: unknown }, lang: "en" | "si" | "ta", designId: string | null) {
+  // An event that never picked its card shows the newest one. Pin today's main card first, so a newer
+  // language version does not quietly become everyone's card.
+  const main = await findCardDesign(event);
+  if (main && main.id !== event.cardDesignId && main.id !== designId) await db.event.update({ where: { id: event.id }, data: { cardDesignId: main.id } });
+  const map = readCardByLanguage(event.cardByLanguage);
+  if (designId) map[lang] = designId;
+  else delete map[lang];
+  await db.event.update({ where: { id: event.id }, data: { cardByLanguage: map } });
+  updateTag(eventTag(event.id));
+}
+
+/** Shows this card design to guests who read the page in one language (null: back to the main card). */
+export async function setLanguageCard(eventId: unknown, designId: unknown, language: unknown): Promise<Result> {
+  const { event } = await access(eventId);
+  const lang = otherLanguage.safeParse(language);
+  if (!lang.success || !eventLanguages(event).includes(lang.data)) return fail("invalid");
+  if (designId === null) {
+    await saveLanguageCard(event, lang.data, null);
+    return ok();
+  }
+  const did = id.safeParse(designId);
+  if (!did.success) return invalid(did.error);
+  const row = await db.design.findFirst({ where: { id: did.data, eventId: event.id, format: "card" }, select: { id: true } });
+  if (!row) return fail("notFound");
+  await saveLanguageCard(event, lang.data, row.id);
+  return ok();
+}
+
+/**
+ * Makes this card's version for another language and shows it to that language's guests. A card that came from
+ * a template starts from the template's own translation (wording already in that language); any other card is
+ * copied with its language switched, so dates and times read in that language and the host translates the rest.
+ */
+export async function makeLanguageCard(eventId: unknown, designId: unknown, language: unknown): Promise<Result> {
+  const { event } = await access(eventId);
+  const did = id.safeParse(designId);
+  const lang = otherLanguage.safeParse(language);
+  if (!did.success || !lang.success || !eventLanguages(event).includes(lang.data)) return fail("invalid");
+  const row = await db.design.findFirst({ where: { id: did.data, eventId: event.id, format: "card" }, include: { template: { select: { key: true } } } });
+  if (!row) return fail("notFound");
+  const sibling = row.template
+    ? await db.template.findFirst({ where: { key: siblingTemplateKey(row.template.key, lang.data), isActive: true, NOT: { id: row.templateId ?? "" } } })
+    : null;
+  let doc: DesignDoc;
+  if (sibling) {
+    const page = designSchema.parse(sibling.design);
+    if (skipsAuspicious(event.type, event.ceremony)) page.elements = page.elements.filter((el) => el.type !== "text" || !el.text.includes("{{nekath}}"));
+    doc = branded({ version: 2, pages: [page] }, event.brandKit);
+  } else {
+    const source = designDocSchema.parse(row.design);
+    doc = { ...source, pages: source.pages.map((p) => ({ ...p, language: lang.data })) };
+  }
+  const main = await findCardDesign(event); // before the copy exists: the copy must not become the main card
+  if (main && main.id !== event.cardDesignId) await db.event.update({ where: { id: event.id }, data: { cardDesignId: main.id } });
+  const created = await db.design.create({
+    data: { eventId: event.id, templateId: sibling?.id ?? row.templateId, format: "card", name: [row.name, lang.data.toUpperCase()].filter(Boolean).join(" · "), design: doc },
+    select: { id: true },
+  });
+  await saveLanguageCard({ ...event, cardDesignId: main?.id ?? event.cardDesignId }, lang.data, created.id);
+  redirect(editorUrl(event.id, created.id));
 }
 
 export type VersionInfo = { id: string; at: string };

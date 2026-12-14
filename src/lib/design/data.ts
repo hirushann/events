@@ -1,4 +1,4 @@
-import { clockTime } from "../datetime";
+import { clockTime, longDate } from "../datetime";
 import { skipsAuspicious } from "../events";
 import type { PlaceholderData } from "./render-html";
 import type { Design } from "./schema";
@@ -11,13 +11,11 @@ type FunctionLike = { startsAt: Date; auspiciousAt: Date | null; venueName: stri
 /** Placeholder values from the event and its first function, formatted in the design's language. */
 export function placeholderData(event: EventLike, fn: FunctionLike | undefined, language: Design["language"]): PlaceholderData {
   const locale = INTL_LOCALE[language];
-  const format = (d: Date, opts: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, { ...opts, timeZone: event.timezone }).format(d);
   const names = Array.isArray(event.honorees) ? event.honorees.filter((n) => typeof n === "string") : [];
   return {
     hostNames: names.length ? names.join(" & ") : event.title,
     eventTitle: event.title,
-    date: fn ? format(fn.startsAt, { dateStyle: "full" }) : "",
+    date: fn ? longDate(fn.startsAt, event.timezone, locale) : "",
     time: fn ? clockTime(fn.startsAt, event.timezone, locale) : "",
     nekath: fn?.auspiciousAt && !skipsAuspicious(event.type ?? "", event.ceremony) ? clockTime(fn.auspiciousAt, event.timezone, locale) : "",
     venue: fn?.venueName ?? "",

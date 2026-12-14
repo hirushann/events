@@ -54,6 +54,9 @@ Don't rename these or introduce synonyms (no "Invitee", "Party", "SubEvent").
 - Card text shrinks to its box (`fitDesignText` in `render-html.ts`; mirrored for Konva by `fittedSize` in `design/canvas.tsx`). Any new place that shows `designToHtml` output must run it (`<FitText>` or `FIT_TEXT_JS`).
 - Times shown to people use `clockTime` (`src/lib/datetime.ts`, "2:46 PM"); never show `{{…}}` placeholders in the UI (resolve with `fillText`, name with `design.placeholder.*`).
 - Counting: households = invitations, guests = named people, seats = seat caps plus plus-ones (`listTotals` in `src/lib/guests.ts`); a household has "replied" when it is attending or declined (`hasReplied`). Use these, don't recount in pages.
+- Dates shown to people use `longDate` (`src/lib/datetime.ts`), never `Intl` `dateStyle` with a time (Sinhala ICU prints the zone and old month names).
+- Guest languages: a function's Sinhala/Tamil name is in `Function.translations` (read with `functionName(fn, locale)`); a language's own card is in `Event.cardByLanguage` (`event.cards[locale] ?? event.card`). Guest pages must define every font variable the theme's stacks use (`src/app/e/layout.tsx`), or the whole stack is void.
+- A household's note with its RSVP is a `Wish` (one per household, `saveNote`); sign-up source is `User.signupSource` (`signupSource()`).
 - Invitation progress per household (`inviteStage`: not sent / sent / opened / replied) comes from `Household.sentAt`, `openedAt` and its RSVPs. wa.me sends can't be observed, so `markSent` records the host's click.
 - Templates (`prisma/templates.ts`) are written once in English; `translate()` makes the Sinhala and Tamil versions (wording in `COPY`). After changing them: `TEMPLATES_ONLY=1 npx prisma db seed`.
 - Tests: Vitest (unit/logic) + Playwright (e2e; fixtures via plain SQL in `e2e/db.ts` because Playwright loads specs as CommonJS and the Prisma client is ESM)

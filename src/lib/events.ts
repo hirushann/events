@@ -52,6 +52,9 @@ export const slugSchema = z
 export const functionSchema = z
   .object({
     name: required(100),
+    // The same name for guests reading the page in Sinhala / Tamil (events offering those languages).
+    nameSi: optional(text(100)),
+    nameTa: optional(text(100)),
     startsAt: localDateTime,
     endsAt: optional(localDateTime),
     auspiciousAt: optional(localDateTime),

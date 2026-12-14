@@ -52,5 +52,24 @@ export function clockTime(date: Date, timeZone: string, locale: string): string 
   return text.replace(/\s*([ap])\.?m\.?$/i, (_, half: string) => ` ${half.toUpperCase()}M`);
 }
 
+// Sinhala dates are written with the everyday (Gregorian) month names. Newer ICU data gives the traditional
+// Sinhala months instead ("මැදින්" for March), which nobody writes on an invitation, so these are spelled out here.
+const SI_MONTHS = ["ජනවාරි", "පෙබරවාරි", "මාර්තු", "අප්‍රේල්", "මැයි", "ජූනි", "ජූලි", "අගෝස්තු", "සැප්තැම්බර්", "ඔක්තෝබර්", "නොවැම්බර්", "දෙසැම්බර්"];
+const SI_DAYS = ["ඉරිදා", "සඳුදා", "අඟහරුවාදා", "බදාදා", "බ්‍රහස්පතින්දා", "සිකුරාදා", "සෙනසුරාදා"];
+
+/**
+ * A date as people write it in that language, with no time zone: "Wednesday, 10 March 2027",
+ * "2027 මාර්තු 10, බදාදා", "புதன், 10 மார்ச், 2027". `weekday: false` leaves the day name out.
+ */
+export function longDate(date: Date, timeZone: string, locale: string, weekday = true): string {
+  if (locale.startsWith("si")) {
+    const parts = new Intl.DateTimeFormat("en-GB", { year: "numeric", month: "numeric", day: "numeric", weekday: "short", timeZone }).formatToParts(date);
+    const get = (type: string) => parts.find((p) => p.type === type)!.value;
+    const day = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(get("weekday"));
+    return `${get("year")} ${SI_MONTHS[Number(get("month")) - 1]} ${Number(get("day"))}${weekday ? `, ${SI_DAYS[day]}` : ""}`;
+  }
+  return new Intl.DateTimeFormat(locale, weekday ? { dateStyle: "full", timeZone } : { dateStyle: "long", timeZone }).format(date);
+}
+
 /** Minutes `timeZone` is ahead of UTC at `date` (Asia/Colombo: 330). */
 export const zoneOffsetMinutes = (date: Date, timeZone: string) => Math.round(offset(date, timeZone) / 60000);

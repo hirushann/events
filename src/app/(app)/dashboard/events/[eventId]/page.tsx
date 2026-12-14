@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { CopyButton } from "@/components/copy-button";
 import { StatTile } from "@/components/stat-tile";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { readFunctionNames } from "@/lib/guest-page";
 import { listTotals } from "@/lib/guests";
 import { daysUntil, utcToZoned } from "@/lib/datetime";
 import { requireEventAccess } from "@/server/access";
@@ -41,6 +42,8 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
     auspicious: f.auspiciousAt && format.dateTime(f.auspiciousAt, { timeStyle: "short", timeZone: tz }),
     values: {
       name: f.name,
+      nameSi: readFunctionNames(f.translations).si ?? "",
+      nameTa: readFunctionNames(f.translations).ta ?? "",
       startsAt: local(f.startsAt),
       endsAt: local(f.endsAt),
       auspiciousAt: local(f.auspiciousAt),
@@ -144,7 +147,7 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
       </section>
 
       <ClientMessages namespaces={["functions"]}>
-        <FunctionsEditor eventId={event.id} functions={rows} canEdit={role !== "HELPER"} />
+        <FunctionsEditor eventId={event.id} functions={rows} canEdit={role !== "HELPER"} languages={languages} />
       </ClientMessages>
     </div>
   );

@@ -21,6 +21,7 @@ export function PublishControls({
   canPublish,
   needsPlan,
   hasGuests,
+  missing,
   previewUrl,
 }: {
   eventId: string;
@@ -30,6 +31,8 @@ export function PublishControls({
   /** Unpaid event with payments switched on: Publish leads to the plan page instead. */
   needsPlan: boolean;
   hasGuests: boolean;
+  /** Guest page details still empty: the dialog suggests filling them in first. */
+  missing: ("welcome" | "dressCode" | "contact")[];
   previewUrl: string;
 }) {
   const t = useTranslations("event.publish");
@@ -115,6 +118,19 @@ export function PublishControls({
               <>
                 <Dialog.Title className="font-heading text-3xl font-semibold">{t(hasGuests ? "confirmTitle" : "noGuestsTitle")}</Dialog.Title>
                 <Dialog.Description className="text-muted-foreground">{t(hasGuests ? "confirmBody" : "noGuestsBody")}</Dialog.Description>
+                {missing.length > 0 && (
+                  <div className="grid gap-2 rounded-xl border border-brass/40 bg-paper p-3.5 text-sm">
+                    <p className="font-medium">{t("missingTitle")}</p>
+                    <ul className="grid list-disc gap-0.5 pl-5">
+                      {missing.map((m) => (
+                        <li key={m}>{t(`missing.${m}`)}</li>
+                      ))}
+                    </ul>
+                    <Link href={`/dashboard/events/${eventId}/guest-page`} onClick={() => setDialog(null)} className="justify-self-start font-medium text-primary underline underline-offset-4">
+                      {t("missingLink")}
+                    </Link>
+                  </div>
+                )}
                 <div className="flex flex-wrap justify-end gap-2">
                   <Dialog.Close render={<Button variant="ghost" size="lg" disabled={pending} />}>{t("cancel")}</Dialog.Close>
                   {!hasGuests && (
