@@ -110,7 +110,7 @@ export const findHousehold = cache(async (eventId: string, token: unknown) => {
   await connection(); // the DB driver reads the clock; without this, dev's runtime prerender rejects it
   return db.household.findFirst({
     where: { eventId, inviteToken: token, deletedAt: null },
-    select: { name: true, invitations: { select: { functionId: true } } },
+    select: { name: true, openedAt: true, invitations: { select: { functionId: true } } },
   });
 });
 

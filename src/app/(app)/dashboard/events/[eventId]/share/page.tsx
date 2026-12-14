@@ -3,12 +3,13 @@ import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n/config";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
+import { hasReplied, householdStatus, inviteStage } from "@/lib/guests";
 import { eventLanguages, guestUrl, householdLocale } from "@/server/guest";
 import { SharePanel } from "./share-panel";
 
 export default async function SharePage({ params }: PageProps<"/dashboard/events/[eventId]/share">) {
   const { eventId } = await params;
-  const { event } = await requireEventAccess(eventId);
+  const { event, role } = await requireEventAccess(eventId);
   const languages = eventLanguages(event);
   const link = (l: Locale) => guestUrl(event.slug, languages, l);
 
@@ -16,7 +17,17 @@ export default async function SharePage({ params }: PageProps<"/dashboard/events
     db.household.findMany({
       where: { eventId: event.id, deletedAt: null },
       orderBy: { name: "asc" },
-      select: { id: true, name: true, inviteToken: true, phone: true, preferredLanguage: true },
+      select: {
+        id: true,
+        name: true,
+        inviteToken: true,
+        phone: true,
+        preferredLanguage: true,
+        sentAt: true,
+        openedAt: true,
+        invitations: { select: { functionId: true } },
+        guests: { where: { deletedAt: null }, select: { rsvps: { select: { functionId: true, status: true } } } },
+      },
     }),
     QRCode.toDataURL(link(languages[0]), { width: 1024, margin: 2, errorCorrectionLevel: "M" }),
     getTranslations("languages"),
@@ -36,7 +47,15 @@ export default async function SharePage({ params }: PageProps<"/dashboard/events
       const l = householdLocale(h.preferredLanguage, languages);
       const t = await getTranslations({ locale: l, namespace: "share" });
       const url = guestUrl(event.slug, languages, l, h.inviteToken);
-      return { id: h.id, name: h.name, phone: h.phone, url, text: t("personalMessage", { name: h.name, title: event.title, link: url }) };
+      const replied = hasReplied(householdStatus(h.guests, h.invitations.map((i) => i.functionId)).status);
+      return {
+        id: h.id,
+        name: h.name,
+        phone: h.phone,
+        url,
+        text: t("personalMessage", { name: h.name, title: event.title, link: url }),
+        stage: inviteStage({ sentAt: h.sentAt, openedAt: h.openedAt, replied }),
+      };
     }),
   );
 
@@ -57,6 +76,8 @@ export default async function SharePage({ params }: PageProps<"/dashboard/events
       isProtected={!!event.passwordHash}
       openRsvp={event.openRsvp}
       eventId={event.id}
+      published={event.status === "PUBLISHED"}
+      canEdit={role !== "HELPER"}
       />
     </>
   );

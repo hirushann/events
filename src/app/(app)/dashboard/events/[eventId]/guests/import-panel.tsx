@@ -1,11 +1,12 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { ClipboardPaste, Download, FileUp } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Select, useErrorText } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { guessMapping, IMPORT_FIELDS, toCsv, type ImportMapping } from "@/lib/guests";
+import { Textarea } from "@/components/form";
+import { guessMapping, IMPORT_FIELDS, MAX_IMPORT_ROWS, parsePasted, toCsv, type ImportMapping } from "@/lib/guests";
 import { cn } from "@/lib/utils";
 import { importHouseholds, readImportFile, type ImportReport } from "./actions";
 
@@ -20,19 +21,36 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
   const [report, setReport] = useState<ImportReport | null>(null);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
+  const [over, setOver] = useState(false);
+  const [pasted, setPasted] = useState("");
 
   const headers = rows?.[0] ?? [];
   const body = rows?.slice(1) ?? [];
 
-  const upload = (formData: FormData) =>
+  const start = (table: string[][]) => {
+    setRows(table);
+    setMapping(guessMapping(table[0]));
+    setReport(null);
+  };
+  const upload = (file: File | undefined) => {
+    if (!file) return;
+    const formData = new FormData();
+    formData.set("file", file);
     startTransition(async () => {
       setError(undefined);
       const res = await readImportFile(eventId, formData);
       if (!res.ok) return setError(errorText(res.error));
-      setRows(res.data.rows);
-      setMapping(guessMapping(res.data.rows[0]));
-      setReport(null);
+      start(res.data.rows);
     });
+  };
+  /** Rows copied from Excel or Google Sheets (tab-separated), or a pasted CSV. Same limits as a file. */
+  const takePasted = () => {
+    const table = parsePasted(pasted).map((r) => r.map((c) => c.trim().slice(0, 500)).slice(0, 100));
+    if (table.length < 2) return setError(errorText("fileEmpty"));
+    if (table.length > MAX_IMPORT_ROWS + 1) return setError(errorText("tooManyRows"));
+    setError(undefined);
+    start(table);
+  };
 
   const run = (commit: boolean) =>
     startTransition(async () => {
@@ -75,19 +93,54 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
 
   if (!rows || !mapping) {
     return (
-      <form action={upload} className="grid gap-4">
+      <div className="grid gap-4">
         <p className="text-sm text-muted-foreground">{t("import.intro")}</p>
+        <label
+          onDragOver={(e) => {
+            e.preventDefault();
+            setOver(true);
+          }}
+          onDragLeave={() => setOver(false)}
+          onDrop={(e) => {
+            e.preventDefault();
+            setOver(false);
+            upload(e.dataTransfer.files[0]);
+          }}
+          className={cn(
+            "grid cursor-pointer justify-items-center gap-2 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors focus-within:ring-3 focus-within:ring-ring/50 hover:bg-muted/40",
+            over && "border-primary bg-primary/5",
+            pending && "pointer-events-none opacity-60",
+          )}
+        >
+          <span className="grid size-12 place-items-center rounded-full bg-paper ring-1 ring-brass/30">
+            <FileUp className="size-5 text-brass" aria-hidden />
+          </span>
+          <span className="font-medium">{pending ? t("import.reading") : t("import.drop")}</span>
+          <span className="text-xs text-muted-foreground">{t("import.fileHint")}</span>
+          <input
+            type="file"
+            aria-label={t("import.file")}
+            accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            className="sr-only"
+            onChange={(e) => {
+              upload(e.target.files?.[0]);
+              e.target.value = "";
+            }}
+          />
+        </label>
         <a href="/guest-list-sample.csv" download className={cn(buttonVariants({ variant: "outline", size: "lg" }), "justify-self-start")}>
           <Download aria-hidden /> {t("import.sample")}
         </a>
-        <label className="grid gap-1.5 text-sm font-medium">
-          {t("import.file")}
-          <input name="file" type="file" required accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" className="text-sm" />
-          <span className="text-xs font-normal text-muted-foreground">{t("import.fileHint")}</span>
-        </label>
+        <div className="grid gap-2 border-t pt-4">
+          <label htmlFor="import-paste" className="text-sm font-medium">{t("import.paste")}</label>
+          <Textarea id="import-paste" rows={4} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={t("import.pastePlaceholder")} className="font-mono text-xs" />
+          <span className="text-xs text-muted-foreground">{t("import.pasteHint")}</span>
+          <Button variant="outline" size="lg" className="justify-self-start" disabled={pending || !pasted.trim()} onClick={takePasted}>
+            <ClipboardPaste aria-hidden /> {t("import.usePasted")}
+          </Button>
+        </div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <Button type="submit" size="lg" className="justify-self-start" disabled={pending}>{t("import.next")}</Button>
-      </form>
+      </div>
     );
   }
 

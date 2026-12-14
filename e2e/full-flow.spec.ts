@@ -111,8 +111,7 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
     await expect(page.getByRole("checkbox", { name: `Select ${family} family` })).toBeVisible();
   }
   await page.getByRole("button", { name: "Import", exact: true }).click();
-  await page.locator('input[name="file"]').setInputFiles("public/guest-list-sample.csv");
-  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await page.getByLabel("Spreadsheet (.csv or .xlsx)").setInputFiles("public/guest-list-sample.csv"); // reads the file at once
   await page.getByRole("button", { name: "Check rows" }).click();
   await page.getByRole("button", { name: "Import 4 households" }).click();
   await expect(page.getByText("Imported 4 households.")).toBeVisible();

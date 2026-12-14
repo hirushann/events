@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { householdSchema, SIDES } from "@/lib/guests";
 import { invalid } from "@/lib/result";
+import { toast } from "@/components/toast";
 import { saveHousehold } from "./actions";
 import type { HouseholdRow } from "./guest-list";
 
@@ -72,7 +73,10 @@ export function HouseholdForm({
     }
     startTransition(async () => {
       const res = await saveHousehold(eventId, household?.id ?? null, input);
-      if (res.ok) return onDone();
+      if (res.ok) {
+        toast(t(household ? "householdSaved" : "householdAdded", { name: name.trim() }));
+        return onDone();
+      }
       setErrors(res.fieldErrors ?? {});
       setFormError(errorText(res.error));
     });

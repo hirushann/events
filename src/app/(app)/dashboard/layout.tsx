@@ -10,6 +10,7 @@ import { prototypeMode } from "@/lib/flags";
 import { ClientMessages } from "@/i18n/client-messages";
 import { requireUserId } from "@/server/access";
 import { DashboardNav } from "./nav";
+import { Toaster } from "@/components/toast";
 
 // The layout checks the session before anything renders, so entering the dashboard blocks on the server;
 // moving between its pages streams behind loading.tsx.
@@ -61,6 +62,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           {!prototypeMode() && <LanguageSwitcher />}
         </header>
         <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-28 has-[[data-designer]]:max-w-none md:p-10 md:has-[[data-designer]]:px-6 md:has-[[data-designer]]:pt-5 md:has-[[data-designer]]:pb-4">{children}</main>
+        <Toaster />
       </div>
       <DashboardNav variant="bottom" />
     </div>

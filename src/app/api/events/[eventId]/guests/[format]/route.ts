@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { fontsCssUrl } from "@/lib/design/schema";
-import { answerCell, householdStatus } from "@/lib/guests";
+import { answerCell, householdStatus, listTotals } from "@/lib/guests";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { htmlToPdf } from "@/server/render";
@@ -74,7 +74,7 @@ export async function GET(_req: Request, { params }: RouteContext<"/api/events/[
   tr { break-inside: avoid; }
 </style></head><body>
 <h1>${esc(event.title)} · ${esc(t("title"))}</h1>
-<p>${esc(t("count", { shown: households.length, total: households.length, guests: households.reduce((n, h) => n + h.guests.length, 0) }))}</p>
+<p>${esc(t("countTotals", listTotals(households.map((h) => ({ seatCap: h.seatCap, plusOne: h.plusOne, members: h.guests })))))}</p>
 <table><thead><tr>${header.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
 <tbody>${rows.map((r) => `<tr>${r.map(cell).join("")}</tr>`).join("")}</tbody></table>
 </body></html>`);

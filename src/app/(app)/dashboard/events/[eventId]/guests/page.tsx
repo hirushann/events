@@ -1,5 +1,5 @@
 import { prototypeMode } from "@/lib/flags";
-import { householdStatus } from "@/lib/guests";
+import { hasReplied, householdStatus, inviteStage } from "@/lib/guests";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { eventLanguages, guestUrl, householdLocale } from "@/server/guest";
@@ -30,6 +30,7 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/event
 
   const rows: HouseholdRow[] = households.map((h) => {
     const functionIds = h.invitations.map((i) => i.functionId);
+    const rsvp = householdStatus(h.guests, functionIds);
     return {
       id: h.id,
       name: h.name,
@@ -44,7 +45,8 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/event
       message: h.messages[0] ?? null,
       functionIds,
       members: h.guests.map((g) => ({ id: g.id, name: g.name })),
-      ...householdStatus(h.guests, functionIds),
+      ...rsvp,
+      stage: inviteStage({ sentAt: h.sentAt, openedAt: h.openedAt, replied: hasReplied(rsvp.status) }),
       url: guestUrl(event.slug, languages, householdLocale(h.preferredLanguage, languages), h.inviteToken),
       updatedAt: h.updatedAt.getTime(),
     };

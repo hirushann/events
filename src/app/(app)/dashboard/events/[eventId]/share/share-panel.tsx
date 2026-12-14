@@ -1,18 +1,30 @@
 "use client";
 
-import { Download, ExternalLink, MessageCircle, Search, Users } from "lucide-react";
+import { Download, ExternalLink, Lock, MessageCircle, Search, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CopyButton as SharedCopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { SendQueue } from "@/components/send-queue";
+import { Button } from "@/components/ui/button";
+import { INVITE_STAGES, type InviteStage } from "@/lib/guests";
+import { cn } from "@/lib/utils";
+import { markSent } from "../guests/actions";
 import { Select } from "@/components/form";
 import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button";
 import { whatsappNumber } from "@/lib/guest-page";
 
 type Message = { name: string; link: string; text: string };
-type Household = { id: string; name: string; phone: string | null; url: string; text: string };
+type Household = { id: string; name: string; phone: string | null; url: string; text: string; stage: InviteStage };
+
+export const STAGE_STYLE: Record<InviteStage, string> = {
+  notSent: "bg-muted text-muted-foreground",
+  sent: "bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-100",
+  opened: "bg-indigo-100 text-indigo-900 dark:bg-indigo-900/40 dark:text-indigo-100",
+  replied: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100",
+};
 
 const waLink = (text: string, phone?: string | null) =>
   `https://wa.me/${phone ? whatsappNumber(phone) : ""}?text=${encodeURIComponent(text)}`;
@@ -31,6 +43,8 @@ export function SharePanel({
   isProtected,
   openRsvp,
   eventId,
+  published,
+  canEdit,
 }: {
   slug: string;
   languages: string[];
@@ -40,11 +54,25 @@ export function SharePanel({
   isProtected: boolean;
   openRsvp: boolean;
   eventId: string;
+  /** Drafts can't be shared: links show "not ready yet" until the event is published. */
+  published: boolean;
+  canEdit: boolean;
 }) {
   const t = useTranslations("share");
   const [lang, setLang] = useState(languages[0]);
   const msg = messages[lang];
   const [query, setQuery] = useState("");
+  const [, startTransition] = useTransition();
+  const sent = (id: string, on = true) => canEdit && startTransition(async () => void (await markSent(eventId, [id], on)));
+  const count = (s: InviteStage) => households.filter((h) => h.stage === s).length;
+  // The queue: households with a phone number that have not been sent their link yet, in list order.
+  const queue = households.filter((h) => h.stage === "notSent" && h.phone).map((h) => ({ id: h.id, name: h.name, href: waLink(h.text, h.phone) }));
+  const noPhone = households.filter((h) => h.stage === "notSent" && !h.phone).length;
+  const publishFirst = (
+    <Button variant="outline" size="lg" disabled>
+      <Lock aria-hidden /> {t("publishFirst")}
+    </Button>
+  );
   const shown = households.filter((h) => h.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
@@ -62,6 +90,31 @@ export function SharePanel({
             </label>
           )}
         </div>
+        {households.length > 0 && (
+          <ul className="flex flex-wrap gap-2 text-sm" aria-label={t("progress")}>
+            {INVITE_STAGES.map((s) => (
+              <li key={s} className={cn("rounded-full px-2.5 py-0.5 font-medium tabular-nums", STAGE_STYLE[s])}>
+                {t(`stageCount.${s}`, { count: count(s) })}
+              </li>
+            ))}
+          </ul>
+        )}
+        {published && canEdit && (
+          <SendQueue
+            items={queue}
+            onSent={(id) => sent(id)}
+            labels={{
+              title: t("queue.title"),
+              hint: t("queue.hint"),
+              next: (name) => t("queue.next", { name }),
+              skip: t("queue.skip"),
+              left: (n) => t("queue.left", { count: n }),
+              done: t("queue.done"),
+              startOver: t("queue.startOver"),
+            }}
+          />
+        )}
+        {published && noPhone > 0 && <p className="text-sm text-muted-foreground">{t("queue.noPhone", { count: noPhone })}</p>}
         {households.length === 0 ? (
           <EmptyState icon={Users} body={t("noHouseholds")} className="py-8">
             <Link href={`/dashboard/events/${eventId}/guests`} className={buttonVariants({ size: "lg" })}>
@@ -72,17 +125,32 @@ export function SharePanel({
           <ul className="divide-y rounded-xl border">
             {shown.map((h) => (
               <li key={h.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5 transition-colors hover:bg-muted/40">
-                <span className="min-w-40 flex-1 font-medium">{h.name}</span>
-                <CopyButton text={h.url} label={h.name} />
-                <a
-                  href={waLink(h.text, h.phone)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${t("whatsapp")}: ${h.name}`}
-                  className={buttonVariants({ size: "lg" })}
-                >
-                  <MessageCircle aria-hidden /> WhatsApp
-                </a>
+                <span className="grid min-w-40 flex-1 justify-items-start gap-0.5">
+                  <span className="font-medium">{h.name}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", STAGE_STYLE[h.stage])}>{t(`stage.${h.stage}`)}</span>
+                </span>
+                {!published ? (
+                  publishFirst
+                ) : (
+                  <>
+                    {canEdit && (h.stage === "notSent" || h.stage === "sent") && (
+                      <Button variant="ghost" size="lg" aria-label={`${t(h.stage === "sent" ? "markNotSent" : "markSent")}: ${h.name}`} onClick={() => sent(h.id, h.stage !== "sent")}>
+                        {t(h.stage === "sent" ? "markNotSent" : "markSent")}
+                      </Button>
+                    )}
+                    <CopyButton text={h.url} label={h.name} />
+                    <a
+                      href={waLink(h.text, h.phone)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${t("whatsapp")}: ${h.name}`}
+                      className={buttonVariants({ size: "lg" })}
+                      onClick={() => sent(h.id)}
+                    >
+                      <MessageCircle aria-hidden /> WhatsApp
+                    </a>
+                  </>
+                )}
               </li>
             ))}
           </ul>
@@ -107,10 +175,16 @@ export function SharePanel({
         )}
         <p className="rounded-xl border bg-muted/40 px-3.5 py-2.5 font-medium break-all">{msg.link}</p>
         <div className="flex flex-wrap gap-2">
-          <CopyButton text={msg.link} label={t("link")} />
-          <a href={waLink(msg.text)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "lg" })}>
-            <MessageCircle aria-hidden /> {t("whatsapp")}
-          </a>
+          {published ? (
+            <>
+              <CopyButton text={msg.link} label={t("link")} />
+              <a href={waLink(msg.text)} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "lg" })}>
+                <MessageCircle aria-hidden /> {t("whatsapp")}
+              </a>
+            </>
+          ) : (
+            publishFirst
+          )}
           <a href={msg.link} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "ghost", size: "lg" })}>
             <ExternalLink aria-hidden /> {t("open")}
           </a>

@@ -1,4 +1,4 @@
-import { Armchair, Hourglass, LayoutGrid, UserCheck } from "lucide-react";
+import { Armchair, FileDown, Hourglass, LayoutGrid, Printer, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { EmptyState } from "@/components/empty-state";
@@ -84,6 +84,7 @@ export default async function SeatingPage({ params, searchParams }: PageProps<"/
   const unseated = [...byId.values()].filter((g) => !seated.has(g.id) && !g.removed && g.status !== "DECLINED");
   const attending = [...byId.values()].filter((g) => !g.removed && g.status === "ATTENDING").length;
   const seatedAttending = [...byId.values()].filter((g) => seated.has(g.id) && g.status === "ATTENDING").length;
+  const invitedCount = [...byId.values()].filter((g) => !g.removed).length;
   const seats = tables.reduce((sum, tb) => sum + tb.capacity, 0);
 
   const stats = [
@@ -95,13 +96,26 @@ export default async function SeatingPage({ params, searchParams }: PageProps<"/
 
   return (
     <div className="grid min-w-0 gap-6">
-      <div className="grid gap-1">
-        <h2 className="text-2xl">{t("title")}</h2>
-        <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div className="grid gap-1">
+          <h2 className="text-2xl">{t("titleFor", { name: fn.name })}</h2>
+          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
+        </div>
+        {tables.some((tb) => tb.shape !== ZONE) && (
+          <div className="flex flex-wrap gap-2">
+            <Link href={`/print/seating/${event.id}?f=${fn.id}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+              <Printer aria-hidden /> {t("print.open")}
+            </Link>
+            <a href={`/api/events/${event.id}/seating/${fn.id}`} download className={buttonVariants({ variant: "outline", size: "lg" })}>
+              <FileDown aria-hidden /> {t("export.download")}
+            </a>
+          </div>
+        )}
       </div>
 
       {functions.length > 1 && (
-        <nav aria-label={t("pickFunction")} className="flex flex-wrap gap-2">
+        <nav aria-label={t("pickFunction")} className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium text-muted-foreground">{t("pickFunction")}:</span>
           {functions.map((x) => (
             <Link
               key={x.id}
@@ -121,7 +135,7 @@ export default async function SeatingPage({ params, searchParams }: PageProps<"/
         ))}
       </dl>
 
-      <SeatingBoard eventId={event.id} functionId={fn.id} tables={boardTables} unseated={unseated} canEdit={role !== "HELPER"} />
+      <SeatingBoard eventId={event.id} functionId={fn.id} tables={boardTables} unseated={unseated} guestsHref={invitedCount === 0 ? `${base}/guests` : undefined} canEdit={role !== "HELPER"} />
     </div>
   );
 }

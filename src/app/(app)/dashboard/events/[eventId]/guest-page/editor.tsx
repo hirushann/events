@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ExternalLink, Music, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, Music, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Field, Textarea, useErrorText } from "@/components/form";
@@ -33,9 +33,14 @@ export function GuestPageEditor({
   const [uploading, setUploading] = useState(false);
   // Bumped after each save, so the preview beside the editor reloads with what was saved.
   const [version, setVersion] = useState(0);
+  // Section whose title is being edited; the others show their title as plain text.
+  const [editing, setEditing] = useState<string | null>(null);
+  const setTitle = (key: string, title: string) => set({ sections: page.sections.map((x) => (x.key === key ? { ...x, title } : x)) });
 
+  const [dirty, setDirty] = useState(false);
   const set = (patch: Partial<GuestPage>) => {
     setPage((p) => ({ ...p, ...patch }));
+    setDirty(true);
     setStatus({});
   };
   const setContact = (patch: Partial<GuestPage["contact"]>) => set({ contact: { ...page.contact, ...patch } });
@@ -48,7 +53,11 @@ export function GuestPageEditor({
   function save() {
     startSaving(async () => {
       const res = await saveGuestPage(eventId, page);
-      if (res.ok) setVersion((v) => v + 1);
+      if (res.ok) {
+        setVersion((v) => v + 1);
+        setDirty(false);
+        setEditing(null);
+      }
       setStatus(res.ok ? { saved: true } : { error: errorText(Object.values(res.fieldErrors ?? {})[0] ?? res.error) });
     });
   }
@@ -63,8 +72,22 @@ export function GuestPageEditor({
     setUploading(false);
   }
 
+  const saveBar = (
+    <div className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-3 shadow-xs">
+      <Button size="lg" onClick={save} disabled={saving || !dirty}>
+        {saving ? t("saving") : t("save")}
+      </Button>
+      <a href={`/e/${slug}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "lg" })}>
+        <ExternalLink aria-hidden /> {t("view")}
+      </a>
+      <span aria-live="polite" className={cn("basis-full text-sm", status.error ? "text-destructive" : "text-muted-foreground")}>
+        {status.error ?? (status.saved ? t("saved") : dirty ? t("unsaved") : "")}
+      </span>
+    </div>
+  );
+
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
     <div className="grid min-w-0 gap-5">
       <section className="grid gap-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
         <h2 className="text-lg font-semibold">{t("sections")}</h2>
@@ -77,18 +100,40 @@ export function GuestPageEditor({
                   type="checkbox"
                   className="size-4"
                   checked={s.visible}
-                  aria-label={`${t("show")} title={t("show")}: ${tSection(s.key)}`}
+                  aria-label={`${t("show")}: ${s.title || tSection(s.key)}`}
                   onChange={(e) => set({ sections: page.sections.map((x) => (x.key === s.key ? { ...x, visible: e.target.checked } : x)) })}
                 />
               </label>
-              <Input
-                className="h-10 flex-1"
-                maxLength={80}
-                value={s.title}
-                placeholder={t("titlePlaceholder", { title: tSection(s.key) })}
-                aria-label={tSection(s.key)}
-                onChange={(e) => set({ sections: page.sections.map((x) => (x.key === s.key ? { ...x, title: e.target.value } : x)) })}
-              />
+              {editing === s.key ? (
+                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                  <Input
+                    autoFocus
+                    className="h-10 min-w-32 flex-1"
+                    maxLength={80}
+                    value={s.title}
+                    placeholder={tSection(s.key)}
+                    aria-label={t("titleFor", { title: tSection(s.key) })}
+                    onChange={(e) => setTitle(s.key, e.target.value)}
+                    onKeyDown={(e) => e.key === "Enter" && setEditing(null)}
+                  />
+                  {s.title && (
+                    <Button variant="ghost" size="lg" onClick={() => setTitle(s.key, "")}>
+                      {t("useDefault")}
+                    </Button>
+                  )}
+                  <Button variant="outline" size="lg" onClick={() => setEditing(null)}>
+                    {t("titleDone")}
+                  </Button>
+                </span>
+              ) : (
+                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
+                  <span className={cn("truncate font-medium", !s.visible && "text-muted-foreground line-through")}>{s.title || tSection(s.key)}</span>
+                  {s.title && <span className="text-xs text-muted-foreground">{t("customTitle", { title: tSection(s.key) })}</span>}
+                  <Button variant="ghost" size="sm" aria-label={`${t("editTitle")}: ${s.title || tSection(s.key)}`} onClick={() => setEditing(s.key)}>
+                    <Pencil aria-hidden /> {t("editTitle")}
+                  </Button>
+                </span>
+              )}
               <Button variant="ghost" size="icon-lg" aria-label={t("moveUp")} title={t("moveUp")} disabled={i === 0} onClick={() => moveSection(i, -1)}>
                 <ArrowUp aria-hidden />
               </Button>
@@ -190,23 +235,15 @@ export function GuestPageEditor({
         </div>
       </section>
 
-      <div className="sticky bottom-20 z-10 flex flex-wrap items-center gap-3 rounded-2xl border bg-card/95 p-3 shadow-lg backdrop-blur md:bottom-4">
-        <Button size="lg" onClick={save} disabled={saving}>
-          {t("save")}
-        </Button>
-        <a href={`/e/${slug}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "lg" })}>
-          <ExternalLink aria-hidden /> {t("view")}
-        </a>
-        <span aria-live="polite" className={cn("text-sm", status.error ? "text-destructive" : "text-muted-foreground")}>
-          {status.error ?? (status.saved && t("saved"))}
-        </span>
-      </div>
+      {/* Small screens: Save follows the last section, in the flow of the page, so it never covers a field. */}
+      <div className="lg:hidden">{saveBar}</div>
     </div>
       {/* Wide screens only: the saved guest page in a phone-sized frame. Loaded lazily, so phones never fetch it. */}
-      <aside aria-labelledby="guest-preview-title" className="sticky top-6 hidden gap-2 xl:grid">
+      <aside aria-labelledby="guest-preview-title" className="sticky top-6 hidden gap-3 lg:grid">
+        {saveBar}
         <h2 id="guest-preview-title" className="text-lg font-semibold">{t("preview")}</h2>
         <div className="overflow-hidden rounded-[2rem] border-[6px] border-ink/85 bg-paper shadow-lg">
-          <iframe key={version} src={previewUrl} title={t("preview")} loading="lazy" className="block h-[36rem] w-full" />
+          <iframe key={version} src={previewUrl} title={t("preview")} loading="lazy" className="block h-[min(34rem,calc(100dvh-16rem))] w-full" />
         </div>
         <p className="text-xs text-muted-foreground">{t("previewHint")}</p>
       </aside>

@@ -299,6 +299,8 @@ model Household {
   seatCap           Int       @default(1)
   plusOne           Boolean   @default(false) // may bring one extra guest (not counted in seatCap)
   selfAdded         Boolean   @default(false) // created by a guest through the open RSVP link
+  sentAt            DateTime? // host sent the personal link (WhatsApp button, send queue or an API invite)
+  openedAt          DateTime? // personal link first opened in a browser
   optedOutAt        DateTime? // replied STOP on WhatsApp/SMS: no more WhatsApp/SMS messages until START
   side              String?   @db.VarChar(32) // bride | groom | host | friends (src/lib/guests.ts)
   tags              Json? // string[]

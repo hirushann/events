@@ -1,6 +1,6 @@
 @AGENTS.md
 
-> **Current phase: Phase 1 — MVP (in progress).** Done: event management; template-based invitation design; guest page and sharing; guest list; RSVP; RSVP dashboard and email reminders. Pulled forward from Phase 2 by request: full canvas editor (Konva); WhatsApp API with SMS fallback and message credits (manual top-ups); reception seating (tables per function); plans and card payments through PayHere (pay to publish). The rest of Phase 2 (co-hosts, check-in, AI wording) stays parked. Update this line when the phase changes.
+> **Current phase: Phase 1 — MVP (in progress).** Done: event management; template-based invitation design; guest page and sharing; guest list; RSVP; RSVP dashboard and email reminders. Pulled forward from Phase 2 by request: full canvas editor (Konva); WhatsApp API with SMS fallback and message credits (manual top-ups); reception seating (tables per function); plans and card payments through PayHere (pay to publish). co-host invite links (event Settings → People, `src/server/cohost.ts`). The rest of Phase 2 (check-in, AI wording) stays parked. Update this line when the phase changes.
 
 # Lotus & Lamp
 
@@ -53,6 +53,8 @@ Don't rename these or introduce synonyms (no "Invitee", "Party", "SubEvent").
 - Links in messages, share links and QR codes are built with `appUrl()` (`src/lib/app-url.ts`) from `APP_URL` (set it at build and run time); never read `NEXT_PUBLIC_APP_URL` directly.
 - Card text shrinks to its box (`fitDesignText` in `render-html.ts`; mirrored for Konva by `fittedSize` in `design/canvas.tsx`). Any new place that shows `designToHtml` output must run it (`<FitText>` or `FIT_TEXT_JS`).
 - Times shown to people use `clockTime` (`src/lib/datetime.ts`, "2:46 PM"); never show `{{…}}` placeholders in the UI (resolve with `fillText`, name with `design.placeholder.*`).
+- Counting: households = invitations, guests = named people, seats = seat caps plus plus-ones (`listTotals` in `src/lib/guests.ts`); a household has "replied" when it is attending or declined (`hasReplied`). Use these, don't recount in pages.
+- Invitation progress per household (`inviteStage`: not sent / sent / opened / replied) comes from `Household.sentAt`, `openedAt` and its RSVPs. wa.me sends can't be observed, so `markSent` records the host's click.
 - Templates (`prisma/templates.ts`) are written once in English; `translate()` makes the Sinhala and Tamil versions (wording in `COPY`). After changing them: `TEMPLATES_ONLY=1 npx prisma db seed`.
 - Tests: Vitest (unit/logic) + Playwright (e2e; fixtures via plain SQL in `e2e/db.ts` because Playwright loads specs as CommonJS and the Prisma client is ESM)
 

@@ -10,7 +10,8 @@ import type { Locale } from "@/i18n/config";
 import { findHousehold, type GuestEvent } from "@/server/guest";
 import { CARD_SIZES, Envelope } from "./envelope";
 import { sceneKind } from "./scene-kind";
-import { Countdown, LanguageLinks, ZoneNote } from "./islands";
+import { markOpened } from "./actions";
+import { Countdown, LanguageLinks, MarkOpened, ZoneNote } from "./islands";
 import { LiveCard } from "./live-card";
 import { RsvpSection } from "./rsvp";
 
@@ -45,7 +46,15 @@ async function Personal({
 /** RSVP block, per request (reads ?t=); nothing in the static shell. */
 async function Rsvp({ event, locale, searchParams }: { event: GuestEvent; locale: Locale; searchParams: Search }) {
   const { t: token } = await searchParams;
-  return <RsvpSection event={event} locale={locale} token={token} />;
+  // First open of a personal link, noted for the host's Share tab. Sent from the browser, so the link
+  // previews that chat apps fetch (no JavaScript) don't count as the guest opening it.
+  const household = event.published ? await findHousehold(event.id, token) : null;
+  return (
+    <>
+      {household && !household.openedAt && <MarkOpened action={markOpened.bind(null, event.slug, token)} />}
+      <RsvpSection event={event} locale={locale} token={token} />
+    </>
+  );
 }
 
 const mapsSearch = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;

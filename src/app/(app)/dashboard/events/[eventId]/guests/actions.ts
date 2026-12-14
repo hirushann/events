@@ -112,9 +112,26 @@ export async function regenerateToken(eventId: string, householdId: unknown): Pr
   if (!hid.success) return invalid(hid.error);
   const { count } = await db.household.updateMany({
     where: { id: hid.data, eventId: event.id, deletedAt: null },
-    data: { inviteToken: newInviteToken(), tokenRotatedAt: new Date() },
+    // A new link has not been sent or opened yet.
+    data: { inviteToken: newInviteToken(), tokenRotatedAt: new Date(), sentAt: null, openedAt: null },
   });
   if (!count) return fail("notFound");
+  refresh();
+  return ok();
+}
+
+/**
+ * The host sent these households their personal link themselves (WhatsApp button or the send queue), or takes
+ * that back. We can't see a wa.me message leave the phone, so "sent" is the host's word for it.
+ */
+export async function markSent(eventId: string, input: unknown, sent: unknown = true): Promise<Result> {
+  const { event } = await access(eventId);
+  const ids = z.array(id).min(1).max(2000).safeParse(input);
+  if (!ids.success) return invalid(ids.error);
+  await db.household.updateMany({
+    where: { id: { in: ids.data }, eventId: event.id, deletedAt: null, ...(sent === false ? {} : { sentAt: null }) },
+    data: { sentAt: sent === false ? null : new Date() },
+  });
   refresh();
   return ok();
 }
@@ -251,5 +268,6 @@ export async function sendInvites(eventId: string, input: unknown): Promise<Resu
   } catch {
     return fail("jobsUnavailable");
   }
+  await db.household.updateMany({ where: { id: { in: targets }, eventId: event.id, sentAt: null }, data: { sentAt: new Date() } });
   return ok({ queued: targets.length, cost });
 }

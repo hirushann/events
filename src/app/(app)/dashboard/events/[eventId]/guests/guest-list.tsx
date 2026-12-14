@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, Download, FileUp, Link2, MessageCircle, Pencil, Plus, RefreshCw, Search, Trash2, Users } from "lucide-react";
+import { Copy, Download, FileUp, Info, Link2, MessageCircle, Pencil, Plus, RefreshCw, Search, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useMemo, useState, useTransition } from "react";
@@ -8,7 +8,8 @@ import { EmptyState } from "@/components/empty-state";
 import { Select, useErrorText } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { SIDES, STATUSES, type HouseholdStatus } from "@/lib/guests";
+import { Tip } from "@/components/tooltip";
+import { listTotals, SIDES, STATUSES, type HouseholdStatus, type InviteStage } from "@/lib/guests";
 import { cn } from "@/lib/utils";
 import { bulkUpdate, regenerateToken, sendInvites } from "./actions";
 import { HouseholdForm } from "./household-form";
@@ -30,6 +31,8 @@ export type HouseholdRow = {
   functionIds: string[];
   members: { id: string; name: string }[];
   status: HouseholdStatus;
+  /** Invitation progress: not sent, sent, opened or replied. */
+  stage: InviteStage;
   attending: number;
   url: string;
   updatedAt: number;
@@ -122,7 +125,10 @@ export function GuestList({
       setBulkTag("");
     });
 
-  const guests = households.reduce((n, h) => n + h.members.length, 0);
+  const totals = listTotals(households);
+  // Guests can answer Attending or Can't make it; "Maybe" is only offered while some old reply still has it.
+  const statuses = STATUSES.filter((s) => s !== "maybe" || households.some((h) => h.status === "maybe"));
+  const filtered = shown.length !== households.length;
 
   return (
     <div className="grid gap-4">
@@ -165,12 +171,20 @@ export function GuestList({
         </Select>
         <Select aria-label={t("columns.status")} value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">{t("anyStatus")}</option>
-          {STATUSES.map((s) => <option key={s} value={s}>{t(`statuses.${s}`)}</option>)}
+          {statuses.map((s) => <option key={s} value={s}>{t(`statuses.${s}`)}</option>)}
         </Select>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
-        <p aria-live="polite">{t("count", { shown: shown.length, total: households.length, guests })}</p>
+        <p aria-live="polite" className="flex flex-wrap items-center gap-1.5">
+          {filtered && <span>{t("countShown", { shown: shown.length, total: households.length })} ·</span>}
+          <span>{t("countTotals", totals)}</span>
+          <Tip label={t("countHelp")}>
+            <button type="button" aria-label={t("countHelp")} className="grid size-6 place-items-center rounded-full outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50">
+              <Info className="size-4" aria-hidden />
+            </button>
+          </Tip>
+        </p>
         <label className="flex items-center gap-2">
           {t("sort")}
           <Select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-9 w-auto">
@@ -314,6 +328,7 @@ export function GuestList({
                       {t(`statuses.${h.status}`)}
                       {h.status === "attending" && ` · ${h.attending}`}
                     </span>
+                    {h.stage !== "replied" && <span className="mt-1 block text-xs whitespace-nowrap text-muted-foreground">{t(`stage.${h.stage}`)}</span>}
                     {!messaging ? null : h.optedOut ? (
                       <span className="mt-1 block text-xs text-muted-foreground">{t("optedOut")}</span>
                     ) : (
@@ -326,16 +341,18 @@ export function GuestList({
                   </td>
                   <td className={cn("p-1 max-md:p-0", canEdit && "max-md:col-start-2")}>
                     <div className="flex gap-1 md:justify-end">
-                      <Button variant="ghost" size="icon-lg" aria-label={`${t("copyLink")}: ${h.name}`} title={t("copyLink")} onClick={() => copy(h.url, t("linkCopied", { name: h.name }))}>
-                        <Link2 aria-hidden />
-                      </Button>
+                      <Tip label={t("copyLink")}>
+                        <Button variant="ghost" size="icon-lg" aria-label={`${t("copyLink")}: ${h.name}`} onClick={() => copy(h.url, t("linkCopied", { name: h.name }))}>
+                          <Link2 aria-hidden />
+                        </Button>
+                      </Tip>
                       {canEdit && (
                         <>
+                          <Tip label={t("newLinkTip")}>
                           <Button
                             variant="ghost"
                             size="icon-lg"
                             aria-label={`${t("newLink")}: ${h.name}`}
-                            title={t("newLink")}
                             disabled={pending}
                             onClick={() => {
                               if (!confirm(t("confirmNewLink", { name: h.name }))) return;
@@ -347,9 +364,12 @@ export function GuestList({
                           >
                             <RefreshCw aria-hidden />
                           </Button>
-                          <Button variant="ghost" size="icon-lg" aria-label={`${t("edit")}: ${h.name}`} title={t("edit")} onClick={() => setDrawer(h)}>
-                            <Pencil aria-hidden />
-                          </Button>
+                          </Tip>
+                          <Tip label={t("edit")}>
+                            <Button variant="ghost" size="icon-lg" aria-label={`${t("edit")}: ${h.name}`} onClick={() => setDrawer(h)}>
+                              <Pencil aria-hidden />
+                            </Button>
+                          </Tip>
                         </>
                       )}
                     </div>

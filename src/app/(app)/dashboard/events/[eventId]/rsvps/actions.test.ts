@@ -15,6 +15,8 @@ vi.mock("@/server/jobs", () => ({ inngest: { send }, REMINDERS_NOW: "rsvp/remind
 const db = {
   event: { update: vi.fn() },
   function: { findFirst: vi.fn() },
+  household: { findFirst: vi.fn() },
+  message: { create: vi.fn() },
   question: { aggregate: vi.fn(), create: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn() },
 };
 vi.mock("@/server/db", () => ({ db }));
@@ -54,6 +56,19 @@ describe("reminders", () => {
     await expect(actions.sendRemindersNow("e1")).resolves.toMatchObject({ ok: false, error: "notPublished" });
     requireEventAccess.mockResolvedValueOnce({ event: { id: "e1", status: "PUBLISHED", rsvpDeadline: new Date("2000-01-01") }, role: "OWNER" });
     await expect(actions.sendRemindersNow("e1")).resolves.toMatchObject({ ok: false, error: "closed" });
+  });
+});
+
+describe("WhatsApp reminders sent by hand", () => {
+  it("records a reminder for a household of this event that has a phone", async () => {
+    db.household.findFirst.mockResolvedValueOnce({ id: "h1", phone: "0771234567" });
+    await expect(actions.logWhatsappReminder("e1", "h1")).resolves.toMatchObject({ ok: true });
+    expect(db.household.findFirst.mock.calls[0][0].where).toEqual({ id: "h1", eventId: "e1", deletedAt: null, phone: { not: null } });
+    expect(db.message.create.mock.calls[0][0].data).toMatchObject({ eventId: "e1", householdId: "h1", channel: "WHATSAPP", kind: "reminder:whatsapp", to: "0771234567", status: "SENT" });
+
+    db.household.findFirst.mockResolvedValueOnce(null);
+    await expect(actions.logWhatsappReminder("e1", "other-events-household")).resolves.toMatchObject({ ok: false, error: "notFound" });
+    expect(db.message.create).toHaveBeenCalledTimes(1);
   });
 });
 

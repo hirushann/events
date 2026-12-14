@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useSyncExternalStore } from "react";
 import type { Result } from "@/lib/result";
 
 // Small client pieces of the guest page. Labels arrive as props (translated on the server), so the guest
@@ -36,6 +36,15 @@ const noSubscribe = () => () => {};
 export function ZoneNote({ at, offset, label }: { at: number; offset: number; label: string }) {
   const differs = useSyncExternalStore(noSubscribe, () => new Date(at).getTimezoneOffset() !== -offset, () => false);
   return differs ? <> · {label}</> : null;
+}
+
+/** Tells the server this personal link was opened in a real browser. Renders nothing. */
+export function MarkOpened({ action }: { action: () => Promise<unknown> }) {
+  useEffect(() => {
+    void action().catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per page load
+  }, []);
+  return null;
 }
 
 /** Language links that keep ?t= (the personal token) when switching. */

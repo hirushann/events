@@ -4,7 +4,8 @@ import { Eraser, GripVertical, Pencil, Plus, Trash2, Users, Wand2, X } from "luc
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Select, useErrorText } from "@/components/form";
-import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { Result } from "@/lib/result";
@@ -23,7 +24,7 @@ export type BoardGuest = {
 };
 export type BoardTable = { id: string; name: string; capacity: number; shape: TableShape; x: number; y: number; seats: { id: string; guest: BoardGuest }[] };
 
-type Props = { eventId: string; functionId: string; tables: BoardTable[]; unseated: BoardGuest[]; canEdit: boolean };
+type Props = { eventId: string; functionId: string; tables: BoardTable[]; unseated: BoardGuest[]; /** Set when nobody is invited to this function yet: where to add guests. */ guestsHref?: string; canEdit: boolean };
 type Point = { x: number; y: number };
 /** Guests being dragged: who, the label on the floating chip, where the pointer is and the table under it. */
 type GuestDrag = { ids: string[]; label: string; x: number; y: number; over: string | null };
@@ -35,7 +36,7 @@ type Pick = (e: ReactMouseEvent, ids: string[], label: string) => void;
 
 const tableUnder = (x: number, y: number) => document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-table-id]")?.dataset.tableId ?? null;
 
-export function SeatingBoard({ eventId, functionId, tables, unseated, canEdit }: Props) {
+export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref, canEdit }: Props) {
   const t = useTranslations("seating");
   const errorText = useErrorText();
   const [error, setError] = useState<string>();
@@ -199,7 +200,14 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, canEdit }:
             {t("waitingTitle", { count: unseated.length })}
           </h3>
           {unseated.length === 0 ? (
-            <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">{t("allSeated")}</p>
+            <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+              {guestsHref ? t("noGuests") : t("allSeated")}
+              {guestsHref && (
+                <Link href={guestsHref} className={buttonVariants({ variant: "outline", size: "lg" })}>
+                  {t("addGuests")}
+                </Link>
+              )}
+            </div>
           ) : (
             <ul className="grid gap-2 *:min-w-0 lg:max-h-[44rem] lg:overflow-y-auto lg:pr-1">
               {households.map((members) => (

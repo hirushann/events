@@ -380,7 +380,7 @@
     "daysToGo": "{count, plural, =0 {Today} one {# day to go} other {# days to go}}",
     "daysAgo": "{count, plural, one {# day ago} other {# days ago}}",
     "noDate": "No date yet",
-    "rsvpProgress": "{responded} of {total} guests responded",
+    "rsvpProgress": "{responded} of {total, plural, one {# guest} other {# guests}} replied",
     "types": {
       "WEDDING": "Wedding",
       "ENGAGEMENT": "Engagement",
@@ -528,7 +528,8 @@
       "awaiting": "Awaiting reply",
       "replyBy": "Reply by {date}",
       "ofInvited": "{percent}% of invited",
-      "functions": "{count, plural, one {# function} other {# functions}}"
+      "functions": "{count, plural, one {# function} other {# functions}}",
+      "invitedNote": "{households, plural, one {# household} other {# households}} · {seats, plural, one {# seat} other {# seats}}"
     },
     "quick": {
       "title": "Quick actions",
@@ -552,7 +553,8 @@
     "openGuestPage": "Open guest page",
     "copyLink": "Copy",
     "copied": "Copied",
-    "shareWhatsapp": "WhatsApp"
+    "shareWhatsapp": "WhatsApp",
+    "publishFirst": "Publish first"
   },
   "functions": {
     "title": "Functions",
@@ -592,12 +594,10 @@
     "title": "Event name",
     "slug": "Event link",
     "password": "Page password",
-    "passwordHint": "Guests must enter this to open the invitation. Leave empty and save to remove it.",
     "passwordOn": "Currently password protected.",
     "passwordOff": "Currently public.",
     "deadline": "RSVP deadline",
     "deadlineHint": "Guests can reply until the end of this day. Leave empty for no deadline.",
-    "save": "Save",
     "saved": "Saved",
     "dangerZone": "Delete event",
     "deleteHint": "Removes the event from your dashboard and takes the guest page offline.",
@@ -614,6 +614,41 @@
       "accessHint": "Who can open the invitation, and until when guests can reply.",
       "notifications": "Notifications",
       "notificationsHint": "What we email you about this event."
+    },
+    "saveAll": "Save changes",
+    "saving": "Saving…",
+    "discard": "Discard",
+    "unsaved": "You have unsaved changes.",
+    "passwordNew": "New page password",
+    "passwordKeepHint": "Leave empty to keep the current password.",
+    "passwordSetHint": "Guests must enter this to open the invitation. Leave empty for no password.",
+    "passwordRemove": "Remove the password",
+    "people": {
+      "title": "People",
+      "hint": "Who can manage this event with you.",
+      "you": "you",
+      "roles": {
+        "OWNER": "Owner",
+        "COHOST": "Co-host",
+        "HELPER": "Helper"
+      },
+      "remove": "Remove {name}",
+      "confirmRemove": "Remove {name} from this event? They will no longer see it.",
+      "invite": "Invite a co-host",
+      "inviteHint": "Send this link to the person you want as co-host. It works for {days} days. Anyone who opens it while signed in can join, so share it only with them.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "sendWhatsapp": "Send on WhatsApp",
+      "ownerOnly": "Only the owner can invite or remove people.",
+      "inviteMessage": "Please help me manage {title} on Lotus & Lamp. Open this link and sign in (or create an account) to join as co-host: {link}",
+      "joinTitle": "Join {title} as co-host?",
+      "joinBody": "You'll be able to edit the invitation, guest list, replies and seating. Only the owner can delete the event.",
+      "join": "Join as co-host",
+      "joinInvalidTitle": "This invite link no longer works",
+      "joinInvalid": "It may have expired. Ask the event's owner for a new one.",
+      "toEvents": "Your events",
+      "alreadyMember": "You already have access to this event.",
+      "openEvent": "Open event"
     }
   },
   "errors": {
@@ -671,7 +706,8 @@
     "planTooSmall": "Your guest list has more households than that plan allows.",
     "planRequired": "Choose a plan before publishing.",
     "planLimit": "Your plan's household limit is reached. Upgrade the plan to add more.",
-    "pastDate": "That date has already passed."
+    "pastDate": "That date has already passed.",
+    "inviteInvalid": "This invite link no longer works. Ask the event's owner for a new one."
   },
   "design": {
     "filterType": "Event",
@@ -1070,7 +1106,7 @@
     "qrHint": "Print it on cards or show it at the venue.",
     "downloadQr": "Download QR (PNG)",
     "personal": "Personal links",
-    "personalHint": "Send these first. Each household gets its own link: it greets them by name, shows only the functions they're invited to, and lets them reply.",
+    "personalHint": "Send these first. Each household gets its own link: it greets them by name, shows only the functions they're invited to, and lets them reply. Each one shows whether it was sent, opened or replied to.",
     "noHouseholds": "No households yet. Add guests to get personal links.",
     "household": "Household",
     "protectedNote": "This page is password protected. Personal links open without the password.",
@@ -1081,13 +1117,38 @@
     "search": "Search households",
     "linkHint": "For posters, social media and the QR code. Guests who open it see the invitation but cannot reply: replies come through personal links.",
     "linkHintOpen": "For posters, social media and the QR code. Guests who open it reply with their name and phone number.",
-    "addGuests": "Add guests"
+    "addGuests": "Add guests",
+    "publishFirst": "Publish first",
+    "progress": "Invitation progress",
+    "stageCount": {
+      "notSent": "{count} not sent",
+      "sent": "{count} sent",
+      "opened": "{count} opened",
+      "replied": "{count} replied"
+    },
+    "stage": {
+      "notSent": "Not sent",
+      "sent": "Sent",
+      "opened": "Opened",
+      "replied": "Replied"
+    },
+    "markSent": "Mark as sent",
+    "markNotSent": "Mark as not sent",
+    "queue": {
+      "title": "Send next",
+      "hint": "Opens each household's WhatsApp message in turn, to the phone number on your list. Press send in WhatsApp, then come back for the next one.",
+      "next": "Send to {name}",
+      "skip": "Skip",
+      "left": "{count, plural, one {# household} other {# households}} to go.",
+      "done": "Every household with a phone number has been sent its link.",
+      "startOver": "Go through skipped ones",
+      "noPhone": "{count, plural, one {# household has} other {# households have}} no phone number: copy the link and send it another way, then mark it as sent."
+    }
   },
   "guestPage": {
     "sections": "Sections",
-    "sectionsHint": "Show, hide and reorder what guests see. Leave a title empty to use the default (translated for each guest).",
+    "sectionsHint": "Show, hide and reorder what guests see. Default titles are translated for each guest; a title you write is shown as written.",
     "show": "Show",
-    "titlePlaceholder": "Default: {title}",
     "moveUp": "Move up",
     "moveDown": "Move down",
     "welcome": "Welcome message",
@@ -1112,7 +1173,14 @@
     "saved": "Saved",
     "view": "View guest page",
     "preview": "Preview",
-    "previewHint": "Shows the saved page. Save to see your changes here."
+    "previewHint": "Shows the page as guests see it. It updates each time you save.",
+    "titleFor": "Title for {title}",
+    "useDefault": "Use default",
+    "titleDone": "Done",
+    "customTitle": "(default: {title})",
+    "editTitle": "Edit title",
+    "saving": "Saving…",
+    "unsaved": "You have unsaved changes."
   },
   "guests": {
     "title": "Guest list",
@@ -1144,7 +1212,6 @@
       "updated": "Recently changed",
       "size": "Party size"
     },
-    "count": "{shown} of {total} households · {guests} guests",
     "empty": "No households yet. Add one or import a spreadsheet.",
     "noMatches": "No households match these filters.",
     "bulk": "Bulk actions",
@@ -1205,7 +1272,7 @@
     "import": {
       "open": "Import",
       "title": "Import guests",
-      "intro": "Upload a CSV or Excel file with one household per row. Empty Members uses the household name; empty Functions invites to every function (or list function names separated by ;).",
+      "intro": "Add a CSV or Excel file, or paste rows, with one household per row. You'll match the columns and check the rows before anything is imported. Empty Members uses the household name; empty Functions invites to every function (or list function names separated by ;).",
       "sample": "Download sample file",
       "file": "Spreadsheet (.csv or .xlsx)",
       "fileHint": "Up to 2,000 rows and 900 KB. The first row must be column headings.",
@@ -1225,7 +1292,13 @@
       "run": "Import {count, plural, one {# household} other {# households}}",
       "done": "Imported {count, plural, one {# household} other {# households}}.",
       "back": "Back",
-      "close": "Done"
+      "close": "Done",
+      "drop": "Drop a spreadsheet here, or click to choose one",
+      "reading": "Reading your file…",
+      "paste": "Or paste rows from a spreadsheet",
+      "pastePlaceholder": "Household\tPhone\tMembers\nPerera family\t077 123 4567\tNimal; Kumari",
+      "pasteHint": "Copy the cells in Excel or Google Sheets, including the heading row, and paste them here.",
+      "usePasted": "Use pasted rows"
     },
     "selfAdded": "Self-added",
     "yes": "Yes",
@@ -1243,7 +1316,19 @@
       "READ": "read",
       "FAILED": "failed"
     },
-    "emptyTitle": "Who's invited?"
+    "emptyTitle": "Who's invited?",
+    "countShown": "Showing {shown} of {total}",
+    "countTotals": "{households, plural, one {# household} other {# households}} · {guests, plural, one {# guest} other {# guests}} · {seats, plural, one {# seat} other {# seats}}",
+    "countHelp": "A household is one invitation with its own link. Guests are the people named on it. Seats are the places it may fill, including a plus-one.",
+    "stage": {
+      "notSent": "Invitation not sent",
+      "sent": "Invitation sent",
+      "opened": "Invitation opened",
+      "replied": "Replied"
+    },
+    "householdSaved": "Saved {name}",
+    "householdAdded": "Added {name}",
+    "newLinkTip": "New personal link (the old one stops working)"
   },
   "rsvpSettings": {
     "openTitle": "Open RSVP link",
@@ -1302,7 +1387,7 @@
     "none": "Nothing to show yet.",
     "noSide": "No side",
     "notRepliedTitle": "Not replied yet ({count})",
-    "allReplied": "Everyone has replied.",
+    "allReplied": "Every household has replied.",
     "noEmail": "no email",
     "reminderSent": "reminded {date}",
     "reminderFailed": "reminder failed {date}",
@@ -1321,7 +1406,17 @@
       "confirmNow": "Email a reminder now to {count, plural, one {# household} other {# households}} who haven't replied?",
       "queued": "Reminders are on their way. Results appear here as they're sent.",
       "log": "Sent {sent} · failed {failed} · queued {queued}",
-      "failures": "Recent failures"
+      "failures": "Recent failures",
+      "emailTitle": "Email reminders",
+      "whatsapp": {
+        "title": "WhatsApp reminders",
+        "hint": "Opens a ready-written reminder to each household that has not replied, one after the other.",
+        "next": "Remind {name}",
+        "skip": "Skip",
+        "left": "{count, plural, one {# household} other {# households}} to go.",
+        "done": "Every household with a phone number that has not replied was reminded in the last day.",
+        "startOver": "Go through skipped ones"
+      }
     },
     "caterer": {
       "generated": "Generated {date}",
@@ -1333,7 +1428,10 @@
       "noNotes": "No dietary notes.",
       "guests": "Guests attending"
     },
-    "nudge": "Nudge"
+    "nudge": "Remind on WhatsApp",
+    "emptyTitle": "No replies to show yet",
+    "empty": "Add guests to see replies here. Each household you add gets a personal link to reply from.",
+    "addGuests": "Add guests"
   },
   "email": {
     "reminder": {
@@ -1602,7 +1700,7 @@
     "barNext": "Next: {step}"
   },
   "seating": {
-    "title": "Reception seating",
+    "title": "Seating",
     "subtitle": "Set up the room, then seat your guests: drag them, tap them, or let us seat everyone for you.",
     "noFunctions": "Add a function (like the reception) first, then plan its tables here.",
     "addFunction": "Add a function",
@@ -1669,7 +1767,26 @@
     },
     "tapHint": "Now tap a table to seat {name}.",
     "areaName": "Name",
-    "areaNote": "Part of the room (no seats)"
+    "areaNote": "Part of the room (no seats)",
+    "titleFor": "{name} seating",
+    "noGuests": "Add guests to seat them here. Nobody is invited to this function yet.",
+    "addGuests": "Add guests",
+    "print": {
+      "open": "Print chart",
+      "back": "Back to seating",
+      "print": "Print",
+      "hint": "Tables with their guests, then every guest A to Z with their table.",
+      "byTable": "By table",
+      "byName": "Guests A to Z"
+    },
+    "export": {
+      "download": "Guest list by table (Excel)",
+      "table": "Table",
+      "seat": "Seat",
+      "guest": "Guest",
+      "household": "Household",
+      "reply": "Reply"
+    }
   },
   "notFound": {
     "code": "404",

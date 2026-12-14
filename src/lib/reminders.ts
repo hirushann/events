@@ -25,3 +25,12 @@ export function dueReminder(deadline: Date | null, days: number[], timeZone: str
 /** Message.kind values; one scheduled reminder per offset per household, one summary per host per day. */
 export const reminderKind = (days: number | "now") => (days === "now" ? "reminder:now" : `reminder:${days}d`);
 export const summaryKind = (timeZone: string, now = new Date()) => `summary:${utcToZoned(now, timeZone).slice(0, 10)}`;
+
+const DAY = 24 * 60 * 60 * 1000;
+/**
+ * Households the host already reminded on WhatsApp in the last day: left out of the "send next" queue so nobody
+ * is nudged twice in a row.
+ */
+export function remindedRecently(messages: { householdId: string | null; channel: string; createdAt: Date }[], now = Date.now()): Set<string> {
+  return new Set(messages.filter((m) => m.channel === "WHATSAPP" && m.householdId && m.createdAt.getTime() > now - DAY).map((m) => m.householdId!));
+}

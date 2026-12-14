@@ -16,6 +16,8 @@ import { sendReminders } from "@/server/reminders";
 // Questions are read per request on the guest page (src/server/rsvp.ts), so only openRsvp needs the cache expired.
 const access = (eventId: unknown) => requireEventAccess(typeof eventId === "string" ? eventId : "", "COHOST");
 const id = z.string().min(1).max(40);
+/** Message.kind for a reminder the host sent by hand from WhatsApp. */
+const WHATSAPP_REMINDER = "reminder:whatsapp";
 
 export async function setOpenRsvp(eventId: unknown, input: unknown): Promise<Result> {
   const { event } = await access(eventId);
@@ -78,6 +80,24 @@ export async function setReminderDays(eventId: unknown, input: unknown): Promise
   const days = reminderDaysSchema.safeParse(input);
   if (!days.success) return invalid(days.error);
   await db.event.update({ where: { id: event.id }, data: { reminderDays: days.data } });
+  refresh();
+  return ok();
+}
+
+/**
+ * The host sent a household a WhatsApp reminder themselves (prefilled wa.me chat). Recorded as a Message so the
+ * "not replied" list shows when each household was last reminded, whichever way the reminder went out.
+ */
+export async function logWhatsappReminder(eventId: unknown, householdId: unknown): Promise<Result> {
+  const { event } = await access(eventId);
+  const hid = id.safeParse(householdId);
+  if (!hid.success) return invalid(hid.error);
+  const household = await db.household.findFirst({ where: { id: hid.data, eventId: event.id, deletedAt: null, phone: { not: null } }, select: { id: true, phone: true } });
+  if (!household) return fail("notFound");
+  const now = new Date();
+  await db.message.create({
+    data: { eventId: event.id, householdId: household.id, channel: "WHATSAPP", kind: WHATSAPP_REMINDER, to: household.phone!, status: "SENT", sentAt: now },
+  });
   refresh();
   return ok();
 }

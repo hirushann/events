@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { answerCell, buildImport, guessMapping, householdSchema, householdStatus, parseCsv, toCsv } from "./guests";
+import { answerCell, buildImport, guessMapping, householdSchema, householdStatus, inviteStage, listTotals, parseCsv, parsePasted, toCsv } from "./guests";
+import { remindedRecently } from "./reminders";
 
 describe("parseCsv / toCsv", () => {
   it("handles BOM, quotes, escaped quotes, commas, CRLF and blank lines", () => {
@@ -13,6 +14,42 @@ describe("parseCsv / toCsv", () => {
   it("round-trips", () => {
     const rows = [["a,b", 'say "hi"', "line\nbreak"], ["සුනිල්", "x", "1"]];
     expect(parseCsv(toCsv(rows))).toEqual(rows);
+  });
+});
+
+describe("invitation progress and totals", () => {
+  it("names the furthest step a household has reached", () => {
+    const at = new Date();
+    expect(inviteStage({ sentAt: null, openedAt: null, replied: false })).toBe("notSent");
+    expect(inviteStage({ sentAt: at, openedAt: null, replied: false })).toBe("sent");
+    // Opened without us knowing it was sent (the host copied the link): still opened.
+    expect(inviteStage({ sentAt: null, openedAt: at, replied: false })).toBe("opened");
+    expect(inviteStage({ sentAt: null, openedAt: null, replied: true })).toBe("replied");
+  });
+
+  it("counts households, named guests and seats (cap plus a plus-one) separately", () => {
+    expect(listTotals([{ seatCap: 2, plusOne: false, members: ["Nimal"] }])).toEqual({ households: 1, guests: 1, seats: 2 });
+    expect(listTotals([{ seatCap: 2, plusOne: true, members: [1, 2] }, { seatCap: 1, plusOne: false, members: [1] }])).toEqual({ households: 2, guests: 3, seats: 4 });
+  });
+
+  it("reads rows pasted from a spreadsheet (tabs) or as CSV", () => {
+    expect(parsePasted("Household\tPhone\nPerera, family\t077 123 4567\n")).toEqual([["Household", "Phone"], ["Perera, family", "077 123 4567"]]);
+    expect(parsePasted("Household,Phone\nSilva,0771")).toEqual([["Household", "Phone"], ["Silva", "0771"]]);
+  });
+
+  it("leaves out of the WhatsApp reminder queue only households reminded on WhatsApp in the last day", () => {
+    const now = Date.UTC(2027, 0, 10, 12);
+    const hours = (n: number) => new Date(now - n * 3600_000);
+    const set = remindedRecently(
+      [
+        { householdId: "h1", channel: "WHATSAPP", createdAt: hours(2) },
+        { householdId: "h2", channel: "WHATSAPP", createdAt: hours(30) },
+        { householdId: "h3", channel: "EMAIL", createdAt: hours(1) },
+        { householdId: null, channel: "WHATSAPP", createdAt: hours(1) },
+      ],
+      now,
+    );
+    expect([...set]).toEqual(["h1"]);
   });
 });
 

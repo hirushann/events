@@ -1,8 +1,10 @@
-import { FileDown, MessageCircle } from "lucide-react";
+import { FileDown, Users } from "lucide-react";
+import Link from "next/link";
+import { EmptyState } from "@/components/empty-state";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
 import { SIDES } from "@/lib/guests";
-import { readReminderDays } from "@/lib/reminders";
+import { readReminderDays, remindedRecently } from "@/lib/reminders";
 import { rsvpClosed } from "@/lib/rsvp-rules";
 import { rsvpStats, type Breakdown, type QuestionSummary } from "@/lib/rsvp-stats";
 import { requireEventAccess } from "@/server/access";
@@ -12,7 +14,7 @@ import { eventLanguages, guestUrl, householdLocale } from "@/server/guest";
 import { loadEventRsvpData } from "@/server/rsvp";
 import { AutoRefresh } from "./auto-refresh";
 import { QuestionsEditor } from "./questions-editor";
-import { RemindersPanel } from "./reminders-panel";
+import { RemindersPanel, WhatsappReminder } from "./reminders-panel";
 
 const card = "grid min-w-0 gap-4 rounded-2xl border bg-card p-5";
 
@@ -51,6 +53,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
     select: {
       householdId: true,
       status: true,
+      channel: true,
       createdAt: true,
       to: true,
       error: true,
@@ -58,6 +61,8 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
   });
   const lastReminder = new Map<string, (typeof reminders)[number]>();
   for (const m of reminders) if (m.householdId && !lastReminder.has(m.householdId)) lastReminder.set(m.householdId, m);
+  // Reminded on WhatsApp in the last day: left out of the "send next" queue so nobody is nudged twice.
+  const remindedToday = remindedRecently(reminders);
   const fnName = new Map(data.functions.map((f) => [f.id, f.name]));
   const sideLabel = (key: string) => (SIDES.includes(key as (typeof SIDES)[number]) ? tGuests(`sides.${key as (typeof SIDES)[number]}`) : key || t("noSide"));
   const date = (d: Date) =>
@@ -98,6 +103,32 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
       }),
     ),
   );
+
+  const questions = (
+    <QuestionsEditor
+      eventId={event.id}
+      canEdit={canEdit}
+      openRsvp={event.openRsvp}
+      functions={data.functions.map((f) => ({ id: f.id, name: f.name }))}
+      questions={data.questions.map((q) => ({
+        ...q,
+        functionId: q.functionId ?? "",
+      }))}
+    />
+  );
+  // No guests yet: "everyone has replied" would be untrue. Say what fills this tab; questions can still be set up.
+  if (stats.totals.households === 0) {
+    return (
+      <div className="grid gap-8 *:min-w-0">
+        <EmptyState icon={Users} title={t("emptyTitle")} body={t("empty")}>
+          <Link href={`/dashboard/events/${event.id}/guests`} className={buttonVariants({ size: "lg" })}>
+            {t("addGuests")}
+          </Link>
+        </EmptyState>
+        {questions}
+      </div>
+    );
+  }
 
   const breakdown = (title: string, rows: Breakdown[], label: (k: string) => string) => (
     <section className={card} aria-labelledby={`b-${title}`}>
@@ -289,17 +320,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
                     </span>
                   </span>
                   {canEdit && nudge.has(h.id) && (
-                    <a
-                      href={nudge.get(h.id)}
-                      target="_blank"
-                      rel="noopener"
-                      className={buttonVariants({
-                        variant: "outline",
-                        size: "sm",
-                      })}
-                    >
-                      <MessageCircle aria-hidden /> {t("nudge")}
-                    </a>
+                    <WhatsappReminder eventId={event.id} householdId={h.id} href={nudge.get(h.id)!} label={t("nudge")} />
                   )}
                 </li>
               );
@@ -317,6 +338,8 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
         scheduled={event.reminderDays !== null}
         pendingWithEmail={stats.pending.filter((h) => h.email).length}
         pendingWithoutEmail={stats.pending.filter((h) => !h.email).length}
+        published={event.status === "PUBLISHED"}
+        whatsapp={stats.pending.filter((h) => nudge.has(h.id) && !remindedToday.has(h.id)).map((h) => ({ id: h.id, name: h.name, href: nudge.get(h.id)! }))}
         log={{
           sent: reminders.filter((m) => m.status === "SENT" || m.status === "DELIVERED" || m.status === "READ").length,
           failed: reminders.filter((m) => m.status === "FAILED").length,
@@ -332,16 +355,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
         }}
       />
 
-      <QuestionsEditor
-        eventId={event.id}
-        canEdit={canEdit}
-        openRsvp={event.openRsvp}
-        functions={data.functions.map((f) => ({ id: f.id, name: f.name }))}
-        questions={data.questions.map((q) => ({
-          ...q,
-          functionId: q.functionId ?? "",
-        }))}
-      />
+      {questions}
     </div>
   );
 }

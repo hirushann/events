@@ -1,13 +1,23 @@
 "use client";
 
-import { Send } from "lucide-react";
+import { MessageCircle, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { describe, Field, useErrorText } from "@/components/form";
-import { Button } from "@/components/ui/button";
+import { SendQueue, type QueueItem } from "@/components/send-queue";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { DEFAULT_REMINDER_DAYS } from "@/lib/reminders";
-import { sendRemindersNow, setReminderDays } from "./actions";
+import { logWhatsappReminder, sendRemindersNow, setReminderDays } from "./actions";
+
+/** One household's prefilled WhatsApp reminder; opening it is recorded as a reminder. */
+export function WhatsappReminder({ eventId, householdId, href, label }: { eventId: string; householdId: string; href: string; label: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })} onClick={() => void logWhatsappReminder(eventId, householdId)}>
+      <MessageCircle aria-hidden /> {label}
+    </a>
+  );
+}
 
 export function RemindersPanel({
   eventId,
@@ -18,6 +28,8 @@ export function RemindersPanel({
   scheduled,
   pendingWithEmail,
   pendingWithoutEmail,
+  whatsapp,
+  published,
   log,
 }: {
   eventId: string;
@@ -28,6 +40,9 @@ export function RemindersPanel({
   scheduled: boolean;
   pendingWithEmail: number;
   pendingWithoutEmail: number;
+  /** Households that have not replied, have a phone number and were not reminded on WhatsApp today. */
+  whatsapp: QueueItem[];
+  published: boolean;
   log: { sent: number; failed: number; queued: number; recentFailures: { to: string; at: string; error: string }[] };
 }) {
   const t = useTranslations("rsvpDashboard.reminders");
@@ -54,6 +69,23 @@ export function RemindersPanel({
       <p className="text-sm text-muted-foreground">
         {t("who", { withEmail: pendingWithEmail, withoutEmail: pendingWithoutEmail })}
       </p>
+
+      {canEdit && published && !closed && (
+        <SendQueue
+          items={whatsapp}
+          onSent={(id) => void logWhatsappReminder(eventId, id)}
+          labels={{
+            title: t("whatsapp.title"),
+            hint: t("whatsapp.hint"),
+            next: (name) => t("whatsapp.next", { name }),
+            skip: t("whatsapp.skip"),
+            left: (count) => t("whatsapp.left", { count }),
+            done: t("whatsapp.done"),
+            startOver: t("whatsapp.startOver"),
+          }}
+        />
+      )}
+      <h3 className="font-semibold">{t("emailTitle")}</h3>
 
       <form onSubmit={save} noValidate className="grid gap-2">
         <Field id="reminder-days" label={t("days")} hint={scheduled ? t("daysHint") : t("notScheduled")}>

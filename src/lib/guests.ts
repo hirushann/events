@@ -61,10 +61,35 @@ export function householdStatus(
   return { status, attending };
 }
 
+/**
+ * Where a household's invitation stands. One word per household, the furthest step reached:
+ * replied (any answer) > opened (personal link opened) > sent (host sent the link) > notSent.
+ */
+/** Replied = a firm answer (attending or declined), the same rule the RSVPs tab counts by. */
+export const hasReplied = (status: HouseholdStatus) => status === "attending" || status === "declined";
+
+export type InviteStage = "notSent" | "sent" | "opened" | "replied";
+export const INVITE_STAGES: InviteStage[] = ["notSent", "sent", "opened", "replied"];
+export const inviteStage = (h: { sentAt: Date | null; openedAt: Date | null; replied: boolean }): InviteStage =>
+  h.replied ? "replied" : h.openedAt ? "opened" : h.sentAt ? "sent" : "notSent";
+
+/**
+ * The three numbers the host sees, defined once:
+ * households = invitations (one personal link each); guests = named people on the list;
+ * seats = places the households may fill (each household's seat cap, plus one where a plus-one is allowed).
+ */
+export function listTotals(households: { seatCap: number; plusOne: boolean; members: unknown[] }[]) {
+  return {
+    households: households.length,
+    guests: households.reduce((n, h) => n + h.members.length, 0),
+    seats: households.reduce((n, h) => n + h.seatCap + (h.plusOne ? 1 : 0), 0),
+  };
+}
+
 // ─── Import ─────────────────────────────────────────────────────────
 
 /** RFC 4180 CSV: quoted fields, "" escapes, CRLF/LF, leading BOM. Blank lines dropped. */
-export function parseCsv(input: string): string[][] {
+export function parseCsv(input: string, delimiter = ","): string[][] {
   const text = input.replace(/^﻿/, "");
   const rows: string[][] = [];
   let row: string[] = [];
@@ -79,7 +104,7 @@ export function parseCsv(input: string): string[][] {
       } else if (c === '"') quoted = false;
       else field += c;
     } else if (c === '"') quoted = true;
-    else if (c === ",") {
+    else if (c === delimiter) {
       row.push(field);
       field = "";
     } else if (c === "\n" || c === "\r") {
@@ -94,6 +119,9 @@ export function parseCsv(input: string): string[][] {
   rows.push(row);
   return rows.filter((r) => r.some((f) => f.trim()));
 }
+
+/** Cells pasted from a spreadsheet arrive tab-separated; a pasted CSV keeps its commas. */
+export const parsePasted = (text: string) => parseCsv(text, text.includes("\t") ? "\t" : ",");
 
 export const toCsv = (rows: (string | number)[][]) =>
   "﻿" + rows.map((r) => r.map((f) => (/[",\n\r]/.test(String(f)) ? `"${String(f).replace(/"/g, '""')}"` : f)).join(",")).join("\r\n");

@@ -11,7 +11,7 @@ import { startOpenRsvp, submitRsvp } from "./actions";
 import { OpenRsvpForm, RsvpForm } from "./rsvp-form";
 import { appUrl } from "@/lib/app-url";
 
-const ERRORS = ["questionRequired", "answerAll", "tooManyGuests", "nameRequired", "rateLimited", "closed", "invalid", "notFound", "generic", "required", "invalidPhone", "notPublished"] as const;
+const ERRORS = ["questionRequired", "answerAll", "tooManyGuests", "nameRequired", "rateLimited", "closed", "invalid", "notFound", "generic", "required", "invalidPhone", "notPublished", "alreadyInvited"] as const;
 
 /** RSVP block: the household's form on a personal link, the name+phone form on an open link, else nothing. Per request. */
 export async function RsvpSection({ event, locale, token }: { event: GuestEvent; locale: Locale; token: unknown }) {

@@ -1,9 +1,10 @@
-import { Armchair, ArrowRight, ArrowUpRight, CalendarClock, CircleCheck, Hourglass, MessageCircle, Palette, Send, Users } from "lucide-react";
+import { Armchair, ArrowRight, ArrowUpRight, CalendarClock, CircleCheck, Hourglass, Lock, MessageCircle, Palette, Send, Users } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { CopyButton } from "@/components/copy-button";
 import { StatTile } from "@/components/stat-tile";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { listTotals } from "@/lib/guests";
 import { daysUntil, utcToZoned } from "@/lib/datetime";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
@@ -24,6 +25,10 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
     rsvpProgress(event.id),
   ]);
   const tz = event.timezone;
+  const published = event.status === "PUBLISHED";
+  const totals = listTotals(
+    (await db.household.findMany({ where: { eventId: event.id, deletedAt: null }, select: { seatCap: true, plusOne: true } })).map((h) => ({ ...h, members: [] })),
+  );
   // The link hosts hand out, with the WhatsApp text in the event's first language (guests read it, not the host).
   const languages = eventLanguages(event);
   const link = guestUrl(event.slug, languages, languages[0]);
@@ -68,7 +73,7 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
           value={days === null ? "–" : Math.abs(days)}
           note={first ? format.dateTime(first, { dateStyle: "medium", timeZone: tz }) : t("stats.noDate")}
         />
-        <StatTile icon={Users} label={t("stats.invited")} value={progress.total} note={t("stats.functions", { count: functions.length })} />
+        <StatTile icon={Users} label={t("stats.invited")} value={progress.total} note={t("stats.invitedNote", { households: totals.households, seats: totals.seats })} />
         <StatTile
           icon={CircleCheck}
           label={t("stats.attending")}
@@ -90,10 +95,19 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
             <p className="rounded-xl border bg-muted/40 px-3.5 py-2.5 font-medium break-all">{link}</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <CopyButton text={link} label={t("guestPage")} copy={t("copyLink")} copied={t("copied")} />
-            <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg" })}>
-              <MessageCircle aria-hidden /> {t("shareWhatsapp")}
-            </a>
+            {published ? (
+              <>
+                <CopyButton text={link} label={t("guestPage")} copy={t("copyLink")} copied={t("copied")} />
+                <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg" })}>
+                  <MessageCircle aria-hidden /> {t("shareWhatsapp")}
+                </a>
+              </>
+            ) : (
+              // A draft's link shows "not ready yet", so there is nothing to share until it is published.
+              <Button variant="outline" size="lg" disabled>
+                <Lock aria-hidden /> {t("publishFirst")}
+              </Button>
+            )}
             <a href={link} target="_blank" rel="noopener" className={buttonVariants({ variant: "ghost", size: "lg" })}>
               {t("openGuestPage")} <ArrowUpRight aria-hidden />
             </a>

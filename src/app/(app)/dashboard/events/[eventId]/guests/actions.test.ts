@@ -89,6 +89,22 @@ describe("regenerateToken / bulkUpdate", () => {
     expect(where).toEqual({ id: "h1", eventId: "e1", deletedAt: null });
     expect(data.inviteToken).toMatch(/^[A-Za-z0-9_-]{32}$/);
     expect(data.tokenRotatedAt).toBeInstanceOf(Date);
+    // A new link starts over: not sent, not opened.
+    expect(data).toMatchObject({ sentAt: null, openedAt: null });
+  });
+
+  it("marks households as sent (first time only) or not sent, scoped to the event", async () => {
+    await expect(actions.markSent("e1", ["h1", "h2"])).resolves.toMatchObject({ ok: true });
+    expect(requireEventAccess).toHaveBeenCalledWith("e1", "COHOST");
+    let call = db.household.updateMany.mock.calls[0][0];
+    expect(call.where).toEqual({ id: { in: ["h1", "h2"] }, eventId: "e1", deletedAt: null, sentAt: null });
+    expect(call.data.sentAt).toBeInstanceOf(Date);
+
+    await actions.markSent("e1", ["h1"], false);
+    call = db.household.updateMany.mock.calls[1][0];
+    expect(call.where).toEqual({ id: { in: ["h1"] }, eventId: "e1", deletedAt: null });
+    expect(call.data).toEqual({ sentAt: null });
+    await expect(actions.markSent("e1", [])).resolves.toMatchObject({ ok: false });
   });
 
   it("soft-deletes, tags and invites only within the event", async () => {

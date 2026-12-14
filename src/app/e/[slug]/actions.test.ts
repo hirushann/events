@@ -14,7 +14,7 @@ vi.mock("next/headers", () => ({
 const db = {
   event: { findFirst: vi.fn() },
   design: { findFirst: vi.fn(async () => null) },
-  household: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn() },
+  household: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
   function: { findMany: vi.fn() },
   question: { findMany: vi.fn() },
   $transaction: vi.fn(async () => true), // saveRsvp reports whether it wrote
@@ -25,7 +25,7 @@ vi.mock("@/server/render", () => ({ renderHash: () => "hash" }));
 process.env.AUTH_SECRET = "test-secret";
 const { hashPassword } = await import("@/server/password");
 const { findHousehold, hasGatePass, isPreview, previewKey } = await import("@/server/guest");
-const { startOpenRsvp, submitRsvp, unlockEvent } = await import("./actions");
+const { markOpened, startOpenRsvp, submitRsvp, unlockEvent } = await import("./actions");
 
 const form = (password: string) => {
   const fd = new FormData();
@@ -153,6 +153,8 @@ describe("startOpenRsvp", () => {
     db.household.findMany.mockResolvedValueOnce([{ phone: "+94771234567" }]);
     await expect(startOpenRsvp("amaya-dinuk", input)).resolves.toEqual({ ok: false, error: "alreadyInvited" });
     expect(db.household.create).not.toHaveBeenCalled();
+    // Only phone numbers are read for the check: no token, name or reply of an existing household is loaded.
+    expect(db.household.findMany.mock.calls[0][0].select).toEqual({ phone: true });
 
     db.household.findMany.mockResolvedValueOnce([]);
     const res = await startOpenRsvp("amaya-dinuk", input);
@@ -179,6 +181,22 @@ describe("startOpenRsvp", () => {
     const results = [];
     for (let i = 0; i < 12; i++) results.push(await startOpenRsvp("amaya-dinuk", input));
     expect(results.at(-1)).toMatchObject({ ok: false, error: "rateLimited" });
+  });
+});
+
+describe("markOpened", () => {
+  const token = "efirKmHVX_8WUkVQOIsq50bpARNIVtcE";
+  it("notes the first open of a personal link on a published event, and nothing else", async () => {
+    db.event.findFirst.mockResolvedValue(eventRow(null));
+    await expect(markOpened("amaya-dinuk", token)).resolves.toMatchObject({ ok: true });
+    const call = db.household.updateMany.mock.calls[0][0];
+    expect(call.where).toEqual({ eventId: "e1", inviteToken: token, deletedAt: null, openedAt: null });
+    expect(call.data.openedAt).toBeInstanceOf(Date);
+
+    await expect(markOpened("amaya-dinuk", "not a token")).resolves.toMatchObject({ ok: false });
+    db.event.findFirst.mockResolvedValue({ ...eventRow(null), status: "DRAFT" });
+    await expect(markOpened("amaya-dinuk", token)).resolves.toMatchObject({ ok: false });
+    expect(db.household.updateMany).toHaveBeenCalledTimes(1);
   });
 });
 

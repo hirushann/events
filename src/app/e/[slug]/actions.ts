@@ -48,6 +48,15 @@ export async function submitRsvp(slug: unknown, token: unknown, input: unknown):
   return ok();
 }
 
+/** A personal link was opened in a browser: note the first time, for the host's sent / opened / replied view. */
+export async function markOpened(slug: unknown, token: unknown): Promise<Result> {
+  const event = await guestEvent(slug);
+  if (!event?.published || typeof token !== "string" || !/^[A-Za-z0-9_-]{16,64}$/.test(token)) return fail("notFound");
+  if (!rateLimit(`opened:${await clientIp()}`, 60, 10 * MINUTE)) return fail("rateLimited");
+  await db.household.updateMany({ where: { eventId: event.id, inviteToken: token, deletedAt: null, openedAt: null }, data: { openedAt: new Date() } });
+  return ok();
+}
+
 /**
  * Open-link RSVP (host turned it on): add a "self-added" household and hand back its personal-link token so the
  * guest continues on the normal form. A phone number already on the guest list never returns that household's

@@ -380,7 +380,7 @@
     "daysToGo": "[TODO] {count, plural, =0 {Today} one {# day to go} other {# days to go}}",
     "daysAgo": "[TODO] {count, plural, one {# day ago} other {# days ago}}",
     "noDate": "[TODO] No date yet",
-    "rsvpProgress": "[TODO] {responded} of {total} guests responded",
+    "rsvpProgress": "[TODO] {responded} of {total, plural, one {# guest} other {# guests}} replied",
     "types": {
       "WEDDING": "[TODO] Wedding",
       "ENGAGEMENT": "[TODO] Engagement",
@@ -528,7 +528,8 @@
       "awaiting": "පිළිතුරු නොදුන්",
       "replyBy": "{date} ට පෙර පිළිතුරු දෙන්න",
       "ofInvited": "ආරාධිතයන්ගෙන් {percent}%",
-      "functions": "{count, plural, one {උත්සව අවස්ථා #ක්} other {උත්සව අවස්ථා #ක්}}"
+      "functions": "{count, plural, one {උත්සව අවස්ථා #ක්} other {උත්සව අවස්ථා #ක්}}",
+      "invitedNote": "[TODO] {households, plural, one {# household} other {# households}} · {seats, plural, one {# seat} other {# seats}}"
     },
     "quick": {
       "title": "ඉක්මන් ක්‍රියා",
@@ -552,7 +553,8 @@
     "openGuestPage": "අමුත්තන්ගේ පිටුව විවෘත කරන්න",
     "copyLink": "[TODO] Copy",
     "copied": "[TODO] Copied",
-    "shareWhatsapp": "[TODO] WhatsApp"
+    "shareWhatsapp": "[TODO] WhatsApp",
+    "publishFirst": "[TODO] Publish first"
   },
   "functions": {
     "title": "[TODO] Functions",
@@ -592,12 +594,10 @@
     "title": "[TODO] Event name",
     "slug": "[TODO] Event link",
     "password": "[TODO] Page password",
-    "passwordHint": "[TODO] Guests must enter this to open the invitation. Leave empty and save to remove it.",
     "passwordOn": "[TODO] Currently password protected.",
     "passwordOff": "[TODO] Currently public.",
     "deadline": "[TODO] RSVP deadline",
     "deadlineHint": "[TODO] Guests can reply until the end of this day. Leave empty for no deadline.",
-    "save": "[TODO] Save",
     "saved": "[TODO] Saved",
     "dangerZone": "[TODO] Delete event",
     "deleteHint": "[TODO] Removes the event from your dashboard and takes the guest page offline.",
@@ -614,6 +614,41 @@
       "accessHint": "ආරාධනාව විවෘත කළ හැක්කේ කාටද, පිළිතුරු දිය හැකි අවසන් දිනය.",
       "notifications": "දැනුම්දීම්",
       "notificationsHint": "මෙම උත්සවය ගැන අප ඔබට ඊමේල් කරන දේ."
+    },
+    "saveAll": "[TODO] Save changes",
+    "saving": "[TODO] Saving…",
+    "discard": "[TODO] Discard",
+    "unsaved": "[TODO] You have unsaved changes.",
+    "passwordNew": "[TODO] New page password",
+    "passwordKeepHint": "[TODO] Leave empty to keep the current password.",
+    "passwordSetHint": "[TODO] Guests must enter this to open the invitation. Leave empty for no password.",
+    "passwordRemove": "[TODO] Remove the password",
+    "people": {
+      "title": "[TODO] People",
+      "hint": "[TODO] Who can manage this event with you.",
+      "you": "[TODO] you",
+      "roles": {
+        "OWNER": "[TODO] Owner",
+        "COHOST": "[TODO] Co-host",
+        "HELPER": "[TODO] Helper"
+      },
+      "remove": "[TODO] Remove {name}",
+      "confirmRemove": "[TODO] Remove {name} from this event? They will no longer see it.",
+      "invite": "[TODO] Invite a co-host",
+      "inviteHint": "[TODO] Send this link to the person you want as co-host. It works for {days} days. Anyone who opens it while signed in can join, so share it only with them.",
+      "copy": "[TODO] Copy",
+      "copied": "[TODO] Copied",
+      "sendWhatsapp": "[TODO] Send on WhatsApp",
+      "ownerOnly": "[TODO] Only the owner can invite or remove people.",
+      "inviteMessage": "[TODO] Please help me manage {title} on Lotus & Lamp. Open this link and sign in (or create an account) to join as co-host: {link}",
+      "joinTitle": "[TODO] Join {title} as co-host?",
+      "joinBody": "[TODO] You'll be able to edit the invitation, guest list, replies and seating. Only the owner can delete the event.",
+      "join": "[TODO] Join as co-host",
+      "joinInvalidTitle": "[TODO] This invite link no longer works",
+      "joinInvalid": "[TODO] It may have expired. Ask the event's owner for a new one.",
+      "toEvents": "[TODO] Your events",
+      "alreadyMember": "[TODO] You already have access to this event.",
+      "openEvent": "[TODO] Open event"
     }
   },
   "errors": {
@@ -671,7 +706,8 @@
     "planTooSmall": "[TODO] Your guest list has more households than that plan allows.",
     "planRequired": "[TODO] Choose a plan before publishing.",
     "planLimit": "[TODO] Your plan's household limit is reached. Upgrade the plan to add more.",
-    "pastDate": "[TODO] That date has already passed."
+    "pastDate": "[TODO] That date has already passed.",
+    "inviteInvalid": "[TODO] This invite link no longer works. Ask the event's owner for a new one."
   },
   "design": {
     "filterType": "[TODO] Event",
@@ -1070,7 +1106,7 @@
     "qrHint": "[TODO] Print it on cards or show it at the venue.",
     "downloadQr": "[TODO] Download QR (PNG)",
     "personal": "[TODO] Personal links",
-    "personalHint": "[TODO] Send these first. Each household gets its own link: it greets them by name, shows only the functions they're invited to, and lets them reply.",
+    "personalHint": "[TODO] Send these first. Each household gets its own link: it greets them by name, shows only the functions they're invited to, and lets them reply. Each one shows whether it was sent, opened or replied to.",
     "noHouseholds": "[TODO] No households yet. Add guests to get personal links.",
     "household": "[TODO] Household",
     "protectedNote": "[TODO] This page is password protected. Personal links open without the password.",
@@ -1081,13 +1117,38 @@
     "search": "පවුල් සොයන්න",
     "linkHint": "[TODO] For posters, social media and the QR code. Guests who open it see the invitation but cannot reply: replies come through personal links.",
     "linkHintOpen": "[TODO] For posters, social media and the QR code. Guests who open it reply with their name and phone number.",
-    "addGuests": "[TODO] Add guests"
+    "addGuests": "[TODO] Add guests",
+    "publishFirst": "[TODO] Publish first",
+    "progress": "[TODO] Invitation progress",
+    "stageCount": {
+      "notSent": "[TODO] {count} not sent",
+      "sent": "[TODO] {count} sent",
+      "opened": "[TODO] {count} opened",
+      "replied": "[TODO] {count} replied"
+    },
+    "stage": {
+      "notSent": "[TODO] Not sent",
+      "sent": "[TODO] Sent",
+      "opened": "[TODO] Opened",
+      "replied": "[TODO] Replied"
+    },
+    "markSent": "[TODO] Mark as sent",
+    "markNotSent": "[TODO] Mark as not sent",
+    "queue": {
+      "title": "[TODO] Send next",
+      "hint": "[TODO] Opens each household's WhatsApp message in turn, to the phone number on your list. Press send in WhatsApp, then come back for the next one.",
+      "next": "[TODO] Send to {name}",
+      "skip": "[TODO] Skip",
+      "left": "[TODO] {count, plural, one {# household} other {# households}} to go.",
+      "done": "[TODO] Every household with a phone number has been sent its link.",
+      "startOver": "[TODO] Go through skipped ones",
+      "noPhone": "[TODO] {count, plural, one {# household has} other {# households have}} no phone number: copy the link and send it another way, then mark it as sent."
+    }
   },
   "guestPage": {
     "sections": "[TODO] Sections",
-    "sectionsHint": "[TODO] Show, hide and reorder what guests see. Leave a title empty to use the default (translated for each guest).",
+    "sectionsHint": "[TODO] Show, hide and reorder what guests see. Default titles are translated for each guest; a title you write is shown as written.",
     "show": "[TODO] Show",
-    "titlePlaceholder": "[TODO] Default: {title}",
     "moveUp": "[TODO] Move up",
     "moveDown": "[TODO] Move down",
     "welcome": "[TODO] Welcome message",
@@ -1112,7 +1173,14 @@
     "saved": "[TODO] Saved",
     "view": "[TODO] View guest page",
     "preview": "[TODO] Preview",
-    "previewHint": "[TODO] Shows the saved page. Save to see your changes here."
+    "previewHint": "[TODO] Shows the page as guests see it. It updates each time you save.",
+    "titleFor": "[TODO] Title for {title}",
+    "useDefault": "[TODO] Use default",
+    "titleDone": "[TODO] Done",
+    "customTitle": "[TODO] (default: {title})",
+    "editTitle": "[TODO] Edit title",
+    "saving": "[TODO] Saving…",
+    "unsaved": "[TODO] You have unsaved changes."
   },
   "guests": {
     "title": "[TODO] Guest list",
@@ -1144,7 +1212,6 @@
       "updated": "[TODO] Recently changed",
       "size": "[TODO] Party size"
     },
-    "count": "[TODO] {shown} of {total} households · {guests} guests",
     "empty": "[TODO] No households yet. Add one or import a spreadsheet.",
     "noMatches": "[TODO] No households match these filters.",
     "bulk": "[TODO] Bulk actions",
@@ -1205,7 +1272,7 @@
     "import": {
       "open": "[TODO] Import",
       "title": "[TODO] Import guests",
-      "intro": "[TODO] Upload a CSV or Excel file with one household per row. Empty Members uses the household name; empty Functions invites to every function (or list function names separated by ;).",
+      "intro": "[TODO] Add a CSV or Excel file, or paste rows, with one household per row. You'll match the columns and check the rows before anything is imported. Empty Members uses the household name; empty Functions invites to every function (or list function names separated by ;).",
       "sample": "[TODO] Download sample file",
       "file": "[TODO] Spreadsheet (.csv or .xlsx)",
       "fileHint": "[TODO] Up to 2,000 rows and 900 KB. The first row must be column headings.",
@@ -1225,7 +1292,13 @@
       "run": "[TODO] Import {count, plural, one {# household} other {# households}}",
       "done": "[TODO] Imported {count, plural, one {# household} other {# households}}.",
       "back": "[TODO] Back",
-      "close": "[TODO] Done"
+      "close": "[TODO] Done",
+      "drop": "[TODO] Drop a spreadsheet here, or click to choose one",
+      "reading": "[TODO] Reading your file…",
+      "paste": "[TODO] Or paste rows from a spreadsheet",
+      "pastePlaceholder": "[TODO] Household\tPhone\tMembers\nPerera family\t077 123 4567\tNimal; Kumari",
+      "pasteHint": "[TODO] Copy the cells in Excel or Google Sheets, including the heading row, and paste them here.",
+      "usePasted": "[TODO] Use pasted rows"
     },
     "selfAdded": "[TODO] Self-added",
     "yes": "[TODO] Yes",
@@ -1243,7 +1316,19 @@
       "READ": "[TODO] read",
       "FAILED": "[TODO] failed"
     },
-    "emptyTitle": "ආරාධනා කරන්නේ කාටද?"
+    "emptyTitle": "ආරාධනා කරන්නේ කාටද?",
+    "countShown": "[TODO] Showing {shown} of {total}",
+    "countTotals": "[TODO] {households, plural, one {# household} other {# households}} · {guests, plural, one {# guest} other {# guests}} · {seats, plural, one {# seat} other {# seats}}",
+    "countHelp": "[TODO] A household is one invitation with its own link. Guests are the people named on it. Seats are the places it may fill, including a plus-one.",
+    "stage": {
+      "notSent": "[TODO] Invitation not sent",
+      "sent": "[TODO] Invitation sent",
+      "opened": "[TODO] Invitation opened",
+      "replied": "[TODO] Replied"
+    },
+    "householdSaved": "[TODO] Saved {name}",
+    "householdAdded": "[TODO] Added {name}",
+    "newLinkTip": "[TODO] New personal link (the old one stops working)"
   },
   "rsvpSettings": {
     "openTitle": "[TODO] Open RSVP link",
@@ -1302,7 +1387,7 @@
     "none": "[TODO] Nothing to show yet.",
     "noSide": "[TODO] No side",
     "notRepliedTitle": "[TODO] Not replied yet ({count})",
-    "allReplied": "[TODO] Everyone has replied.",
+    "allReplied": "[TODO] Every household has replied.",
     "noEmail": "[TODO] no email",
     "reminderSent": "[TODO] reminded {date}",
     "reminderFailed": "[TODO] reminder failed {date}",
@@ -1321,7 +1406,17 @@
       "confirmNow": "[TODO] Email a reminder now to {count, plural, one {# household} other {# households}} who haven't replied?",
       "queued": "[TODO] Reminders are on their way. Results appear here as they're sent.",
       "log": "[TODO] Sent {sent} · failed {failed} · queued {queued}",
-      "failures": "[TODO] Recent failures"
+      "failures": "[TODO] Recent failures",
+      "emailTitle": "[TODO] Email reminders",
+      "whatsapp": {
+        "title": "[TODO] WhatsApp reminders",
+        "hint": "[TODO] Opens a ready-written reminder to each household that has not replied, one after the other.",
+        "next": "[TODO] Remind {name}",
+        "skip": "[TODO] Skip",
+        "left": "[TODO] {count, plural, one {# household} other {# households}} to go.",
+        "done": "[TODO] Every household with a phone number that has not replied was reminded in the last day.",
+        "startOver": "[TODO] Go through skipped ones"
+      }
     },
     "caterer": {
       "generated": "[TODO] Generated {date}",
@@ -1333,7 +1428,10 @@
       "noNotes": "[TODO] No dietary notes.",
       "guests": "[TODO] Guests attending"
     },
-    "nudge": "මතක් කරන්න"
+    "nudge": "[TODO] Remind on WhatsApp",
+    "emptyTitle": "[TODO] No replies to show yet",
+    "empty": "[TODO] Add guests to see replies here. Each household you add gets a personal link to reply from.",
+    "addGuests": "[TODO] Add guests"
   },
   "email": {
     "reminder": {
@@ -1602,7 +1700,7 @@
     "barNext": "[TODO] Next: {step}"
   },
   "seating": {
-    "title": "පිළිගැනීමේ ආසන",
+    "title": "[TODO] Seating",
     "subtitle": "ශාලාව සකසා, අමුත්තන්ට ආසන දෙන්න: ඇද දමන්න, තට්ටු කරන්න, නැතහොත් අපට සියල්ලන්ට ආසන දීමට ඉඩ දෙන්න.",
     "noFunctions": "පළමුව උත්සවයක් (පිළිගැනීම වැනි) එක් කර, එහි මේස මෙහි සැලසුම් කරන්න.",
     "addFunction": "උත්සවයක් එක් කරන්න",
@@ -1669,7 +1767,26 @@
     },
     "tapHint": "දැන් {name} වාඩි කරවීමට මේසයක් තට්ටු කරන්න.",
     "areaName": "නම",
-    "areaNote": "ශාලාවේ කොටසක් (ආසන නැත)"
+    "areaNote": "ශාලාවේ කොටසක් (ආසන නැත)",
+    "titleFor": "[TODO] {name} seating",
+    "noGuests": "[TODO] Add guests to seat them here. Nobody is invited to this function yet.",
+    "addGuests": "[TODO] Add guests",
+    "print": {
+      "open": "[TODO] Print chart",
+      "back": "[TODO] Back to seating",
+      "print": "[TODO] Print",
+      "hint": "[TODO] Tables with their guests, then every guest A to Z with their table.",
+      "byTable": "[TODO] By table",
+      "byName": "[TODO] Guests A to Z"
+    },
+    "export": {
+      "download": "[TODO] Guest list by table (Excel)",
+      "table": "[TODO] Table",
+      "seat": "[TODO] Seat",
+      "guest": "[TODO] Guest",
+      "household": "[TODO] Household",
+      "reply": "[TODO] Reply"
+    }
   },
   "notFound": {
     "code": "404",
