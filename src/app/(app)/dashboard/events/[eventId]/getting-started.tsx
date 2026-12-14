@@ -8,10 +8,10 @@ import { db } from "@/server/db";
 /**
  * First-run guide on the event overview: the next step to take, big and with one button, over a stepper of
  * all four. Disappears once every step is done. Callers checked access.
+ * loadSteps is shared with the slim bar the event layout shows on the other tabs.
  */
-export async function GettingStarted({ event }: { event: { id: string; status: string } }) {
-  const [t, functions, designs, households] = await Promise.all([
-    getTranslations("onboarding"),
+export async function loadSteps(event: { id: string; status: string }) {
+  const [functions, designs, households] = await Promise.all([
     db.function.count({ where: { eventId: event.id } }),
     db.design.count({ where: { eventId: event.id } }),
     db.household.count({ where: { eventId: event.id, deletedAt: null } }),
@@ -23,8 +23,44 @@ export async function GettingStarted({ event }: { event: { id: string; status: s
     { key: "guests", done: households > 0, href: `${base}/guests` },
     { key: "publish", done: event.status === "PUBLISHED", href: `${base}/share` },
   ] as const;
-  const done = items.filter((i) => i.done).length;
-  const next = items.find((i) => !i.done);
+  return { items, done: items.filter((i) => i.done).length, next: items.find((i) => !i.done), households };
+}
+type Steps = Awaited<ReturnType<typeof loadSteps>>;
+
+/** The same checklist as one slim line, for the tabs other than Overview: progress and the next step. Gone when all done. */
+export async function GettingStartedBar({ steps: { items, done, next } }: { steps: Steps }) {
+  if (!next) return null;
+  const t = await getTranslations("onboarding");
+  return (
+    <Link
+      href={next.href}
+      className="group flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border bg-paper px-4 py-2.5 text-sm transition-colors hover:border-brass/50"
+    >
+      <span className="font-semibold">{t("checklistTitle")}</span>
+      <span className="flex items-center gap-2 text-muted-foreground">
+        <span
+          role="progressbar"
+          aria-label={t("progress", { done, total: items.length })}
+          aria-valuemin={0}
+          aria-valuemax={items.length}
+          aria-valuenow={done}
+          className="flex gap-1"
+        >
+          {items.map((item) => (
+            <span key={item.key} className={cn("h-1.5 w-7 rounded-full", item.done ? "bg-success" : "bg-border")} />
+          ))}
+        </span>
+        {t("progress", { done, total: items.length })}
+      </span>
+      <span className="ml-auto flex items-center gap-1 font-medium text-primary">
+        {t("barNext", { step: t(`next.${next.key}.cta`) })} <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden />
+      </span>
+    </Link>
+  );
+}
+
+export async function GettingStarted({ event }: { event: { id: string; status: string } }) {
+  const [t, { items, done, next }] = await Promise.all([getTranslations("onboarding"), loadSteps(event)]);
   if (!next) return null;
 
   return (

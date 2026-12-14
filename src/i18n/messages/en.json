@@ -403,7 +403,9 @@
       "next": "Days to next event",
       "none": "No upcoming date",
       "nextNamed": "Until {title}"
-    }
+    },
+    "addGuests": "Add your guests",
+    "noGuests": "No guests yet"
   },
   "wizard": {
     "title": "Create an event",
@@ -415,10 +417,9 @@
     },
     "type": "Type of event",
     "honoree": "{type, select, BIRTHDAY {Whose birthday is it?} CORPORATE {Company or event name} ALMSGIVING {In memory of} other {Name}}",
-    "partner": "Partner's name",
     "functionHint": "You can add more functions (e.g. reception, homecoming) later.",
     "languages": "Invitation languages",
-    "languagesHint": "Guests can switch between the languages you pick.",
+    "languagesHint": "Guests can switch the invitation page between the languages you pick, and each household gets its messages in its own language. On the Design tab, templates in these languages are shown first. You can change this later in Settings.",
     "slug": "Event link",
     "slugChecking": "Checking…",
     "slugAvailable": "Available",
@@ -465,7 +466,11 @@
         "label": "Something else",
         "hint": "Blessing, garden, destination"
       }
-    }
+    },
+    "firstName": "First name on the card",
+    "secondName": "Second name on the card",
+    "swap": "Swap the order",
+    "namesHint": "The names appear in this order on the card and the guest page."
   },
   "event": {
     "allEvents": "All events",
@@ -493,7 +498,26 @@
       "draftHint": "Draft: guest links show “not ready yet” and no reminders are sent until you publish.",
       "confirmUnpublish": "Take this event back to draft? Guests' links will show “not ready yet” and reminders stop until you publish again.",
       "choosePlan": "Choose a plan to publish",
-      "planHint": "Designing and previewing are free. Publishing needs a plan."
+      "planHint": "Designing and previewing are free. Publishing needs a plan.",
+      "confirmTitle": "Publish this event?",
+      "confirmBody": "Guests who open their link will see the invitation and can reply. You can take it back to draft at any time.",
+      "noGuestsTitle": "Publish without guests?",
+      "noGuestsBody": "You have not added any guests yet, so there are no personal links to send. You can publish now and add guests later.",
+      "addGuestsFirst": "Add guests first",
+      "publishAnyway": "Publish anyway",
+      "publishNow": "Publish",
+      "publishing": "Publishing…",
+      "cancel": "Cancel",
+      "liveTitle": "Your invitation is live",
+      "liveBody": "Anyone with this link can open the invitation. Send each household its personal link so they can reply.",
+      "copy": "Copy link",
+      "copied": "Copied",
+      "whatsapp": "Send on WhatsApp",
+      "qrAlt": "QR code for the guest link",
+      "downloadQr": "Download QR",
+      "sendPersonal": "Send personal links",
+      "done": "Done",
+      "addGuests": "Add your guests"
     },
     "stats": {
       "daysToGo": "Days to go",
@@ -662,8 +686,8 @@
       "traditional": "Traditional",
       "playful": "Playful"
     },
-    "noTemplates": "No templates match these filters.",
-    "browseHint": "Previews use sample details. To use a template, open an event and go to its Design tab.",
+    "noTemplates": "Nothing matches these filters. Try another language or style.",
+    "browseHint": "Previews use sample details. Open a template to use it for a new event or one of your own.",
     "pickTemplate": "Pick a template to start",
     "use": "Use this template",
     "confirmReplace": "Replace your current design with this template? Your changes will be lost.",
@@ -880,7 +904,17 @@
     "previewTemplate": "Preview",
     "previewOf": "Preview {name}",
     "backToTemplates": "Back to templates",
-    "previewHint": "This is how guests will meet your invitation. Every line can be edited after you choose it."
+    "previewHint": "This is how guests will meet your invitation. Every line can be edited after you choose it.",
+    "startBlankHint": "Prefer to build it yourself? Pick a size and start with an empty page.",
+    "noTemplatesTitle": "No templates here",
+    "clearFilters": "Clear filters",
+    "count": "{label} ({count})",
+    "keep": "Keep this design",
+    "tryAnother": "Try another",
+    "keepHint": "This is how guests will open your invitation. Keep it to start editing, or try another design.",
+    "useNew": "Use for a new event",
+    "useExisting": "Or use it for one of your events",
+    "play": "Play the opening"
   },
   "guest": {
     "open": "Tap to open",
@@ -1517,7 +1551,8 @@
         "cta": "Review and publish"
       }
     },
-    "stepsLeft": "{count, plural, one {# step left} other {# steps left}}"
+    "stepsLeft": "{count, plural, one {# step left} other {# steps left}}",
+    "barNext": "Next: {step}"
   },
   "seating": {
     "title": "Reception seating",

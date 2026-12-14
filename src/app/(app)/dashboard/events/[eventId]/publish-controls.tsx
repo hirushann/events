@@ -1,40 +1,59 @@
 "use client";
 
-import { Eye, Globe, Undo2 } from "lucide-react";
+import { Dialog } from "@base-ui/react/dialog";
+import { CircleCheck, Download, Eye, Globe, MessageCircle, Undo2, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
+import { CopyButton } from "@/components/copy-button";
 import { useErrorText } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { setPublished } from "../actions";
+import { setPublished, type Published } from "../actions";
 
-/** Event header: preview the guest page (works for drafts) and publish / take back to draft. */
+/**
+ * Event header: preview the guest page (works for drafts) and publish / take back to draft.
+ * Publishing asks first (and says so when there are no guests yet), then shows the live link to send.
+ */
 export function PublishControls({
   eventId,
+  slug,
   published,
   canPublish,
   needsPlan,
+  hasGuests,
   previewUrl,
 }: {
   eventId: string;
+  slug: string;
   published: boolean;
   canPublish: boolean;
   /** Unpaid event with payments switched on: Publish leads to the plan page instead. */
   needsPlan: boolean;
+  hasGuests: boolean;
   previewUrl: string;
 }) {
   const t = useTranslations("event.publish");
   const errorText = useErrorText();
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
+  // "confirm": asking before publishing. A Published value: it went live, show the link.
+  const [dialog, setDialog] = useState<"confirm" | Published | null>(null);
+  const live = dialog && dialog !== "confirm" ? dialog : null;
 
-  const run = (on: boolean) => {
-    if (!on && !confirm(t("confirmUnpublish"))) return;
+  const unpublish = () => {
+    if (!confirm(t("confirmUnpublish"))) return;
     startTransition(async () => {
-      const res = await setPublished(eventId, on);
+      const res = await setPublished(eventId, false);
       setError(res.ok ? undefined : errorText(res.error));
     });
   };
+  const publish = () =>
+    startTransition(async () => {
+      const res = await setPublished(eventId, true);
+      if (res.ok && res.data) return setDialog(res.data);
+      setDialog(null);
+      setError(res.ok ? undefined : errorText(res.error));
+    });
 
   return (
     <div className="grid justify-items-end gap-1">
@@ -44,7 +63,7 @@ export function PublishControls({
         </a>
         {canPublish &&
           (published ? (
-            <Button variant="ghost" size="lg" disabled={pending} onClick={() => run(false)}>
+            <Button variant="ghost" size="lg" disabled={pending} onClick={unpublish}>
               <Undo2 aria-hidden /> {t("unpublish")}
             </Button>
           ) : needsPlan ? (
@@ -52,13 +71,66 @@ export function PublishControls({
               <Globe aria-hidden /> {t("choosePlan")}
             </Link>
           ) : (
-            <Button size="lg" disabled={pending} onClick={() => run(true)}>
+            <Button size="lg" disabled={pending} onClick={() => (setError(undefined), setDialog("confirm"))}>
               <Globe aria-hidden /> {t("publish")}
             </Button>
           ))}
       </div>
       {!published && <p className="max-w-xs text-right text-xs text-muted-foreground">{t(needsPlan ? "planHint" : "draftHint")}</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+
+      <Dialog.Root open={dialog !== null} onOpenChange={(open) => !open && !pending && setDialog(null)}>
+        <Dialog.Portal>
+          <Dialog.Backdrop className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-[2px] transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
+          <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl border bg-card p-6 shadow-2xl transition-all data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+            {live ? (
+              <>
+                <div className="grid justify-items-center gap-2 text-center">
+                  <CircleCheck className="size-10 text-success" aria-hidden />
+                  <Dialog.Title className="font-heading text-3xl font-semibold">{t("liveTitle")}</Dialog.Title>
+                  <Dialog.Description className="text-sm text-muted-foreground">{t("liveBody")}</Dialog.Description>
+                </div>
+                <p className="rounded-xl border bg-muted/40 px-3.5 py-2.5 text-center font-medium break-all">{live.link}</p>
+                <div className="grid justify-items-center gap-2">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- data URL generated on the server */}
+                  <img src={live.qr} alt={t("qrAlt")} width={148} height={148} className="rounded-xl border bg-white p-1" />
+                  <a href={live.qr} download={`${slug}-qr.png`} className="flex items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                    <Download className="size-4" aria-hidden /> {t("downloadQr")}
+                  </a>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <CopyButton text={live.link} label={t("copy")} copy={t("copy")} copied={t("copied")} />
+                  <a href={`https://wa.me/?text=${encodeURIComponent(live.text)}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg" })}>
+                    <MessageCircle aria-hidden /> {t("whatsapp")}
+                  </a>
+                </div>
+                <div className="flex flex-wrap justify-between gap-2 border-t pt-4">
+                  <Link href={`/dashboard/events/${eventId}/${hasGuests ? "share" : "guests"}`} onClick={() => setDialog(null)} className={buttonVariants({ variant: "outline", size: "lg" })}>
+                    <Users aria-hidden /> {hasGuests ? t("sendPersonal") : t("addGuests")}
+                  </Link>
+                  <Dialog.Close render={<Button variant="ghost" size="lg" />}>{t("done")}</Dialog.Close>
+                </div>
+              </>
+            ) : (
+              <>
+                <Dialog.Title className="font-heading text-3xl font-semibold">{t(hasGuests ? "confirmTitle" : "noGuestsTitle")}</Dialog.Title>
+                <Dialog.Description className="text-muted-foreground">{t(hasGuests ? "confirmBody" : "noGuestsBody")}</Dialog.Description>
+                <div className="flex flex-wrap justify-end gap-2">
+                  <Dialog.Close render={<Button variant="ghost" size="lg" disabled={pending} />}>{t("cancel")}</Dialog.Close>
+                  {!hasGuests && (
+                    <Link href={`/dashboard/events/${eventId}/guests`} onClick={() => setDialog(null)} className={buttonVariants({ variant: "outline", size: "lg" })}>
+                      <Users aria-hidden /> {t("addGuestsFirst")}
+                    </Link>
+                  )}
+                  <Button size="lg" disabled={pending} onClick={publish}>
+                    <Globe aria-hidden /> {pending ? t("publishing") : hasGuests ? t("publishNow") : t("publishAnyway")}
+                  </Button>
+                </div>
+              </>
+            )}
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
     </div>
   );
 }

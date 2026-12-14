@@ -6,7 +6,7 @@ import { useErrorText } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { chooseTemplate } from "../events/[eventId]/design/actions";
 
-export function UseTemplateButton({ eventId, templateId, confirmReplace }: { eventId: string; templateId: string; confirmReplace: boolean }) {
+export function UseTemplateButton({ eventId, templateId, confirmReplace, label, primary }: { eventId: string; templateId: string; confirmReplace: boolean; label?: string; primary?: boolean }) {
   const t = useTranslations("design");
   const errorText = useErrorText();
   const [error, setError] = useState<string>();
@@ -15,7 +15,8 @@ export function UseTemplateButton({ eventId, templateId, confirmReplace }: { eve
   return (
     <>
       <Button
-        variant="outline"
+        variant={primary ? "default" : "outline"}
+        size={primary ? "lg" : "default"}
         disabled={pending}
         onClick={() =>
           (!confirmReplace || confirm(t("confirmReplace"))) &&
@@ -25,7 +26,7 @@ export function UseTemplateButton({ eventId, templateId, confirmReplace }: { eve
           })
         }
       >
-        {t("use")}
+        {label ?? t("use")}
       </Button>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </>

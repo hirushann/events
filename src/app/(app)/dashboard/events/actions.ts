@@ -2,6 +2,8 @@
 
 import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { getTranslations } from "next-intl/server";
+import QRCode from "qrcode";
 import { z } from "zod";
 import type { MemberRole } from "@/generated/prisma/client";
 import { isPastDay, zonedToUtc } from "@/lib/datetime";
@@ -23,7 +25,7 @@ import { fail, invalid, ok, type Result } from "@/lib/result";
 import { requireEventAccess, requireUserId } from "@/server/access";
 import { db } from "@/server/db";
 import { softDeletedEvent } from "@/server/events";
-import { eventTag, slugTag } from "@/server/guest";
+import { eventLanguages, eventTag, guestUrl, slugTag } from "@/server/guest";
 import { hashPassword } from "@/server/password";
 import { paymentsEnabled } from "@/server/payhere";
 
@@ -162,7 +164,13 @@ export async function setRsvpDeadline(eventId: unknown, input: unknown): Promise
 }
 
 /** Publish (guests can open links, reminders run) or take back to draft (links show "not ready yet"). */
-export async function setPublished(eventId: unknown, input: unknown): Promise<Result> {
+export type Published = { link: string; text: string; qr: string };
+
+/**
+ * Publish, or take back to draft. Publishing hands back what the "you're live" screen shows: the guest link,
+ * the WhatsApp text in the event's first language, and the link as a QR code.
+ */
+export async function setPublished(eventId: unknown, input: unknown): Promise<Result<Published | null>> {
   const { event } = await access(eventId, "COHOST");
   const on = z.boolean().safeParse(input);
   if (!on.success) return invalid(on.error);
@@ -171,7 +179,14 @@ export async function setPublished(eventId: unknown, input: unknown): Promise<Re
   if (on.data && event.plan === "FREE" && paymentsEnabled()) return fail("planRequired");
   await db.event.update({ where: { id: event.id }, data: { status: on.data ? "PUBLISHED" : "DRAFT" } });
   changed(event.id);
-  return ok();
+  if (!on.data) return ok(null);
+  const languages = eventLanguages(event);
+  const link = guestUrl(event.slug, languages, languages[0]);
+  const [t, qr] = await Promise.all([
+    getTranslations({ locale: languages[0], namespace: "share" }),
+    QRCode.toDataURL(link, { width: 1024, margin: 2, errorCorrectionLevel: "M" }),
+  ]);
+  return ok({ link, text: t("message", { title: event.title, link }), qr });
 }
 
 /** Opt in/out of the daily RSVP summary email. */

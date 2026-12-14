@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { ArrowUpDown } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -28,7 +29,7 @@ function firstFunctionKey(type: string, ceremony: Ceremony | null | undefined) {
   return type === "WEDDING" && ceremony && ceremony !== "other" ? ceremony : null;
 }
 
-export function CreateEventWizard({ prefill, templateName }: { prefill?: WizardPrefill; templateName?: string }) {
+export function CreateEventWizard({ prefill, templateName, title }: { prefill?: WizardPrefill; templateName?: string; title: string }) {
   const t = useTranslations("wizard");
   const tf = useTranslations("functions");
   const pickerLabels = usePickerLabels();
@@ -49,16 +50,16 @@ export function CreateEventWizard({ prefill, templateName }: { prefill?: WizardP
       ceremony: null,
       template: prefill?.template ?? null,
       honorees: prefill?.honorees ?? ["", ""],
-      function: { name: "", startsAt: "", auspiciousAt: "", venueName: "", venueAddress: "" },
+      function: { name: "", startsAt: "", endsAt: "", auspiciousAt: "", venueName: "", venueAddress: "" },
       languages: [...new Set([locale, prefill?.extraLanguage].filter(Boolean))] as FormInput["languages"],
       slug: "",
     },
   });
   const { register, control, setValue, formState } = form;
   const { errors, isSubmitting } = formState;
-  const [type, honorees, slug, ceremony, startsAt, auspiciousAt] = useWatch({
+  const [type, honorees, slug, ceremony, startsAt, auspiciousAt, endsAt] = useWatch({
     control,
-    name: ["type", "honorees", "slug", "ceremony", "function.startsAt", "function.auspiciousAt"],
+    name: ["type", "honorees", "slug", "ceremony", "function.startsAt", "function.auspiciousAt", "function.endsAt"],
   });
   const couple = COUPLE_TYPES.includes(type);
   const asksCeremony = CEREMONY_TYPES.includes(type);
@@ -116,6 +117,7 @@ export function CreateEventWizard({ prefill, templateName }: { prefill?: WizardP
       onSubmit={step < STEPS.length - 1 ? (e) => (e.preventDefault(), next()) : form.handleSubmit(submit)}
       className="mx-auto grid w-full max-w-lg gap-6"
     >
+      <h1 className="text-4xl font-semibold">{title}</h1>
       {templateName && (
         <p role="note" className="rounded-xl border border-brass/40 bg-paper px-3 py-2 text-sm">
           {t("fromTemplate", { name: templateName })}
@@ -144,13 +146,29 @@ export function CreateEventWizard({ prefill, templateName }: { prefill?: WizardP
               ))}
             </Select>
           </Field>
-          <Field id="honoree-0" label={t("honoree", { type })} error={errorText(honoreeErr)}>
+          <Field id="honoree-0" label={couple ? t("firstName") : t("honoree", { type })} error={errorText(honoreeErr)}>
             <Input className="h-10" autoComplete="off" {...describe("honoree-0", honoreeErr)} {...register("honorees.0")} />
           </Field>
           {couple && (
-            <Field id="honoree-1" label={t("partner")} error={errorText(errors.honorees?.[1]?.message)}>
-              <Input className="h-10" autoComplete="off" {...describe("honoree-1")} {...register("honorees.1")} />
-            </Field>
+            <>
+              <div className="-my-1 flex items-center gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    const [first, second] = form.getValues("honorees");
+                    setValue("honorees", [second ?? "", first ?? ""], { shouldDirty: true, shouldValidate: formState.isSubmitted });
+                  }}
+                >
+                  <ArrowUpDown aria-hidden /> {t("swap")}
+                </Button>
+                <p className="text-xs text-muted-foreground">{t("namesHint")}</p>
+              </div>
+              <Field id="honoree-1" label={t("secondName")} error={errorText(errors.honorees?.[1]?.message)}>
+                <Input className="h-10" autoComplete="off" {...describe("honoree-1")} {...register("honorees.1")} />
+              </Field>
+            </>
           )}
           {asksCeremony && (
             <fieldset className="grid gap-2" aria-describedby="ceremony-hint">
@@ -190,6 +208,16 @@ export function CreateEventWizard({ prefill, templateName }: { prefill?: WizardP
               value={startsAt ?? ""}
               onChange={(v) => form.setValue("function.startsAt", v, { shouldValidate: true, shouldDirty: true })}
               min={today()}
+              labels={pickerLabels}
+            />
+          </Field>
+          <Field id="fn-ends" label={tf("endsAt")} error={errorText(fnErr?.endsAt?.message)}>
+            <DateTimePicker
+              {...describe("fn-ends", fnErr?.endsAt?.message)}
+              value={endsAt ?? ""}
+              onChange={(v) => form.setValue("function.endsAt", v, { shouldValidate: true, shouldDirty: true })}
+              min={(startsAt || "").slice(0, 10) || today()}
+              optional
               labels={pickerLabels}
             />
           </Field>

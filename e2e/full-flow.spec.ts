@@ -51,8 +51,8 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
   await expect(page).toHaveURL(/\/dashboard\/events\/new\?/);
 
   // Wedding with its first function from the wizard, the second from the overview.
-  await expect(page.getByLabel("Name", { exact: true })).toHaveValue("Nethmi");
-  await expect(page.getByLabel("Partner's name")).toHaveValue("Sahan");
+  await expect(page.getByLabel("First name on the card")).toHaveValue("Nethmi");
+  await expect(page.getByLabel("Second name on the card")).toHaveValue("Sahan");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("Function name").fill("Poruwa ceremony");
   await pickDateTime(page, "Starts", "9", "30", "am");
@@ -74,7 +74,10 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
 
   // Template, then edit a line of text and add a photo; autosave stores both.
   await page.getByRole("link", { name: "Design", exact: true }).click();
-  await page.getByRole("listitem").filter({ hasText: "Starlit Gateway" }).getByRole("button", { name: "Use this template" }).click();
+  // "Use this template" plays the opening with the couple's names; the host then keeps it or tries another.
+  await page.getByRole("listitem").filter({ hasText: "Starlit Gateway" }).first().getByRole("link", { name: "Use this template" }).click();
+  await page.locator("[data-envelope] button").first().click();
+  await page.getByRole("button", { name: "Keep this design" }).click();
   await page.getByLabel("Upload image").setInputFiles({ name: "couple.png", mimeType: "image/png", buffer: PNG });
   await page.getByRole("tab", { name: "Layers" }).click();
   await page.getByRole("button", { name: /^Together with their families/ }).click();
@@ -83,7 +86,13 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
   await expect.poll(() => designText(eventId!)).toContain("Together with our families, we invite you");
   expect(await designText(eventId)).toMatch(/"src":"\/uploads\/events\/[^"]+\.png"/);
 
+  // Publishing asks first (no guests yet), then shows the live link to send.
   await page.getByRole("button", { name: "Publish", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Publish without guests?" })).toBeVisible();
+  await page.getByRole("button", { name: "Publish anyway" }).click();
+  await expect(page.getByRole("heading", { name: "Your invitation is live" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Send on WhatsApp" })).toBeVisible();
+  await page.getByRole("button", { name: "Done" }).click();
   await expect(page.getByRole("button", { name: "Back to draft" })).toBeVisible();
 
   // Five households by hand, then the sample spreadsheet (four more).

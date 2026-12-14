@@ -403,7 +403,9 @@
       "next": "அடுத்த நிகழ்வுக்கு நாட்கள்",
       "none": "வரவிருக்கும் தேதி இல்லை",
       "nextNamed": "[TODO] Until {title}"
-    }
+    },
+    "addGuests": "[TODO] Add your guests",
+    "noGuests": "[TODO] No guests yet"
   },
   "wizard": {
     "title": "[TODO] Create an event",
@@ -415,10 +417,9 @@
     },
     "type": "[TODO] Type of event",
     "honoree": "[TODO] {type, select, BIRTHDAY {Whose birthday is it?} CORPORATE {Company or event name} ALMSGIVING {In memory of} other {Name}}",
-    "partner": "[TODO] Partner's name",
     "functionHint": "[TODO] You can add more functions (e.g. reception, homecoming) later.",
     "languages": "[TODO] Invitation languages",
-    "languagesHint": "[TODO] Guests can switch between the languages you pick.",
+    "languagesHint": "[TODO] Guests can switch the invitation page between the languages you pick, and each household gets its messages in its own language. On the Design tab, templates in these languages are shown first. You can change this later in Settings.",
     "slug": "[TODO] Event link",
     "slugChecking": "[TODO] Checking…",
     "slugAvailable": "[TODO] Available",
@@ -465,7 +466,11 @@
         "label": "வேறு",
         "hint": "ஆசீர்வாதம், தோட்டம், வெளியூர்"
       }
-    }
+    },
+    "firstName": "[TODO] First name on the card",
+    "secondName": "[TODO] Second name on the card",
+    "swap": "[TODO] Swap the order",
+    "namesHint": "[TODO] The names appear in this order on the card and the guest page."
   },
   "event": {
     "allEvents": "[TODO] All events",
@@ -493,7 +498,26 @@
       "draftHint": "[TODO] Draft: guest links show “not ready yet” and no reminders are sent until you publish.",
       "confirmUnpublish": "[TODO] Take this event back to draft? Guests' links will show “not ready yet” and reminders stop until you publish again.",
       "choosePlan": "[TODO] Choose a plan to publish",
-      "planHint": "[TODO] Designing and previewing are free. Publishing needs a plan."
+      "planHint": "[TODO] Designing and previewing are free. Publishing needs a plan.",
+      "confirmTitle": "[TODO] Publish this event?",
+      "confirmBody": "[TODO] Guests who open their link will see the invitation and can reply. You can take it back to draft at any time.",
+      "noGuestsTitle": "[TODO] Publish without guests?",
+      "noGuestsBody": "[TODO] You have not added any guests yet, so there are no personal links to send. You can publish now and add guests later.",
+      "addGuestsFirst": "[TODO] Add guests first",
+      "publishAnyway": "[TODO] Publish anyway",
+      "publishNow": "[TODO] Publish",
+      "publishing": "[TODO] Publishing…",
+      "cancel": "[TODO] Cancel",
+      "liveTitle": "[TODO] Your invitation is live",
+      "liveBody": "[TODO] Anyone with this link can open the invitation. Send each household its personal link so they can reply.",
+      "copy": "[TODO] Copy link",
+      "copied": "[TODO] Copied",
+      "whatsapp": "[TODO] Send on WhatsApp",
+      "qrAlt": "[TODO] QR code for the guest link",
+      "downloadQr": "[TODO] Download QR",
+      "sendPersonal": "[TODO] Send personal links",
+      "done": "[TODO] Done",
+      "addGuests": "[TODO] Add your guests"
     },
     "stats": {
       "daysToGo": "மீதமுள்ள நாட்கள்",
@@ -662,8 +686,8 @@
       "traditional": "[TODO] Traditional",
       "playful": "[TODO] Playful"
     },
-    "noTemplates": "[TODO] No templates match these filters.",
-    "browseHint": "[TODO] Previews use sample details. To use a template, open an event and go to its Design tab.",
+    "noTemplates": "[TODO] Nothing matches these filters. Try another language or style.",
+    "browseHint": "[TODO] Previews use sample details. Open a template to use it for a new event or one of your own.",
     "pickTemplate": "[TODO] Pick a template to start",
     "use": "[TODO] Use this template",
     "confirmReplace": "[TODO] Replace your current design with this template? Your changes will be lost.",
@@ -880,7 +904,17 @@
     "previewTemplate": "முன்னோட்டம்",
     "previewOf": "{name} முன்னோட்டம்",
     "backToTemplates": "வார்ப்புருக்களுக்குத் திரும்பு",
-    "previewHint": "விருந்தினர்கள் உங்கள் அழைப்பிதழை இப்படித்தான் காண்பார்கள். தேர்ந்தெடுத்த பின் ஒவ்வொரு வரியையும் திருத்தலாம்."
+    "previewHint": "விருந்தினர்கள் உங்கள் அழைப்பிதழை இப்படித்தான் காண்பார்கள். தேர்ந்தெடுத்த பின் ஒவ்வொரு வரியையும் திருத்தலாம்.",
+    "startBlankHint": "[TODO] Prefer to build it yourself? Pick a size and start with an empty page.",
+    "noTemplatesTitle": "[TODO] No templates here",
+    "clearFilters": "[TODO] Clear filters",
+    "count": "[TODO] {label} ({count})",
+    "keep": "[TODO] Keep this design",
+    "tryAnother": "[TODO] Try another",
+    "keepHint": "[TODO] This is how guests will open your invitation. Keep it to start editing, or try another design.",
+    "useNew": "[TODO] Use for a new event",
+    "useExisting": "[TODO] Or use it for one of your events",
+    "play": "[TODO] Play the opening"
   },
   "guest": {
     "open": "திறக்க தட்டவும்",
@@ -1517,7 +1551,8 @@
         "cta": "சரிபார்த்து வெளியிடு"
       }
     },
-    "stepsLeft": "[TODO] {count, plural, one {# step left} other {# steps left}}"
+    "stepsLeft": "[TODO] {count, plural, one {# step left} other {# steps left}}",
+    "barNext": "[TODO] Next: {step}"
   },
   "seating": {
     "title": "வரவேற்பு இருக்கைகள்",

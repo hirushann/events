@@ -10,9 +10,6 @@ export default async function NewEventPage({ searchParams }: PageProps<"/dashboa
   await connection(); // the template lookup below reads the database per request
   const template = prefill.template ? await db.template.findFirst({ where: { key: prefill.template, isActive: true }, select: { name: true } }) : null;
   return (
-    <>
-      <h1 className="mb-6 text-4xl font-semibold">{t("title")}</h1>
-      <CreateEventWizard prefill={{ ...prefill, template: template ? prefill.template : undefined }} templateName={template?.name} />
-    </>
+    <CreateEventWizard title={t("title")} prefill={{ ...prefill, template: template ? prefill.template : undefined }} templateName={template?.name} />
   );
 }

@@ -8,6 +8,8 @@ import { guestPath } from "@/lib/guest-page";
 import { requireEventAccess } from "@/server/access";
 import { eventLanguages, previewKey } from "@/server/guest";
 import { paymentsEnabled } from "@/server/payhere";
+import { GettingStartedBar, loadSteps } from "./getting-started";
+import { OffOverview } from "./off-overview";
 import { PublishControls } from "./publish-controls";
 import { EventTabs } from "./tabs";
 
@@ -15,6 +17,7 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
   const { eventId } = await params;
   const { event, role } = await requireEventAccess(eventId);
   const t = await getTranslations();
+  const steps = await loadSteps(event);
 
   return (
     <div className="grid gap-4">
@@ -33,6 +36,8 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
           <ClientMessages namespaces={["event"]}>
           <PublishControls
             eventId={event.id}
+            slug={event.slug}
+            hasGuests={steps.households > 0}
             published={event.status === "PUBLISHED"}
             canPublish={role !== "HELPER"}
             needsPlan={event.plan === "FREE" && paymentsEnabled()}
@@ -44,6 +49,11 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
       <ClientMessages namespaces={["event"]}>
         <EventTabs eventId={event.id} canManage={role !== "HELPER"} messaging={!prototypeMode()} />
       </ClientMessages>
+      {role !== "HELPER" && steps.next && (
+        <OffOverview eventId={event.id}>
+          <GettingStartedBar steps={steps} />
+        </OffOverview>
+      )}
       <div className="pt-2">{children}</div>
     </div>
   );

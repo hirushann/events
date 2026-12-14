@@ -1,14 +1,15 @@
-import { Play } from "lucide-react";
+import { LayoutTemplate, Play } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { DesignThumb } from "@/components/design-thumb";
+import { EmptyState } from "@/components/empty-state";
+import { buttonVariants } from "@/components/ui/button";
 import { EventType } from "@/generated/prisma/enums";
 import type { PlaceholderData } from "@/lib/design/render-html";
 import { designSchema, fontsCssUrl, TEMPLATE_STYLES } from "@/lib/design/schema";
 import { cn } from "@/lib/utils";
 import { locales, type Locale } from "@/i18n/config";
 import { db } from "@/server/db";
-import { UseTemplateButton } from "./use-template-button";
 
 type Filters = { type?: string; language?: string; style?: string };
 
@@ -18,7 +19,8 @@ const pick = <T extends string>(value: unknown, allowed: readonly T[]) =>
 
 /**
  * Template gallery filtered by ?type=&language=&style= (plain links, no JS). With `use`, each card can be
- * applied to that event; otherwise it's browse-only.
+ * applied to that event; otherwise it's browse-only. A filter option that would show nothing is left out, and
+ * the rest say how many templates they lead to. `preferLanguages` (an event's languages) puts those first.
  */
 export async function TemplateGallery({
   searchParams,
@@ -26,12 +28,17 @@ export async function TemplateGallery({
   defaultType,
   dataFor,
   use,
+  preferLanguages = [],
+  keepParams = {},
 }: {
   searchParams: Record<string, string | string[] | undefined>;
   basePath: string;
   defaultType?: EventType;
   dataFor: (language: Locale) => PlaceholderData;
-  use?: { eventId: string; hasDesign: boolean };
+  use?: { eventId: string };
+  preferLanguages?: readonly string[];
+  /** Query params of the host page to carry through the filter links (e.g. new=1 on the Design tab). */
+  keepParams?: Record<string, string>;
 }) {
   const t = await getTranslations();
   // "all" lets the host clear the event-type default.
@@ -41,18 +48,22 @@ export async function TemplateGallery({
     style: pick(searchParams.style, TEMPLATE_STYLES),
   };
 
-  const templates = await db.template.findMany({
-    where: {
-      isActive: true,
-      language: filters.language,
-      style: filters.style,
-      ...(filters.type && { eventTypes: { array_contains: filters.type } }),
-    },
-    orderBy: { sortOrder: "asc" },
-  });
+  // The catalogue is small: load it once, filter here, and count what each filter option would show.
+  const all = (await db.template.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } })).map((t) => ({
+    ...t,
+    types: Array.isArray(t.eventTypes) ? (t.eventTypes as unknown[]) : [],
+  }));
+  const matches = (f: Filters) => all.filter((t) => (!f.type || t.types.includes(f.type)) && (!f.language || t.language === f.language) && (!f.style || t.style === f.style));
+  const rank = (language: string) => {
+    const i = preferLanguages.indexOf(language);
+    return i < 0 ? preferLanguages.length : i;
+  };
+  // The event's own languages first (unless one language is being filtered for anyway); otherwise catalogue order.
+  const templates = matches(filters).sort((a, b) => rank(a.language) - rank(b.language));
+  const count = (key: keyof Filters, value?: string) => matches({ ...filters, [key]: value }).length;
 
   const href = (key: keyof Filters, value?: string) => {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(keepParams);
     const next = { ...filters, [key]: value };
     for (const [k, v] of Object.entries(next)) if (v) params.set(k, v);
     if (!next.type && defaultType) params.set("type", "all");
@@ -75,6 +86,8 @@ export async function TemplateGallery({
             <span className="shrink-0 text-sm text-muted-foreground">{group.label}</span>
             {[{ value: undefined, label: t("design.all") }, ...group.options].map(({ value, label }) => {
               const active = filters[group.key] === value;
+              const n = count(group.key, value);
+              if (value && !n && !active) return null; // a dead end: don't offer it ("All" always stays)
               return (
                 <Link
                   key={value ?? "all"}
@@ -85,7 +98,7 @@ export async function TemplateGallery({
                     active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted",
                   )}
                 >
-                  {label}
+                  {value && n ? t("design.count", { label, count: n }) : label}
                 </Link>
               );
             })}
@@ -94,9 +107,13 @@ export async function TemplateGallery({
       </div>
 
       {templates.length === 0 ? (
-        <p className="text-muted-foreground">{t("design.noTemplates")}</p>
+        <EmptyState icon={LayoutTemplate} title={t("design.noTemplatesTitle")} body={t("design.noTemplates")}>
+          <Link href={`${basePath}?${new URLSearchParams({ ...keepParams, ...(defaultType && { type: "all" }) })}`} className={buttonVariants({ variant: "outline", size: "lg" })}>
+            {t("design.clearFilters")}
+          </Link>
+        </EmptyState>
       ) : (
-        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 xl:grid-cols-4">
           {templates.map((template) => {
             const design = designSchema.parse(template.design);
             return (
@@ -106,9 +123,9 @@ export async function TemplateGallery({
                 <a
                   href={`/dashboard/templates/${template.id}/preview${use ? `?event=${use.eventId}` : ""}`}
                   aria-label={t("design.previewOf", { name: template.name })}
-                  className="group relative flex aspect-[5/7] items-center justify-center overflow-hidden rounded-lg border bg-muted"
+                  className="group relative block overflow-hidden rounded-xl border bg-muted shadow-xs transition-shadow hover:shadow-md"
                 >
-                  <DesignThumb design={design} data={dataFor(design.language)} width={150} />
+                  <DesignThumb design={design} data={dataFor(design.language)} />
                   <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-black/55 py-2 text-sm font-medium text-white transition-colors group-hover:bg-black/75">
                     <Play aria-hidden className="size-4 fill-current" /> {t("design.previewTemplate")}
                   </span>
@@ -117,7 +134,12 @@ export async function TemplateGallery({
                 <p className="text-xs text-muted-foreground">
                   {t(`languages.${design.language}`)} · {t(`design.styles.${template.style}`)}
                 </p>
-                {use && <UseTemplateButton eventId={use.eventId} templateId={template.id} confirmReplace={use.hasDesign} />}
+                {/* Plays the opening with this event's names first; the host keeps it or tries another there. */}
+                {use && (
+                  <a href={`/dashboard/templates/${template.id}/preview?event=${use.eventId}&use=1`} className={buttonVariants({ variant: "outline" })}>
+                    {t("design.use")}
+                  </a>
+                )}
               </li>
             );
           })}

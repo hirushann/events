@@ -1,4 +1,4 @@
-import { CalendarClock, CalendarDays, CalendarHeart, MailCheck, Plus, Users } from "lucide-react";
+import { CalendarClock, CalendarDays, CalendarHeart, MailCheck, Plus, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
@@ -95,11 +95,7 @@ export default async function EventsPage() {
             const days = startsAt && daysUntil(startsAt, event.timezone);
             const card = cards[i];
             return (
-              <li key={event.id}>
-                <Link
-                  href={`/dashboard/events/${event.id}`}
-                  className="group block h-full rounded-2xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
-                >
+              <li key={event.id} className="group relative">
                   <Card className="h-full gap-0 rounded-2xl py-0 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:shadow-lg group-hover:shadow-ink/5">
                     {/* The invitation itself, on a paper ground; an empty event shows a quiet placeholder. */}
                     <div className="relative grid h-48 place-items-center overflow-hidden bg-paper">
@@ -113,7 +109,12 @@ export default async function EventsPage() {
                       <StatusBadge status={event.status} label={t(`events.status.${event.status}`)} className="absolute top-3 left-3 bg-card/90" />
                     </div>
                     <CardHeader className="pt-4">
-                      <CardTitle className="truncate text-2xl font-semibold">{event.title}</CardTitle>
+                      <CardTitle className="line-clamp-2 text-2xl leading-tight font-semibold break-words">
+                        {/* The title is the card's link: its ::after covers the whole card, under the button below. */}
+                        <Link href={`/dashboard/events/${event.id}`} className="rounded-sm outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50">
+                          {event.title}
+                        </Link>
+                      </CardTitle>
                       <CardDescription>{t(`events.types.${event.type}`)}</CardDescription>
                     </CardHeader>
                     <CardContent className="grid gap-3 pb-5 text-sm">
@@ -127,10 +128,18 @@ export default async function EventsPage() {
                       ) : (
                         <p className="text-muted-foreground">{t("events.noDate")}</p>
                       )}
-                      <RsvpBar {...progress[i]} />
+                      {progress[i].total > 0 ? (
+                        <RsvpBar {...progress[i]} />
+                      ) : (
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-xs text-muted-foreground">{t("events.noGuests")}</span>
+                          <Link href={`/dashboard/events/${event.id}/guests`} className={buttonVariants({ variant: "outline", size: "sm", className: "relative z-10" })}>
+                            <UserPlus aria-hidden /> {t("events.addGuests")}
+                          </Link>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
-                </Link>
               </li>
             );
           })}

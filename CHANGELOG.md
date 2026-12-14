@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Pre-launch fixes, group B: first run and publish
+- **Create event (B1–B4):** the name fields are "First name on the card" / "Second name on the card" with a swap button; the page title lines up with the form; step 2 has an optional end time; step 3 says what the language choice changes. Place search for Venue was skipped (no provider chosen).
+- **Design tab (B4, B5):** templates come first, in the event's languages first; "Start from a blank design" sits below.
+- **Getting started (B6):** every event tab except Overview shows a slim progress bar with the next step until all four are done (`GettingStartedBar`; `loadSteps` is shared with the Overview card).
+- **Templates (B7, B10):** thumbnails fill their tiles (`DesignThumb` without a width scales to its column). Filter options show counts, and options that would show nothing are left out; an empty result has a proper empty state with "Clear filters". Filter links on the Design tab keep `?new=1`.
+- **Choosing a template (B8, B9):** "Use this template" plays the opening with the event's names, then offers "Keep this design" / "Try another"; nothing is created until Keep. A template opened from the gallery can start a new event or be tried on one of your events.
+- **Publish (B11, B12):** Publish asks first ("Publish without guests?" when there are none), then shows the live link with Copy, QR code and "Send on WhatsApp". `setPublished` returns the link, share text and QR.
+- **Events list (B13, B14):** an event with no guests shows "Add your guests" in place of "0 of 0 guests responded"; long titles wrap to two lines.
+
 ### Pre-launch fixes, group A
 - **Plans carry through sign-up (A1):** pricing buttons link to `/register?plan=…`; the plan is shown on the form and stored as `User.intendedPlan`.
 - **Payment (A2):** PayHere hosted checkout on a new event **Plan** page. Designing and previewing are free; publishing needs a paid plan once PayHere keys are set (`PAYHERE_*` in `.env.example`). The server confirms payments from PayHere's signed notification, never from the browser's return. Prices are still the placeholder figures in `src/lib/plans.ts`. Migration `20261214100000_plans_and_billing` (plan enum `PREMIUM` → `HERITAGE`, `User.intendedPlan`, `Payment.billing`).

@@ -7,6 +7,7 @@ import { fontsCssUrl } from "@/lib/design/schema";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { bgRemovalEnabled, eventDataFor, findCardDesign, loadEventDesign } from "@/server/designs";
+import { eventLanguages } from "@/server/guest";
 import { uploadsAvailable } from "@/server/local-uploads";
 import { TemplateGallery } from "../../../templates/gallery";
 import { BlankDesignButtons } from "./blank-design";
@@ -26,12 +27,6 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
   if (!designs.length || (query.new && canEdit)) {
     return (
       <div className="grid gap-6">
-        {canEdit && (
-          <section className="grid gap-2">
-            <h2 className="text-lg font-semibold">{t("startBlank")}</h2>
-            <BlankDesignButtons eventId={event.id} formats={FORMAT_KEYS} />
-          </section>
-        )}
         <section className="grid gap-4">
           <h2 className="text-lg font-semibold">{t("pickTemplate")}</h2>
           <TemplateGallery
@@ -39,9 +34,18 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
             basePath={base}
             defaultType={event.type}
             dataFor={await eventDataFor(event)}
-            use={canEdit ? { eventId: event.id, hasDesign: false } : undefined}
+            use={canEdit ? { eventId: event.id } : undefined}
+            preferLanguages={eventLanguages(event)}
+            keepParams={query.new ? { new: "1" } : {}}
           />
         </section>
+        {canEdit && (
+          <section className="grid gap-2 border-t pt-6">
+            <h2 className="text-lg font-semibold">{t("startBlank")}</h2>
+            <p className="-mt-1 text-sm text-muted-foreground">{t("startBlankHint")}</p>
+            <BlankDesignButtons eventId={event.id} formats={FORMAT_KEYS} />
+          </section>
+        )}
       </div>
     );
   }

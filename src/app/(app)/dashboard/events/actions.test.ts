@@ -3,14 +3,22 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const updateTag = vi.fn();
 vi.mock("next/cache", () => ({ refresh: vi.fn(), updateTag }));
-vi.mock("@/server/guest", () => ({ eventTag: (id: string) => `event:${id}`, slugTag: (s: string) => `event-slug:${s}` }));
+vi.mock("@/server/guest", () => ({
+  eventTag: (id: string) => `event:${id}`,
+  slugTag: (s: string) => `event-slug:${s}`,
+  eventLanguages: () => ["si", "en"],
+  guestUrl: (slug: string, _all: string[], language: string) => `https://app.test/e/${slug}/${language}`,
+}));
+vi.mock("next-intl/server", () => ({
+  getTranslations: async ({ locale }: { locale: string }) => (key: string, values: Record<string, string>) => `${locale}:${key}:${values.title}:${values.link}`,
+}));
 vi.mock("next/navigation", () => ({
   redirect: vi.fn((url: string) => {
     throw new Error(`REDIRECT ${url}`);
   }),
 }));
 
-const event = { id: "e1", slug: "kasun-nadeesha", timezone: "Asia/Colombo" };
+const event = { id: "e1", slug: "kasun-nadeesha", title: "Kasun & Nadeesha", timezone: "Asia/Colombo" };
 const requireEventAccess = vi.fn();
 const requireUserId = vi.fn();
 vi.mock("@/server/access", () => ({ requireEventAccess, requireUserId }));
@@ -244,11 +252,14 @@ describe("functions", () => {
 describe("setPublished", () => {
   it("publishes and unpublishes as COHOST and expires the cached guest page", async () => {
     requireEventAccess.mockResolvedValue({ event: { ...event, status: "DRAFT" }, role: "COHOST", userId: "u1" });
-    await expect(actions.setPublished("e1", true)).resolves.toMatchObject({ ok: true });
+    const res = await actions.setPublished("e1", true);
+    // What the "you're live" screen shows: the link, the WhatsApp text in the event's first language, a QR code.
+    expect(res).toMatchObject({ ok: true, data: { link: "https://app.test/e/kasun-nadeesha/si", text: "si:message:Kasun & Nadeesha:https://app.test/e/kasun-nadeesha/si" } });
+    expect(res.ok && res.data?.qr).toMatch(/^data:image\/png;base64,/);
     expect(requireEventAccess).toHaveBeenCalledWith("e1", "COHOST");
     expect(db.event.update).toHaveBeenCalledWith({ where: { id: "e1" }, data: { status: "PUBLISHED" } });
     expect(updateTag).toHaveBeenCalledWith("event:e1");
-    await actions.setPublished("e1", false);
+    await expect(actions.setPublished("e1", false)).resolves.toEqual({ ok: true, data: null });
     expect(db.event.update).toHaveBeenLastCalledWith({ where: { id: "e1" }, data: { status: "DRAFT" } });
   });
 
