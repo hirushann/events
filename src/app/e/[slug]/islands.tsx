@@ -27,6 +27,17 @@ export function Countdown({ at, locale }: { at: string; locale: string }) {
   return <span className="rounded-full bg-[#8c2f39]/10 px-2.5 py-0.5 text-xs font-medium text-[#8c2f39]">{text}</span>;
 }
 
+const noSubscribe = () => () => {};
+
+/**
+ * " · Sri Lanka time" after a start time, only for a guest whose own clock differs from the event's at that
+ * moment (an aunt in Melbourne); guests in the same zone just see the time. Client-only: the server can't know.
+ */
+export function ZoneNote({ at, offset, label }: { at: number; offset: number; label: string }) {
+  const differs = useSyncExternalStore(noSubscribe, () => new Date(at).getTimezoneOffset() !== -offset, () => false);
+  return differs ? <> · {label}</> : null;
+}
+
 /** Language links that keep ?t= (the personal token) when switching. */
 export function LanguageLinks({ links, current, label }: { links: { locale: string; href: string; name: string }[]; current: string; label: string }) {
   return (

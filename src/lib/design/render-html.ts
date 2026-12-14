@@ -59,6 +59,12 @@ export function fitDesignText(root: ParentNode): void {
 /** The same, as script text for pages that show a card without a bundle (the guest page, the PNG/PDF export). */
 export const FIT_TEXT_JS = `(${fitDesignText.toString()})(document)`;
 
+/** The event details a text draws on, in order of appearance (known placeholders only). */
+export function usedPlaceholders(text: string): (typeof PLACEHOLDERS)[number][] {
+  const keys = [...text.matchAll(/\{\{\s*(\w+)\s*\}\}/g)].map((m) => m[1]);
+  return [...new Set(keys)].filter((k): k is (typeof PLACEHOLDERS)[number] => (PLACEHOLDERS as readonly string[]).includes(k));
+}
+
 export function fontsUsed(design: Design): FontFamily[] {
   const fonts = design.elements.flatMap((el) => (el.type === "text" ? [el.font] : []));
   return [...new Set([...fonts, ...FALLBACK_FONTS])];
@@ -208,14 +214,15 @@ export function designToHtml(
     bg.type === "image"
       ? `<img src="${esc(resolveSrc(bg.src))}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`
       : "";
-  const elements = design.elements
-    .map((el) => {
-      const html = elementHtml(el, palette, data, resolveSrc);
-      return animate ? animated(el, html) : html;
-    })
-    .join("");
-  const effect = animate ? effectHtml(design.effect, design) : "";
-  return `<div data-design style="position:relative;overflow:hidden;width:${design.width}px;height:${design.height}px;background:${color(bg.color, palette)}">${bgImage}${elements}${effect}</div>`;
+  const parts = design.elements.map((el) => {
+    const html = elementHtml(el, palette, data, resolveSrc);
+    return animate ? animated(el, html) : html;
+  });
+  // Sparkles, petals and confetti drift behind the words, never across them: the effect layer sits just under
+  // the lowest text (art below it stays below; with no text at all it goes on top).
+  const firstText = design.elements.findIndex((el) => el.type === "text");
+  parts.splice(firstText < 0 ? parts.length : firstText, 0, animate ? effectHtml(design.effect, design) : "");
+  return `<div data-design style="position:relative;overflow:hidden;width:${design.width}px;height:${design.height}px;background:${color(bg.color, palette)}">${bgImage}${parts.join("")}</div>`;
 }
 
 /** The text a card shows (for subsetting its web fonts to just those characters). */

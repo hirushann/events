@@ -1,13 +1,13 @@
 "use client";
 
-import { AlignCenter, AlignLeft, AlignRight, Bold, Eraser, ImageUp, Italic, CaseUpper, Play, RotateCcw, X } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, Bold, CalendarCheck, Eraser, ImageUp, Italic, CaseUpper, PencilLine, Play, Plus, RotateCcw, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { FitText } from "@/components/fit-text";
 import { Field, Select, Textarea, useErrorText } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ANIMATION_CSS, designToHtml, PLACEHOLDERS, type PlaceholderData } from "@/lib/design/render-html";
+import { ANIMATION_CSS, designToHtml, fillText, PLACEHOLDERS, usedPlaceholders, type PlaceholderData } from "@/lib/design/render-html";
 import {
   ENTER_ANIMATIONS,
   FONTS,
@@ -108,9 +108,9 @@ export function PaletteEditor({ palette, onChange }: { palette: Palette; onChang
       <h3 className="text-sm font-semibold">{t("palette")}</h3>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("presets")}>
         {Object.entries(PALETTES).map(([name, preset]) => (
-          <button key={name} type="button" aria-label={name} onClick={() => onChange(preset)} className="flex overflow-hidden rounded-md border hover:ring-2 hover:ring-ring">
+          <button key={name} type="button" aria-label={t(`paletteNames.${name}`)} title={t(`paletteNames.${name}`)} onClick={() => onChange(preset)} className="flex items-stretch overflow-hidden rounded-md border hover:ring-2 hover:ring-ring">
             {PALETTE_KEYS.map((k) => (
-              <span key={k} className="size-5" style={{ background: preset[k] }} />
+              <span key={k} className="min-h-5 w-5" style={{ background: preset[k] }} />
             ))}
           </button>
         ))}
@@ -127,7 +127,31 @@ export function PaletteEditor({ palette, onChange }: { palette: Palette; onChang
   );
 }
 
-export function TextPanel({ el, onChange }: { el: TextElement; onChange: (patch: Partial<TextElement>) => void }) {
+export type Detail = (typeof PLACEHOLDERS)[number];
+
+/**
+ * Event details a page uses that the event doesn't have yet. Their lines are hidden on the card (never shown
+ * as raw tokens); each gets a button that goes to where the detail is entered.
+ */
+export function MissingDetails({ missing, onAdd }: { missing: Detail[]; onAdd: (key: Detail) => void }) {
+  const t = useTranslations("design");
+  if (!missing.length) return null;
+  return (
+    <section className="grid gap-2 rounded-xl border border-dashed border-brass/50 bg-paper p-3">
+      <h3 className="text-sm font-semibold">{t("missingTitle")}</h3>
+      <p className="text-xs text-muted-foreground">{t("missingHint")}</p>
+      <div className="flex flex-wrap gap-1.5">
+        {missing.map((key) => (
+          <Button key={key} variant="outline" size="sm" onClick={() => onAdd(key)}>
+            <Plus aria-hidden /> {t(`addDetail.${key}`)}
+          </Button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function TextPanel({ el, data, onChange, onEditDetail }: { el: TextElement; data: PlaceholderData; onChange: (patch: Partial<TextElement>) => void; onEditDetail: (key: Detail) => void }) {
   const t = useTranslations("design");
   const aligns = [
     { value: "left", icon: AlignLeft },
@@ -139,11 +163,45 @@ export function TextPanel({ el, onChange }: { el: TextElement; onChange: (patch:
     { key: "italic", icon: Italic },
     { key: "uppercase", icon: CaseUpper },
   ] as const;
+  // Event details in the text are stored as {{tokens}}; hosts never see those. They see what the line shows
+  // (the resolved value) and, where their own words surround a detail, the detail by name: "[Date]".
+  const details = usedPlaceholders(el.text);
+  const resolved = fillText(el.text, data);
+  const onlyDetails = details.length > 0 && !el.text.replace(/\{\{\s*\w+\s*\}\}/g, "").trim();
+  const named = el.text.replace(/\{\{\s*(\w+)\s*\}\}/g, (token, key: string) => ((PLACEHOLDERS as readonly string[]).includes(key) ? `[${t(`placeholder.${key}`)}]` : token));
+  const fromNamed = (value: string) => PLACEHOLDERS.reduce((text, key) => text.split(`[${t(`placeholder.${key}`)}]`).join(`{{${key}}}`), value);
+  const empty = details.filter((key) => !data[key]);
   return (
     <section className="grid gap-4">
-      <Field id="el-text" label={t("content")}>
-        <Textarea id="el-text" maxLength={1000} value={el.text} onChange={(e) => onChange({ text: e.target.value })} />
-      </Field>
+      {details.length > 0 && (
+        <div className="grid gap-2 rounded-xl border bg-paper p-3">
+          <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+            <CalendarCheck className="size-3.5" aria-hidden /> {t("filledFromEvent")}
+          </p>
+          {resolved === null ? (
+            <p className="text-sm text-muted-foreground">{t("hiddenLine")}</p>
+          ) : (
+            <p className="text-sm font-medium break-words whitespace-pre-wrap">{resolved.trim()}</p>
+          )}
+          <div className="flex flex-wrap gap-1.5">
+            {(empty.length ? empty : details.slice(0, 1)).map((key) => (
+              <Button key={key} variant="outline" size="sm" onClick={() => onEditDetail(key)}>
+                {empty.length ? <Plus aria-hidden /> : <PencilLine aria-hidden />} {empty.length ? t(`addDetail.${key}`) : t("editEvent")}
+              </Button>
+            ))}
+            {resolved !== null && (
+              <Button variant="ghost" size="sm" onClick={() => onChange({ text: resolved })} title={t("writeOwnHint")}>
+                {t("writeOwn")}
+              </Button>
+            )}
+          </div>
+        </div>
+      )}
+      {!onlyDetails && (
+        <Field id="el-text" label={t("content")} hint={details.length ? t("namedHint") : undefined}>
+          <Textarea id="el-text" maxLength={1000} value={named} onChange={(e) => onChange({ text: fromNamed(e.target.value) })} />
+        </Field>
+      )}
       <div className="grid gap-1.5">
         <p className="text-xs text-muted-foreground">{t("placeholders")}</p>
         <div className="flex flex-wrap gap-1">

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { daysUntil, utcToZoned, zonedToUtc } from "./datetime";
+import { clockTime, daysUntil, utcToZoned, zoneOffsetMinutes, zonedToUtc } from "./datetime";
 
 it("converts wall-clock time in a zone to UTC and back", () => {
   expect(zonedToUtc("2026-12-05T09:30", "Asia/Colombo").toISOString()).toBe("2026-12-05T04:00:00.000Z");
@@ -18,4 +18,18 @@ it("counts calendar days in the event's zone", () => {
   expect(daysUntil(new Date("2026-11-08T04:00:00Z"), "Asia/Colombo", now)).toBe(0);
   expect(daysUntil(new Date("2026-11-10T04:00:00Z"), "Asia/Colombo", now)).toBe(2);
   expect(daysUntil(new Date("2026-11-01T04:00:00Z"), "Asia/Colombo", now)).toBe(-7);
+});
+
+it("writes times the same 12-hour way everywhere: 2:46 PM", () => {
+  const at = new Date("2027-02-14T09:16:00Z"); // 14:46 in Colombo
+  expect(clockTime(at, "Asia/Colombo", "en-GB")).toBe("2:46 PM");
+  expect(clockTime(new Date("2027-02-14T04:30:00Z"), "Asia/Colombo", "en-GB")).toBe("10:00 AM");
+  expect(clockTime(at, "Asia/Colombo", "ta-LK")).toBe("2:46 PM");
+  expect(clockTime(at, "Asia/Colombo", "si-LK")).toMatch(/2[.:]46/); // Sinhala keeps its own words for am/pm
+  expect(clockTime(at, "Asia/Colombo", "si-LK")).not.toMatch(/14/);
+});
+
+it("knows how far a zone is from UTC, to tell guests abroad whose time it is", () => {
+  expect(zoneOffsetMinutes(new Date("2027-02-14T09:16:00Z"), "Asia/Colombo")).toBe(330);
+  expect(zoneOffsetMinutes(new Date("2027-07-01T12:00:00Z"), "Europe/London")).toBe(60);
 });

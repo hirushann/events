@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Pre-launch fixes, group C: card designer
+- **Layout (C1, C2, C9, C12):** the Design tab uses the full window: tools on the left, the card in the middle, properties on the right, each scrolling on its own, with the whole card visible on load (the card is sized to the window height, about 42% on a 1000px-tall window, larger on taller screens). A skeleton with "Loading your design…" shows while the canvas loads. The toolbar stays on one row (it scrolls sideways on narrow screens). Shortcuts moved into a "?" popover.
+- **No curly-brace tokens (C3, C4):** the text panel shows the value with a "Filled from your event" chip and a "Change in event details" button; "Write my own text" replaces it with plain text. Text that mixes details and other words shows the details as `[Venue]`. Lines whose details are empty are hidden on the canvas; the panel lists them under "Not on the card yet" with "Add address" / "Add auspicious time". The Arrange list names layers by what they show.
+- **Auspicious time (C5):** a template's auspicious-time line is left out when the event's ceremony has none (church, nikah, civil; `skipsAuspicious`), and the `{{nekath}}` detail is blank for those events.
+- **Times (C6):** `clockTime` gives "2:46 PM" on cards, the guest page, RSVP and messages. The guest page adds "Sri Lanka time" only when the guest's own time zone differs (`ZoneNote`).
+- **Labels and menus (C7, C8, C10, C13):** "Text style", "Make a save-the-date, story or post from this", "Arrange". "Guests see this card" is a status badge. PNG and Print PDF are under **Download**; deleting the design is under **More**, labelled, with a confirmation. The zoom percentage has its own name and resets to 100%; palettes have readable names ("Ivory and gold").
+- **Sparkles (C11):** page effects are drawn behind the card's text.
+- **Touch (C14):** designer controls are at least 44px on touch screens.
+
 ### Pre-launch fixes, group B: first run and publish
 - **Create event (B1–B4):** the name fields are "First name on the card" / "Second name on the card" with a swap button; the page title lines up with the form; step 2 has an optional end time; step 3 says what the language choice changes. Place search for Venue was skipped (no provider chosen).
 - **Design tab (B4, B5):** templates come first, in the event's languages first; "Start from a blank design" sits below.

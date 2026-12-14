@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { googleCalendarUrl } from "@/lib/calendar";
+import { clockTime } from "@/lib/datetime";
 import { INTL_LOCALE } from "@/lib/design/data";
 import { maxPeople, rsvpClosed } from "@/lib/rsvp";
 import type { Locale } from "@/i18n/config";
@@ -40,7 +41,7 @@ export async function RsvpSection({ event, locale, token }: { event: GuestEvent;
   }
 
   const intl = INTL_LOCALE[locale];
-  const when = new Intl.DateTimeFormat(intl, { dateStyle: "medium", timeStyle: "short", timeZone: event.timezone });
+  const day = new Intl.DateTimeFormat(intl, { dateStyle: "medium", timeZone: event.timezone });
   const deadline = event.rsvpDeadline && new Intl.DateTimeFormat(intl, { dateStyle: "long", timeZone: event.timezone }).format(event.rsvpDeadline);
   const pageUrl = `${appUrl()}/e/${event.slug}`;
   const functions = event.functions
@@ -50,7 +51,7 @@ export async function RsvpSection({ event, locale, token }: { event: GuestEvent;
       return {
         id: f.id,
         name: f.name,
-        when: when.format(f.startsAt),
+        when: `${day.format(f.startsAt)}, ${clockTime(f.startsAt, event.timezone, intl)}`,
         google: googleCalendarUrl(event.title, { id: f.id, name: f.name, startsAt: f.startsAt, endsAt: f.endsAt, location }, pageUrl),
       };
     });

@@ -60,7 +60,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           <Logo href="/dashboard/events" />
           {!prototypeMode() && <LanguageSwitcher />}
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-28 md:p-10">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-28 has-[[data-designer]]:max-w-none md:p-10 md:has-[[data-designer]]:px-6 md:has-[[data-designer]]:pt-5 md:has-[[data-designer]]:pb-4">{children}</main>
       </div>
       <DashboardNav variant="bottom" />
     </div>

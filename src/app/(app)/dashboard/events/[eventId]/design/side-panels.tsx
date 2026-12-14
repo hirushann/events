@@ -8,7 +8,7 @@ import { Field } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { BrandKit } from "@/lib/design/brand";
-import type { PlaceholderData } from "@/lib/design/render-html";
+import { fillText, usedPlaceholders, type PlaceholderData } from "@/lib/design/render-html";
 import { MAX_PAGES, type Design, type DesignElement } from "@/lib/design/schema";
 import { STICKERS } from "@/lib/design/stickers";
 import { cn } from "@/lib/utils";
@@ -21,18 +21,21 @@ type Fresh<T> = T extends unknown
 /** An element the Add panel creates; the editor gives it an id and centres it. */
 export type NewElement = Fresh<DesignElement>;
 
-const label = (el: DesignElement, t: (k: string) => string) =>
-  el.name || (el.type === "text" ? el.text.replace(/\s+/g, " ").slice(0, 28) || t("text") : el.type === "image" ? (el.src.includes("/templates/") ? t("sticker") : t("image")) : t(`shapes.${el.shape}`));
+// A text is listed by what it shows (event details filled in), never by its raw tokens.
+const label = (el: DesignElement, t: (k: string, v?: Record<string, string>) => string, data: PlaceholderData) =>
+  el.name || (el.type === "text" ? (fillText(el.text, data) ?? t("hiddenLayer", { detail: t(`placeholder.${usedPlaceholders(el.text)[0]}`) })).replace(/\s+/g, " ").trim().slice(0, 28) || t("text") : el.type === "image" ? (el.src.includes("/templates/") ? t("sticker") : t("image")) : t(`shapes.${el.shape}`));
 
 /** Top layer first. Click (shift-click to add) to select; lock and reorder per layer. */
 export function LayersPanel({
   page,
+  data,
   selected,
   onSelect,
   onToggleLock,
   onMove,
 }: {
   page: Design;
+  data: PlaceholderData;
   selected: string[];
   onSelect: (ids: string[], additive: boolean) => void;
   onToggleLock: (id: string) => void;
@@ -44,22 +47,22 @@ export function LayersPanel({
     <section className="grid gap-2" aria-labelledby="layers-title">
       <h3 id="layers-title" className="text-sm font-semibold">{t("layers")}</h3>
       {layers.length === 0 && <p className="text-xs text-muted-foreground">{t("noLayers")}</p>}
-      <ol className="grid max-h-72 gap-0.5 overflow-y-auto">
+      <ol className="grid max-h-72 grid-cols-[minmax(0,1fr)] gap-0.5 overflow-y-auto xl:max-h-none">
         {layers.map((el, i) => {
           const on = selected.includes(el.id);
           return (
             <li key={el.id} className={cn("flex items-center gap-1 rounded-md pl-2 text-sm", on ? "bg-primary/10" : "hover:bg-muted")}>
               <button type="button" className="min-w-0 flex-1 truncate py-1.5 text-left" aria-pressed={on} onClick={(e) => onSelect([el.id], e.shiftKey)}>
                 {el.groupId && <span className="mr-1 text-muted-foreground" aria-label={t("grouped")}>⧉</span>}
-                {label(el, t)}
+                {label(el, t, data)}
               </button>
-              <Button variant="ghost" size="icon-sm" aria-label={`${el.locked ? t("unlock") : t("lock")}: ${label(el, t)}`} aria-pressed={el.locked} onClick={() => onToggleLock(el.id)}>
+              <Button variant="ghost" size="icon-sm" aria-label={`${el.locked ? t("unlock") : t("lock")}: ${label(el, t, data)}`} aria-pressed={el.locked} onClick={() => onToggleLock(el.id)}>
                 {el.locked ? <Lock aria-hidden /> : <LockOpen aria-hidden className="opacity-40" />}
               </Button>
-              <Button variant="ghost" size="icon-sm" disabled={i === 0} aria-label={`${t("bringForward")}: ${label(el, t)}`} onClick={() => onMove(el.id, 1)}>
+              <Button variant="ghost" size="icon-sm" disabled={i === 0} aria-label={`${t("bringForward")}: ${label(el, t, data)}`} onClick={() => onMove(el.id, 1)}>
                 <ArrowUp aria-hidden />
               </Button>
-              <Button variant="ghost" size="icon-sm" disabled={i === layers.length - 1} aria-label={`${t("sendBackward")}: ${label(el, t)}`} onClick={() => onMove(el.id, -1)}>
+              <Button variant="ghost" size="icon-sm" disabled={i === layers.length - 1} aria-label={`${t("sendBackward")}: ${label(el, t, data)}`} onClick={() => onMove(el.id, -1)}>
                 <ArrowDown aria-hidden />
               </Button>
             </li>
@@ -176,7 +179,7 @@ export function PagesStrip({
 }) {
   const t = useTranslations("design");
   return (
-    <section className="grid gap-2" aria-labelledby="pages-title">
+    <section className="grid shrink-0 gap-1" aria-labelledby="pages-title">
       <div className="flex items-center justify-between gap-2">
         <h3 id="pages-title" className="text-sm font-semibold">{t("pages")}</h3>
         <div className="flex gap-0.5">
@@ -187,11 +190,12 @@ export function PagesStrip({
           <Button variant="ghost" size="icon-sm" disabled={pages.length === 1} aria-label={t("deletePage")} onClick={onDelete}><Trash2 aria-hidden /></Button>
         </div>
       </div>
-      <ol className="flex gap-2 overflow-x-auto pb-1">
+      {/* One page needs no strip: the canvas keeps the room. */}
+      <ol className={cn("flex gap-2 overflow-x-auto pb-1", pages.length === 1 && "hidden")}>
         {pages.map((p, i) => (
           <li key={i}>
             <button type="button" onClick={() => onSelect(i)} aria-current={i === current ? "page" : undefined} aria-label={t("pageN", { n: i + 1 })} className={cn("grid justify-items-center gap-0.5 rounded-md p-1 text-xs", i === current ? "ring-2 ring-primary" : "hover:bg-muted")}>
-              <DesignThumb design={p} data={data} width={56} />
+              <DesignThumb design={p} data={data} width={44} />
               {i + 1}
             </button>
           </li>

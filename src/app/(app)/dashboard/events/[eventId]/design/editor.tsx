@@ -1,10 +1,16 @@
 "use client";
 
+import { Menu } from "@base-ui/react/menu";
+import { Popover } from "@base-ui/react/popover";
 import {
   Check,
+  ChevronDown,
+  CircleHelp,
   Copy,
   Download,
+  Ellipsis,
   Group as GroupIcon,
+  LoaderCircle,
   Lock,
   Maximize,
   Plus,
@@ -25,19 +31,30 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { applyBrandKit, type BrandKit } from "@/lib/design/brand";
 import { FORMAT_KEYS, type FormatKey } from "@/lib/design/formats";
 import { commit, createHistory, redo, undo, type History } from "@/lib/design/history";
-import { fontsUsed, type PlaceholderData } from "@/lib/design/render-html";
+import { fontsUsed, usedPlaceholders, type PlaceholderData } from "@/lib/design/render-html";
 import { fontsCssUrl, MAX_PAGES, type Design, type DesignDoc, type DesignElement } from "@/lib/design/schema";
 import { cn } from "@/lib/utils";
 import { adaptDesign, createUpload, deleteDesign, getVersion, removeBackground, saveBrandKit, saveDesign, setCardDesign, type VersionInfo } from "./actions";
 import type { Patch } from "./canvas";
-import { AnimationPreview, BackgroundPanel, CommonPanel, EffectPanel, ImagePanel, PaletteEditor, ShapePanel, TextPanel } from "./panels";
+import { AnimationPreview, BackgroundPanel, CommonPanel, EffectPanel, ImagePanel, MissingDetails, PaletteEditor, ShapePanel, TextPanel, type Detail } from "./panels";
 import { AddPanel, BrandPanel, LayersPanel, PagesStrip, VersionsPanel, type NewElement } from "./side-panels";
 
 // Konva needs the DOM; keep it out of the server render and the initial bundle.
-const DesignCanvas = dynamic(() => import("./canvas").then((m) => m.DesignCanvas), {
-  ssr: false,
-  loading: () => <div className="h-96 w-full animate-pulse rounded-lg bg-muted" />,
-});
+// While it downloads, a card-sized placeholder holds its place (the wrapper sets --cw / --ch to the card's size).
+const DesignCanvas = dynamic(() => import("./canvas").then((m) => m.DesignCanvas), { ssr: false, loading: CanvasLoading });
+function CanvasLoading() {
+  const t = useTranslations("design");
+  return (
+    <div role="status" className="grid animate-pulse place-items-center bg-card text-sm text-muted-foreground" style={{ width: "var(--cw)", height: "var(--ch)" }}>
+      <span className="flex items-center gap-2">
+        <LoaderCircle className="size-5 animate-spin" aria-hidden /> {t("loadingCanvas")}
+      </span>
+    </div>
+  );
+}
+
+const menuPopup = "z-50 grid min-w-52 gap-0.5 rounded-xl border bg-card p-1 text-sm shadow-lg outline-none";
+const menuItem = "flex cursor-default items-center gap-2 rounded-lg px-2.5 py-2 outline-none select-none data-highlighted:bg-muted [&_svg]:size-4";
 
 type Props = {
   eventId: string;
@@ -53,14 +70,28 @@ type Props = {
   revision: number;
   /** This design is the invitation guests see (cards only). */
   isCard: boolean;
+  /** Whether this event's ceremony has an auspicious time at all (not a church, Nikah or registry wedding). */
+  usesAuspicious: boolean;
 };
 
 const newId = () => `el-${crypto.randomUUID().slice(0, 12)}`;
 const AUTOSAVE_MS = 1200;
 const TABS = ["add", "layers", "brand", "history"] as const;
+// Keys as typed, and the key of each one's description under design.shortcutList.
+const SHORTCUTS = [
+  ["Ctrl/⌘ Z", "undo"],
+  ["Ctrl/⌘ Shift Z", "redo"],
+  ["Ctrl/⌘ D", "duplicate"],
+  ["Ctrl/⌘ G", "group"],
+  ["Ctrl/⌘ L", "lock"],
+  ["← ↑ ↓ →", "nudge"],
+  ["Del", "delete"],
+  ["+ / −", "zoom"],
+  ["Ctrl/⌘ 0", "fit"],
+] as const;
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
-export function DesignEditor({ eventId, designId, format, designs, initial, data, canUpload, bgRemoval, brandKit, versions: initialVersions, revision, isCard }: Props) {
+export function DesignEditor({ eventId, designId, format, designs, initial, data, canUpload, bgRemoval, brandKit, versions: initialVersions, revision, isCard, usesAuspicious }: Props) {
   const t = useTranslations("design");
   const errorText = useErrorText();
   const router = useRouter();
@@ -81,6 +112,7 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
   const [restoring, setRestoring] = useState<string | null>(null);
   const [applying, startApplying] = useTransition();
   const viewport = useRef<HTMLDivElement>(null);
+  const workspace = useRef<HTMLDivElement>(null);
   const clipboard = useRef<DesignElement[]>([]);
   const effectiveZoom = zoom ?? fit;
 
@@ -259,11 +291,23 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
   useEffect(() => {
     const el = viewport.current;
     if (!el) return;
-    const measure = () => setFit(Math.max(0.1, Math.min((el.clientWidth - 24) / page.width, (window.innerHeight * 0.72) / page.height)));
+    const wide = matchMedia("(min-width: 1280px)");
+    const measure = () => {
+      // Wide screens: the workspace runs from where it starts to the bottom of the window, panels scroll inside
+      // it, and the whole card fits the middle. Smaller screens: the page scrolls and the card fits its width.
+      const ws = workspace.current;
+      if (ws) ws.style.setProperty("--ws-h", `${Math.max(420, window.innerHeight - (ws.getBoundingClientRect().top + window.scrollY) - 16)}px`);
+      const height = wide.matches ? el.clientHeight - 24 : window.innerHeight * 0.72;
+      setFit(Math.max(0.1, Math.min((el.clientWidth - 24) / page.width, height / page.height)));
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
-    return () => observer.disconnect();
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
   }, [page.width, page.height]);
 
   const setZoomClamped = useCallback((z: number) => setZoom(Math.min(3, Math.max(0.1, z))), []);
@@ -338,17 +382,26 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
     a.download = "";
     a.click();
   };
+  // Event details this page asks for that the event doesn't have yet: their lines are hidden until added.
+  const missing = [...new Set(page.elements.flatMap((el) => (el.type === "text" ? usedPlaceholders(el.text) : [])))].filter(
+    (key) => !data[key] && (key !== "nekath" || usesAuspicious),
+  );
+  // Names live in the event's settings; dates, venues and times with its functions.
+  const editDetail = (key: Detail) => void go(`/dashboard/events/${eventId}${key === "hostNames" || key === "eventTitle" ? "/settings" : "#functions-title"}`);
+  const removeDesign = async () => {
+    if (confirm(t("confirmDeleteDesign"))) await deleteDesign(eventId, designId);
+  };
   const saveText = { saved: t("saved"), saving: t("saving"), unsaved: t("unsaved"), error: t("saveFailed"), conflict: t("saveFailed") }[save];
 
   return (
-    <div className="grid gap-3">
+    <div data-designer className="grid gap-2">
       <link rel="stylesheet" href={fontsCssUrl()} precedence="default" />
 
       {/* Design and format bar */}
       <div className="flex flex-wrap items-center gap-2">
         <label className="flex items-center gap-2 text-sm">
           <span className="sr-only">{t("design")}</span>
-          <Select value={designId} onChange={(e) => void go(`/dashboard/events/${eventId}/design?d=${e.target.value}`)} className="h-9 w-auto max-w-64">
+          <Select value={designId} onChange={(e) => void go(`/dashboard/events/${eventId}/design?d=${e.target.value}`)} className="h-9 w-auto max-w-56">
             {designs.map((d) => (
               <option key={d.id} value={d.id}>
                 {formatLabel(d.format)}
@@ -370,7 +423,7 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
             const res = await adaptDesign(eventId, designId, f);
             if (res && !res.ok) setError(errorText(res.error));
           }}
-          className="h-9 w-auto"
+          className="h-9 w-auto max-w-full"
         >
           <option value="">{t("adaptTo")}</option>
           {FORMAT_KEYS.filter((f) => f !== format).map((f) => (
@@ -381,8 +434,9 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
         </Select>
         {format === "card" &&
           (isCard ? (
-            <span className="inline-flex h-9 items-center gap-1.5 rounded-full bg-primary/10 px-3 text-sm font-medium text-primary">
-              <Check aria-hidden className="size-4" /> {t("isCard")}
+            // A status, not a control: small, with a dot, like the event's Draft / Published badge.
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">
+              <span aria-hidden className="size-1.5 rounded-full bg-current" /> {t("isCard")}
             </span>
           ) : (
             <Button
@@ -403,19 +457,42 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
           ))}
         <span className="flex-1" />
         <AnimationPreview page={page} data={data} />
-        <a href={pngHref} download className={buttonVariants({ variant: "secondary", size: "lg" })} onClick={(e) => void download(e, pngHref)}>
-          <Download aria-hidden /> {t("downloadPngPage", { n: pageIndex + 1 })}
-        </a>
-        <a href={pdfHref} download className={buttonVariants({ variant: "secondary", size: "lg" })} onClick={(e) => void download(e, pdfHref)}>
-          <Download aria-hidden /> {t("downloadPdf")}
-        </a>
-        <Button variant="ghost" size="icon-lg" aria-label={t("deleteDesign")} onClick={async () => { if (confirm(t("confirmDeleteDesign"))) await deleteDesign(eventId, designId); }}>
-          <Trash2 aria-hidden />
-        </Button>
+        <Menu.Root>
+          <Menu.Trigger render={<Button variant="secondary" size="lg" />}>
+            <Download aria-hidden /> {t("download")} <ChevronDown aria-hidden className="opacity-60" />
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner align="end" sideOffset={6} className="z-50">
+              <Menu.Popup className={menuPopup}>
+                <Menu.Item className={menuItem} render={<a href={pngHref} download />} onClick={(e) => void download(e, pngHref)}>
+                  <Download aria-hidden /> {t("downloadPngPage", { n: pageIndex + 1 })}
+                </Menu.Item>
+                <Menu.Item className={menuItem} render={<a href={pdfHref} download />} onClick={(e) => void download(e, pdfHref)}>
+                  <Download aria-hidden /> {t("downloadPdf")}
+                </Menu.Item>
+                <p className="max-w-52 px-2.5 py-1 text-xs text-muted-foreground">{t("downloadHint")}</p>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
+        <Menu.Root>
+          <Menu.Trigger render={<Button variant="ghost" size="lg" />}>
+            <Ellipsis aria-hidden /> {t("more")}
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Positioner align="end" sideOffset={6} className="z-50">
+              <Menu.Popup className={menuPopup}>
+                <Menu.Item className={cn(menuItem, "text-destructive")} onClick={() => void removeDesign()}>
+                  <Trash2 aria-hidden /> {t("deleteDesign")}
+                </Menu.Item>
+              </Menu.Popup>
+            </Menu.Positioner>
+          </Menu.Portal>
+        </Menu.Root>
       </div>
 
-      {/* Edit toolbar */}
-      <div role="toolbar" aria-label={t("toolbar")} className="flex flex-wrap items-center gap-1 rounded-lg border bg-card p-1">
+      {/* Edit toolbar: one row; on a narrow screen it scrolls sideways instead of wrapping. */}
+      <div role="toolbar" aria-label={t("toolbar")} className="flex items-center gap-1 overflow-x-auto rounded-lg border bg-card p-1 [&>*]:shrink-0">
         <Button variant="ghost" size="icon-lg" aria-label={t("undo")} title={`${t("undo")} (Ctrl+Z)`} disabled={!history.past.length} onClick={() => setHistory(undo)}><Undo2 aria-hidden /></Button>
         <Button variant="ghost" size="icon-lg" aria-label={t("redo")} title={`${t("redo")} (Ctrl+Shift+Z)`} disabled={!history.future.length} onClick={() => setHistory(redo)}><Redo2 aria-hidden /></Button>
         <span className="mx-1 h-6 w-px bg-border" />
@@ -425,14 +502,36 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
         <Button variant="ghost" size="icon-lg" aria-label={t("lockToggle")} title={`${t("lockToggle")} (Ctrl+L)`} aria-pressed={!!selectedEls.length && selectedEls.every((el) => el.locked)} disabled={!selectedEls.length} onClick={() => toggleLock(selected)}><Lock aria-hidden /></Button>
         <Button variant="ghost" size="icon-lg" aria-label={t("delete")} title={`${t("delete")} (Del)`} disabled={!unlockedSelected.length} onClick={remove}><Trash2 aria-hidden /></Button>
         <span className="mx-1 h-6 w-px bg-border" />
-        <Button variant="ghost" size="icon-lg" aria-label={t("zoomOut")} onClick={() => setZoomClamped(effectiveZoom / 1.2)}><ZoomOut aria-hidden /></Button>
-        <button type="button" className="min-w-14 rounded px-1 text-sm tabular-nums hover:bg-muted" onClick={() => setZoom(null)} title={t("zoomFit")}>
+        <Button variant="ghost" size="icon-lg" aria-label={t("zoomOut")} title={t("zoomOut")} onClick={() => setZoomClamped(effectiveZoom / 1.2)}><ZoomOut aria-hidden /></Button>
+        {/* Says what it is (the zoom level) and what pressing it does; "Fit to screen" is the button after next. */}
+        <button type="button" className="h-9 min-w-14 rounded px-1 text-sm tabular-nums hover:bg-muted" onClick={() => setZoom(1)} aria-label={t("zoomLevel", { percent: Math.round(effectiveZoom * 100) })} title={t("zoomActual")}>
           {Math.round(effectiveZoom * 100)}%
         </button>
-        <Button variant="ghost" size="icon-lg" aria-label={t("zoomIn")} onClick={() => setZoomClamped(effectiveZoom * 1.2)}><ZoomIn aria-hidden /></Button>
-        <Button variant="ghost" size="icon-lg" aria-label={t("zoomFit")} onClick={() => setZoom(null)}><Maximize aria-hidden /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("zoomIn")} title={t("zoomIn")} onClick={() => setZoomClamped(effectiveZoom * 1.2)}><ZoomIn aria-hidden /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("zoomFit")} title={`${t("zoomFit")} (Ctrl+0)`} onClick={() => setZoom(null)}><Maximize aria-hidden /></Button>
         <span className="flex-1" />
-        <span aria-live="polite" className={cn("px-2 text-sm", save === "error" ? "text-destructive" : "text-muted-foreground")}>{saveText}</span>
+        <span aria-live="polite" className={cn("px-2 text-sm whitespace-nowrap", save === "error" ? "text-destructive" : "text-muted-foreground")}>{saveText}</span>
+        <Popover.Root>
+          <Popover.Trigger render={<Button variant="ghost" size="icon-lg" aria-label={t("shortcuts")} title={t("shortcuts")} />}>
+            <CircleHelp aria-hidden />
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Positioner align="end" sideOffset={6} className="z-50">
+              <Popover.Popup className="grid w-72 gap-2 rounded-xl border bg-card p-4 text-sm shadow-lg outline-none">
+                <Popover.Title className="font-semibold">{t("shortcuts")}</Popover.Title>
+                <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
+                  {SHORTCUTS.map(([keys, label]) => (
+                    <div key={label} className="contents">
+                      <dt><kbd className="rounded border bg-muted px-1.5 py-0.5 font-sans text-xs whitespace-nowrap">{keys}</kbd></dt>
+                      <dd className="text-muted-foreground">{t(`shortcutList.${label}`)}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="text-xs text-muted-foreground">{t("shortcutsTouch")}</p>
+              </Popover.Popup>
+            </Popover.Positioner>
+          </Popover.Portal>
+        </Popover.Root>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {save === "conflict" && (
@@ -444,9 +543,10 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] xl:grid-cols-[15rem_minmax(0,1fr)_18rem]">
+      {/* The workspace. Wide screens: three fixed columns as tall as the window allows; the side panels scroll inside. */}
+      <div ref={workspace} className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] xl:h-[var(--ws-h,70dvh)] xl:grid-cols-[16rem_minmax(0,1fr)_19rem] xl:grid-rows-[minmax(0,1fr)]">
         {/* Left: tools */}
-        <aside className="order-3 grid content-start gap-4 lg:order-1">
+        <aside className="order-3 grid content-start gap-4 lg:order-1 xl:min-h-0 xl:overflow-y-auto xl:pr-1">
           <div role="tablist" aria-label={t("tools")} className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1 text-xs">
             {TABS.map((k) => (
               <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("rounded-md px-1 py-1.5 font-medium", tab === k && "bg-background shadow-sm")}>
@@ -456,7 +556,7 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
           </div>
           <div role="tabpanel">
             {tab === "add" && <AddPanel page={page} monogram={kit.monogram} canUpload={canUpload} upload={upload} onAdd={add} />}
-            {tab === "layers" && <LayersPanel page={page} selected={selected} onSelect={select} onToggleLock={(id) => toggleLock([id])} onMove={moveLayer} />}
+            {tab === "layers" && <LayersPanel page={page} data={data} selected={selected} onSelect={select} onToggleLock={(id) => toggleLock([id])} onMove={moveLayer} />}
             {tab === "brand" && (
               <BrandPanel
                 kit={kit}
@@ -490,9 +590,14 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
         </aside>
 
         {/* Centre: canvas + pages */}
-        <div className="order-1 grid min-w-0 content-start gap-3 lg:order-2">
-          <div ref={viewport} className="max-h-[78dvh] overflow-auto rounded-lg bg-muted/60 p-3 [touch-action:pan-x_pan-y]">
-            <div className="mx-auto w-fit shadow-md ring-1 ring-border" aria-label={t("canvasLabel", { n: pageIndex + 1 })} role="img">
+        <div className="order-1 flex min-w-0 flex-col gap-3 lg:order-2 xl:min-h-0">
+          <div ref={viewport} className="max-h-[78dvh] overflow-auto rounded-lg bg-muted/60 p-3 [touch-action:pan-x_pan-y] xl:max-h-none xl:min-h-0 xl:flex-1">
+            <div
+              className="mx-auto w-fit shadow-md ring-1 ring-border"
+              aria-label={t("canvasLabel", { n: pageIndex + 1 })}
+              role="img"
+              style={{ "--cw": `${page.width * effectiveZoom}px`, "--ch": `${page.height * effectiveZoom}px` } as React.CSSProperties}
+            >
               <DesignCanvas page={page} data={data} zoom={effectiveZoom} selected={selected} fontsVersion={fontsVersion} onSelect={select} onChange={patchElements} onPinch={(f) => setZoomClamped(effectiveZoom * f)} />
             </div>
           </div>
@@ -509,14 +614,13 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
             onDelete={pageOps.remove}
             onMove={pageOps.move}
           />
-          <p className="text-xs text-muted-foreground">{t("shortcutsHint")}</p>
         </div>
 
         {/* Right: properties of the selection, or of the page */}
-        <aside className="order-2 grid content-start gap-5 lg:order-3 lg:col-span-2 xl:col-span-1" aria-label={t("properties")}>
+        <aside className="order-2 grid content-start gap-5 lg:order-3 lg:col-span-2 xl:col-span-1 xl:min-h-0 xl:overflow-y-auto xl:pr-1" aria-label={t("properties")}>
           {single ? (
             <>
-              {single.type === "text" && <TextPanel key={single.id} el={single} onChange={patchOne} />}
+              {single.type === "text" && <TextPanel key={single.id} el={single} data={data} onChange={patchOne} onEditDetail={editDetail} />}
               {single.type === "image" && <ImagePanel key={single.id} el={single} canUpload={canUpload} upload={upload} removeBg={removeBg} onChange={patchOne} />}
               {single.type === "shape" && <ShapePanel key={single.id} el={single} onChange={patchOne} />}
               <CommonPanel el={single} onChange={patchOne} />
@@ -525,6 +629,7 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
             <p className="text-sm text-muted-foreground">{t("multiSelected", { count: selectedEls.length })}</p>
           ) : (
             <>
+              <MissingDetails missing={missing} onAdd={editDetail} />
               <PaletteEditor palette={page.palette} onChange={(palette) => changePage((p) => ({ ...p, palette }))} />
               <BackgroundPanel page={page} canUpload={canUpload} upload={upload} onChange={(background) => changePage((p) => ({ ...p, background }))} />
               <EffectPanel

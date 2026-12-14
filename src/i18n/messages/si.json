@@ -714,7 +714,7 @@
     "image": "[TODO] Image",
     "shapeHint": "[TODO] Shapes follow the colours above.",
     "content": "[TODO] Text",
-    "placeholders": "[TODO] Insert event details (filled in automatically):",
+    "placeholders": "[TODO] Add an event detail (filled in automatically):",
     "placeholder": {
       "hostNames": "[TODO] Names",
       "eventTitle": "[TODO] Event name",
@@ -722,7 +722,7 @@
       "time": "[TODO] Time",
       "venue": "[TODO] Venue",
       "address": "[TODO] Address",
-      "nekath": "[TODO] Nekath"
+      "nekath": "[TODO] Auspicious time"
     },
     "font": "[TODO] Font",
     "fontGroups": {
@@ -742,7 +742,7 @@
     "replaceImage": "[TODO] Replace image",
     "uploading": "[TODO] Uploading…",
     "none": "[TODO] None",
-    "role": "[TODO] Brand kit role",
+    "role": "[TODO] Text style",
     "roles": {
       "auto": "[TODO] Automatic (by size)",
       "heading": "[TODO] Heading",
@@ -768,7 +768,7 @@
     "backgroundColor": "[TODO] Background colour",
     "backgroundImage": "[TODO] Background image",
     "removeBackgroundImage": "[TODO] Remove background image",
-    "layers": "[TODO] Layers",
+    "layers": "[TODO] Arrange",
     "noLayers": "[TODO] Nothing on this page yet.",
     "grouped": "[TODO] grouped",
     "lock": "[TODO] Lock",
@@ -813,7 +813,7 @@
     "restoring": "[TODO] Restoring…",
     "design": "[TODO] Design",
     "newDesign": "[TODO] New design",
-    "adaptTo": "[TODO] Adapt to format…",
+    "adaptTo": "[TODO] Make a save-the-date, story or post from this",
     "formats": {
       "card": "[TODO] Invitation card",
       "save_the_date": "[TODO] Save the date",
@@ -839,12 +839,11 @@
     "tools": "[TODO] Tools",
     "tabs": {
       "add": "[TODO] Add",
-      "layers": "[TODO] Layers",
+      "layers": "[TODO] Arrange",
       "brand": "[TODO] Brand",
       "history": "[TODO] History"
     },
     "canvasLabel": "[TODO] Design canvas, page {n}. Use the Layers tab to select elements with the keyboard.",
-    "shortcutsHint": "[TODO] Shortcuts: Ctrl/⌘+Z undo · Ctrl/⌘+Shift+Z redo · Ctrl/⌘+D duplicate · Ctrl/⌘+G group · Ctrl/⌘+L lock · arrows nudge (Shift ×10) · Del delete · +/− zoom · Ctrl/⌘+0 fit. Pinch to zoom on tablets.",
     "properties": "[TODO] Properties",
     "multiSelected": "[TODO] {count} elements selected. Drag, resize or rotate them together, or group them.",
     "startBlank": "[TODO] Start from a blank design",
@@ -914,7 +913,54 @@
     "keepHint": "[TODO] This is how guests will open your invitation. Keep it to start editing, or try another design.",
     "useNew": "[TODO] Use for a new event",
     "useExisting": "[TODO] Or use it for one of your events",
-    "play": "[TODO] Play the opening"
+    "play": "[TODO] Play the opening",
+    "loadingCanvas": "[TODO] Loading your design…",
+    "download": "[TODO] Download",
+    "more": "[TODO] More",
+    "shortcuts": "[TODO] Keyboard shortcuts",
+    "shortcutsTouch": "[TODO] On a tablet, pinch to zoom.",
+    "zoomLevel": "[TODO] Zoom {percent}%. Show at actual size",
+    "zoomActual": "[TODO] Actual size (100%)",
+    "filledFromEvent": "[TODO] Filled from your event",
+    "hiddenLine": "[TODO] Hidden on the card until you add this to your event.",
+    "hiddenLayer": "[TODO] {detail} (not added yet)",
+    "editEvent": "[TODO] Change in event details",
+    "writeOwn": "[TODO] Write my own text",
+    "writeOwnHint": "[TODO] Replaces the event detail with plain text you can edit. It will no longer update when the event changes.",
+    "namedHint": "[TODO] Words in [brackets] are filled from your event.",
+    "missingTitle": "[TODO] Not on the card yet",
+    "missingHint": "[TODO] These lines stay hidden until you add the details to your event.",
+    "addDetail": {
+      "hostNames": "[TODO] Add names",
+      "eventTitle": "[TODO] Add event name",
+      "date": "[TODO] Add date",
+      "time": "[TODO] Add time",
+      "venue": "[TODO] Add venue",
+      "address": "[TODO] Add address",
+      "nekath": "[TODO] Add auspicious time"
+    },
+    "paletteNames": {
+      "ivoryGold": "[TODO] Ivory and gold",
+      "maroonGold": "[TODO] Maroon and gold",
+      "blush": "[TODO] Blush pink",
+      "sage": "[TODO] Sage green",
+      "navy": "[TODO] Navy and gold",
+      "emerald": "[TODO] Emerald and gold",
+      "sunny": "[TODO] Sunny orange and sky blue",
+      "mono": "[TODO] Black and white",
+      "chapel": "[TODO] Chapel white and gold"
+    },
+    "shortcutList": {
+      "undo": "[TODO] Undo",
+      "redo": "[TODO] Redo",
+      "duplicate": "[TODO] Duplicate",
+      "group": "[TODO] Group (Shift to ungroup)",
+      "lock": "[TODO] Lock or unlock",
+      "nudge": "[TODO] Nudge (Shift for bigger steps)",
+      "delete": "[TODO] Delete",
+      "zoom": "[TODO] Zoom in and out",
+      "fit": "[TODO] Fit to screen"
+    }
   },
   "guest": {
     "open": "විවෘත කිරීමට තට්ටු කරන්න",
@@ -1010,7 +1056,8 @@
     "muhurtham": "මුහුර්තය: {time}",
     "madeWith": "{app} සමඟ නිර්මාණය කළා",
     "createOwn": "ඔබේම ආරාධනාවක් සාදන්න",
-    "loveDesign": "මෙම නිර්මාණයට කැමතිද? නොමිලේ ඔබේම කරගන්න"
+    "loveDesign": "මෙම නිර්මාණයට කැමතිද? නොමිලේ ඔබේම කරගන්න",
+    "sriLankaTime": "ශ්‍රී ලංකා වේලාව"
   },
   "share": {
     "link": "[TODO] General link",

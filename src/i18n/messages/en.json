@@ -714,7 +714,7 @@
     "image": "Image",
     "shapeHint": "Shapes follow the colours above.",
     "content": "Text",
-    "placeholders": "Insert event details (filled in automatically):",
+    "placeholders": "Add an event detail (filled in automatically):",
     "placeholder": {
       "hostNames": "Names",
       "eventTitle": "Event name",
@@ -722,7 +722,7 @@
       "time": "Time",
       "venue": "Venue",
       "address": "Address",
-      "nekath": "Nekath"
+      "nekath": "Auspicious time"
     },
     "font": "Font",
     "fontGroups": {
@@ -742,7 +742,7 @@
     "replaceImage": "Replace image",
     "uploading": "Uploading…",
     "none": "None",
-    "role": "Brand kit role",
+    "role": "Text style",
     "roles": {
       "auto": "Automatic (by size)",
       "heading": "Heading",
@@ -768,7 +768,7 @@
     "backgroundColor": "Background colour",
     "backgroundImage": "Background image",
     "removeBackgroundImage": "Remove background image",
-    "layers": "Layers",
+    "layers": "Arrange",
     "noLayers": "Nothing on this page yet.",
     "grouped": "grouped",
     "lock": "Lock",
@@ -813,7 +813,7 @@
     "restoring": "Restoring…",
     "design": "Design",
     "newDesign": "New design",
-    "adaptTo": "Adapt to format…",
+    "adaptTo": "Make a save-the-date, story or post from this",
     "formats": {
       "card": "Invitation card",
       "save_the_date": "Save the date",
@@ -839,12 +839,11 @@
     "tools": "Tools",
     "tabs": {
       "add": "Add",
-      "layers": "Layers",
+      "layers": "Arrange",
       "brand": "Brand",
       "history": "History"
     },
     "canvasLabel": "Design canvas, page {n}. Use the Layers tab to select elements with the keyboard.",
-    "shortcutsHint": "Shortcuts: Ctrl/⌘+Z undo · Ctrl/⌘+Shift+Z redo · Ctrl/⌘+D duplicate · Ctrl/⌘+G group · Ctrl/⌘+L lock · arrows nudge (Shift ×10) · Del delete · +/− zoom · Ctrl/⌘+0 fit. Pinch to zoom on tablets.",
     "properties": "Properties",
     "multiSelected": "{count} elements selected. Drag, resize or rotate them together, or group them.",
     "startBlank": "Start from a blank design",
@@ -914,7 +913,54 @@
     "keepHint": "This is how guests will open your invitation. Keep it to start editing, or try another design.",
     "useNew": "Use for a new event",
     "useExisting": "Or use it for one of your events",
-    "play": "Play the opening"
+    "play": "Play the opening",
+    "loadingCanvas": "Loading your design…",
+    "download": "Download",
+    "more": "More",
+    "shortcuts": "Keyboard shortcuts",
+    "shortcutsTouch": "On a tablet, pinch to zoom.",
+    "zoomLevel": "Zoom {percent}%. Show at actual size",
+    "zoomActual": "Actual size (100%)",
+    "filledFromEvent": "Filled from your event",
+    "hiddenLine": "Hidden on the card until you add this to your event.",
+    "hiddenLayer": "{detail} (not added yet)",
+    "editEvent": "Change in event details",
+    "writeOwn": "Write my own text",
+    "writeOwnHint": "Replaces the event detail with plain text you can edit. It will no longer update when the event changes.",
+    "namedHint": "Words in [brackets] are filled from your event.",
+    "missingTitle": "Not on the card yet",
+    "missingHint": "These lines stay hidden until you add the details to your event.",
+    "addDetail": {
+      "hostNames": "Add names",
+      "eventTitle": "Add event name",
+      "date": "Add date",
+      "time": "Add time",
+      "venue": "Add venue",
+      "address": "Add address",
+      "nekath": "Add auspicious time"
+    },
+    "paletteNames": {
+      "ivoryGold": "Ivory and gold",
+      "maroonGold": "Maroon and gold",
+      "blush": "Blush pink",
+      "sage": "Sage green",
+      "navy": "Navy and gold",
+      "emerald": "Emerald and gold",
+      "sunny": "Sunny orange and sky blue",
+      "mono": "Black and white",
+      "chapel": "Chapel white and gold"
+    },
+    "shortcutList": {
+      "undo": "Undo",
+      "redo": "Redo",
+      "duplicate": "Duplicate",
+      "group": "Group (Shift to ungroup)",
+      "lock": "Lock or unlock",
+      "nudge": "Nudge (Shift for bigger steps)",
+      "delete": "Delete",
+      "zoom": "Zoom in and out",
+      "fit": "Fit to screen"
+    }
   },
   "guest": {
     "open": "Tap to open",
@@ -1010,7 +1056,8 @@
     "muhurtham": "Muhurtham: {time}",
     "madeWith": "Made with {app}",
     "createOwn": "Create your own invitation",
-    "loveDesign": "Love this design? Make it yours, free"
+    "loveDesign": "Love this design? Make it yours, free",
+    "sriLankaTime": "Sri Lanka time"
   },
   "share": {
     "link": "General link",

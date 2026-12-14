@@ -4,6 +4,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { kitFromPage, readBrandKit } from "@/lib/design/brand";
 import { FORMAT_KEYS, isFormat } from "@/lib/design/formats";
 import { fontsCssUrl } from "@/lib/design/schema";
+import { skipsAuspicious } from "@/lib/events";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { bgRemovalEnabled, eventDataFor, findCardDesign, loadEventDesign } from "@/server/designs";
@@ -92,6 +93,7 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
       versions={versions.map((v) => ({ id: v.id, at: v.updatedAt.toISOString() }))}
       revision={loaded.row.revision}
       isCard={card?.id === loaded.row.id}
+      usesAuspicious={!skipsAuspicious(event.type, event.ceremony)}
     />
   );
 }

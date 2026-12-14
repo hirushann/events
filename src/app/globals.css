@@ -160,3 +160,10 @@
     font-variant-numeric: lining-nums;
   }
 }
+/* Card designer on touch screens: every control is at least 44px, the smallest size a thumb hits reliably. */
+@media (pointer: coarse) {
+  [data-designer] :is(button, select, [role="tab"], a, label[class*="inline-flex"], input[type="color"], input[type="number"]) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}

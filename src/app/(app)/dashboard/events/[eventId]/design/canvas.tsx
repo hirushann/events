@@ -95,8 +95,9 @@ function ElementBody({ el, palette, data }: { el: DesignElement; palette: Palett
   const { width: w, height: h } = el;
   if (el.type === "text") {
     const filled = fillText(el.text, data);
-    const text = filled ?? el.text; // lines hidden in the export (empty placeholders) show faintly here
-    const shown = el.uppercase ? text.toUpperCase() : text;
+    // A line whose event details are all empty (no address yet) is hidden, as on the real card. The panel offers to add them.
+    if (filled === null) return null;
+    const shown = el.uppercase ? filled.toUpperCase() : filled;
     return (
       <Text
         width={w}
@@ -111,7 +112,6 @@ function ElementBody({ el, palette, data }: { el: DesignElement; palette: Palett
         lineHeight={el.lineHeight}
         letterSpacing={el.letterSpacing}
         wrap="word"
-        opacity={filled === null ? 0.35 : 1}
       />
     );
   }

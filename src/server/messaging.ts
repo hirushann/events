@@ -1,6 +1,7 @@
 import "server-only";
 import { getTranslations } from "next-intl/server";
 import { INTL_LOCALE } from "@/lib/design/data";
+import { clockTime } from "@/lib/datetime";
 import { CREDIT_COST, KINDS, advance, optKeyword, parseReplyPayload, parseWebhook, replyPayload, toMsisdn, type Status } from "@/lib/messaging";
 import { rsvpClosed } from "@/lib/rsvp-rules";
 import type { Locale } from "@/i18n/config";
@@ -55,7 +56,7 @@ async function content(ctx: NonNullable<Ctx>, h: HouseholdRow, spec: Spec) {
   const link = shortLink(h.inviteToken);
   if (spec.type === "dayBefore") {
     const fn = event.functions.find((f) => f.id === spec.functionId)!;
-    const params = [h.name, fn.name, fmt(fn.startsAt, { dateStyle: "medium", timeStyle: "short" }), fn.venueName ?? ""];
+    const params = [h.name, fn.name, `${fmt(fn.startsAt, { dateStyle: "medium" })}, ${clockTime(fn.startsAt, event.timezone, INTL_LOCALE[locale])}`, fn.venueName ?? ""];
     const map = shortLink(h.inviteToken, `/map/${fn.id}`);
     return { locale, params, sms: t("dayBefore", { name: h.name, fn: fn.name, when: params[2], venue: params[3], map }), urlSuffix: `${h.inviteToken}/map/${fn.id}` };
   }

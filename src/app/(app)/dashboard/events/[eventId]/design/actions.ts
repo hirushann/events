@@ -1,5 +1,6 @@
 "use server";
 
+import { skipsAuspicious } from "@/lib/events";
 import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { updateTag } from "next/cache";
@@ -37,7 +38,10 @@ export async function chooseTemplate(eventId: unknown, templateId: unknown): Pro
   const tid = id.safeParse(templateId);
   const template = tid.success && (await db.template.findFirst({ where: { id: tid.data, isActive: true } }));
   if (!template) return fail("notFound");
-  const doc = branded({ version: 2, pages: [designSchema.parse(template.design)] }, event.brandKit);
+  const page = designSchema.parse(template.design);
+  // A church, Nikah or registry wedding has no auspicious time: its card starts without that line.
+  if (skipsAuspicious(event.type, event.ceremony)) page.elements = page.elements.filter((el) => el.type !== "text" || !el.text.includes("{{nekath}}"));
+  const doc = branded({ version: 2, pages: [page] }, event.brandKit);
   const created = await db.design.create({
     data: { eventId: event.id, templateId: template.id, format: "card", name: template.name, design: doc },
     select: { id: true },

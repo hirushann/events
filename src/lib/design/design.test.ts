@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { STARTER_TEMPLATES } from "../../../prisma/templates";
 import { placeholderData } from "./data";
-import { designToHtml, fillText, FIT_MIN, FIT_TEXT_JS, fitDesignText, PLACEHOLDERS } from "./render-html";
+import { designToHtml, fillText, FIT_MIN, FIT_TEXT_JS, fitDesignText, PLACEHOLDERS, usedPlaceholders } from "./render-html";
 import { sceneKind } from "@/app/e/[slug]/scene-kind";
 import en from "@/i18n/messages/en.json";
 import si from "@/i18n/messages/si.json";
@@ -152,12 +152,32 @@ describe("placeholderData", () => {
   };
   it("formats in the event's zone and the design's language", () => {
     const en = placeholderData(event, fn, "en");
-    expect(en).toMatchObject({ hostNames: "Amaya & Dinuk", time: "10:00", nekath: "10:17", venue: "Cinnamon Grand", address: "" });
+    expect(en).toMatchObject({ hostNames: "Amaya & Dinuk", time: "10:00 AM", nekath: "10:17 AM", venue: "Cinnamon Grand", address: "" });
     expect(en.date).toContain("14 February 2027");
     expect(placeholderData(event, fn, "si").date).not.toBe(en.date); // Sinhala month/day names
   });
+  it("leaves the auspicious time off for a ceremony that has none (church), and keeps it for a Poruwa or an unset ceremony", () => {
+    expect(placeholderData({ ...event, type: "WEDDING", ceremony: "church" }, fn, "en").nekath).toBe("");
+    expect(placeholderData({ ...event, type: "WEDDING", ceremony: "poruwa" }, fn, "en").nekath).toBe("10:17 AM");
+    expect(placeholderData({ ...event, type: "WEDDING", ceremony: null }, fn, "en").nekath).toBe("10:17 AM");
+  });
   it("works before any function exists", () => {
     expect(placeholderData({ ...event, honorees: null }, undefined, "en")).toMatchObject({ hostNames: "Amaya & Dinuk", date: "", nekath: "" });
+  });
+});
+
+describe("event details in text", () => {
+  it("lists the details a text uses, once each, ignoring unknown tokens", () => {
+    expect(usedPlaceholders("{{date}} at {{ time }}, {{date}} {{unknown}}")).toEqual(["date", "time"]);
+    expect(usedPlaceholders("Plain words")).toEqual([]);
+  });
+
+  it("draws the page effect under the lowest text, so sparkles never cross the words", () => {
+    const html = designToHtml(designSchema.parse(STARTER_TEMPLATES[0].design), { hostNames: "Amaya & Dinuk" }, undefined, { animate: true });
+    const fx = html.indexOf('class="da-fx"');
+    expect(fx).toBeGreaterThan(html.indexOf('data-id="lamp"')); // art below the text stays below the sparkles
+    expect(fx).toBeLessThan(html.indexOf('data-id="intro"'));
+    expect(fx).toBeLessThan(html.indexOf('data-id="names"'));
   });
 });
 

@@ -7,6 +7,10 @@ import { locales } from "@/i18n/config";
 export const DEFAULT_TIMEZONE = "Asia/Colombo";
 
 // Event types whose invitation names two people.
+/** A church, Nikah or registry wedding has no auspicious time: its card never carries that line. Unknown ceremony: keep it. */
+export const skipsAuspicious = (type: string, ceremony: string | null | undefined) =>
+  CEREMONY_TYPES.includes(type) && !!ceremony && auspiciousKind(type, ceremony as Ceremony) === null;
+
 export const COUPLE_TYPES: string[] = [EventType.WEDDING, EventType.ENGAGEMENT, EventType.HOMECOMING];
 
 /**

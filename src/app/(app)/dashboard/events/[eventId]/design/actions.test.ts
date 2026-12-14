@@ -68,6 +68,18 @@ describe("chooseTemplate", () => {
     expect(db.event.update).toHaveBeenCalledWith({ where: { id: "e1" }, data: { cardDesignId: "d9" } }); // becomes the invitation
   });
 
+  it("starts without the auspicious-time line for a church wedding, and with it for a Poruwa", async () => {
+    db.template.findFirst.mockResolvedValue({ id: "t1", name: "Light the Lamp", design });
+    db.design.create.mockResolvedValue({ id: "d9" });
+    const lines = async (ceremony: string) => {
+      requireEventAccess.mockResolvedValue({ event: { ...event, type: "WEDDING", ceremony }, role: "COHOST", userId: "u1" });
+      await expect(chooseTemplate("e1", "t1")).rejects.toThrow("REDIRECT");
+      return JSON.stringify(db.design.create.mock.lastCall![0].data.design);
+    };
+    expect(await lines("church")).not.toContain("{{nekath}}");
+    expect(await lines("poruwa")).toContain("{{nekath}}");
+  });
+
   it("rejects unknown or inactive templates", async () => {
     db.template.findFirst.mockResolvedValue(null);
     await expect(chooseTemplate("e1", "nope")).resolves.toEqual({ ok: false, error: "notFound" });

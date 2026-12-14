@@ -79,7 +79,7 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
   await page.locator("[data-envelope] button").first().click();
   await page.getByRole("button", { name: "Keep this design" }).click();
   await page.getByLabel("Upload image").setInputFiles({ name: "couple.png", mimeType: "image/png", buffer: PNG });
-  await page.getByRole("tab", { name: "Layers" }).click();
+  await page.getByRole("tab", { name: "Arrange" }).click();
   await page.getByRole("button", { name: /^Together with their families/ }).click();
   await page.locator("#el-text").fill("Together with our families, we invite you to the wedding of");
   await expect(page.getByText("All changes saved")).toBeVisible({ timeout: 15_000 });

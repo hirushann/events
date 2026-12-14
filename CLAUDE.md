@@ -52,6 +52,7 @@ Don't rename these or introduce synonyms (no "Invitee", "Party", "SubEvent").
 - Plans and payments: `src/lib/plans.ts` (plans, placeholder prices, household limits), PayHere hosted checkout (`src/server/payhere.ts`, `src/server/billing.ts`, `/api/payhere/notify`). Keys in env (`PAYHERE_MERCHANT_ID`, `PAYHERE_MERCHANT_SECRET`, `PAYHERE_SANDBOX`); without them, or in prototype mode, `paymentsEnabled()` is false and publishing is free. A FREE event is a draft: design and preview only.
 - Links in messages, share links and QR codes are built with `appUrl()` (`src/lib/app-url.ts`) from `APP_URL` (set it at build and run time); never read `NEXT_PUBLIC_APP_URL` directly.
 - Card text shrinks to its box (`fitDesignText` in `render-html.ts`; mirrored for Konva by `fittedSize` in `design/canvas.tsx`). Any new place that shows `designToHtml` output must run it (`<FitText>` or `FIT_TEXT_JS`).
+- Times shown to people use `clockTime` (`src/lib/datetime.ts`, "2:46 PM"); never show `{{…}}` placeholders in the UI (resolve with `fillText`, name with `design.placeholder.*`).
 - Templates (`prisma/templates.ts`) are written once in English; `translate()` makes the Sinhala and Tamil versions (wording in `COPY`). After changing them: `TEMPLATES_ONLY=1 npx prisma db seed`.
 - Tests: Vitest (unit/logic) + Playwright (e2e; fixtures via plain SQL in `e2e/db.ts` because Playwright loads specs as CommonJS and the Prisma client is ESM)
 

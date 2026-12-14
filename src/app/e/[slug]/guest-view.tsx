@@ -3,13 +3,14 @@ import { LogoMark } from "@/components/logo";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { Fragment, Suspense, type ReactNode } from "react";
+import { clockTime, zoneOffsetMinutes } from "@/lib/datetime";
 import { INTL_LOCALE } from "@/lib/design/data";
 import { guestPath, visibleFunctions, whatsappNumber, type SectionKey } from "@/lib/guest-page";
 import type { Locale } from "@/i18n/config";
 import { findHousehold, type GuestEvent } from "@/server/guest";
 import { CARD_SIZES, Envelope } from "./envelope";
 import { sceneKind } from "./scene-kind";
-import { Countdown, LanguageLinks } from "./islands";
+import { Countdown, LanguageLinks, ZoneNote } from "./islands";
 import { LiveCard } from "./live-card";
 import { RsvpSection } from "./rsvp";
 
@@ -59,9 +60,12 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
   ]);
   const intl = INTL_LOCALE[locale];
   const dateFmt = new Intl.DateTimeFormat(intl, { dateStyle: "full", timeZone: event.timezone });
-  const timeFmt = new Intl.DateTimeFormat(intl, { timeStyle: "short", timeZone: event.timezone });
-  // Start times carry the zone ("GMT+5:30"), so relatives abroad don't read them as their own time.
-  const startFmt = new Intl.DateTimeFormat(intl, { hour: "numeric", minute: "2-digit", timeZoneName: "short", timeZone: event.timezone });
+  const time = (d: Date) => clockTime(d, event.timezone, intl);
+  // Relatives abroad are told whose time this is ("Sri Lanka time"); guests in the same zone are not (see ZoneNote).
+  const zoneName =
+    event.timezone === "Asia/Colombo"
+      ? t("sriLankaTime")
+      : (new Intl.DateTimeFormat(intl, { timeZoneName: "short", timeZone: event.timezone }).formatToParts(new Date()).find((p) => p.type === "timeZoneName")?.value ?? event.timezone);
   // Letter-spacing and capitals are for Latin script only: spacing pulls Sinhala/Tamil vowel signs off their letters.
   const eyebrow = locale === "en" ? "text-sm tracking-[0.2em] text-[#6b5b45] uppercase" : "text-base text-[#6b5b45]";
   const card = event.card && { src: `/e/${event.slug}/card/${event.card.hash}.jpg`, width: event.card.width, height: event.card.height };
@@ -88,12 +92,13 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
             <p className="flex items-start gap-2">
               <CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden />
               <span>
-                {dateFmt.format(f.startsAt)} · {startFmt.format(f.startsAt)}
-                {f.endsAt && `–${timeFmt.format(f.endsAt)}`}
+                {dateFmt.format(f.startsAt)} · {time(f.startsAt)}
+                {f.endsAt && ` – ${time(f.endsAt)}`}
+                <ZoneNote at={f.startsAt.getTime()} offset={zoneOffsetMinutes(f.startsAt, event.timezone)} label={zoneName} />
               </span>
             </p>
             {f.auspiciousAt && (
-              <p className="font-medium text-[#8c2f39]">{t(event.ceremony === "hindu" ? "muhurtham" : "nekath", { time: timeFmt.format(f.auspiciousAt) })}</p>
+              <p className="font-medium text-[#8c2f39]">{t(event.ceremony === "hindu" ? "muhurtham" : "nekath", { time: time(f.auspiciousAt) })}</p>
             )}
             {f.venueName && (
               <p className="flex items-start gap-2">

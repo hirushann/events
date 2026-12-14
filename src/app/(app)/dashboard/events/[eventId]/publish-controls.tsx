@@ -76,7 +76,7 @@ export function PublishControls({
             </Button>
           ))}
       </div>
-      {!published && <p className="max-w-xs text-right text-xs text-muted-foreground">{t(needsPlan ? "planHint" : "draftHint")}</p>}
+      {!published && <p className="max-w-xs text-right text-xs text-muted-foreground group-has-[[data-designer]]/event:hidden">{t(needsPlan ? "planHint" : "draftHint")}</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
 
       <Dialog.Root open={dialog !== null} onOpenChange={(open) => !open && !pending && setDialog(null)}>
