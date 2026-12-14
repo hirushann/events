@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
+import { DateTimePicker, today, usePickerLabels } from "@/components/date-time-picker";
 import { describe, Field, Select, useErrorText } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -30,6 +31,7 @@ function firstFunctionKey(type: string, ceremony: Ceremony | null | undefined) {
 export function CreateEventWizard({ prefill, templateName }: { prefill?: WizardPrefill; templateName?: string }) {
   const t = useTranslations("wizard");
   const tf = useTranslations("functions");
+  const pickerLabels = usePickerLabels();
   const tTypes = useTranslations("events.types");
   const tLang = useTranslations("languages");
   const errorText = useErrorText();
@@ -54,7 +56,10 @@ export function CreateEventWizard({ prefill, templateName }: { prefill?: WizardP
   });
   const { register, control, setValue, formState } = form;
   const { errors, isSubmitting } = formState;
-  const [type, honorees, slug, ceremony] = useWatch({ control, name: ["type", "honorees", "slug", "ceremony"] });
+  const [type, honorees, slug, ceremony, startsAt, auspiciousAt] = useWatch({
+    control,
+    name: ["type", "honorees", "slug", "ceremony", "function.startsAt", "function.auspiciousAt"],
+  });
   const couple = COUPLE_TYPES.includes(type);
   const asksCeremony = CEREMONY_TYPES.includes(type);
   const auspicious = auspiciousKind(type, asksCeremony ? ceremony : null);
@@ -180,20 +185,23 @@ export function CreateEventWizard({ prefill, templateName }: { prefill?: WizardP
             <Input className="h-10" {...describe("fn-name", fnErr?.name?.message)} {...register("function.name")} />
           </Field>
           <Field id="fn-starts" label={tf("startsAt")} error={errorText(fnErr?.startsAt?.message)}>
-            <Input
-              type="datetime-local"
-              className="h-10"
+            <DateTimePicker
               {...describe("fn-starts", fnErr?.startsAt?.message)}
-              {...register("function.startsAt")}
+              value={startsAt ?? ""}
+              onChange={(v) => form.setValue("function.startsAt", v, { shouldValidate: true, shouldDirty: true })}
+              min={today()}
+              labels={pickerLabels}
             />
           </Field>
           {auspicious && (
             <Field id="fn-auspicious" label={t(auspicious)} hint={t("auspiciousHint")} error={errorText(fnErr?.auspiciousAt?.message)}>
-              <Input
-                type="datetime-local"
-                className="h-10"
+              <DateTimePicker
                 {...describe("fn-auspicious", fnErr?.auspiciousAt?.message)}
-                {...register("function.auspiciousAt")}
+                value={auspiciousAt ?? ""}
+                onChange={(v) => form.setValue("function.auspiciousAt", v, { shouldValidate: true, shouldDirty: true })}
+                min={today()}
+                optional
+                labels={pickerLabels}
               />
             </Field>
           )}

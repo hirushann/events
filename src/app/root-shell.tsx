@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { ClientMessages } from "@/i18n/client-messages";
 import { fontVariables } from "./fonts";
 import "./globals.css";
+import { appUrl } from "@/lib/app-url";
 
 // Root <html> for the marketing site and the host app, which take the locale from a cookie.
 // The guest pages (/e) have their own static root layout in src/app/e/layout.tsx.
@@ -13,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const name = t("name");
   const description = t("description");
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+    metadataBase: new URL(appUrl()),
     title: { default: name, template: `%s · ${name}` },
     description,
     applicationName: name,

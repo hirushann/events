@@ -13,10 +13,10 @@ import { sendEmail, simpleHtml, type Email } from "./email";
 import { eventLanguages, guestUrl, householdLocale } from "./guest";
 import { recipientsFor, type Spec } from "./messaging";
 import { loadEventRsvpData } from "./rsvp";
+import { appUrl } from "@/lib/app-url";
 
 // The work behind the Inngest jobs (src/server/jobs). Every email is a Message row: QUEUED → SENT or FAILED.
 
-const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 const NOW_COOLDOWN_MS = 60 * 60_000; // "Send now" twice within an hour reaches each household once
 
 async function deliver(eventId: string, householdId: string | null, kind: string, email: Email) {
@@ -115,7 +115,7 @@ export async function sendDailySummary(eventId: string, now = new Date()) {
     where: { eventId: event.id, deletedAt: null, guests: { some: { rsvps: { some: { respondedAt: { gt: since } } } } } },
   });
   const deadline = new Intl.DateTimeFormat("en-LK", { dateStyle: "long", timeZone: event.timezone }).format(event.rsvpDeadline);
-  const link = `${APP_URL}/dashboard/events/${event.id}/rsvps`;
+  const link = `${appUrl()}/dashboard/events/${event.id}/rsvps`;
   const lines = [
     t("intro", { title: event.title, deadline }),
     t("totals", { responded: s.totals.responded, households: s.totals.households, coming: s.totals.coming, newReplies }),

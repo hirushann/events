@@ -1,4 +1,4 @@
-import { ANIMATION_CSS } from "@/lib/design/render-html";
+import { ANIMATION_CSS, FIT_TEXT_JS } from "@/lib/design/render-html";
 
 // Holds the card's animations while the envelope is closed (the attribute is set below and cleared by Envelope),
 // and hides it so its layers cost no memory behind the entrance scene.
@@ -15,7 +15,7 @@ html[data-envelope-closed] [data-live-card]{visibility:hidden}
  * the column by a few lines of inline script (before first paint; no bundle). Fonts are cut to the card's text.
  */
 export function LiveCard({ title, width, height, html, fontsUrl, entrance }: { title: string; width: number; height: number; html: string; fontsUrl: string; entrance: string }) {
-  const fit = `(()=>{const b=document.currentScript.previousElementSibling;const f=()=>b.clientWidth&&b.style.setProperty("--s",b.clientWidth/${width});f();new ResizeObserver(f).observe(b);if(document.querySelector("[data-envelope]"))document.documentElement.setAttribute("data-envelope-closed","")})()`;
+  const fit = `(()=>{const b=document.currentScript.previousElementSibling;const f=()=>b.clientWidth&&b.style.setProperty("--s",b.clientWidth/${width});f();const t=()=>${FIT_TEXT_JS};t();document.fonts&&document.fonts.addEventListener("loadingdone",t);new ResizeObserver(f).observe(b);if(document.querySelector("[data-envelope]"))document.documentElement.setAttribute("data-envelope-closed","")})()`;
   return (
     <>
       <link rel="stylesheet" href={fontsUrl} precedence="default" />

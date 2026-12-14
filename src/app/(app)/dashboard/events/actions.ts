@@ -4,7 +4,7 @@ import { refresh, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { MemberRole } from "@/generated/prisma/client";
-import { zonedToUtc } from "@/lib/datetime";
+import { isPastDay, zonedToUtc } from "@/lib/datetime";
 import { designSchema } from "@/lib/design/schema";
 import {
   auspiciousKind,
@@ -25,6 +25,7 @@ import { db } from "@/server/db";
 import { softDeletedEvent } from "@/server/events";
 import { eventTag, slugTag } from "@/server/guest";
 import { hashPassword } from "@/server/password";
+import { paymentsEnabled } from "@/server/payhere";
 
 // After a change guests can see: expire the cached guest page (src/server/guest.ts) and refresh this view.
 function changed(eventId: string, ...slugs: string[]) {
@@ -59,6 +60,8 @@ export async function createEvent(input: unknown): Promise<Result> {
   const parsed = createEventSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const { type, honorees, function: fn, languages, slug, template: templateKey } = parsed.data;
+  // A new event starts today or later. (Editing an old function later stays possible.)
+  if (isPastDay(fn.startsAt, DEFAULT_TIMEZONE)) return fail("pastDate", "function.startsAt");
   const ceremony = CEREMONY_TYPES.includes(type) ? (parsed.data.ceremony ?? null) : null;
   // The wizard hides the auspicious time for church, Nikah and registry weddings; drop one left over from a switch.
   const first = { ...fn, auspiciousAt: auspiciousKind(type, ceremony) ? fn.auspiciousAt : null };
@@ -164,6 +167,8 @@ export async function setPublished(eventId: unknown, input: unknown): Promise<Re
   const on = z.boolean().safeParse(input);
   if (!on.success) return invalid(on.error);
   if (event.status === "ARCHIVED") return fail("notFound");
+  // Free to design and preview; publishing needs a paid plan once payments are switched on.
+  if (on.data && event.plan === "FREE" && paymentsEnabled()) return fail("planRequired");
   await db.event.update({ where: { id: event.id }, data: { status: on.data ? "PUBLISHED" : "DRAFT" } });
   changed(event.id);
   return ok();
@@ -192,6 +197,7 @@ export async function createFunction(eventId: unknown, input: unknown): Promise<
   const { event } = await access(eventId, "COHOST");
   const parsed = functionSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
+  if (isPastDay(parsed.data.startsAt, event.timezone)) return fail("pastDate", "startsAt");
   const last = await db.function.aggregate({ where: { eventId: event.id }, _max: { sortOrder: true } });
   await db.function.create({
     data: {

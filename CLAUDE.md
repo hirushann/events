@@ -1,6 +1,6 @@
 @AGENTS.md
 
-> **Current phase: Phase 1 — MVP (in progress).** Done: event management; template-based invitation design; guest page and sharing; guest list; RSVP; RSVP dashboard and email reminders. Pulled forward from Phase 2 by request: full canvas editor (Konva); WhatsApp API with SMS fallback and message credits (manual top-ups); reception seating (tables per function). The rest of Phase 2 (card payments, co-hosts, check-in, AI wording) stays parked. Update this line when the phase changes.
+> **Current phase: Phase 1 — MVP (in progress).** Done: event management; template-based invitation design; guest page and sharing; guest list; RSVP; RSVP dashboard and email reminders. Pulled forward from Phase 2 by request: full canvas editor (Konva); WhatsApp API with SMS fallback and message credits (manual top-ups); reception seating (tables per function); plans and card payments through PayHere (pay to publish). The rest of Phase 2 (co-hosts, check-in, AI wording) stays parked. Update this line when the phase changes.
 
 # Lotus & Lamp
 
@@ -49,6 +49,10 @@ Don't rename these or introduce synonyms (no "Invitee", "Party", "SubEvent").
 - Messaging: WhatsApp Cloud API (`src/server/whatsapp.ts`) + SMS behind `SmsProvider` (`src/server/sms`, Notify.lk); all sends go through `src/server/messaging.ts` (credits, opt-outs, dedupe, fallback). Channel credentials live encrypted in `ChannelAccount`, entered by platform admins (`PLATFORM_ADMIN_EMAILS`), not in env vars.
 - Background jobs: Inngest (`src/server/jobs`, `/api/inngest`; locally `npx inngest-cli@latest dev` + `INNGEST_DEV=1`). Job logic lives in plain functions (`src/server/reminders.ts`) so it is unit-testable.
 - Email: Resend HTTP API via `sendEmail` (`src/server/email.ts`); every outbound email to a guest or host is recorded as a `Message`. Without a key, emails are logged (dev / `EMAIL_LOG_ONLY=1`).
+- Plans and payments: `src/lib/plans.ts` (plans, placeholder prices, household limits), PayHere hosted checkout (`src/server/payhere.ts`, `src/server/billing.ts`, `/api/payhere/notify`). Keys in env (`PAYHERE_MERCHANT_ID`, `PAYHERE_MERCHANT_SECRET`, `PAYHERE_SANDBOX`); without them, or in prototype mode, `paymentsEnabled()` is false and publishing is free. A FREE event is a draft: design and preview only.
+- Links in messages, share links and QR codes are built with `appUrl()` (`src/lib/app-url.ts`) from `APP_URL` (set it at build and run time); never read `NEXT_PUBLIC_APP_URL` directly.
+- Card text shrinks to its box (`fitDesignText` in `render-html.ts`; mirrored for Konva by `fittedSize` in `design/canvas.tsx`). Any new place that shows `designToHtml` output must run it (`<FitText>` or `FIT_TEXT_JS`).
+- Templates (`prisma/templates.ts`) are written once in English; `translate()` makes the Sinhala and Tamil versions (wording in `COPY`). After changing them: `TEMPLATES_ONLY=1 npx prisma db seed`.
 - Tests: Vitest (unit/logic) + Playwright (e2e; fixtures via plain SQL in `e2e/db.ts` because Playwright loads specs as CommonJS and the Prisma client is ESM)
 
 Root layouts: `src/app/(marketing)/layout.tsx` and `src/app/(app)/layout.tsx` (cookie locale, via `src/app/root-shell.tsx`) and `src/app/e/layout.tsx` (guest pages: must never read cookies/headers so they stay static). Unmatched URLs use `src/app/global-not-found.tsx`.

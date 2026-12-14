@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { toIcs } from "@/lib/calendar";
 import { getGuestEvent } from "@/server/guest";
 import { loadRsvp } from "@/server/rsvp";
+import { appUrl } from "@/lib/app-url";
 
 // GET /e/:slug/calendar?t=<token> — .ics with the functions this household is attending (all invited ones before it replies).
 export async function GET(req: Request, { params }: RouteContext<"/e/[slug]/calendar">) {
@@ -15,7 +16,7 @@ export async function GET(req: Request, { params }: RouteContext<"/e/[slug]/cale
   const items = event.functions
     .filter((f) => ids.has(f.id))
     .map((f) => ({ id: f.id, name: f.name, startsAt: f.startsAt, endsAt: f.endsAt, location: [f.venueName, f.venueAddress].filter(Boolean).join(", ") }));
-  const url = `${process.env.NEXT_PUBLIC_APP_URL ?? new URL(req.url).origin}/e/${event.slug}`;
+  const url = `${appUrl()}/e/${event.slug}`;
 
   return new Response(toIcs(event.title, items, url), {
     headers: {

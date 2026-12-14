@@ -2,11 +2,12 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { guestFontVariables } from "../fonts";
 import "../globals.css";
+import { appUrl } from "@/lib/app-url";
 
 // Root layout for guest pages. Unlike the app's root it reads no cookies, so pages can be prerendered and
 // cached (ISR). The guest's language comes from the URL and is set as `lang` on the page wrapper.
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(appUrl()),
   robots: { index: false, follow: false }, // private invitations
 };
 

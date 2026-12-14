@@ -11,6 +11,7 @@ import {
   type HouseholdData,
   type ImportRow,
 } from "@/lib/guests";
+import { hasRoom, householdLimit, type Plan } from "@/lib/plans";
 import { fail, invalid, ok, type Result } from "@/lib/result";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
@@ -45,6 +46,12 @@ const householdFields = (h: HouseholdData) => ({
   tags: h.tags,
 });
 
+/** Does the event's plan allow `adding` more households? (Limits: src/lib/plans.ts.) */
+async function roomFor(event: { id: string; plan: Plan }, adding: number) {
+  if (householdLimit(event.plan) === null) return true;
+  return hasRoom(event.plan, await db.household.count({ where: { eventId: event.id, deletedAt: null } }), adding);
+}
+
 export async function saveHousehold(eventId: string, householdId: string | null, input: unknown): Promise<Result<{ id: string }>> {
   const { event } = await access(eventId);
   const parsed = householdSchema.safeParse(input);
@@ -53,6 +60,7 @@ export async function saveHousehold(eventId: string, householdId: string | null,
   const functionIds = await eventFunctionIds(event.id, h.functionIds);
 
   if (!householdId) {
+    if (!(await roomFor(event, 1))) return fail("planLimit");
     const created = await db.household.create({
       data: {
         eventId: event.id,
@@ -190,6 +198,7 @@ export async function importHouseholds(eventId: string, input: unknown): Promise
   const report = buildImport(rows, mapping, { functions, existingPhones: existing.map((h) => h.phone!) });
   const valid = report.flatMap((r) => (r.household ? [r.household] : []));
 
+  if (commit && valid.length && !(await roomFor(event, valid.length))) return fail("planLimit");
   if (commit && valid.length) {
     // One create per household (nested guests/invitations), in a single transaction: all or nothing.
     await db.$transaction(

@@ -8,6 +8,7 @@ import type { GuestEvent } from "@/server/guest";
 import { loadRsvp } from "@/server/rsvp";
 import { startOpenRsvp, submitRsvp } from "./actions";
 import { OpenRsvpForm, RsvpForm } from "./rsvp-form";
+import { appUrl } from "@/lib/app-url";
 
 const ERRORS = ["questionRequired", "answerAll", "tooManyGuests", "nameRequired", "rateLimited", "closed", "invalid", "notFound", "generic", "required", "invalidPhone", "notPublished"] as const;
 
@@ -20,7 +21,16 @@ export async function RsvpSection({ event, locale, token }: { event: GuestEvent;
   const state = await loadRsvp(event.id, token);
 
   if (!state) {
-    if (!event.openRsvp || closed) return null;
+    if (closed) return null;
+    // No valid personal link: say so, instead of a page with no way to reply and no reason why.
+    if (!event.openRsvp || token) {
+      return (
+        <section aria-labelledby="rsvp-title" id="rsvp" className="grid scroll-mt-4 gap-4 text-center">
+          <h2 id="rsvp-title" className="font-serif text-2xl font-semibold">{t("title")}</h2>
+          <p className="mx-auto max-w-md rounded-2xl border border-black/10 bg-white/70 px-5 py-4">{token ? t("badLink") : t("needLink")}</p>
+        </section>
+      );
+    }
     return (
       <OpenRsvpForm
         action={startOpenRsvp.bind(null, event.slug)}
@@ -32,7 +42,7 @@ export async function RsvpSection({ event, locale, token }: { event: GuestEvent;
   const intl = INTL_LOCALE[locale];
   const when = new Intl.DateTimeFormat(intl, { dateStyle: "medium", timeStyle: "short", timeZone: event.timezone });
   const deadline = event.rsvpDeadline && new Intl.DateTimeFormat(intl, { dateStyle: "long", timeZone: event.timezone }).format(event.rsvpDeadline);
-  const pageUrl = `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/e/${event.slug}`;
+  const pageUrl = `${appUrl()}/e/${event.slug}`;
   const functions = event.functions
     .filter((f) => state.functionIds.includes(f.id))
     .map((f) => {

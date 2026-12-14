@@ -13,6 +13,7 @@ export type CardImage = { src: string; width: number; height: number };
 export const CARD_SIZES = "(max-width: 480px) 92vw, 440px";
 
 const noSubscribe = () => () => {};
+const can3d = () => typeof CSS !== "undefined" && CSS.supports("perspective", "1px") && CSS.supports("transform-style", "preserve-3d");
 
 export type EntranceKind = "envelope" | "doors" | "gateway" | SceneKind | "none";
 // three.js is only downloaded by guests of a template that uses it. If the download fails, fall back to the doors.
@@ -28,7 +29,8 @@ type Labels = { open: string; openLabel: string; mute: string; unmute: string; d
 
 /**
  * Full-screen entrance over the page. "envelope": tapping it opens the flap, slides the card up and fades away.
- * "doors": tall 3D doors swing open onto a burst of light, with synthesised sound (see Doors below).
+ * "doors": tall 3D doors swing open onto a burst of light, with synthesised sound (see Doors below);
+ * without CSS 3D it becomes "envelope".
  * "gateway": a WebGL scene the camera flies through (gateway.tsx); without WebGL it becomes "doors".
  * "lamp", "betel", "airmail": illustrated scenes the guest takes part in (scenes.tsx).
  * "none": no entrance; the card is the show. Music then waits for the sound button.
@@ -68,7 +70,9 @@ export function Envelope({
   const [noArt, setNoArt] = useState(false);
   const art = noArt ? null : sceneKind(entrance);
   const gateway = entrance === "gateway" && !!palette && !noWebgl;
-  const doors = (entrance === "doors" || (entrance === "gateway" && noWebgl)) && !!palette;
+  // The doors are CSS 3D. A browser without it would show them flat and stuck, so it gets the paper envelope.
+  const flat = useSyncExternalStore(noSubscribe, () => !can3d(), () => false);
+  const doors = (entrance === "doors" || (entrance === "gateway" && noWebgl)) && !!palette && !flat;
   const scene = doors || gateway || !!art;
 
   // Keep the page behind the envelope from scrolling until it's open.

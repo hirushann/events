@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 const updateTag = vi.fn();
@@ -34,7 +34,7 @@ vi.mock("@/server/db", () => ({ db }));
 const actions = await import("./actions");
 const { verifyPassword } = await import("@/server/password");
 
-const fn = { name: "Poruwa ceremony", startsAt: "2026-12-05T09:30", venueName: "Galle Face Hotel" };
+const fn = { name: "Poruwa ceremony", startsAt: "2031-12-05T09:30", venueName: "Galle Face Hotel" };
 const newEvent = { type: "WEDDING", honorees: ["Kasun", "Nadeesha"], function: fn, languages: ["en", "si"], slug: "kasun-nadeesha" };
 const uniqueViolation = Object.assign(new Error("unique"), { code: "P2002" });
 
@@ -57,16 +57,16 @@ describe("createEvent", () => {
       members: { create: { userId: "u1", role: "OWNER" } },
     });
     // 09:30 in Colombo (UTC+5:30) is 04:00 UTC; empty optional fields become null.
-    expect(data.functions.create.startsAt.toISOString()).toBe("2026-12-05T04:00:00.000Z");
+    expect(data.functions.create.startsAt.toISOString()).toBe("2031-12-05T04:00:00.000Z");
     expect(data.functions.create).toMatchObject({ endsAt: null, mapUrl: null, venueName: "Galle Face Hotel" });
   });
 
   it("keeps the ceremony style and its auspicious time; drops the time where the ceremony has none", async () => {
     db.event.create.mockResolvedValue({ id: "e9" });
-    const nekath = { ...fn, auspiciousAt: "2026-12-05T09:47" };
+    const nekath = { ...fn, auspiciousAt: "2031-12-05T09:47" };
     await expect(actions.createEvent({ ...newEvent, ceremony: "poruwa", function: nekath })).rejects.toThrow("REDIRECT");
     expect(db.event.create.mock.calls[0][0].data).toMatchObject({ ceremony: "poruwa" });
-    expect(db.event.create.mock.calls[0][0].data.functions.create.auspiciousAt.toISOString()).toBe("2026-12-05T04:17:00.000Z");
+    expect(db.event.create.mock.calls[0][0].data.functions.create.auspiciousAt.toISOString()).toBe("2031-12-05T04:17:00.000Z");
 
     await expect(actions.createEvent({ ...newEvent, ceremony: "church", function: { ...nekath, name: "Holy Matrimony" } })).rejects.toThrow("REDIRECT");
     expect(db.event.create.mock.calls[1][0].data).toMatchObject({ ceremony: "church", functions: { create: { auspiciousAt: null } } });
@@ -218,7 +218,7 @@ describe("functions", () => {
   it("validates function fields", async () => {
     const res = await actions.updateFunction("e1", "f1", {
       ...fn,
-      endsAt: "2026-12-05T08:00",
+      endsAt: "2031-12-05T08:00",
       mapUrl: "javascript:alert(1)",
       auspiciousAt: "soon",
     });
@@ -257,6 +257,53 @@ describe("setPublished", () => {
     await expect(actions.setPublished("e1", true)).resolves.toMatchObject({ ok: false });
     await expect(actions.setPublished("e1", "yes")).resolves.toMatchObject({ ok: false });
     expect(db.event.update).not.toHaveBeenCalled();
+  });
+});
+
+describe("past dates", () => {
+  it("refuses a new event or a new function dated before today, and still lets an old function be edited", async () => {
+    await expect(actions.createEvent({ ...newEvent, function: { ...fn, startsAt: "2020-01-01T10:00" } })).resolves.toMatchObject({
+      ok: false,
+      fieldErrors: { "function.startsAt": "pastDate" },
+    });
+    expect(db.event.create).not.toHaveBeenCalled();
+    requireEventAccess.mockResolvedValue({ event, role: "COHOST", userId: "u1" });
+    await expect(actions.createFunction("e1", { ...fn, startsAt: "2020-01-01T10:00" })).resolves.toMatchObject({ ok: false, fieldErrors: { startsAt: "pastDate" } });
+    db.function.updateMany.mockResolvedValueOnce({ count: 1 });
+    await expect(actions.updateFunction("e1", "f1", { ...fn, startsAt: "2020-01-01T10:00" })).resolves.toMatchObject({ ok: true });
+  });
+
+  it("rejects dates that do not exist and years that are not four digits", async () => {
+    for (const startsAt of ["2031-02-30T10:00", "202712-01-01T10:00"]) {
+      await expect(actions.createEvent({ ...newEvent, function: { ...fn, startsAt } })).resolves.toMatchObject({ fieldErrors: { "function.startsAt": "invalidDate" } });
+    }
+  });
+});
+
+describe("publishing needs a plan once payments are on", () => {
+  beforeEach(() => {
+    vi.stubEnv("PROTOTYPE_MODE", "");
+    vi.stubEnv("PAYHERE_MERCHANT_ID", "m1");
+    vi.stubEnv("PAYHERE_MERCHANT_SECRET", "s1");
+  });
+  afterEach(() => vi.unstubAllEnvs());
+
+  it("refuses to publish an unpaid event, but still lets it go back to draft", async () => {
+    requireEventAccess.mockResolvedValue({ event: { ...event, status: "DRAFT", plan: "FREE" }, role: "OWNER", userId: "u1" });
+    await expect(actions.setPublished("e1", true)).resolves.toMatchObject({ ok: false, error: "planRequired" });
+    expect(db.event.update).not.toHaveBeenCalled();
+    await expect(actions.setPublished("e1", false)).resolves.toMatchObject({ ok: true });
+  });
+
+  it("publishes an event with a paid plan", async () => {
+    requireEventAccess.mockResolvedValue({ event: { ...event, status: "DRAFT", plan: "ESSENTIAL" }, role: "OWNER", userId: "u1" });
+    await expect(actions.setPublished("e1", true)).resolves.toMatchObject({ ok: true });
+  });
+
+  it("stays free in prototype mode", async () => {
+    vi.stubEnv("PROTOTYPE_MODE", "true");
+    requireEventAccess.mockResolvedValue({ event: { ...event, status: "DRAFT", plan: "FREE" }, role: "OWNER", userId: "u1" });
+    await expect(actions.setPublished("e1", true)).resolves.toMatchObject({ ok: true });
   });
 });
 

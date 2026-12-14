@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Pre-launch fixes, group A
+- **Plans carry through sign-up (A1):** pricing buttons link to `/register?plan=…`; the plan is shown on the form and stored as `User.intendedPlan`.
+- **Payment (A2):** PayHere hosted checkout on a new event **Plan** page. Designing and previewing are free; publishing needs a paid plan once PayHere keys are set (`PAYHERE_*` in `.env.example`). The server confirms payments from PayHere's signed notification, never from the browser's return. Prices are still the placeholder figures in `src/lib/plans.ts`. Migration `20261214100000_plans_and_billing` (plan enum `PREMIUM` → `HERITAGE`, `User.intendedPlan`, `Payment.billing`).
+- **Plan limits and billing (A3):** Essential 100 households, Signature 400, Heritage unlimited, enforced when adding and importing households. Account settings show each event's plan and usage, payments, and a printable receipt per payment.
+- **Stories hidden (A5):** the placeholder testimonials are off (`SHOW_STORIES` in the home page) until real ones exist.
+- **Templates in Sinhala and Tamil (A7):** each of the five templates now has a Sinhala and a Tamil version (15 in all), set in fonts of that script. The wording is a draft and needs a native speaker's review. Run `TEMPLATES_ONLY=1 npx prisma db seed` to add them.
+- **Long names (A8):** text that is too long for its box now shrinks to fit (wrapping onto more lines, never cutting a word, down to 40% of its size) in the editor, previews, the guest page and PNG/PDF exports. Cached card images re-render (`RENDER_VERSION` 3).
+- **Doors entrance (A9):** `?replay` never matched (a `\b` inside a template literal reached the browser as a backspace), so a device that had opened an invitation once never saw an entrance again. Fixed; the host's preview link always plays the entrance, changing the entrance replays it for everyone, and the doors fall back to the envelope where CSS 3D is missing.
+- **Public link without a personal link (A10):** the RSVP section now tells guests to open the personal link the hosts sent (or that their link no longer works), in all three languages. The Share tab leads with personal links; the general link says whether guests can reply from it.
+- **Empty sections (A11):** guest page sections with no content (e.g. Dress code) are not shown.
+- **Dates (A12):** a date and time picker replaces the browser's field for functions; past days cannot be picked and the server rejects them (`pastDate`).
+- **Links (A13):** share links, QR codes and message links come from `APP_URL` (`appUrl()`), with a logged warning in production when it is unset.
+- Not done, waiting on content: final prices (A4) and legal text (A6).
+
 ### Dashboard fixes
 - **404 page:** branded (mark, wordmark, card) with buttons to your events and the home page. Strings are in `notFound.*`; the page stays static by asking next-intl for English explicitly. The same card (`NotFoundCard`) now shows when a host page is missing, e.g. a deleted event, in place of the framework default.
 - **Account settings:** one Sign out per screen (the page's button now shows on phones only, where there is no sidebar), and a new **Plan** section listing the events you own with their plan. It says plainly that events are free for now and card payments are not available.

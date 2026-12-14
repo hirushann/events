@@ -59,8 +59,17 @@ describe("register", () => {
   it("creates the user with a hashed password and signs them in", async () => {
     signIn.mockRejectedValueOnce(new Error("NEXT_REDIRECT"));
     await expect(register(null, form(valid))).rejects.toThrow("NEXT_REDIRECT");
-    expect(db.user.create).toHaveBeenCalledWith({ data: { name: "Amaya", email: "amaya@example.com", passwordHash: "hashed:long enough" } });
+    expect(db.user.create).toHaveBeenCalledWith({ data: { name: "Amaya", email: "amaya@example.com", passwordHash: "hashed:long enough", intendedPlan: null } });
     expect(signIn.mock.calls[0][0]).toBe("credentials");
+  });
+
+  it("stores the plan chosen on the pricing page, and ignores a made-up one", async () => {
+    signIn.mockRejectedValue(new Error("NEXT_REDIRECT"));
+    await expect(register(null, form({ ...valid, plan: "signature" }))).rejects.toThrow("NEXT_REDIRECT");
+    expect(db.user.create.mock.calls.at(-1)![0].data.intendedPlan).toBe("SIGNATURE");
+    await expect(register(null, form({ ...valid, plan: "platinum" }))).rejects.toThrow("NEXT_REDIRECT");
+    expect(db.user.create.mock.calls.at(-1)![0].data.intendedPlan).toBeNull();
+    signIn.mockReset();
   });
 
   it("refuses taken emails, mismatched passwords and too many sign-ups", async () => {

@@ -359,7 +359,8 @@
       "body": "Someone asked to reset the password for your {app} account. Use the button below to choose a new one. The link works once and expires in one hour.",
       "button": "Choose a new password",
       "ignore": "If you didn't ask for this, you can ignore this email; your password stays the same."
-    }
+    },
+    "planNote": "You chose the {plan} plan. Create your account first; you pay when you are ready to publish."
   },
   "nav": {
     "label": "Main",
@@ -490,7 +491,9 @@
       "publish": "Publish",
       "unpublish": "Back to draft",
       "draftHint": "Draft: guest links show “not ready yet” and no reminders are sent until you publish.",
-      "confirmUnpublish": "Take this event back to draft? Guests' links will show “not ready yet” and reminders stop until you publish again."
+      "confirmUnpublish": "Take this event back to draft? Guests' links will show “not ready yet” and reminders stop until you publish again.",
+      "choosePlan": "Choose a plan to publish",
+      "planHint": "Designing and previewing are free. Publishing needs a plan."
     },
     "stats": {
       "daysToGo": "Days to go",
@@ -548,7 +551,18 @@
     "delete": "Delete",
     "moveUp": "Move up",
     "moveDown": "Move down",
-    "confirmDelete": "Delete “{name}”? Its RSVPs, seating and check-ins will be deleted too."
+    "confirmDelete": "Delete “{name}”? Its RSVPs, seating and check-ins will be deleted too.",
+    "picker": {
+      "placeholder": "Pick a date and time",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "hour": "Hour",
+      "minute": "Minute",
+      "period": "AM or PM",
+      "clear": "Clear",
+      "done": "Done",
+      "past": "This date has already passed."
+    }
   },
   "eventSettings": {
     "title": "Event name",
@@ -627,7 +641,13 @@
     "tooManyRequests": "You already have pending requests.",
     "conflict": "Someone else changed this design (another tab or a co-host). Reload to get the latest version.",
     "tableFull": "That table doesn't have enough free seats.",
-    "capacityBelowSeated": "Move guests off the higher-numbered seats before making this table smaller."
+    "capacityBelowSeated": "Move guests off the higher-numbered seats before making this table smaller.",
+    "paymentsOff": "Online payment is not switched on yet.",
+    "notAnUpgrade": "This event is already on that plan or a larger one.",
+    "planTooSmall": "Your guest list has more households than that plan allows.",
+    "planRequired": "Choose a plan before publishing.",
+    "planLimit": "Your plan's household limit is reached. Upgrade the plan to add more.",
+    "pastDate": "That date has already passed."
   },
   "design": {
     "filterType": "Event",
@@ -944,7 +964,9 @@
         "phone": "Phone number (WhatsApp)",
         "submit": "Continue"
       },
-      "nobodyComing": "No one can come"
+      "nobodyComing": "No one can come",
+      "needLink": "To reply, please open the personal link the hosts sent you. If you can't find it, ask them to send it again.",
+      "badLink": "This link no longer works. Please ask the hosts to send you your new link."
     },
     "draft": {
       "title": "This invitation isn't ready yet",
@@ -957,7 +979,7 @@
     "loveDesign": "Love this design? Make it yours, free"
   },
   "share": {
-    "link": "Guest link",
+    "link": "General link",
     "copy": "Copy",
     "copied": "Copied",
     "messageLanguage": "Message language",
@@ -967,7 +989,7 @@
     "qrHint": "Print it on cards or show it at the venue.",
     "downloadQr": "Download QR (PNG)",
     "personal": "Personal links",
-    "personalHint": "Each household gets its own link: it greets them by name and shows only the functions they're invited to.",
+    "personalHint": "Send these first. Each household gets its own link: it greets them by name, shows only the functions they're invited to, and lets them reply.",
     "noHouseholds": "No households yet. Add guests to get personal links.",
     "household": "Household",
     "protectedNote": "This page is password protected. Personal links open without the password.",
@@ -975,7 +997,10 @@
     "personalMessage": "Dear {name}, you're invited to {title}! 💌 Your invitation: {link}",
     "draftNote": "This event is a draft: links show “not ready yet” until you publish it (button at the top).",
     "nudgeMessage": "Hi {name}, a gentle reminder to let us know if you can join us for {title}. Please reply here: {link}",
-    "search": "Search households"
+    "search": "Search households",
+    "linkHint": "For posters, social media and the QR code. Guests who open it see the invitation but cannot reply: replies come through personal links.",
+    "linkHintOpen": "For posters, social media and the QR code. Guests who open it reply with their name and phone number.",
+    "addGuests": "Add guests"
   },
   "guestPage": {
     "sections": "Sections",
@@ -1433,12 +1458,29 @@
     "deleteButton": "Delete my account",
     "deleting": "Deleting…",
     "planTitle": "Plan",
-    "planBody": "Plans belong to each event, not to your account. While we test with early hosts every event is free, and card payments are not available yet.",
+    "planBody": "Plans belong to each event, not to your account. Designing and previewing are free; a plan is needed to publish.",
     "planNone": "You don't own any events yet.",
-    "plans": {
-      "FREE": "Free",
-      "PREMIUM": "Premium"
-    }
+    "planChoose": "Choose a plan",
+    "planUpgrade": "Upgrade",
+    "planUsage": "{count} of {limit} households",
+    "planUsageUnlimited": "{count, plural, one {# household} other {# households}}",
+    "signupPlan": "You picked {plan} when you signed up. It is preselected when you pay for an event.",
+    "receiptsTitle": "Billing and receipts",
+    "receiptsNone": "No payments yet.",
+    "receiptDate": "Date",
+    "receiptItem": "Item",
+    "receiptAmount": "Amount",
+    "receiptStatus": "Status",
+    "paymentStatus": {
+      "PENDING": "Pending",
+      "PAID": "Paid",
+      "FAILED": "Failed",
+      "REFUNDED": "Refunded"
+    },
+    "viewReceipt": "Receipt",
+    "itemPlan": "{plan} plan · {event}",
+    "itemCredits": "{count} message credits · {event}",
+    "itemDeletedEvent": "deleted event"
   },
   "onboarding": {
     "welcomeTitle": "Create your first event",
@@ -1553,5 +1595,62 @@
     "body": "The link may be mistyped, or the page may have moved.",
     "dashboard": "Go to your events",
     "home": "Back to home"
+  },
+  "plans": {
+    "names": {
+      "FREE": "Free",
+      "ESSENTIAL": "Essential",
+      "SIGNATURE": "Signature",
+      "HERITAGE": "Heritage"
+    },
+    "title": "Plan",
+    "subtitle": "Designing and previewing are free. A plan is needed to publish, and it sets how many households you can invite.",
+    "current": "Current plan",
+    "households": "{count, plural, one {# household} other {# households}} on your list",
+    "limit": "Up to {count} households",
+    "unlimited": "Unlimited households",
+    "perEvent": "for this event",
+    "upgradePrice": "{price} to upgrade",
+    "tooSmall": "Your list has more households than this plan allows.",
+    "included": "Included in your plan",
+    "yours": "Your plan",
+    "choose": "Choose {plan}",
+    "selected": "Selected",
+    "billingTitle": "Billing details",
+    "billingHint": "PayHere needs these to take the payment. They also appear on your receipt.",
+    "name": "Full name",
+    "phone": "Phone",
+    "address": "Address",
+    "city": "City",
+    "country": "Country",
+    "pay": "Pay {price} with PayHere",
+    "redirecting": "Taking you to PayHere…",
+    "lkrNote": "Charged in Sri Lankan rupees. You pay on PayHere's page; we never see your card.",
+    "off": "Online payment is not switched on yet, so publishing is free for now.",
+    "ownerOnly": "Only the event's owner can pay for a plan.",
+    "top": "This event is on the top plan.",
+    "status": {
+      "paid": "Payment received. This event is on the {plan} plan.",
+      "pending": "We are confirming your payment. This page updates by itself.",
+      "failed": "The payment did not go through. You have not been charged.",
+      "cancelled": "Payment cancelled. Nothing was charged."
+    },
+    "backToEvent": "Back to the event"
+  },
+  "receipt": {
+    "title": "Receipt",
+    "number": "Receipt no.",
+    "paidOn": "Paid on",
+    "billedTo": "Billed to",
+    "item": "Item",
+    "amount": "Amount paid",
+    "method": "Payment method",
+    "methods": {
+      "payhere": "Card, through PayHere",
+      "manual": "Bank transfer, confirmed by our team"
+    },
+    "reference": "Payment reference",
+    "print": "Print",
+    "back": "Back to settings"
   }
 }

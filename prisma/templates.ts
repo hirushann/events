@@ -53,7 +53,7 @@ const details = (y: number, head: string, body: string, delay: number, nekath?: 
   ];
 };
 
-export const STARTER_TEMPLATES: StarterTemplate[] = [
+const ENGLISH: StarterTemplate[] = [
   {
     // Entrance: a brass oil lamp in the dark. The guest lights its three wicks, as is done to open a ceremony;
     // the last flame brings up the light and this card, still glowing.
@@ -202,4 +202,143 @@ export const STARTER_TEMPLATES: StarterTemplate[] = [
       entrance: "gateway",
     },
   },
+];
+
+// ─── Sinhala and Tamil versions ───
+// Every template above also comes in Sinhala and Tamil: the same card with its wording translated and set in
+// fonts of that script. DRAFT WORDING: written without a native speaker's review; have one read it before launch.
+type Translated = Exclude<StarterTemplate["language"], "en">;
+
+// Wording by element id. An element that is not listed keeps its text (placeholders, "BY AIR MAIL").
+const COPY: Record<Translated, Record<string, Record<string, string>>> = {
+  si: {
+    "wedding-light-the-lamp": {
+      intro: "පහන දල්වන මොහොතේ නව දිවියක් ඇරඹේ",
+      invite: "සිය විවාහ මංගල්‍යයට\nඔබගේ ගෞරවනීය පැමිණීම අපේක්ෂා කරති",
+    },
+    "wedding-betel-welcome": {
+      intro: "වැඩිහිටියන් කියා දුන් ලෙස, බුලත් හුරුල්ලක් පිළිගන්වමින්",
+      invite: "සිය විවාහ මංගල දිනයට එක්වන ලෙස\nආදරයෙන් හා ගෞරවයෙන් ඔබට ආරාධනා කරති",
+    },
+    "wedding-airmail-letter": {
+      dear: "ආදරණීය නෑදෑ හිතමිතුරනි,",
+      news: "අපි විවාහ වෙනවා. ඔබ නැතිව\nඒ දවස සම්පූර්ණ වන්නේ නැහැ.",
+      love: "අපගේ ආදරය සමඟ",
+    },
+    "wedding-times-front-page": {
+      vol: "වෙළුම 1 · අංක 1",
+      edition: "විශේෂ මංගල කලාපය",
+      price: "මිල කළ නොහැක",
+      masthead: "මංගල පුවත්",
+      city: "නගර කලාපය",
+      kicker: "විශේෂ පුවතක්!",
+      deck: "විවාහ වෙති. ඔබටත් ආරාධනා!",
+      "story-head": "දෙපවුලම සතුටින්",
+      story: "කොළඹ. දෙපවුලම තම ජීවිතයේ සතුටුම දවස ලෙස හඳුන්වන මේ මංගල්‍යය දැක බලා ගැනීමට දුර ළඟ සිටින නෑදෑ හිතමිතුරන් සැමට ආරාධනා කෙරේ. නටන්නත් සූදානමින් එන්න.",
+      "weather-head": "කාලගුණය",
+      weather: "පැහැදිලි, සුන්දර දවසක්. සවස් වන විට සතුටු කඳුළු වැටීමේ ඉඩකඩ වැඩියි.",
+      caption: "අපේ චිත්‍ර ශිල්පියා දුටු මුදු යුවළ.",
+      "box-head": "රාත්‍රී භෝජනය, සංගීතය සහ නැටුම්",
+      "box-note": "කරුණාකර මෙම පිටුවෙන් පිළිතුරු දෙන්න",
+      "when-head": "කවදාද, කොහේද",
+      "banner-text": "ඔබට සාදරයෙන් ආරාධනා කරමු",
+      footer: "ආදරයෙන් මුද්‍රිතයි · සැමරිය යුතු සියලු පුවත්",
+    },
+    "wedding-starlit-gateway": {
+      intro: "දෙපාර්ශ්වයේ පවුල් සමඟ එක්ව",
+      invite: "තරු එළිය යට සිය විවාහ මංගල්‍යය\nසැමරීමට ඔබට ආරාධනා කරති",
+    },
+  },
+  ta: {
+    "wedding-light-the-lamp": {
+      intro: "விளக்கு ஏற்றப்படும் வேளையில் ஒரு புதிய வாழ்வு தொடங்குகிறது",
+      invite: "தமது திருமண விழாவிற்கு\nஉங்கள் வருகையை அன்புடன் எதிர்பார்க்கின்றனர்",
+    },
+    "wedding-betel-welcome": {
+      intro: "பெரியோர் கற்றுத்தந்தபடி, வெற்றிலை வைத்து",
+      invite: "தமது திருமண நாளில் பங்கேற்க\nஅன்புடனும் மரியாதையுடனும் உங்களை அழைக்கின்றனர்",
+    },
+    "wedding-airmail-letter": {
+      dear: "அன்புள்ள உறவினர்களே, நண்பர்களே,",
+      news: "நாங்கள் திருமணம் செய்துகொள்கிறோம்.\nநீங்கள் இல்லாமல் அந்த நாள் நிறைவடையாது.",
+      love: "எங்கள் அன்புடன்",
+    },
+    "wedding-times-front-page": {
+      vol: "தொகுதி 1 · இதழ் 1",
+      edition: "சிறப்புத் திருமணப் பதிப்பு",
+      price: "விலைமதிப்பற்றது",
+      masthead: "திருமண நாளிதழ்",
+      city: "நகரப் பதிப்பு",
+      kicker: "சிறப்புச் செய்தி!",
+      deck: "திருமணம் செய்துகொள்கின்றனர். உங்களுக்கும் அழைப்பு!",
+      "story-head": "இரு குடும்பங்களும் மகிழ்ச்சியில்",
+      story: "கொழும்பு. இரு குடும்பங்களும் தம் வாழ்வின் மிக மகிழ்ச்சியான நாள் என்று கூறும் இந்த விழாவைக் காண, அருகிலும் தொலைவிலும் உள்ள உறவினர்களும் நண்பர்களும் அழைக்கப்படுகின்றனர். நடனமாடத் தயாராக வாருங்கள்.",
+      "weather-head": "வானிலை",
+      weather: "தெளிவான, இனிய நாள். மாலையில் ஆனந்தக் கண்ணீர் பெருக அதிக வாய்ப்பு.",
+      caption: "எங்கள் ஓவியரின் கற்பனையில் மோதிரங்கள்.",
+      "box-head": "இரவு விருந்து, இசை, நடனம்",
+      "box-note": "இந்தப் பக்கத்திலேயே பதிலளிக்கவும்",
+      "when-head": "எப்போது, எங்கே",
+      "banner-text": "உங்களை அன்புடன் அழைக்கிறோம்",
+      footer: "அன்புடன் அச்சிடப்பட்டது · கொண்டாடத் தகுந்த செய்திகள் அனைத்தும்",
+    },
+    "wedding-starlit-gateway": {
+      intro: "இரு குடும்பத்தினருடன் இணைந்து",
+      invite: "நட்சத்திரங்களின் கீழ் தமது திருமணத்தைக்\nகொண்டாட உங்களை அழைக்கின்றனர்",
+    },
+  },
+};
+const NEKATH: Record<Translated, string> = { si: "සුබ නැකත", ta: "சுப நேரம்" };
+
+// Each Latin font's stand-in, and how much smaller it is set: these scripts run wider and taller than Latin,
+// and a display script face (Great Vibes) is drawn much smaller than a text face at the same size.
+const FONT: Record<Translated, Record<string, [font: string, scale: number]>> = {
+  si: {
+    "Playfair Display": ["Abhaya Libre", 0.85],
+    "Cormorant Garamond": ["Noto Serif Sinhala", 0.8],
+    Lora: ["Noto Serif Sinhala", 0.8],
+    "Great Vibes": ["Abhaya Libre", 0.78],
+    "Dancing Script": ["Yaldevi", 0.78],
+    Montserrat: ["Noto Sans Sinhala", 0.85],
+  },
+  ta: {
+    "Playfair Display": ["Noto Serif Tamil", 0.74],
+    "Cormorant Garamond": ["Noto Serif Tamil", 0.68],
+    Lora: ["Noto Serif Tamil", 0.74],
+    "Great Vibes": ["Noto Serif Tamil", 0.6],
+    "Dancing Script": ["Catamaran", 0.8],
+    Montserrat: ["Noto Sans Tamil", 0.78],
+  },
+};
+
+function translate(template: StarterTemplate, language: Translated): StarterTemplate {
+  const copy = COPY[language][template.key] ?? {};
+  const elements = template.design.elements.map((el): El => {
+    if (el.type !== "text") return el;
+    const wording = el.id === "nekath" ? el.text.replace("Auspicious time", NEKATH[language]) : copy[el.id];
+    // Latin-only lines with nothing to fill in stay as designed.
+    if (wording === undefined && !el.text.includes("{{")) return el;
+    const [font, scale] = FONT[language][el.font] ?? [el.font, 1];
+    const size = Math.round(el.size * scale);
+    return {
+      ...el,
+      text: wording ?? el.text,
+      font: font as typeof el.font,
+      size,
+      // The lines stay as far apart as designed (the airmail letter sits on ruled paper), so vowel signs have room.
+      lineHeight: Math.min(3, Math.round(((el.lineHeight ?? 1.25) * el.size * 1000) / size) / 1000),
+      // Letter-spacing and capitals pull Sinhala and Tamil vowel signs away from their consonants.
+      letterSpacing: 0,
+      uppercase: false,
+      // A script face has no bold; its stand-in carries the names in bold instead.
+      bold: el.bold || el.font === "Great Vibes",
+    };
+  });
+  return { ...template, key: `${template.key}-${language}`, language, design: { ...template.design, language, elements } };
+}
+
+export const STARTER_TEMPLATES: StarterTemplate[] = [
+  ...ENGLISH,
+  ...ENGLISH.map((t) => translate(t, "si")),
+  ...ENGLISH.map((t) => translate(t, "ta")),
 ];

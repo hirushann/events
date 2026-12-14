@@ -3,6 +3,7 @@
 import { AlignCenter, AlignLeft, AlignRight, Bold, Eraser, ImageUp, Italic, CaseUpper, Play, RotateCcw, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
+import { FitText } from "@/components/fit-text";
 import { Field, Select, Textarea, useErrorText } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -379,6 +380,7 @@ export function AnimationPreview({ page, data }: { page: Design; data: Placehold
                 // designToHtml escapes all text and only emits validated values.
                 dangerouslySetInnerHTML={{ __html: designToHtml(page, data, undefined, { animate: true }) }}
               />
+              <FitText watch={run} />
             </div>
             <div className="flex gap-2">
               <Button variant="secondary" onClick={() => setRun((r) => r + 1)}>

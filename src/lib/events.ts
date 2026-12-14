@@ -30,7 +30,14 @@ const required = (max: number) => text(max).min(1, "required");
 const optional = <T extends z.ZodType<string>>(schema: T) =>
   z.union([z.literal(""), schema]).optional().transform((v) => v || null);
 
-const localDateTime = z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "invalidDate");
+// A four-digit year and a day that exists (no 30 February): Date round-trips only real dates unchanged.
+const localDateTime = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "invalidDate")
+  .refine((v) => {
+    const time = Date.parse(`${v}:00Z`);
+    return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 16) === v;
+  }, "invalidDate");
 
 export const slugSchema = z
   .string()

@@ -2,7 +2,7 @@ import { CalendarDays, Mail, MapPin, Navigation, Phone, Shirt } from "lucide-rea
 import { LogoMark } from "@/components/logo";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { Suspense, type ReactNode } from "react";
+import { Fragment, Suspense, type ReactNode } from "react";
 import { INTL_LOCALE } from "@/lib/design/data";
 import { guestPath, visibleFunctions, whatsappNumber, type SectionKey } from "@/lib/guest-page";
 import type { Locale } from "@/i18n/config";
@@ -197,11 +197,13 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
         />
       </div>
     );
-  const content: Record<SectionKey, () => ReactNode> = {
+  // What each section shows, given the functions this guest sees. A section with nothing to show returns
+  // nothing, and then its heading is left out too.
+  const content: Record<SectionKey, (fns: Fn[]) => ReactNode> = {
     welcome: () => page.welcome && <p className="text-lg whitespace-pre-line">{page.welcome}</p>,
-    schedule: () => personal((fns) => schedule(fns)),
-    venue: () => personal((fns) => venues(fns)),
-    dressCode: () => personal((fns) => dressCode(fns)),
+    schedule,
+    venue: venues,
+    dressCode,
     faq: () =>
       page.faq.length > 0 && (
         <div className="grid gap-2">
@@ -223,17 +225,20 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
   };
 
   const scene = sceneKind(event.card?.entrance);
+  const seenKey = `envelope:${event.slug}:${event.card?.entrance ?? "envelope"}`;
   return (
     <div lang={locale} className="pb-16 text-[17px] leading-relaxed">
       {/* Without JS the envelope can't open, so hide it. A guest who already opened it (this device) skips it. */}
       <noscript dangerouslySetInnerHTML={{ __html: "<style>[data-envelope]{display:none!important}html{overflow:auto!important}</style>" }} />
       <style href="envelope-seen" precedence="default">{"html[data-envelope-seen] [data-envelope]{display:none!important}"}</style>
-      <script dangerouslySetInnerHTML={{ __html: `try{!/[?&]replay\b/.test(location.search)&&localStorage.getItem(${JSON.stringify(`envelope:${event.slug}`)})&&document.documentElement.setAttribute("data-envelope-seen","")}catch(e){}` }} />
+      {/* No backslashes in this template literal: "\b" here would reach the browser as a backspace and never match.
+          The host's preview and ?replay always play the entrance; a changed entrance plays again for everyone. */}
+      <script dangerouslySetInnerHTML={{ __html: `try{!/[?&](?:replay|preview)(?:[=&]|$)/.test(location.search)&&localStorage.getItem(${JSON.stringify(seenKey)})&&document.documentElement.setAttribute("data-envelope-seen","")}catch(e){}` }} />
       {personal((_, guest) => (
         <Envelope
           card={card}
           title={event.title}
-          storageKey={`envelope:${event.slug}`}
+          storageKey={seenKey}
           musicUrl={page.musicUrl || null}
           latin={locale === "en"}
           entrance={event.card?.entrance}
@@ -287,16 +292,20 @@ export async function GuestView({ event, locale, searchParams }: { event: GuestE
         {page.sections
           .filter((s) => s.visible)
           .map((s) => {
-            const body = content[s.key]();
-            if (!body) return null;
-            return (
-              <section key={s.key} aria-labelledby={`s-${s.key}`} className="grid gap-4">
-                <h2 id={`s-${s.key}`} className="text-center font-serif text-2xl font-semibold">
-                  {s.title || t(`sections.${s.key}`)}
-                </h2>
-                {body}
-              </section>
-            );
+            const frame = (fns: Fn[]) => {
+              const body = content[s.key](fns);
+              return body ? (
+                <section aria-labelledby={`s-${s.key}`} className="grid gap-4">
+                  <h2 id={`s-${s.key}`} className="text-center font-serif text-2xl font-semibold">
+                    {s.title || t(`sections.${s.key}`)}
+                  </h2>
+                  {body}
+                </section>
+              ) : null;
+            };
+            // These three depend on which functions the household is invited to, so they resolve per request.
+            const perGuest = s.key === "schedule" || s.key === "venue" || s.key === "dressCode";
+            return <Fragment key={s.key}>{perGuest ? personal(frame) : frame(event.functions)}</Fragment>;
           })}
       </main>
       {event.branding && (

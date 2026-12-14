@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium, type Browser } from "playwright-core";
-import { designToHtml, fontsUsed, type PlaceholderData } from "@/lib/design/render-html";
+import { designToHtml, FIT_TEXT_JS, fontsUsed, type PlaceholderData } from "@/lib/design/render-html";
 import { designDocSchema, fontsCssUrl, type Design, type DesignDoc } from "@/lib/design/schema";
 import { db } from "./db";
 import { readLocal } from "./local-uploads";
@@ -19,7 +19,7 @@ type RenderUrls = Partial<Record<RenderFormat, { hash: string; url: string }>>;
 
 // Canvas px per printed inch: 1080×1512 prints at 5×7 in. Chromium lays out at 96 px/in, so PDFs scale by 96/DPI.
 const DPI = 216;
-const RENDER_VERSION = 2; // bump to invalidate cached renders when the renderer changes
+const RENDER_VERSION = 3; // bump to invalidate cached renders when the renderer changes
 const MIME: Record<string, string> = { svg: "image/svg+xml", png: "image/png", jpg: "image/jpeg", webp: "image/webp" };
 
 let browser: Promise<Browser> | null = null;
@@ -79,6 +79,7 @@ export async function renderDesign(pages: Design[], data: PlaceholderData, forma
     );
     await page.setContent(html, { waitUntil: "networkidle", timeout: 20_000 });
     await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(FIT_TEXT_JS); // long names shrink to their box, as they do on screen
     const clip = { x: 0, y: 0, width: first.width, height: first.height };
     if (format === "png") return await page.screenshot({ type: "png", clip });
     if (format === "jpg") return await page.screenshot({ type: "jpeg", quality: 82, clip });

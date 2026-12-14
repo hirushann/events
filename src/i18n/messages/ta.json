@@ -359,7 +359,8 @@
       "body": "[TODO] Someone asked to reset the password for your {app} account. Use the button below to choose a new one. The link works once and expires in one hour.",
       "button": "[TODO] Choose a new password",
       "ignore": "[TODO] If you didn't ask for this, you can ignore this email; your password stays the same."
-    }
+    },
+    "planNote": "[TODO] You chose the {plan} plan. Create your account first; you pay when you are ready to publish."
   },
   "nav": {
     "label": "[TODO] Main",
@@ -490,7 +491,9 @@
       "publish": "[TODO] Publish",
       "unpublish": "[TODO] Back to draft",
       "draftHint": "[TODO] Draft: guest links show “not ready yet” and no reminders are sent until you publish.",
-      "confirmUnpublish": "[TODO] Take this event back to draft? Guests' links will show “not ready yet” and reminders stop until you publish again."
+      "confirmUnpublish": "[TODO] Take this event back to draft? Guests' links will show “not ready yet” and reminders stop until you publish again.",
+      "choosePlan": "[TODO] Choose a plan to publish",
+      "planHint": "[TODO] Designing and previewing are free. Publishing needs a plan."
     },
     "stats": {
       "daysToGo": "மீதமுள்ள நாட்கள்",
@@ -548,7 +551,18 @@
     "delete": "[TODO] Delete",
     "moveUp": "[TODO] Move up",
     "moveDown": "[TODO] Move down",
-    "confirmDelete": "[TODO] Delete ”{name}”? Its RSVPs, seating and check-ins will be deleted too."
+    "confirmDelete": "[TODO] Delete ”{name}”? Its RSVPs, seating and check-ins will be deleted too.",
+    "picker": {
+      "placeholder": "[TODO] Pick a date and time",
+      "prevMonth": "[TODO] Previous month",
+      "nextMonth": "[TODO] Next month",
+      "hour": "[TODO] Hour",
+      "minute": "[TODO] Minute",
+      "period": "[TODO] AM or PM",
+      "clear": "[TODO] Clear",
+      "done": "[TODO] Done",
+      "past": "[TODO] This date has already passed."
+    }
   },
   "eventSettings": {
     "title": "[TODO] Event name",
@@ -627,7 +641,13 @@
     "tooManyRequests": "[TODO] You already have pending requests.",
     "conflict": "இந்த வடிவமைப்பு வேறு இடத்தில் (வேறு டேப் அல்லது இணை விருந்தோம்பல்) மாற்றப்பட்டுள்ளது. சமீபத்திய பதிப்பைப் பெற மீண்டும் ஏற்றவும்.",
     "tableFull": "அந்த மேசையில் போதுமான காலி இருக்கைகள் இல்லை.",
-    "capacityBelowSeated": "மேசையைச் சிறியதாக்கும் முன் உயர் எண் இருக்கைகளில் உள்ள விருந்தினர்களை நகர்த்தவும்."
+    "capacityBelowSeated": "மேசையைச் சிறியதாக்கும் முன் உயர் எண் இருக்கைகளில் உள்ள விருந்தினர்களை நகர்த்தவும்.",
+    "paymentsOff": "[TODO] Online payment is not switched on yet.",
+    "notAnUpgrade": "[TODO] This event is already on that plan or a larger one.",
+    "planTooSmall": "[TODO] Your guest list has more households than that plan allows.",
+    "planRequired": "[TODO] Choose a plan before publishing.",
+    "planLimit": "[TODO] Your plan's household limit is reached. Upgrade the plan to add more.",
+    "pastDate": "[TODO] That date has already passed."
   },
   "design": {
     "filterType": "[TODO] Event",
@@ -944,7 +964,9 @@
         "phone": "தொலைபேசி எண் (WhatsApp)",
         "submit": "தொடரவும்"
       },
-      "nobodyComing": "யாராலும் வர இயலாது"
+      "nobodyComing": "யாராலும் வர இயலாது",
+      "needLink": "பதிலளிக்க, விருந்தோம்புநர்கள் உங்களுக்கு அனுப்பிய தனிப்பட்ட இணைப்பைத் திறக்கவும். அது கிடைக்கவில்லை என்றால், மீண்டும் அனுப்புமாறு அவர்களிடம் கேளுங்கள்.",
+      "badLink": "இந்த இணைப்பு இனி வேலை செய்யாது. உங்கள் புதிய இணைப்பை அனுப்புமாறு விருந்தோம்புநர்களிடம் கேளுங்கள்."
     },
     "draft": {
       "title": "இந்த அழைப்பு இன்னும் தயாராகவில்லை",
@@ -957,7 +979,7 @@
     "loveDesign": "இந்த வடிவமைப்பு பிடித்ததா? இலவசமாக உங்களுடையதாக்குங்கள்"
   },
   "share": {
-    "link": "[TODO] Guest link",
+    "link": "[TODO] General link",
     "copy": "[TODO] Copy",
     "copied": "[TODO] Copied",
     "messageLanguage": "[TODO] Message language",
@@ -967,7 +989,7 @@
     "qrHint": "[TODO] Print it on cards or show it at the venue.",
     "downloadQr": "[TODO] Download QR (PNG)",
     "personal": "[TODO] Personal links",
-    "personalHint": "[TODO] Each household gets its own link: it greets them by name and shows only the functions they're invited to.",
+    "personalHint": "[TODO] Send these first. Each household gets its own link: it greets them by name, shows only the functions they're invited to, and lets them reply.",
     "noHouseholds": "[TODO] No households yet. Add guests to get personal links.",
     "household": "[TODO] Household",
     "protectedNote": "[TODO] This page is password protected. Personal links open without the password.",
@@ -975,7 +997,10 @@
     "personalMessage": "அன்புள்ள {name}, {title} நிகழ்வுக்கு உங்களை அன்புடன் அழைக்கிறோம்! 💌 உங்கள் அழைப்பிதழ்: {link}",
     "draftNote": "[TODO] This event is a draft: links show “not ready yet” until you publish it (button at the top).",
     "nudgeMessage": "வணக்கம் {name}, {title} நிகழ்வில் நீங்கள் கலந்துகொள்ள முடியுமா என்று தெரிவிக்க அன்பான நினைவூட்டல். இங்கே பதிலளிக்கவும்: {link}",
-    "search": "குடும்பங்களைத் தேடு"
+    "search": "குடும்பங்களைத் தேடு",
+    "linkHint": "[TODO] For posters, social media and the QR code. Guests who open it see the invitation but cannot reply: replies come through personal links.",
+    "linkHintOpen": "[TODO] For posters, social media and the QR code. Guests who open it reply with their name and phone number.",
+    "addGuests": "[TODO] Add guests"
   },
   "guestPage": {
     "sections": "[TODO] Sections",
@@ -1433,12 +1458,29 @@
     "deleteButton": "[TODO] Delete my account",
     "deleting": "[TODO] Deleting…",
     "planTitle": "[TODO] Plan",
-    "planBody": "[TODO] Plans belong to each event, not to your account. While we test with early hosts every event is free, and card payments are not available yet.",
+    "planBody": "[TODO] Plans belong to each event, not to your account. Designing and previewing are free; a plan is needed to publish.",
     "planNone": "[TODO] You don't own any events yet.",
-    "plans": {
-      "FREE": "[TODO] Free",
-      "PREMIUM": "[TODO] Premium"
-    }
+    "planChoose": "[TODO] Choose a plan",
+    "planUpgrade": "[TODO] Upgrade",
+    "planUsage": "[TODO] {count} of {limit} households",
+    "planUsageUnlimited": "[TODO] {count, plural, one {# household} other {# households}}",
+    "signupPlan": "[TODO] You picked {plan} when you signed up. It is preselected when you pay for an event.",
+    "receiptsTitle": "[TODO] Billing and receipts",
+    "receiptsNone": "[TODO] No payments yet.",
+    "receiptDate": "[TODO] Date",
+    "receiptItem": "[TODO] Item",
+    "receiptAmount": "[TODO] Amount",
+    "receiptStatus": "[TODO] Status",
+    "paymentStatus": {
+      "PENDING": "[TODO] Pending",
+      "PAID": "[TODO] Paid",
+      "FAILED": "[TODO] Failed",
+      "REFUNDED": "[TODO] Refunded"
+    },
+    "viewReceipt": "[TODO] Receipt",
+    "itemPlan": "[TODO] {plan} plan · {event}",
+    "itemCredits": "[TODO] {count} message credits · {event}",
+    "itemDeletedEvent": "[TODO] deleted event"
   },
   "onboarding": {
     "welcomeTitle": "[TODO] Create your first event",
@@ -1553,5 +1595,62 @@
     "body": "[TODO] The link may be mistyped, or the page may have moved.",
     "dashboard": "[TODO] Go to your events",
     "home": "[TODO] Back to home"
+  },
+  "plans": {
+    "names": {
+      "FREE": "[TODO] Free",
+      "ESSENTIAL": "[TODO] Essential",
+      "SIGNATURE": "[TODO] Signature",
+      "HERITAGE": "[TODO] Heritage"
+    },
+    "title": "[TODO] Plan",
+    "subtitle": "[TODO] Designing and previewing are free. A plan is needed to publish, and it sets how many households you can invite.",
+    "current": "[TODO] Current plan",
+    "households": "[TODO] {count, plural, one {# household} other {# households}} on your list",
+    "limit": "[TODO] Up to {count} households",
+    "unlimited": "[TODO] Unlimited households",
+    "perEvent": "[TODO] for this event",
+    "upgradePrice": "[TODO] {price} to upgrade",
+    "tooSmall": "[TODO] Your list has more households than this plan allows.",
+    "included": "[TODO] Included in your plan",
+    "yours": "[TODO] Your plan",
+    "choose": "[TODO] Choose {plan}",
+    "selected": "[TODO] Selected",
+    "billingTitle": "[TODO] Billing details",
+    "billingHint": "[TODO] PayHere needs these to take the payment. They also appear on your receipt.",
+    "name": "[TODO] Full name",
+    "phone": "[TODO] Phone",
+    "address": "[TODO] Address",
+    "city": "[TODO] City",
+    "country": "[TODO] Country",
+    "pay": "[TODO] Pay {price} with PayHere",
+    "redirecting": "[TODO] Taking you to PayHere…",
+    "lkrNote": "[TODO] Charged in Sri Lankan rupees. You pay on PayHere's page; we never see your card.",
+    "off": "[TODO] Online payment is not switched on yet, so publishing is free for now.",
+    "ownerOnly": "[TODO] Only the event's owner can pay for a plan.",
+    "top": "[TODO] This event is on the top plan.",
+    "status": {
+      "paid": "[TODO] Payment received. This event is on the {plan} plan.",
+      "pending": "[TODO] We are confirming your payment. This page updates by itself.",
+      "failed": "[TODO] The payment did not go through. You have not been charged.",
+      "cancelled": "[TODO] Payment cancelled. Nothing was charged."
+    },
+    "backToEvent": "[TODO] Back to the event"
+  },
+  "receipt": {
+    "title": "[TODO] Receipt",
+    "number": "[TODO] Receipt no.",
+    "paidOn": "[TODO] Paid on",
+    "billedTo": "[TODO] Billed to",
+    "item": "[TODO] Item",
+    "amount": "[TODO] Amount paid",
+    "method": "[TODO] Payment method",
+    "methods": {
+      "payhere": "[TODO] Card, through PayHere",
+      "manual": "[TODO] Bank transfer, confirmed by our team"
+    },
+    "reference": "[TODO] Payment reference",
+    "print": "[TODO] Print",
+    "back": "[TODO] Back to settings"
   }
 }

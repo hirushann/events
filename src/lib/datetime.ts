@@ -33,6 +33,9 @@ export function utcToZoned(date: Date, timeZone: string): string {
   return new Date(date.getTime() + offset(date, timeZone)).toISOString().slice(0, 16);
 }
 
+/** Is this wall-clock value ("YYYY-MM-DDTHH:mm") on a day before today in the zone? Earlier today still counts as today. */
+export const isPastDay = (local: string, timeZone: string, now = new Date()) => local.slice(0, 10) < utcToZoned(now, timeZone).slice(0, 10);
+
 // Calendar days from `now` to `date` in the event's zone: 0 = today, negative = past.
 export function daysUntil(date: Date, timeZone: string, now = new Date()): number {
   const day = (d: Date) => Date.parse(utcToZoned(d, timeZone).slice(0, 10));

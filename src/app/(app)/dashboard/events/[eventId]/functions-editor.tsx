@@ -4,8 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
+import { DateTimePicker, today, usePickerLabels } from "@/components/date-time-picker";
 import { describe, Field, Textarea, useErrorText } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -66,6 +67,7 @@ export function FunctionsEditor({ eventId, functions, canEdit }: { eventId: stri
               <CardContent className="grid gap-3">
                 {editing === fn.id ? (
                   <FunctionForm
+                    existing
                     defaultValues={fn.values}
                     action={(values) => updateFunction(eventId, fn.id, values)}
                     onDone={() => setEditing(null)}
@@ -123,7 +125,10 @@ function FunctionForm({
   defaultValues,
   action,
   onDone,
+  existing,
 }: {
+  /** Editing a saved function: past dates stay allowed (and are flagged), since the event may be over. */
+  existing?: boolean;
   defaultValues: FunctionRow["values"];
   action: (values: FunctionInput) => Promise<Result>;
   onDone: () => void;
@@ -146,12 +151,23 @@ function FunctionForm({
     if (!res.fieldErrors) setFormError(errorText(res.error));
   }
 
+  const pickerLabels = usePickerLabels();
+  const values = useWatch({ control: form.control });
   const field = (name: keyof FunctionInput, type = "text") => {
     const id = `fn-${name}`;
     const err = errors[name]?.message;
     return (
       <Field id={id} label={t(name)} hint={name === "name" ? t("nameHint") : undefined} error={errorText(err)}>
-        {name === "notes" || name === "venueAddress" ? (
+        {type === "datetime-local" ? (
+          <DateTimePicker
+            {...describe(id, err)}
+            value={values[name] ?? ""}
+            onChange={(v) => form.setValue(name, v, { shouldValidate: true, shouldDirty: true })}
+            min={existing ? undefined : today()}
+            optional={name !== "startsAt"}
+            labels={pickerLabels}
+          />
+        ) : name === "notes" || name === "venueAddress" ? (
           <Textarea {...describe(id, err)} {...form.register(name)} />
         ) : (
           <Input type={type} className="h-10" {...describe(id, err)} {...form.register(name)} />

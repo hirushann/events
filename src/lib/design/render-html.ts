@@ -29,6 +29,36 @@ export function fillText(text: string, data: PlaceholderData): string | null {
   return used > 0 && filled === 0 ? null : out;
 }
 
+// Text never shrinks below this share of its designed size; past that it overflows as it always did.
+export const FIT_MIN = 0.4;
+export const FIT_STEP = 0.95;
+
+/**
+ * Shrinks text that is too big for its box until it fits: a long pair of names in a template's {{hostNames}}
+ * box wraps onto more lines at a smaller size instead of spilling over its neighbours, and a long word is not
+ * cut in two. Run it wherever the HTML is on screen, again once fonts have loaded (it starts from the designed
+ * size each time). Keep it self-contained (no imports, no outer variables): it is also inlined as a string (FIT_TEXT_JS).
+ */
+export function fitDesignText(root: ParentNode): void {
+  const boxes = root.querySelectorAll<HTMLElement>("[data-fit]");
+  for (let i = 0; i < boxes.length; i++) {
+    const box = boxes[i];
+    const span = box.firstElementChild as HTMLElement | null;
+    let size = parseFloat(box.getAttribute("data-fit") || "");
+    if (!span || !size || !box.clientWidth) continue;
+    const min = size * 0.4;
+    box.style.fontSize = size + "px";
+    box.style.overflowWrap = "normal";
+    while (size > min && (span.offsetHeight > box.clientHeight + 1 || span.scrollWidth > box.clientWidth + 1)) {
+      size = Math.max(min, size * 0.95);
+      box.style.fontSize = Math.round(size * 100) / 100 + "px";
+    }
+    if (span.scrollWidth > box.clientWidth + 1) box.style.overflowWrap = "anywhere";
+  }
+}
+/** The same, as script text for pages that show a card without a bundle (the guest page, the PNG/PDF export). */
+export const FIT_TEXT_JS = `(${fitDesignText.toString()})(document)`;
+
 export function fontsUsed(design: Design): FontFamily[] {
   const fonts = design.elements.flatMap((el) => (el.type === "text" ? [el.font] : []));
   return [...new Set([...fonts, ...FALLBACK_FONTS])];
@@ -59,7 +89,7 @@ function elementHtml(el: DesignElement, palette: Palette, data: PlaceholderData,
       `letter-spacing:${px(el.letterSpacing)}`,
       "white-space:pre-wrap;overflow-wrap:anywhere",
     ].join(";");
-    return `<div ${id} style="${style}"><span>${esc(text)}</span></div>`;
+    return `<div ${id} data-fit="${el.size}" style="${style}"><span>${esc(text)}</span></div>`;
   }
 
   if (el.type === "image") {

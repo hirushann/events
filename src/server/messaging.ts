@@ -9,13 +9,13 @@ import { db } from "./db";
 import { cardSig, eventLanguages, getGuestEvent, guestUrl, householdLocale } from "./guest";
 import { smsProvider, type SmsProvider } from "./sms";
 import { UNREACHABLE_CODES, WhatsAppError, sendTemplate, sendText, type TemplateComponent } from "./whatsapp";
+import { appUrl } from "@/lib/app-url";
 
 // WhatsApp-first messaging with SMS fallback. Every send is a Message row (QUEUED → SENT/DELIVERED/READ or FAILED)
 // and spends event credits; credits are refunded when the provider rejects the message.
 
-const APP_URL = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 /** Short personal link used in messages and as the WhatsApp URL button suffix (template URL: <APP_URL>/i/{{1}}). */
-export const shortLink = (token: string, rest = "") => `${APP_URL()}/i/${token}${rest}`;
+export const shortLink = (token: string, rest = "") => `${appUrl()}/i/${token}${rest}`;
 
 export type Spec = { type: "invite" } | { type: "reminder"; days: number } | { type: "dayBefore"; functionId: string };
 const kindOf = (spec: Spec) => (spec.type === "invite" ? KINDS.invite : spec.type === "reminder" ? KINDS.reminder(spec.days) : KINDS.dayBefore(spec.functionId));
@@ -40,7 +40,7 @@ async function loadContext(eventId: string) {
     languages: eventLanguages(event),
     wa: await whatsappAccount(),
     sms: await smsProvider(),
-    cardUrl: guest?.card ? `${APP_URL()}/e/${event.slug}/card/${guest.card.hash}-${cardSig(event.id, guest.card.hash)}.jpg` : null,
+    cardUrl: guest?.card ? `${appUrl()}/e/${event.slug}/card/${guest.card.hash}-${cardSig(event.id, guest.card.hash)}.jpg` : null,
   };
 }
 

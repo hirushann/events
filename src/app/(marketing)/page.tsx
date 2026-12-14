@@ -29,6 +29,9 @@ const SUITES: Record<string, SuiteCategory> = {
   "wedding-starlit-gateway": "chapel",
 };
 // The one photograph on the page, from Wikimedia Commons (credit required by its licence).
+// The three stories in the locale files are placeholders. Set this to true once real ones replace them; the photo
+// credit in the footer belongs to that section and shows with it.
+const SHOW_STORIES: boolean = false;
 const CREDIT = { title: "A traditional Sri Lankan wedding ceremony", by: "Chethikapri", licence: "CC BY-SA 4.0", href: "https://commons.wikimedia.org/w/index.php?curid=129301714" };
 
 /** The heritage suites read the templates per request, so they stream in behind the rest of the page. */
@@ -90,7 +93,7 @@ export default async function Home() {
             </Suspense>
             <Process />
             <Pricing />
-            <Stories />
+            {SHOW_STORIES && <Stories />}
             <Faq />
             <ClosingCta />
           </main>
@@ -116,6 +119,7 @@ export default async function Home() {
               <Suspense>
                 <Year />
               </Suspense>
+{SHOW_STORIES && (
               <p>
                 {t("footer.photos")}:{" "}
                 {t.rich("footer.credit", {
@@ -127,6 +131,7 @@ export default async function Home() {
                   ),
                 })}
               </p>
+)}
             </div>
           </footer>
         </div>

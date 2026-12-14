@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { STARTER_TEMPLATES } from "../../../prisma/templates";
 import { placeholderData } from "./data";
-import { designToHtml, fillText, PLACEHOLDERS } from "./render-html";
+import { designToHtml, fillText, FIT_MIN, FIT_TEXT_JS, fitDesignText, PLACEHOLDERS } from "./render-html";
 import { sceneKind } from "@/app/e/[slug]/scene-kind";
 import en from "@/i18n/messages/en.json";
 import si from "@/i18n/messages/si.json";
@@ -32,6 +32,23 @@ describe("starter templates", () => {
       for (const el of design.elements) {
         if (el.type !== "text") continue;
         for (const [, key] of el.text.matchAll(/\{\{\s*(\w+)\s*\}\}/g)) expect(PLACEHOLDERS).toContain(key);
+      }
+    }
+  });
+
+  it("offers every template in English, Sinhala and Tamil, with no letter-spacing or capitals outside Latin text", () => {
+    const english = STARTER_TEMPLATES.filter((t) => t.language === "en");
+    expect(STARTER_TEMPLATES).toHaveLength(english.length * 3);
+    for (const t of english) {
+      for (const language of ["si", "ta"] as const) {
+        const twin = STARTER_TEMPLATES.find((o) => o.key === `${t.key}-${language}`);
+        expect(twin?.language, `${t.key}-${language}`).toBe(language);
+        expect(twin?.design.elements).toHaveLength(t.design.elements.length);
+        for (const el of twin?.design.elements ?? []) {
+          if (el.type !== "text" || !/[^\x00-\x7F]/.test(el.text.replace(/·/g, ""))) continue;
+          expect(el.letterSpacing ?? 0, `${twin?.key} ${el.id}`).toBe(0);
+          expect(el.uppercase ?? false).toBe(false);
+        }
       }
     }
   });
@@ -141,5 +158,40 @@ describe("placeholderData", () => {
   });
   it("works before any function exists", () => {
     expect(placeholderData({ ...event, honorees: null }, undefined, "en")).toMatchObject({ hostNames: "Amaya & Dinuk", date: "", nekath: "" });
+  });
+});
+
+describe("fitting text to its box", () => {
+  it("marks every text box with its designed size, for fitDesignText to start from", () => {
+    const html = designToHtml(designSchema.parse(STARTER_TEMPLATES[0].design), { hostNames: "Nimal Test & Kavya Test" });
+    expect(html).toContain('data-fit="120"');
+  });
+
+  it("shrinks text that is too tall or has a word too wide, and stops at the floor", () => {
+    // A stand-in for layout: the text needs `need` px of height at full size and scales with the font size.
+    const box = (need: number, wide = 0) => {
+      const style: Record<string, string> = {};
+      const scale = () => parseFloat(style.fontSize) / 100;
+      return {
+        style,
+        clientWidth: 900,
+        clientHeight: 250,
+        getAttribute: () => "100",
+        firstElementChild: { get offsetHeight() { return need * scale(); }, get scrollWidth() { return wide * scale(); } },
+      };
+    };
+    const [fits, tall, wide, hopeless] = [box(200), box(400), box(100, 1200), box(2000)];
+    fitDesignText({ querySelectorAll: () => [fits, tall, wide, hopeless] } as unknown as ParentNode);
+    expect(fits.style.fontSize).toBe("100px");
+    expect(parseFloat(tall.style.fontSize)).toBeLessThanOrEqual(62.75);
+    expect(parseFloat(tall.style.fontSize)).toBeGreaterThan(55);
+    expect(parseFloat(wide.style.fontSize)).toBeLessThanOrEqual(75.1);
+    expect(wide.style.overflowWrap).toBe("normal");
+    expect(hopeless.style.fontSize).toBe(`${100 * FIT_MIN}px`);
+  });
+
+  it("is self-contained, so it can be inlined as a script", () => {
+    const document = { querySelectorAll: () => [] };
+    expect(() => new Function("document", FIT_TEXT_JS)(document)).not.toThrow();
   });
 });

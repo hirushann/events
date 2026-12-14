@@ -55,6 +55,8 @@ export default async function SharePage({ params }: PageProps<"/dashboard/events
       qr={qr}
       households={personal}
       isProtected={!!event.passwordHash}
+      openRsvp={event.openRsvp}
+      eventId={event.id}
       />
     </>
   );

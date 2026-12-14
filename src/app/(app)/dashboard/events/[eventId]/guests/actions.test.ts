@@ -8,7 +8,7 @@ vi.mock("@/server/access", () => ({ requireEventAccess }));
 
 const db = {
   function: { findMany: vi.fn() },
-  household: { create: vi.fn((a: unknown) => a), findFirst: vi.fn(), findMany: vi.fn(), update: vi.fn((a: unknown) => a), updateMany: vi.fn() },
+  household: { count: vi.fn(), create: vi.fn((a: unknown) => a), findFirst: vi.fn(), findMany: vi.fn(), update: vi.fn((a: unknown) => a), updateMany: vi.fn() },
   guest: { update: vi.fn((a: unknown) => a), updateMany: vi.fn((a: unknown) => a), create: vi.fn((a: unknown) => a) },
   householdFunction: { deleteMany: vi.fn((a: unknown) => a), createMany: vi.fn((a: unknown) => a) },
   $transaction: vi.fn(async (ops: unknown) => ops),
@@ -39,7 +39,7 @@ const household = {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  requireEventAccess.mockResolvedValue({ event: { id: "e1" }, role: "COHOST" });
+  requireEventAccess.mockResolvedValue({ event: { id: "e1", plan: "FREE" }, role: "COHOST" });
   db.function.findMany.mockResolvedValue([{ id: "f1", name: "Poruwa" }]);
 });
 
@@ -104,6 +104,30 @@ describe("regenerateToken / bulkUpdate", () => {
     db.function.findMany.mockResolvedValueOnce([]);
     await expect(actions.bulkUpdate("e1", { action: "invite", ids: ["h1"], functionId: "elsewhere" })).resolves.toMatchObject({ ok: false });
     expect(db.householdFunction.createMany).not.toHaveBeenCalled();
+  });
+});
+
+describe("plan household limits", () => {
+  beforeEach(() => requireEventAccess.mockResolvedValue({ event: { id: "e1", plan: "ESSENTIAL" }, role: "COHOST" }));
+
+  it("refuses a new household once the plan is full, and allows the last free place", async () => {
+    db.household.count.mockResolvedValueOnce(100);
+    await expect(actions.saveHousehold("e1", null, household)).resolves.toMatchObject({ ok: false, error: "planLimit" });
+    expect(db.household.create).not.toHaveBeenCalled();
+
+    db.household.count.mockResolvedValueOnce(99);
+    db.household.create.mockResolvedValueOnce({ id: "h1" });
+    await expect(actions.saveHousehold("e1", null, household)).resolves.toMatchObject({ ok: true });
+  });
+
+  it("refuses an import that would pass the limit, but still previews it", async () => {
+    db.household.findMany.mockResolvedValue([]);
+    db.household.count.mockResolvedValue(100);
+    const rows = [["Perera family", "0771234567", "Sunil"]];
+    const mapping = guessMapping(["Name", "Phone", "Members"]);
+    await expect(actions.importHouseholds("e1", { rows, mapping, commit: false })).resolves.toMatchObject({ ok: true });
+    await expect(actions.importHouseholds("e1", { rows, mapping, commit: true })).resolves.toMatchObject({ ok: false, error: "planLimit" });
+    expect(db.$transaction).not.toHaveBeenCalled();
   });
 });
 

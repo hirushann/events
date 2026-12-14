@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import Image from "next/image";
+import { PAID_PLANS, PLAN_INFO } from "@/lib/plans";
 import { PondCanvas } from "./pond-canvas";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -44,12 +45,8 @@ export function Process() {
   );
 }
 
-// shortcut: placeholder prices (the user asked for them until real pricing exists); replace before launch.
-const PLANS = [
-  { key: "essential", LKR: 4900, USD: 19 },
-  { key: "signature", LKR: 12500, USD: 45, popular: true },
-  { key: "heritage", LKR: 24000, USD: 89 },
-] as const;
+// Prices and limits live in src/lib/plans.ts, shared with checkout.
+const PLANS = PAID_PLANS.map((plan) => PLAN_INFO[plan]);
 
 export function Pricing() {
   const t = useTranslations("marketing.pricing");
@@ -71,7 +68,7 @@ export function Pricing() {
         <p className="mt-6 inline-block rounded-full border border-cinnamon/40 px-3 py-1 font-atelier text-xs text-cinnamon">{t("placeholder")}</p>
         <div className="mt-12 grid gap-6 lg:grid-cols-3">
           {PLANS.map((plan, i) => {
-            const popular = "popular" in plan && plan.popular;
+            const popular = plan.popular === true;
             return (
               <Reveal key={plan.key} delay={i * 0.1} className={cn(PAPER, "relative flex flex-col rounded-sm p-8", popular && "bg-ceylon text-alabaster lg:-translate-y-4")}>
                 {popular && <p className="absolute -top-3 left-8 rounded-full bg-brass px-3 py-1 font-atelier text-[0.62rem] font-semibold tracking-[0.2em] text-ink uppercase">{t("popular")}</p>}
@@ -98,7 +95,8 @@ export function Pricing() {
                   ))}
                 </ul>
                 <Link
-                  href="/register"
+                  // The chosen plan rides through sign-up and is stored on the account.
+                  href={`/register?plan=${plan.key}`}
                   className={cn(
                     "mt-10 rounded-full py-3 text-center font-atelier text-sm font-medium transition-colors",
                     popular ? "bg-alabaster text-ink hover:bg-brass" : "border border-ink text-ink hover:bg-ink hover:text-alabaster",

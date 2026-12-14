@@ -12,6 +12,7 @@ import { isLocale, type Locale } from "@/i18n/config";
 import { db } from "./db";
 import { findCardDesign } from "./designs";
 import { renderHash } from "./render";
+import { appUrl } from "@/lib/app-url";
 
 // Cache tags for the public guest page. Every host mutation that changes what guests see calls
 // updateTag(eventTag(id)); slugTag also clears "not found" results cached for a slug that becomes taken.
@@ -88,7 +89,6 @@ const TOKEN = /^[A-Za-z0-9_-]{16,64}$/;
 /** A household's personal-link token: 192 random bits, URL-safe. Replacing it revokes the old link. */
 export const newInviteToken = () => randomBytes(24).toString("base64url");
 
-const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
 /** The event's guest languages (first = default), never empty. */
 export function eventLanguages(event: { languages: unknown }): Locale[] {
@@ -102,7 +102,7 @@ export const householdLocale = (pref: string | null | undefined, languages: Loca
 
 /** Absolute guest page URL in a language; with a token it's a household's personal link. */
 export const guestUrl = (slug: string, languages: Locale[], locale: Locale, token?: string) =>
-  `${APP_URL}${guestPath(slug, locale, languages)}${token ? `?t=${token}` : ""}`;
+  `${appUrl()}${guestPath(slug, locale, languages)}${token ? `?t=${token}` : ""}`;
 
 /** Household for a personal link (?t=). Not cached: tokens are per guest and revocable. Deduped per request. */
 export const findHousehold = cache(async (eventId: string, token: unknown) => {

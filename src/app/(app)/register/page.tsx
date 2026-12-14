@@ -5,19 +5,28 @@ import { LanguageSwitcher } from "@/components/language-switcher";
 import { Logo } from "@/components/logo";
 import { prototypeMode } from "@/lib/flags";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { planFromParam } from "@/lib/plans";
 import { safeRedirect } from "@/lib/safe-redirect";
 import { currentUserId } from "@/server/access";
+import { db } from "@/server/db";
 import { RegisterForm } from "../login/password-forms";
 
 // Reads the session per request (signed-in hosts are sent on), so the page blocks instead of prerendering a shell.
 export const instant = false;
 
 export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
-  const t = await getTranslations("login");
-  const { callbackUrl } = await searchParams;
+  const [t, tPlans] = await Promise.all([getTranslations("login"), getTranslations("plans")]);
+  const { callbackUrl, plan: planParam } = await searchParams;
   const callback = typeof callbackUrl === "string" ? callbackUrl : undefined;
+  // The plan picked on the pricing page (?plan=signature); kept through sign-up and stored on the account.
+  const plan = planFromParam(planParam);
   // Same check as requireUserId: a token for a deleted account must show the form, not bounce back (redirect loop).
-  if (await currentUserId()) redirect(safeRedirect(callback));
+  const userId = await currentUserId();
+  if (userId) {
+    // Already signed in: remember the choice and carry on.
+    if (plan) await db.user.update({ where: { id: userId }, data: { intendedPlan: plan } });
+    redirect(safeRedirect(callback));
+  }
   const query = callback ? `?callbackUrl=${encodeURIComponent(callback)}` : "";
 
   return (
@@ -29,7 +38,8 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
           <CardDescription>{t("registerSubtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
-          <RegisterForm callbackUrl={callback} />
+          {plan && <p className="rounded-lg border border-brass/40 bg-paper px-3 py-2 text-sm">{t("planNote", { plan: tPlans(`names.${plan}`) })}</p>}
+          <RegisterForm callbackUrl={callback} plan={plan ?? undefined} />
           <p className="text-center text-sm">
             {t("haveAccount")}{" "}
             <Link href={`/login${query}`} className="font-medium underline underline-offset-4">

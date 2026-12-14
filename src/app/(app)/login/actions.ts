@@ -1,5 +1,6 @@
 "use server";
 
+import { planFromParam } from "@/lib/plans";
 import { AuthError, CredentialsSignin } from "next-auth";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -13,6 +14,7 @@ import { db } from "@/server/db";
 import { sendEmail, simpleHtml } from "@/server/email";
 import { clientIp, rateLimit } from "@/server/rate-limit";
 import { hashUserPassword } from "@/server/user-password";
+import { appUrl } from "@/lib/app-url";
 
 // Errors are keys under login.errors.*; fieldErrors map a field name to such a key.
 export type AuthFormResult = FormResult;
@@ -49,7 +51,8 @@ export async function register(_prev: AuthFormResult, formData: FormData): Promi
     return { ok: false, error: "invalid", fieldErrors: { email: "emailTaken" }, values };
   }
   try {
-    await db.user.create({ data: { name, email, passwordHash: await hashUserPassword(password) } });
+    // The plan chosen on the pricing page, if any: preselected when they later pay for an event.
+    await db.user.create({ data: { name, email, passwordHash: await hashUserPassword(password), intendedPlan: planFromParam(formData.get("plan")) } });
   } catch (e) {
     if ((e as { code?: string })?.code === "P2002") return { ok: false, error: "invalid", fieldErrors: { email: "emailTaken" }, values };
     throw e;
@@ -59,7 +62,6 @@ export async function register(_prev: AuthFormResult, formData: FormData): Promi
 
 // ─── Forgot password ───
 
-const APP_URL = () => (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/+$/, "");
 
 /** Emails a reset link if the account exists. Always answers the same way so it doesn't reveal which emails have accounts. */
 export async function requestPasswordReset(_prev: AuthFormResult, formData: FormData): Promise<AuthFormResult> {
@@ -74,7 +76,7 @@ export async function requestPasswordReset(_prev: AuthFormResult, formData: Form
   if (reset) {
     const t = await getTranslations("login.resetEmail");
     const app = (await getTranslations("app"))("name");
-    const link = `${APP_URL()}/reset-password?token=${reset.token}`;
+    const link = `${appUrl()}/reset-password?token=${reset.token}`;
     const lines = [t("body", { app }), t("ignore")];
     try {
       // Without RESEND_API_KEY (dev, EMAIL_LOG_ONLY) sendEmail prints the email, link included, to the server log.

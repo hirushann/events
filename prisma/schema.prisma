@@ -24,6 +24,8 @@ model User {
   // Bumped on every password change/reset; sessions (JWTs) carry the value they were issued with and stop
   // working once it no longer matches, which signs out every other device.
   sessionVersion Int      @default(0)
+  // The plan picked on the pricing page before signing up; preselected when the host pays for an event.
+  intendedPlan  Plan?
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -91,9 +93,12 @@ enum EventStatus {
   ARCHIVED
 }
 
+// FREE: design and preview. The paid plans are per event (prices and limits: src/lib/plans.ts).
 enum Plan {
   FREE
-  PREMIUM
+  ESSENTIAL
+  SIGNATURE
+  HERITAGE
 }
 
 // Ordered: OWNER > COHOST > HELPER (see src/server/access.ts).
@@ -582,6 +587,7 @@ model Payment {
   currency    String        @default("LKR") @db.Char(3)
   provider    String        @db.VarChar(32) // manual (admin-approved top-up), payhere, ...
   providerRef String?       @db.VarChar(191)
+  billing     Json? // payer details given at checkout (name, phone, address, city, country); see src/lib/plans.ts
   status      PaymentStatus @default(PENDING)
   paidAt      DateTime?
   createdAt   DateTime      @default(now())

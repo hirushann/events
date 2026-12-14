@@ -6,6 +6,17 @@ import { deleteEvent, deleteUsersLike, designText, inviteToken } from "./db";
 // edit → publish → five households by hand plus the sample CSV → personal-link and open-link RSVPs → dashboard
 // and caterer PDF → sign out and back in. Needs PROTOTYPE_MODE (local uploads) or R2 for the photo step.
 
+/** Sets a date-time picker (src/components/date-time-picker.tsx) to the 10th of next month at the given time. */
+async function pickDateTime(page: Page, label: string, hour: string, minute: string, period: "am" | "pm") {
+  await page.getByLabel(label).click();
+  await page.getByRole("button", { name: "Next month" }).click();
+  await page.getByRole("button", { name: /\s10,/ }).click(); // day buttons are named like "Saturday, April 10, 2027"
+  await page.getByLabel("Hour").selectOption(hour);
+  await page.getByLabel("Minute").selectOption(minute);
+  await page.getByLabel("AM or PM").selectOption(period);
+  await page.getByRole("button", { name: "Done" }).click();
+}
+
 const RUN = randomBytes(3).toString("hex");
 const EMAIL = `e2e-flow-${RUN}@example.test`;
 const PASSWORD = "e2e-flow-password";
@@ -44,7 +55,7 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
   await expect(page.getByLabel("Partner's name")).toHaveValue("Sahan");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("Function name").fill("Poruwa ceremony");
-  await page.getByLabel("Starts").fill("2030-04-10T09:30");
+  await pickDateTime(page, "Starts", "9", "30", "am");
   await page.getByLabel("Venue").fill("Shangri-La Colombo");
   await page.getByRole("button", { name: "Next", exact: true }).click();
   await page.getByLabel("Event link").fill(SLUG);
@@ -56,7 +67,7 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
 
   await page.getByRole("button", { name: "Add function" }).click();
   await page.getByLabel("Function name").fill("Reception");
-  await page.getByLabel("Starts").fill("2030-04-10T18:30");
+  await pickDateTime(page, "Starts", "6", "30", "pm");
   await page.getByLabel("Venue").fill("Shangri-La Colombo");
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Reception")).toBeVisible();

@@ -1,9 +1,9 @@
 "use client";
 
-import type Konva from "konva";
+import Konva from "konva";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Ellipse, Group, Image as KImage, Layer, Line, Rect, Stage, Text, Transformer } from "react-konva";
-import { fillText, type PlaceholderData } from "@/lib/design/render-html";
+import { fillText, FIT_MIN, FIT_STEP, type PlaceholderData } from "@/lib/design/render-html";
 import { FONTS, type Design, type DesignElement, type Palette } from "@/lib/design/schema";
 import { snap, type Guide } from "@/lib/design/snap";
 
@@ -69,19 +69,42 @@ function FittedImage({ src, w, h, fit, radius }: { src: string; w: number; h: nu
   );
 }
 
+type TextEl = Extract<DesignElement, { type: "text" }>;
+const fontStyle = (el: TextEl) => [el.italic && "italic", el.bold && "bold"].filter(Boolean).join(" ") || "normal";
+
+/**
+ * The font size at which the text fits its box: the designed size, or smaller for a long pair of names.
+ * Mirrors fitDesignText (the HTML renderer): wrap onto more lines, never cut a word, stop at FIT_MIN.
+ */
+function fittedSize(el: TextEl, text: string): number {
+  const probe = new Konva.Text({ text, width: el.width, fontFamily: fontFamily(el.font), fontStyle: fontStyle(el), lineHeight: el.lineHeight, letterSpacing: el.letterSpacing, wrap: "word" });
+  const words = text.split(/\s+/).filter(Boolean);
+  const min = el.size * FIT_MIN;
+  let size = el.size;
+  for (;;) {
+    probe.fontSize(size);
+    const widest = Math.max(0, ...words.map((w) => probe.measureSize(w).width + el.letterSpacing * w.length));
+    if (size <= min || (probe.height() <= el.height + 1 && widest <= el.width + 1)) break;
+    size = Math.max(min, size * FIT_STEP);
+  }
+  probe.destroy();
+  return size;
+}
+
 function ElementBody({ el, palette, data }: { el: DesignElement; palette: Palette; data: PlaceholderData }) {
   const { width: w, height: h } = el;
   if (el.type === "text") {
     const filled = fillText(el.text, data);
     const text = filled ?? el.text; // lines hidden in the export (empty placeholders) show faintly here
+    const shown = el.uppercase ? text.toUpperCase() : text;
     return (
       <Text
         width={w}
         height={h}
-        text={el.uppercase ? text.toUpperCase() : text}
+        text={shown}
         fontFamily={fontFamily(el.font)}
-        fontSize={el.size}
-        fontStyle={[el.italic && "italic", el.bold && "bold"].filter(Boolean).join(" ") || "normal"}
+        fontSize={fittedSize(el, shown)}
+        fontStyle={fontStyle(el)}
         fill={color(el.color, palette)}
         align={el.align}
         verticalAlign="middle"

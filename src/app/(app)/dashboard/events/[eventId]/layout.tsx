@@ -7,6 +7,7 @@ import { prototypeMode } from "@/lib/flags";
 import { guestPath } from "@/lib/guest-page";
 import { requireEventAccess } from "@/server/access";
 import { eventLanguages, previewKey } from "@/server/guest";
+import { paymentsEnabled } from "@/server/payhere";
 import { PublishControls } from "./publish-controls";
 import { EventTabs } from "./tabs";
 
@@ -34,6 +35,7 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
             eventId={event.id}
             published={event.status === "PUBLISHED"}
             canPublish={role !== "HELPER"}
+            needsPlan={event.plan === "FREE" && paymentsEnabled()}
             previewUrl={`${guestPath(event.slug, eventLanguages(event)[0], eventLanguages(event))}?preview=${previewKey(event.id)}&replay`} // replay: hosts see the entrance every time
           />
           </ClientMessages>
