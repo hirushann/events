@@ -26,13 +26,12 @@ export async function GettingStarted({ event }: { event: { id: string; status: s
   const done = items.filter((i) => i.done).length;
   const next = items.find((i) => !i.done);
   if (!next) return null;
-  const n = items.indexOf(next) + 1;
 
   return (
     <section aria-labelledby="next-step-title" className="overflow-hidden rounded-2xl border bg-card shadow-sm">
       <div className="relative grid gap-4 bg-gradient-to-br from-paper via-paper to-accent p-6 md:p-8">
         <p className="text-xs font-semibold tracking-[0.18em] text-brass uppercase">
-          {t("checklistTitle")} · {t("stepOf", { n, total: items.length })}
+          {t("checklistTitle")} · {t("stepsLeft", { count: items.length - done })}
         </p>
         <h2 id="next-step-title" className="font-heading text-3xl leading-tight font-semibold md:text-4xl">
           {t(`items.${next.key}`)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { BrandName, LogoMark } from "@/components/logo";
 import { motion } from "motion/react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -34,9 +35,12 @@ export function AtelierHeader({ brand }: { brand: string }) {
   const t = useTranslations("marketing.nav");
   return (
     <header className="sticky top-0 z-50 border-b border-brass/25 bg-alabaster/70 backdrop-blur-xl backdrop-saturate-150">
-      <div className="mx-auto flex max-w-7xl items-center gap-6 px-5 py-3 md:px-8">
-        <Link href="/" className="font-display text-2xl font-medium tracking-wide text-ink">
-          {brand}
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 sm:gap-6 md:px-8">
+        <Link href="/" className="flex items-center gap-2 font-display text-xl font-medium sm:gap-2.5 sm:text-2xl tracking-wide whitespace-nowrap text-ink">
+          <LogoMark className="size-6 sm:size-7" />
+          <span>
+            <BrandName name={brand} />
+          </span>
         </Link>
         <nav aria-label={t("label")} className="ml-auto hidden items-center gap-7 font-atelier text-sm text-stone lg:flex">
           <a href="#process" className="hover:text-ink">
@@ -57,7 +61,7 @@ export function AtelierHeader({ brand }: { brand: string }) {
           <Link href="/login" className="hidden font-atelier text-sm text-ink hover:underline sm:inline">
             {t("signIn")}
           </Link>
-          <Link href="/register" className="rounded-full bg-ink px-4 py-2 font-atelier text-sm font-medium text-alabaster transition-colors hover:bg-ceylon">
+          <Link href="/register" className="rounded-full bg-ink px-4 py-2 font-atelier text-sm font-medium whitespace-nowrap text-alabaster transition-colors hover:bg-ceylon">
             {t("start")}
           </Link>
         </div>

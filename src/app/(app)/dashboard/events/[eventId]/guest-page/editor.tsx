@@ -11,7 +11,19 @@ import { cn } from "@/lib/utils";
 import { createUpload } from "../design/actions";
 import { saveGuestPage } from "./actions";
 
-export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId: string; slug: string; initial: GuestPage; canUpload: boolean }) {
+export function GuestPageEditor({
+  eventId,
+  slug,
+  initial,
+  canUpload,
+  previewUrl,
+}: {
+  eventId: string;
+  slug: string;
+  initial: GuestPage;
+  canUpload: boolean;
+  previewUrl: string;
+}) {
   const t = useTranslations("guestPage");
   const tSection = useTranslations("guest.sections");
   const errorText = useErrorText();
@@ -19,6 +31,8 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
   const [status, setStatus] = useState<{ saved?: boolean; error?: string }>({});
   const [saving, startSaving] = useTransition();
   const [uploading, setUploading] = useState(false);
+  // Bumped after each save, so the preview beside the editor reloads with what was saved.
+  const [version, setVersion] = useState(0);
 
   const set = (patch: Partial<GuestPage>) => {
     setPage((p) => ({ ...p, ...patch }));
@@ -34,6 +48,7 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
   function save() {
     startSaving(async () => {
       const res = await saveGuestPage(eventId, page);
+      if (res.ok) setVersion((v) => v + 1);
       setStatus(res.ok ? { saved: true } : { error: errorText(Object.values(res.fieldErrors ?? {})[0] ?? res.error) });
     });
   }
@@ -49,7 +64,8 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
   }
 
   return (
-    <div className="grid max-w-3xl gap-5">
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <div className="grid min-w-0 gap-5">
       <section className="grid gap-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
         <h2 className="text-lg font-semibold">{t("sections")}</h2>
         <p className="text-sm text-muted-foreground">{t("sectionsHint")}</p>
@@ -61,7 +77,7 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
                   type="checkbox"
                   className="size-4"
                   checked={s.visible}
-                  aria-label={`${t("show")}: ${tSection(s.key)}`}
+                  aria-label={`${t("show")} title={t("show")}: ${tSection(s.key)}`}
                   onChange={(e) => set({ sections: page.sections.map((x) => (x.key === s.key ? { ...x, visible: e.target.checked } : x)) })}
                 />
               </label>
@@ -73,10 +89,10 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
                 aria-label={tSection(s.key)}
                 onChange={(e) => set({ sections: page.sections.map((x) => (x.key === s.key ? { ...x, title: e.target.value } : x)) })}
               />
-              <Button variant="ghost" size="icon-lg" aria-label={t("moveUp")} disabled={i === 0} onClick={() => moveSection(i, -1)}>
+              <Button variant="ghost" size="icon-lg" aria-label={t("moveUp")} title={t("moveUp")} disabled={i === 0} onClick={() => moveSection(i, -1)}>
                 <ArrowUp aria-hidden />
               </Button>
-              <Button variant="ghost" size="icon-lg" aria-label={t("moveDown")} disabled={i === page.sections.length - 1} onClick={() => moveSection(i, 1)}>
+              <Button variant="ghost" size="icon-lg" aria-label={t("moveDown")} title={t("moveDown")} disabled={i === page.sections.length - 1} onClick={() => moveSection(i, 1)}>
                 <ArrowDown aria-hidden />
               </Button>
             </li>
@@ -102,14 +118,14 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
               className="h-10"
               maxLength={200}
               placeholder={t("question")}
-              aria-label={t("question")}
+              aria-label={t("question")} title={t("question")}
               value={item.q}
               onChange={(e) => set({ faq: page.faq.map((f, j) => (j === i ? { ...f, q: e.target.value } : f)) })}
             />
             <Textarea
               maxLength={2000}
               placeholder={t("answer")}
-              aria-label={t("answer")}
+              aria-label={t("answer")} title={t("answer")}
               value={item.a}
               onChange={(e) => set({ faq: page.faq.map((f, j) => (j === i ? { ...f, a: e.target.value } : f)) })}
             />
@@ -185,6 +201,15 @@ export function GuestPageEditor({ eventId, slug, initial, canUpload }: { eventId
           {status.error ?? (status.saved && t("saved"))}
         </span>
       </div>
+    </div>
+      {/* Wide screens only: the saved guest page in a phone-sized frame. Loaded lazily, so phones never fetch it. */}
+      <aside aria-labelledby="guest-preview-title" className="sticky top-6 hidden gap-2 xl:grid">
+        <h2 id="guest-preview-title" className="text-lg font-semibold">{t("preview")}</h2>
+        <div className="overflow-hidden rounded-[2rem] border-[6px] border-ink/85 bg-paper shadow-lg">
+          <iframe key={version} src={previewUrl} title={t("preview")} loading="lazy" className="block h-[36rem] w-full" />
+        </div>
+        <p className="text-xs text-muted-foreground">{t("previewHint")}</p>
+      </aside>
     </div>
   );
 }

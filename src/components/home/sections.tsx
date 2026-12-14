@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion, useScroll, useSpring } from "motion/react";
 import Image from "next/image";
+import { PondCanvas } from "./pond-canvas";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
@@ -199,8 +200,11 @@ export function Faq() {
 export function ClosingCta() {
   const t = useTranslations("marketing.cta");
   return (
-    <section aria-labelledby="cta-title" className="bg-ink text-alabaster">
-      <div className="mx-auto max-w-5xl px-5 py-28 text-center md:px-8 lg:py-40">
+    // The page ends where it began: on the water. The gradient shows until the scene draws, or without WebGL.
+    <section aria-labelledby="cta-title" className="relative overflow-hidden bg-[linear-gradient(180deg,#030d0a,#123a2f_32%,#04130f)] text-alabaster">
+      <PondCanvas className="absolute inset-0 size-full" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(3,13,10,0.72),rgba(3,13,10,0.3)_70%)]" />
+      <div className="relative mx-auto max-w-5xl px-5 py-28 text-center md:px-8 lg:py-40">
         <h2 id="cta-title" className="font-display text-[clamp(2.6rem,6vw,5.4rem)] leading-[1] font-medium">
           <MaskedLines lines={[t("title")]} />
         </h2>

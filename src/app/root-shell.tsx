@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: name, template: `%s · ${name}` },
     description,
     applicationName: name,
-    // Image: src/app/(marketing)/opengraph-image.png (placeholder).
+    // Image: src/app/(marketing)/opengraph-image.png.
     openGraph: { type: "website", siteName: name, title: name, description },
     twitter: { card: "summary_large_image", title: name, description },
   };

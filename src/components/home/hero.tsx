@@ -7,6 +7,7 @@ import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { InviteFace, Lotus, WaxSeal } from "./invite-card";
 import { EASE, Eyebrow, MaskedLines, PAPER } from "./motion-kit";
+import { PondCanvas } from "./pond-canvas";
 
 const SPRING = { stiffness: 150, damping: 18, mass: 0.6 };
 
@@ -16,8 +17,7 @@ export function Hero() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
 
-  // Three planes: arches drift slowly, the stack fans apart, badges move fastest.
-  const archY = useTransform(scrollYProgress, [0, 1], [0, 80]);
+  // The stack fans apart as the page scrolls; badges move fastest. The pond behind moves its own camera.
   const backY = useTransform(scrollYProgress, [0, 1], [0, -90]);
   const backR = useTransform(scrollYProgress, [0, 1], [-5, -14]);
   const midY = useTransform(scrollYProgress, [0, 1], [0, -40]);
@@ -35,25 +35,26 @@ export function Hero() {
   const [hover, setHover] = useState(false);
 
   return (
-    <section ref={ref} aria-labelledby="hero-title" className="relative overflow-hidden">
-      <motion.div style={{ y: archY }} className="pointer-events-none absolute inset-x-0 -top-10 flex justify-center text-brass/25" aria-hidden>
-        <Arches className="h-[46rem] w-[90rem] max-w-none" />
-      </motion.div>
+    // Night water under the card: the gradient is what shows before the scene draws, or without WebGL.
+    <section ref={ref} aria-labelledby="hero-title" className="relative overflow-hidden bg-[linear-gradient(180deg,#030d0a,#123a2f_32%,#04130f)] text-alabaster">
+      <PondCanvas className="absolute inset-0 size-full" />
+      {/* Keeps the headline readable over the water. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(3,13,10,0.7),rgba(3,13,10,0.25)_55%,transparent)] lg:bg-[linear-gradient(90deg,rgba(3,13,10,0.78),rgba(3,13,10,0.4)_42%,transparent_68%)]" />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pt-16 pb-24 md:px-8 lg:grid-cols-[1.05fr_1fr] lg:pt-24 lg:pb-36">
         <div>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, ease: EASE }}>
             <Eyebrow>{t("eyebrow")}</Eyebrow>
           </motion.div>
-          <h1 id="hero-title" className="mt-6 font-display text-[clamp(3rem,6vw,5.6rem)] leading-[0.95] font-medium tracking-[-0.01em] text-ink">
+          <h1 id="hero-title" className="mt-6 font-display text-[clamp(3rem,6vw,5.6rem)] leading-[0.95] font-medium tracking-[-0.01em] text-alabaster">
             <MaskedLines lines={[t("line1"), t("line2")]} onLoad delay={0.1} />
-            <MaskedLines lines={[t("line3")]} onLoad delay={0.34} className="text-ceylon italic" />
+            <MaskedLines lines={[t("line3")]} onLoad delay={0.34} className="text-[#e3c583] italic" />
           </h1>
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, ease: EASE, delay: 0.6 }}
-            className="mt-8 max-w-xl font-atelier text-lg leading-relaxed text-stone"
+            className="mt-8 max-w-xl font-atelier text-lg leading-relaxed text-alabaster/80"
           >
             {t("body")}
           </motion.p>
@@ -63,10 +64,10 @@ export function Hero() {
             transition={{ duration: 1, ease: EASE, delay: 0.75 }}
             className="mt-10 flex flex-wrap items-center gap-4"
           >
-            <Link href="/register" className="rounded-full bg-ceylon px-7 py-3.5 font-atelier text-sm font-medium text-alabaster shadow-[0_10px_30px_-12px_rgba(20,61,50,0.7)] transition-colors hover:bg-ink">
+            <Link href="/register" className="rounded-full bg-brass px-7 py-3.5 font-atelier text-sm font-semibold text-ink shadow-[0_10px_40px_-10px_rgba(255,179,71,0.55)] transition-colors hover:bg-alabaster">
               {t("start")}
             </Link>
-            <a href="#anatomy" className="font-atelier text-sm text-ink underline decoration-brass/60 underline-offset-[6px] hover:decoration-ink">
+            <a href="#anatomy" className="font-atelier text-sm text-alabaster underline decoration-brass/70 underline-offset-[6px] hover:decoration-alabaster">
               {t("explore")}
             </a>
           </motion.div>
@@ -150,27 +151,5 @@ function Badge({ label, className, style, delay, live }: { label: string; classN
         {label}
       </motion.p>
     </motion.div>
-  );
-}
-
-/** Kandyan-style arches in brass linework: the slow background plane. */
-function Arches({ className }: { className?: string }) {
-  const arch = (x: number, w: number, h: number) => `M${x} 700V${700 - h + w / 2}a${w / 2} ${w / 2} 0 0 1 ${w} 0V700`;
-  return (
-    <svg viewBox="0 0 1440 700" fill="none" stroke="currentColor" strokeWidth="1" aria-hidden className={className}>
-      {[0, 1, 2, 3, 4].map((i) => {
-        const w = 220;
-        const x = 70 + i * 270;
-        const h = i === 2 ? 560 : i % 2 ? 470 : 400;
-        return (
-          <g key={i}>
-            <path d={arch(x, w, h)} />
-            <path d={arch(x + 18, w - 36, h - 18)} strokeDasharray="2 6" />
-            <path d={`M${x + w / 2} ${700 - h - 12}l-10 -18 10 -18 10 18z`} />
-          </g>
-        );
-      })}
-      <path d="M0 700h1440" />
-    </svg>
   );
 }

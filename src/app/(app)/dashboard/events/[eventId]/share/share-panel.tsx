@@ -1,12 +1,13 @@
 "use client";
 
-import { Check, Copy, Download, ExternalLink, MessageCircle, Search, Users } from "lucide-react";
+import { Download, ExternalLink, MessageCircle, Search, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { CopyButton as SharedCopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
 import { useState } from "react";
 import { Select } from "@/components/form";
 import { Input } from "@/components/ui/input";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { whatsappNumber } from "@/lib/guest-page";
 
 type Message = { name: string; link: string; text: string };
@@ -17,22 +18,7 @@ const waLink = (text: string, phone?: string | null) =>
 
 function CopyButton({ text, label }: { text: string; label: string }) {
   const t = useTranslations("share");
-  const [copied, setCopied] = useState(false);
-  return (
-    <Button
-      variant="outline"
-      size="lg"
-      aria-label={`${t("copy")}: ${label}`}
-      onClick={async () => {
-        await navigator.clipboard.writeText(text);
-        setCopied(true);
-        setTimeout(() => setCopied(false), 1500);
-      }}
-    >
-      {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
-      <span aria-live="polite">{copied ? t("copied") : t("copy")}</span>
-    </Button>
-  );
+  return <SharedCopyButton text={text} label={label} copy={t("copy")} copied={t("copied")} />;
 }
 
 export function SharePanel({
@@ -57,7 +43,7 @@ export function SharePanel({
   const shown = households.filter((h) => h.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
-    <div className="grid max-w-4xl gap-5">
+    <div className="mx-auto grid w-full max-w-4xl gap-5">
       <div className="grid gap-5 lg:grid-cols-[1fr_auto]">
       <section className="grid content-start gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
         <h2 className="text-lg font-semibold">{t("link")}</h2>

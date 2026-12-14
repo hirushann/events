@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Aradhana",
+    "name": "Lotus & Lamp",
     "description": "[TODO] Digital invitations, RSVPs and event tools for weddings, homecomings and every celebration."
   },
   "languages": {
@@ -123,7 +123,7 @@
       "waGroup": "පෙරේරා පවුල",
       "waMessage": "සැමට, අපගේ ආරාධනාව මෙන්න. කරුණාකර විවෘත කර පිළිතුරු දෙන්න 🙏",
       "waTitle": "{a} සහ {b} · විවාහ ආරාධනාව",
-      "waSite": "Aradhana",
+      "waSite": "Lotus & Lamp",
       "envelopeLabel": "ලියුම් කවරයේ පෙරදසුන",
       "note": "ඔබ ලියාපදිංචි වන තුරු කිසිවක් සුරැකෙන්නේ නැත."
     },
@@ -299,7 +299,7 @@
       "terms": "නියමයන්",
       "signIn": "පිවිසෙන්න",
       "photos": "ඡායාරූපය",
-      "year": "© {year} Aradhana",
+      "year": "© {year} Lotus & Lamp",
       "credit": "<link>“{title}”</link>, {by}, {licence}"
     }
   },
@@ -400,7 +400,8 @@
       "guests": "ආරාධිත අමුත්තන්",
       "replies": "ලැබුණු පිළිතුරු",
       "next": "ඊළඟ උත්සවයට දින",
-      "none": "ඉදිරි දිනයක් නැත"
+      "none": "ඉදිරි දිනයක් නැත",
+      "nextNamed": "[TODO] Until {title}"
     }
   },
   "wizard": {
@@ -521,7 +522,10 @@
         "body": "මේස සකසා අමුත්තන් අසුන් ගන්වන්න."
       }
     },
-    "openGuestPage": "අමුත්තන්ගේ පිටුව විවෘත කරන්න"
+    "openGuestPage": "අමුත්තන්ගේ පිටුව විවෘත කරන්න",
+    "copyLink": "[TODO] Copy",
+    "copied": "[TODO] Copied",
+    "shareWhatsapp": "[TODO] WhatsApp"
   },
   "functions": {
     "title": "[TODO] Functions",
@@ -1000,7 +1004,9 @@
     "uploading": "[TODO] Uploading…",
     "save": "[TODO] Save",
     "saved": "[TODO] Saved",
-    "view": "[TODO] View guest page"
+    "view": "[TODO] View guest page",
+    "preview": "[TODO] Preview",
+    "previewHint": "[TODO] Shows the saved page. Save to see your changes here."
   },
   "guests": {
     "title": "[TODO] Guest list",
@@ -1425,7 +1431,14 @@
     "dangerBody": "[TODO] This signs you out and removes your account. Events you own are deleted and their guest links stop working. You can't undo this.",
     "deleteConfirmLabel": "[TODO] Type DELETE to confirm",
     "deleteButton": "[TODO] Delete my account",
-    "deleting": "[TODO] Deleting…"
+    "deleting": "[TODO] Deleting…",
+    "planTitle": "[TODO] Plan",
+    "planBody": "[TODO] Plans belong to each event, not to your account. While we test with early hosts every event is free, and card payments are not available yet.",
+    "planNone": "[TODO] You don't own any events yet.",
+    "plans": {
+      "FREE": "[TODO] Free",
+      "PREMIUM": "[TODO] Premium"
+    }
   },
   "onboarding": {
     "welcomeTitle": "[TODO] Create your first event",
@@ -1443,7 +1456,6 @@
     },
     "doneLabel": "[TODO] Done",
     "todoLabel": "[TODO] To do",
-    "stepOf": "පියවර {n} / {total}",
     "allSteps": "ඔබේ සැකසුම් පියවර",
     "next": {
       "functions": {
@@ -1462,7 +1474,8 @@
         "body": "ඔබේ ආරාධනාව පෙරදසුන් කර, ප්‍රකාශ කර, සෑම පවුලකටම එහි සබැඳිය WhatsApp හරහා යවන්න.",
         "cta": "සමාලෝචනය කර ප්‍රකාශ කරන්න"
       }
-    }
+    },
+    "stepsLeft": "[TODO] {count, plural, one {# step left} other {# steps left}}"
   },
   "seating": {
     "title": "පිළිගැනීමේ ආසන",
@@ -1533,5 +1546,12 @@
     "tapHint": "දැන් {name} වාඩි කරවීමට මේසයක් තට්ටු කරන්න.",
     "areaName": "නම",
     "areaNote": "ශාලාවේ කොටසක් (ආසන නැත)"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "[TODO] This page isn't here",
+    "body": "[TODO] The link may be mistyped, or the page may have moved.",
+    "dashboard": "[TODO] Go to your events",
+    "home": "[TODO] Back to home"
   }
 }

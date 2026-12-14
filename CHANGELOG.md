@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Dashboard fixes
+- **404 page:** branded (mark, wordmark, card) with buttons to your events and the home page. Strings are in `notFound.*`; the page stays static by asking next-intl for English explicitly. The same card (`NotFoundCard`) now shows when a host page is missing, e.g. a deleted event, in place of the framework default.
+- **Account settings:** one Sign out per screen (the page's button now shows on phones only, where there is no sidebar), and a new **Plan** section listing the events you own with their plan. It says plainly that events are free for now and card payments are not available.
+- **Page widths:** RSVPs uses the full width; event settings, account settings and Share are centred. The guest page editor shows the saved guest page in a phone frame beside it on wide screens, reloading after each save.
+- **Overview link:** the guest page shows as the full link with Copy, WhatsApp and Open (`CopyButton` is now shared, in `src/components/copy-button.tsx`).
+- **Icon buttons:** move up, move down, edit and delete have tooltips in the functions list, RSVP questions and guest page sections. Deleting a function already asked for confirmation; that is unchanged.
+- **Getting started:** the header counts steps left ("2 steps left") in place of "Step 3 of 4", which was wrong when a later step was already done.
+- **Events home:** "Days to next event" names the event under the number.
+
+### Home page: a three.js pond
+- The hero and the closing section now sit on a night pond drawn in three.js (`src/components/home/pond.tsx`): lotus blossoms, lily pads and clay oil lamps afloat on dark water, flames flickering and streaking across the ripples, fireflies above. The view follows the pointer and lifts as the page scrolls. The hero text and buttons are restyled for the dark scene; the line-drawn arches are gone.
+- Everything is procedural (no textures or models), and three.js is fetched on demand through `PondCanvas`, so it is not in the first load. The scene draws only while on screen, caps the pixel ratio (1.5 on phones), uses fewer lights and fireflies on phones, and shows one still frame under reduced motion. Without WebGL, or on a lost context, the section's dark gradient stays.
+
+### Name and brand: Lotus & Lamp
+- The app is now called **Lotus & Lamp** (was Aradhana), an English name that travels: the lotus and the oil lamp lit to open an occasion. Changed in `app.name`, the WhatsApp share site name and the footer in all three locale files, `.env.example` and CLAUDE.md.
+- New mark, a lamp flame above a lotus, replacing the placeholder envelope: `LogoMark`, `src/app/icon.svg`, a new `src/app/apple-icon.png`, and a redrawn OG image in the site's green, brass and ivory. The wordmark sets the ampersand in brass italic (`BrandName`), and the home page header now shows the mark too.
+
 - Removed the eight door-and-frame templates (Royal Doors, Crimson Mandap, Ivory Chapel, Blush Promise, Confetti Party, Lotus Blessing, Midnight Gala, රන් දොරටු). The catalogue is now the four participatory templates plus Starlit Gateway. Designs already made from the removed ones are kept. The home page suites show the new templates.
 
 ### Four invitations guests take part in

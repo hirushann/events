@@ -172,7 +172,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
   );
 
   return (
-    <div className="grid max-w-4xl gap-8 *:min-w-0">
+    <div className="grid gap-8 *:min-w-0">
       <AutoRefresh seconds={15} label={t("live")} />
 
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">

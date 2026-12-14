@@ -90,7 +90,7 @@ export function QuestionsEditor({
                   <CardContent className="flex flex-wrap items-start justify-between gap-3">
                     <div className="grid gap-1">
                       <p className="font-medium">
-                        {q.label} {q.required && <span className="text-destructive" aria-label={t("required")}>*</span>}
+                        {q.label} {q.required && <span className="text-destructive" aria-label={t("required")} title={t("required")}>*</span>}
                       </p>
                       <p className="text-sm text-muted-foreground">
                         {t(`types.${q.type}`)} · {fnName(q.functionId)}
@@ -99,20 +99,20 @@ export function QuestionsEditor({
                     </div>
                     {canEdit && (
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="icon-lg" disabled={i === 0 || pending} aria-label={`${t("moveUp")}: ${q.label}`} onClick={() => move(i, -1)}>
+                        <Button variant="ghost" size="icon-lg" disabled={i === 0 || pending} aria-label={`${t("moveUp")}: ${q.label}`} title={t("moveUp")} onClick={() => move(i, -1)}>
                           <ArrowUp aria-hidden />
                         </Button>
-                        <Button variant="ghost" size="icon-lg" disabled={i === questions.length - 1 || pending} aria-label={`${t("moveDown")}: ${q.label}`} onClick={() => move(i, 1)}>
+                        <Button variant="ghost" size="icon-lg" disabled={i === questions.length - 1 || pending} aria-label={`${t("moveDown")}: ${q.label}`} title={t("moveDown")} onClick={() => move(i, 1)}>
                           <ArrowDown aria-hidden />
                         </Button>
-                        <Button variant="ghost" size="icon-lg" aria-label={`${t("edit")}: ${q.label}`} onClick={() => setEditing(q.id)}>
+                        <Button variant="ghost" size="icon-lg" aria-label={`${t("edit")}: ${q.label}`} title={t("edit")} onClick={() => setEditing(q.id)}>
                           <Pencil aria-hidden />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon-lg"
                           disabled={pending}
-                          aria-label={`${t("delete")}: ${q.label}`}
+                          aria-label={`${t("delete")}: ${q.label}`} title={t("delete")}
                           onClick={() => confirm(t("confirmDelete", { label: q.label })) && run(() => deleteQuestion(eventId, q.id))}
                         >
                           <Trash2 aria-hidden />

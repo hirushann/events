@@ -80,19 +80,19 @@ export function FunctionsEditor({ eventId, functions, canEdit }: { eventId: stri
                     </div>
                     {canEdit && (
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="icon-lg" aria-label={t("moveUp")} disabled={pending || i === 0} onClick={() => move(i, -1)}>
+                        <Button variant="ghost" size="icon-lg" aria-label={t("moveUp")} title={t("moveUp")} disabled={pending || i === 0} onClick={() => move(i, -1)}>
                           <ArrowUp aria-hidden />
                         </Button>
-                        <Button variant="ghost" size="icon-lg" aria-label={t("moveDown")} disabled={pending || i === functions.length - 1} onClick={() => move(i, 1)}>
+                        <Button variant="ghost" size="icon-lg" aria-label={t("moveDown")} title={t("moveDown")} disabled={pending || i === functions.length - 1} onClick={() => move(i, 1)}>
                           <ArrowDown aria-hidden />
                         </Button>
-                        <Button variant="ghost" size="icon-lg" aria-label={t("edit")} onClick={() => setEditing(fn.id)}>
+                        <Button variant="ghost" size="icon-lg" aria-label={t("edit")} title={t("edit")} onClick={() => setEditing(fn.id)}>
                           <Pencil aria-hidden />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon-lg"
-                          aria-label={t("delete")}
+                          aria-label={t("delete")} title={t("delete")}
                           disabled={pending}
                           onClick={() => confirm(t("confirmDelete", { name: fn.values.name })) && run(() => deleteFunction(eventId, fn.id))}
                         >

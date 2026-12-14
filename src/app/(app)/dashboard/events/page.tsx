@@ -34,9 +34,9 @@ export default async function EventsPage() {
   const sum = (key: "total" | "responded") => progress.reduce((n, p) => n + p[key], 0);
   // The soonest function still ahead, across all events.
   const next = events
-    .flatMap((e) => (e.functions[0] ? [daysUntil(e.functions[0].startsAt, e.timezone)] : []))
-    .filter((d) => d >= 0)
-    .sort((a, b) => a - b)[0];
+    .flatMap((e) => (e.functions[0] ? [{ days: daysUntil(e.functions[0].startsAt, e.timezone), title: e.title }] : []))
+    .filter((e) => e.days >= 0)
+    .sort((a, b) => a.days - b.days)[0];
 
   return (
     <>
@@ -56,7 +56,7 @@ export default async function EventsPage() {
           <StatTile icon={CalendarHeart} label={t("events.summary.events")} value={events.length} />
           <StatTile icon={Users} label={t("events.summary.guests")} value={sum("total")} />
           <StatTile icon={MailCheck} label={t("events.summary.replies")} value={sum("responded")} />
-          <StatTile icon={CalendarClock} label={t("events.summary.next")} value={next === undefined ? "–" : next} note={next === undefined ? t("events.summary.none") : undefined} />
+          <StatTile icon={CalendarClock} label={t("events.summary.next")} value={next ? next.days : "–"} note={next ? t("events.summary.nextNamed", { title: next.title }) : t("events.summary.none")} />
         </dl>
       )}
 

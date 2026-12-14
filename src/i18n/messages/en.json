@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Aradhana",
+    "name": "Lotus & Lamp",
     "description": "Digital invitations, RSVPs and event tools for weddings, homecomings and every celebration."
   },
   "languages": {
@@ -123,7 +123,7 @@
       "waGroup": "Perera Family",
       "waMessage": "Dear all, our invitation is here. Please tap to open and reply 🙏",
       "waTitle": "{a} & {b} · Wedding invitation",
-      "waSite": "Aradhana",
+      "waSite": "Lotus & Lamp",
       "envelopeLabel": "Envelope preview",
       "note": "Nothing is saved until you sign up."
     },
@@ -299,7 +299,7 @@
       "terms": "Terms",
       "signIn": "Sign in",
       "photos": "Photo",
-      "year": "© {year} Aradhana",
+      "year": "© {year} Lotus & Lamp",
       "credit": "<link>“{title}”</link> by {by}, {licence}"
     }
   },
@@ -400,7 +400,8 @@
       "guests": "Guests invited",
       "replies": "Replies received",
       "next": "Days to next event",
-      "none": "No upcoming date"
+      "none": "No upcoming date",
+      "nextNamed": "Until {title}"
     }
   },
   "wizard": {
@@ -521,7 +522,10 @@
         "body": "Lay out tables and seat your guests."
       }
     },
-    "openGuestPage": "Open guest page"
+    "openGuestPage": "Open guest page",
+    "copyLink": "Copy",
+    "copied": "Copied",
+    "shareWhatsapp": "WhatsApp"
   },
   "functions": {
     "title": "Functions",
@@ -1000,7 +1004,9 @@
     "uploading": "Uploading…",
     "save": "Save",
     "saved": "Saved",
-    "view": "View guest page"
+    "view": "View guest page",
+    "preview": "Preview",
+    "previewHint": "Shows the saved page. Save to see your changes here."
   },
   "guests": {
     "title": "Guest list",
@@ -1425,7 +1431,14 @@
     "dangerBody": "This signs you out and removes your account. Events you own are deleted and their guest links stop working. You can't undo this.",
     "deleteConfirmLabel": "Type DELETE to confirm",
     "deleteButton": "Delete my account",
-    "deleting": "Deleting…"
+    "deleting": "Deleting…",
+    "planTitle": "Plan",
+    "planBody": "Plans belong to each event, not to your account. While we test with early hosts every event is free, and card payments are not available yet.",
+    "planNone": "You don't own any events yet.",
+    "plans": {
+      "FREE": "Free",
+      "PREMIUM": "Premium"
+    }
   },
   "onboarding": {
     "welcomeTitle": "Create your first event",
@@ -1443,7 +1456,6 @@
     },
     "doneLabel": "Done",
     "todoLabel": "To do",
-    "stepOf": "Step {n} of {total}",
     "allSteps": "Your setup steps",
     "next": {
       "functions": {
@@ -1462,7 +1474,8 @@
         "body": "Preview your invitation, publish it, then send each household its link on WhatsApp.",
         "cta": "Review and publish"
       }
-    }
+    },
+    "stepsLeft": "{count, plural, one {# step left} other {# steps left}}"
   },
   "seating": {
     "title": "Reception seating",
@@ -1533,5 +1546,12 @@
     "tapHint": "Now tap a table to seat {name}.",
     "areaName": "Name",
     "areaNote": "Part of the room (no seats)"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "This page isn't here",
+    "body": "The link may be mistyped, or the page may have moved.",
+    "dashboard": "Go to your events",
+    "home": "Back to home"
   }
 }

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { NotFoundCard } from "@/components/not-found-card";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -9,10 +9,9 @@ export const metadata: Metadata = { title: "404" };
 export default function GlobalNotFound() {
   return (
     <html lang="en" className={`${fontVariables} h-full antialiased`}>
-      <body className="flex min-h-full flex-col items-center justify-center gap-2 p-6 text-center">
-        <h1 className="text-2xl font-semibold">404</h1>
-        <p className="text-muted-foreground">This page could not be found.</p>
-        <Link href="/" className="underline">Home</Link>
+      <body className="flex min-h-full flex-col items-center justify-center bg-paper p-6">
+        {/* An explicit locale keeps this page static: without one, next-intl would read the locale cookie. */}
+        <NotFoundCard locale="en" />
       </body>
     </html>
   );

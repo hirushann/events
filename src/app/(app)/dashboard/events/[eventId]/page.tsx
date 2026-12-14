@@ -1,12 +1,14 @@
-import { Armchair, ArrowRight, ArrowUpRight, CalendarClock, CircleCheck, Hourglass, Palette, Send, Users } from "lucide-react";
+import { Armchair, ArrowRight, ArrowUpRight, CalendarClock, CircleCheck, Hourglass, MessageCircle, Palette, Send, Users } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { CopyButton } from "@/components/copy-button";
 import { StatTile } from "@/components/stat-tile";
 import { buttonVariants } from "@/components/ui/button";
 import { daysUntil, utcToZoned } from "@/lib/datetime";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { rsvpProgress } from "@/server/events";
+import { eventLanguages, guestUrl } from "@/server/guest";
 import { RsvpBar } from "../rsvp-bar";
 import { ClientMessages } from "@/i18n/client-messages";
 import { FunctionsEditor, type FunctionRow } from "./functions-editor";
@@ -22,6 +24,10 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
     rsvpProgress(event.id),
   ]);
   const tz = event.timezone;
+  // The link hosts hand out, with the WhatsApp text in the event's first language (guests read it, not the host).
+  const languages = eventLanguages(event);
+  const link = guestUrl(event.slug, languages, languages[0]);
+  const shareText = (await getTranslations({ locale: languages[0], namespace: "share" }))("message", { title: event.title, link });
   const local = (d: Date | null) => (d ? utcToZoned(d, tz) : "");
 
   const rows: FunctionRow[] = functions.map((f) => ({
@@ -77,17 +83,23 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
         />
       </dl>
 
-      <div className="grid gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:grid-cols-[1fr_auto] sm:items-center">
-        <div className="grid min-w-0 gap-3">
-          <div className="grid gap-0.5">
+      <div className="grid gap-4 rounded-2xl border bg-card p-5 shadow-xs">
+        <div className="grid gap-3 lg:grid-cols-[1fr_auto] lg:items-end">
+          <div className="grid min-w-0 gap-1.5">
             <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("guestPage")}</p>
-            <p className="font-medium break-all">/e/{event.slug}</p>
+            <p className="rounded-xl border bg-muted/40 px-3.5 py-2.5 font-medium break-all">{link}</p>
           </div>
-          <RsvpBar {...progress} />
+          <div className="flex flex-wrap gap-2">
+            <CopyButton text={link} label={t("guestPage")} copy={t("copyLink")} copied={t("copied")} />
+            <a href={`https://wa.me/?text=${encodeURIComponent(shareText)}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ size: "lg" })}>
+              <MessageCircle aria-hidden /> {t("shareWhatsapp")}
+            </a>
+            <a href={link} target="_blank" rel="noopener" className={buttonVariants({ variant: "ghost", size: "lg" })}>
+              {t("openGuestPage")} <ArrowUpRight aria-hidden />
+            </a>
+          </div>
         </div>
-        <a href={`/e/${event.slug}`} target="_blank" rel="noopener" className={buttonVariants({ variant: "outline" })}>
-          {t("openGuestPage")} <ArrowUpRight aria-hidden />
-        </a>
+        <RsvpBar {...progress} />
       </div>
 
       <section className="grid gap-3" aria-labelledby="quick-actions">

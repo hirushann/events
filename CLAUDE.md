@@ -2,12 +2,12 @@
 
 > **Current phase: Phase 1 — MVP (in progress).** Done: event management; template-based invitation design; guest page and sharing; guest list; RSVP; RSVP dashboard and email reminders. Pulled forward from Phase 2 by request: full canvas editor (Konva); WhatsApp API with SMS fallback and message credits (manual top-ups); reception seating (tables per function). The rest of Phase 2 (card payments, co-hosts, check-in, AI wording) stays parked. Update this line when the phase changes.
 
-# Aradhana
+# Lotus & Lamp
 
-Aradhana (ආරාධනා) is Sinhala for "invitation". The name lives in `app.name` in `src/i18n/messages/{en,si,ta}.json`; the logo is a placeholder (`src/components/logo.tsx`, `src/app/icon.svg`, OG image `src/app/(marketing)/opengraph-image.png`).
+The product is called Lotus & Lamp: the lotus and the oil lamp lit to open every Sri Lankan occasion. The name lives in `app.name` in `src/i18n/messages/{en,si,ta}.json` and stays in English in all three. The mark is a lamp flame above a lotus (`src/components/logo.tsx`, `src/app/icon.svg`, `src/app/apple-icon.png`, OG image `src/app/(marketing)/opengraph-image.png`); brand colours are deep green `#143d32`, brass `#b69658` and ivory `#faf8f5`, with Cormorant for the wordmark.
 
 ## Product
-Aradhana is a platform where hosts register, design digital invitation cards for weddings, engagements, homecomings, birthdays, almsgivings and corporate events, share one link, collect RSVPs, and manage the event (guest list, seating, check-in, checklist, budget).
+Lotus & Lamp is a platform where hosts register, design digital invitation cards for weddings, engagements, homecomings, birthdays, almsgivings and corporate events, share one link, collect RSVPs, and manage the event (guest list, seating, check-in, checklist, budget).
 
 - **Primary market:** Sri Lanka and its diaspora.
 - **Differentiators:** WhatsApp-first sharing and reminders; Sinhala/Tamil/English; events with multiple functions (e.g. Poruwa ceremony, reception, homecoming); household-based guest lists; auspicious (nekath) times; LKR payments; event-day tools.

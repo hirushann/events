@@ -24,7 +24,7 @@ export default async function EventSettingsPage({ params }: PageProps<"/dashboar
   );
 
   return (
-    <div className="grid max-w-4xl gap-5">
+    <div className="mx-auto grid w-full max-w-4xl gap-5">
       {section(
         "general",
         <>
