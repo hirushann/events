@@ -2,15 +2,8 @@ import { cn } from "@/lib/utils";
 
 // The home page's sample invitation face and wax seal (drawn in HTML, not a stored design).
 
-export const STYLES = ["kandyan", "muhurtham", "coastal", "minimal"] as const;
-export type InviteStyle = (typeof STYLES)[number];
-
-const THEME: Record<InviteStyle, { card: string; accent: string; rule: string; ornament: boolean }> = {
-  kandyan: { card: "bg-paper text-ink", accent: "text-brass", rule: "border-brass/60", ornament: true },
-  muhurtham: { card: "bg-[#f7efe6] text-ink", accent: "text-cinnamon", rule: "border-cinnamon/50", ornament: true },
-  coastal: { card: "bg-[#eef1ec] text-ink", accent: "text-ceylon", rule: "border-ceylon/40", ornament: false },
-  minimal: { card: "bg-white text-ink", accent: "text-ink", rule: "border-ink/20", ornament: false },
-};
+// One look only: the designs people can actually choose are the real templates (see SealPreviewer, HeritageSuites).
+const theme = { card: "bg-paper text-ink", accent: "text-brass", rule: "border-brass/60", ornament: true };
 
 export const initials = (a: string, b: string) => `${a.trim()[0] ?? ""}${b.trim()[0] ?? ""}`.toUpperCase();
 
@@ -21,7 +14,6 @@ export function InviteFace({
   date,
   nekath,
   venue,
-  style = "kandyan",
   className,
 }: {
   together: string;
@@ -30,10 +22,8 @@ export function InviteFace({
   date: string;
   nekath: string;
   venue: string;
-  style?: InviteStyle;
   className?: string;
 }) {
-  const theme = THEME[style];
   return (
     <div className={cn("relative flex h-full w-full flex-col items-center justify-center gap-[0.9em] p-[1.6em] text-center", theme.card, className)}>
       <div aria-hidden className={cn("pointer-events-none absolute inset-[0.7em] border", theme.rule)} />

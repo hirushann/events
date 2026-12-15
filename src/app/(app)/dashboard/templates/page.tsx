@@ -2,6 +2,9 @@ import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { sampleData } from "@/lib/design/data";
 import { TemplateGallery } from "./gallery";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("nav", "templates");
 
 export default async function TemplatesPage({ searchParams }: PageProps<"/dashboard/templates">) {
   await connection(); // the gallery reads the database per request

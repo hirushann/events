@@ -3,6 +3,9 @@ import { getTranslations } from "next-intl/server";
 import { wizardPrefill } from "@/lib/events";
 import { db } from "@/server/db";
 import { CreateEventWizard } from "./wizard";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("wizard", "title");
 
 export default async function NewEventPage({ searchParams }: PageProps<"/dashboard/events/new">) {
   const t = await getTranslations("wizard");

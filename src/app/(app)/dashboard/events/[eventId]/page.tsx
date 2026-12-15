@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Armchair, ArrowRight, ArrowUpRight, CalendarClock, CircleCheck, Hourglass, Lock, MessageCircle, Palette, Send, Users } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -15,6 +16,13 @@ import { RsvpBar } from "../rsvp-bar";
 import { ClientMessages } from "@/i18n/client-messages";
 import { FunctionsEditor, type FunctionRow } from "./functions-editor";
 import { GettingStarted } from "./getting-started";
+
+// Same segment as the event layout, so its title template does not reach this page: build the whole title here.
+export async function generateMetadata({ params }: PageProps<"/dashboard/events/[eventId]">): Promise<Metadata> {
+  const { eventId } = await params;
+  const [{ event }, t] = await Promise.all([requireEventAccess(eventId), getTranslations()]);
+  return { title: { absolute: `${t("event.tabs.overview")} · ${event.title} · ${t("app.name")}` } };
+}
 
 export default async function EventOverviewPage({ params }: PageProps<"/dashboard/events/[eventId]">) {
   const { eventId } = await params;

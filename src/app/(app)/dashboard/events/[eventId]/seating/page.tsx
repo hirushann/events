@@ -9,6 +9,9 @@ import { autoPosition, readShape, ZONE } from "@/lib/seating";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { SeatingBoard, type BoardGuest, type BoardTable } from "./seating-board";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("event.tabs", "seating");
 
 export default async function SeatingPage({ params, searchParams }: PageProps<"/dashboard/events/[eventId]/seating">) {
   const { eventId } = await params;

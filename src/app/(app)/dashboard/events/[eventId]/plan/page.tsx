@@ -7,6 +7,9 @@ import { db } from "@/server/db";
 import { paymentsEnabled } from "@/server/payhere";
 import { AutoRefresh } from "../rsvps/auto-refresh";
 import { PlanPicker, type PlanOption } from "./plan-picker";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("plans", "title");
 
 // Choose and pay for the event's plan. PayHere sends the host back here with ?order=<payment id>; the plan itself
 // changes when PayHere's notification reaches /api/payhere/notify, so a just-returned payment may still be pending.

@@ -18,7 +18,8 @@
       "faq": "Questions",
       "signIn": "Sign in",
       "start": "Begin your invitation",
-      "currency": "Currency"
+      "currency": "Currency",
+      "dashboard": "Go to dashboard"
     },
     "hero": {
       "eyebrow": "Digital invitation atelier · Colombo",
@@ -28,7 +29,7 @@
       "body": "Design a card in Sinhala, Tamil or English, send one link to every family on WhatsApp, and watch the replies arrive for each ceremony.",
       "start": "Begin your invitation",
       "explore": "See how an invitation unfolds",
-      "badgeNekath": "Nekatha ready",
+      "badgeNekath": "Nekath ready",
       "badgeWhatsapp": "WhatsApp guest links",
       "badgeRsvp": "Live RSVP",
       "stackLabel": "Sample invitation cards"
@@ -36,10 +37,10 @@
     "card": {
       "together": "Together with their families",
       "request": "request the honour of your presence at their wedding",
-      "nekath": "Nekatha {time}",
+      "nekath": "Nekath {time}",
       "sampleNames": "Amaya & Dinuk",
       "sampleDate": "Friday, 12 March 2027",
-      "sampleTime": "9.41 a.m.",
+      "sampleTime": "9:41 AM",
       "sampleVenue": "Mount Lavinia Hotel"
     },
     "anatomy": {
@@ -51,7 +52,7 @@
         "body": "The first thing a family sees: names, a date and a seal that breaks as the card opens."
       },
       "timeline": {
-        "title": "Poruwa & nekatha timeline",
+        "title": "Poruwa & nekath timeline",
         "body": "Each function with its own auspicious time, shown in Sri Lanka time wherever the guest is."
       },
       "venue": {
@@ -80,19 +81,19 @@
       "dress": "Dress code",
       "poruwa": {
         "name": "Poruwa ceremony",
-        "when": "Friday 12 March · nekatha 9.41 a.m.",
+        "when": "Friday 12 March · nekath 9:41 AM",
         "venue": "Mount Lavinia Hotel, Colombo",
         "dress": "Kandyan osariya, ivory and gold"
       },
       "reception": {
         "name": "Wedding reception",
-        "when": "Friday 12 March · 7.00 p.m.",
+        "when": "Friday 12 March · 7:00 PM",
         "venue": "Jetwing Lighthouse, Galle",
         "dress": "Black tie, jewel tones welcome"
       },
       "homecoming": {
         "name": "Homecoming",
-        "when": "Sunday 14 March · nekatha 10.15 a.m.",
+        "when": "Sunday 14 March · nekath 10:15 AM",
         "venue": "The groom's family home, Kandy",
         "dress": "Saree and national dress, soft pastels"
       }
@@ -109,13 +110,7 @@
       "time": "Auspicious time",
       "venue": "Venue",
       "venueDefault": "Jetwing Lighthouse, Galle",
-      "style": "Style",
-      "styles": {
-        "kandyan": "Poruwa & Kandyan",
-        "muhurtham": "Tamil Muhurtham",
-        "coastal": "Coastal Galle",
-        "minimal": "Modern Minimal"
-      },
+      "style": "Template",
       "preview": "Preview envelope",
       "reseal": "Seal it again",
       "make": "Make this invitation",
@@ -162,17 +157,10 @@
       "title": "Designs drawn from Sri Lankan ceremony.",
       "body": "Every suite comes in Sinhala, Tamil and English, ready to edit.",
       "filtersLabel": "Filter suites",
-      "filters": {
-        "all": "All",
-        "kandyan": "Poruwa & Kandyan",
-        "coastal": "Coastal & Estate",
-        "muhurtham": "Muhurtham",
-        "minimal": "Minimalist",
-        "chapel": "Church"
-      },
       "inspect": "Inspect {name}",
       "close": "Close",
-      "use": "Start with this design"
+      "use": "Start with this design",
+      "all": "All"
     },
     "process": {
       "eyebrow": "The atelier process",
@@ -200,7 +188,7 @@
     "pricing": {
       "eyebrow": "Pricing",
       "title": "Simple pricing, per event.",
-      "body": "Pay once per wedding. Show prices in rupees, or in dollars for family abroad.",
+      "body": "Pay once per event. Every plan has every feature; choose by the size of your guest list. Show prices in rupees, or in dollars for family abroad.",
       "placeholder": "Placeholder prices, to be confirmed before launch",
       "perEvent": "per event",
       "popular": "Most chosen",
@@ -208,26 +196,27 @@
       "plans": {
         "essential": {
           "name": "Essential",
-          "desc": "For an intimate function.",
-          "f1": "Up to 100 households",
-          "f2": "Every template, in three languages",
-          "f3": "WhatsApp links and RSVPs"
+          "desc": "For an intimate function."
         },
         "signature": {
           "name": "Signature",
-          "desc": "For the full wedding.",
-          "f1": "Up to 400 households",
-          "f2": "Every function, each with its own nekatha",
-          "f3": "Reminders and the caterer report"
+          "desc": "For the full wedding."
         },
         "heritage": {
           "name": "Heritage",
-          "desc": "For the grand celebration.",
-          "f1": "Unlimited households",
-          "f2": "Full canvas editor and print-ready PDF",
-          "f3": "Priority help from our team"
+          "desc": "For the grand celebration."
         }
-      }
+      },
+      "upTo": "Up to {count} households",
+      "unlimited": "Unlimited households",
+      "included": {
+        "i1": "Every template, in Sinhala, Tamil and English",
+        "i2": "The full card designer and print-ready PDF",
+        "i3": "WhatsApp links, RSVPs and reminders",
+        "i4": "Seating plan and the caterer report"
+      },
+      "free": "Free to design. Pay when you publish.",
+      "methods": "Pay by Visa or Mastercard on PayHere's secure page."
     },
     "stories": {
       "eyebrow": "Couple stories",
@@ -289,9 +278,10 @@
     },
     "cta": {
       "title": "Your invitation is waiting to be written.",
-      "body": "Create a free account, and your event opens ready for names, nekatha and guests.",
+      "body": "Create a free account, and your event opens ready for names, nekath and guests.",
       "start": "Begin your invitation",
-      "signIn": "I already have an account"
+      "signIn": "I already have an account",
+      "free": "Free to design. Pay when you publish."
     },
     "footer": {
       "what": "Digital invitations for Sri Lankan families",
@@ -300,7 +290,12 @@
       "signIn": "Sign in",
       "photos": "Photo",
       "year": "© {year} Lotus & Lamp",
-      "credit": "<link>“{title}”</link> by {by}, {licence}"
+      "credit": "<link>“{title}”</link> by {by}, {licence}",
+      "dashboard": "Go to dashboard",
+      "aboutTitle": "About",
+      "about": "Lotus & Lamp is named for the lotus and the oil lamp lit to open every Sri Lankan occasion. Design a digital invitation for a wedding, engagement, homecoming, birthday or almsgiving, share one link on WhatsApp, collect replies and manage your guest list, in Sinhala, Tamil and English.",
+      "helpTitle": "Help",
+      "whatsapp": "WhatsApp"
     }
   },
   "login": {

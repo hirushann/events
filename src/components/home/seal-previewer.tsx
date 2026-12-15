@@ -2,27 +2,36 @@
 
 import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { InviteFace, STYLES, WaxSeal, initials, type InviteStyle } from "./invite-card";
+import { DesignThumb } from "@/components/design-thumb";
+import { clockTime, longDate } from "@/lib/datetime";
+import { INTL_LOCALE } from "@/lib/design/data";
+import type { Design } from "@/lib/design/schema";
+import { InviteFace, WaxSeal, initials } from "./invite-card";
 import { EASE, Eyebrow, MaskedLines, PAPER, Reveal } from "./motion-kit";
 
 const FIELD = "w-full rounded-none border-0 border-b border-brass/50 bg-transparent px-0 py-2 font-atelier text-ink outline-none focus:border-ceylon";
 const LABEL = "font-atelier text-[0.68rem] font-medium tracking-[0.2em] text-stone uppercase";
 
 // Inputs are plain strings ("2027-03-12", "09:41"); formatting them in UTC keeps server and browser output identical.
+// Same formats as the app's cards and guest pages (longDate, clockTime).
+const intl = (locale: string) => INTL_LOCALE[locale as keyof typeof INTL_LOCALE] ?? "en-GB";
 function formatDate(value: string, locale: string) {
   const [y, m, d] = value.split("-").map(Number);
   if (!y || !m || !d) return value;
-  return new Intl.DateTimeFormat(locale, { dateStyle: "full", timeZone: "UTC" }).format(new Date(Date.UTC(y, m - 1, d)));
+  return longDate(new Date(Date.UTC(y, m - 1, d)), "UTC", intl(locale));
 }
 function formatTime(value: string, locale: string) {
   const [h, min] = value.split(":").map(Number);
   if (h === undefined || min === undefined || Number.isNaN(h) || Number.isNaN(min)) return value;
-  return new Intl.DateTimeFormat(locale, { timeStyle: "short", timeZone: "UTC" }).format(new Date(Date.UTC(2000, 0, 1, h, min)));
+  return clockTime(new Date(Date.UTC(2000, 0, 1, h, min)), "UTC", intl(locale));
 }
 
-export function SealPreviewer() {
+/** A real template the visitor can try: the same design the gallery and the app use. */
+export type DemoTemplate = { key: string; name: string; design: Design };
+
+export function SealPreviewer({ templates }: { templates: DemoTemplate[] }) {
   const t = useTranslations("marketing.seal");
   const c = useTranslations("marketing.card");
   const locale = useLocale();
@@ -31,7 +40,8 @@ export function SealPreviewer() {
   const [date, setDate] = useState("2027-03-12");
   const [time, setTime] = useState("09:41");
   const [venue, setVenue] = useState(t("venueDefault"));
-  const [style, setStyle] = useState<InviteStyle>("kandyan");
+  const [picked, setPicked] = useState(templates[0]?.key);
+  const template = templates.find((x) => x.key === picked) ?? templates[0];
   const [open, setOpen] = useState(false);
   const [whatsapp, setWhatsapp] = useState(false);
 
@@ -43,8 +53,11 @@ export function SealPreviewer() {
     date: formatDate(date, locale),
     nekath: c("nekath", { time: formatTime(time, locale) }),
     venue,
-    style,
   };
+  // The chosen template, filled with what was typed; without templates (an unseeded database) a drawn sample card.
+  const data = { hostNames: names, eventTitle: names, date: face.date, time: formatTime(time, locale), nekath: formatTime(time, locale), venue, address: "" };
+  const card = (width?: number) => (template ? <DesignThumb design={template.design} data={data} width={width} /> : <InviteFace {...face} />);
+  const ratio = template ? template.design.width / template.design.height : 4 / 5;
 
   return (
     <section aria-labelledby="seal-title" className="mx-auto max-w-7xl px-5 py-28 md:px-8 lg:py-36">
@@ -84,23 +97,26 @@ export function SealPreviewer() {
             <span className={LABEL}>{t("venue")}</span>
             <input value={venue} onChange={(e) => setVenue(e.target.value)} maxLength={90} autoComplete="off" className={FIELD} />
           </label>
-          <fieldset>
-            <legend className={LABEL}>{t("style")}</legend>
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              {STYLES.map((s) => (
-                <label
-                  key={s}
-                  className={cn(
-                    "cursor-pointer rounded-full border px-2 py-2 text-center font-atelier text-xs transition-colors sm:px-4 sm:text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ceylon",
-                    style === s ? "border-ceylon bg-ceylon text-alabaster" : "border-brass/40 text-ink hover:border-ink",
-                  )}
-                >
-                  <input type="radio" name="style" value={s} checked={style === s} onChange={() => setStyle(s)} className="sr-only" />
-                  {t(`styles.${s}`)}
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          {templates.length > 0 && (
+            <fieldset>
+              <legend className={LABEL}>{t("style")}</legend>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                {templates.map((x) => (
+                  <label
+                    key={x.key}
+                    className={cn(
+                      "cursor-pointer rounded-full border px-2 py-2 text-center font-atelier text-xs transition-colors sm:px-4 sm:text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ceylon",
+                      template?.key === x.key ? "border-ceylon bg-ceylon text-alabaster" : "border-brass/40 text-ink hover:border-ink",
+                    )}
+                  >
+                    {/* Sent to /start as the template the new event begins with. */}
+                    <input type="radio" name="tpl" value={x.key} checked={template?.key === x.key} onChange={() => setPicked(x.key)} className="sr-only" />
+                    {x.name}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
           <div className="flex flex-wrap gap-3 pt-2">
             <button
               type="button"
@@ -118,7 +134,7 @@ export function SealPreviewer() {
         </form>
 
         <div className="space-y-8">
-          <Envelope open={open} face={face} letters={initials(a, b)} label={t("envelopeLabel")} />
+          <Envelope open={open} card={card()} ratio={ratio} letters={initials(a, b)} label={t("envelopeLabel")} />
           <div className="flex items-center justify-center gap-3">
             <button
               type="button"
@@ -143,7 +159,7 @@ export function SealPreviewer() {
                 exit={{ opacity: 0, y: 12 }}
                 transition={{ duration: 0.5, ease: EASE }}
               >
-                <WhatsAppPreview face={face} a={a} b={b} />
+                <WhatsAppPreview face={face} thumb={card(64)} a={a} b={b} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -155,7 +171,7 @@ export function SealPreviewer() {
 
 type Face = Parameters<typeof InviteFace>[0];
 
-function Envelope({ open, face, letters, label }: { open: boolean; face: Face; letters: string; label: string }) {
+function Envelope({ open, card, ratio, letters, label }: { open: boolean; card: ReactNode; ratio: number; letters: string; label: string }) {
   return (
     <div role="img" aria-label={label} className="relative mx-auto mt-40 aspect-[3/2] w-full max-w-md [perspective:1200px]">
       {/* Back of the envelope. */}
@@ -164,12 +180,14 @@ function Envelope({ open, face, letters, label }: { open: boolean; face: Face; l
       {/* The card is taller than the envelope: clip it at the envelope's bottom edge only. */}
       <div className="absolute inset-0 z-[2] [clip-path:inset(-300%_-10%_0_-10%)]">
         <motion.div
-          className="absolute inset-x-[6%] top-[6%] aspect-[4/5] overflow-hidden rounded-sm border border-brass/40 text-[clamp(9px,2.6vw,13px)] shadow-[0_10px_30px_-12px_rgba(23,21,19,0.4)]"
+          className="absolute inset-x-[6%] top-[6%] overflow-hidden rounded-sm border border-brass/40 bg-paper text-[clamp(9px,2.6vw,13px)] shadow-[0_10px_30px_-12px_rgba(23,21,19,0.4)]"
+          style={{ aspectRatio: ratio }}
           initial={false}
-          animate={{ y: open ? "-72%" : "0%" }}
+          // The same rise whatever the card's shape (a taller card moves a smaller share of its height).
+          animate={{ y: open ? `${-57.6 * ratio}%` : "0%" }}
           transition={{ duration: 0.9, ease: EASE, delay: open ? 0.75 : 0 }}
         >
-          <InviteFace {...face} />
+          {card}
         </motion.div>
       </div>
       {/* Front pocket. */}
@@ -201,7 +219,7 @@ function Envelope({ open, face, letters, label }: { open: boolean; face: Face; l
   );
 }
 
-function WhatsAppPreview({ face, a, b }: { face: Face; a: string; b: string }) {
+function WhatsAppPreview({ face, thumb, a, b }: { face: Face; thumb: ReactNode; a: string; b: string }) {
   const t = useTranslations("marketing.seal");
   return (
     <div className="mx-auto max-w-md overflow-hidden rounded-2xl border border-ink/10 shadow-[0_24px_50px_-28px_rgba(23,21,19,0.5)]">
@@ -213,7 +231,7 @@ function WhatsAppPreview({ face, a, b }: { face: Face; a: string; b: string }) {
         <div className="ml-auto max-w-[85%] rounded-lg rounded-tr-none bg-[#d9fdd3] p-1.5 shadow-sm">
           <div className="flex gap-3 rounded-md bg-[#cfeec8] p-2">
             <div className="h-20 w-16 shrink-0 overflow-hidden rounded-sm text-[5px]">
-              <InviteFace {...face} />
+              {thumb}
             </div>
             <div className="min-w-0 py-1">
               <p className="truncate font-atelier text-[0.8rem] font-semibold text-[#111b21]">{t("waTitle", { a: a.trim() || "…", b: b.trim() || "…" })}</p>

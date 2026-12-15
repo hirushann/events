@@ -6,6 +6,9 @@ import { db } from "@/server/db";
 import { hasReplied, householdStatus, inviteStage } from "@/lib/guests";
 import { eventLanguages, guestUrl, householdLocale } from "@/server/guest";
 import { SharePanel } from "./share-panel";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("event.tabs", "share");
 
 export default async function SharePage({ params }: PageProps<"/dashboard/events/[eventId]/share">) {
   const { eventId } = await params;

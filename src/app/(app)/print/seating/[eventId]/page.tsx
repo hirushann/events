@@ -6,6 +6,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { requireEventAccess } from "@/server/access";
 import { loadSeatingChart } from "@/server/seating";
 import { PrintButton } from "./print-button";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("seating", "title");
 
 /** Printable seating chart for one function: every table with its guests, then all guests A–Z with their table. */
 export default async function SeatingPrintPage({ params, searchParams }: PageProps<"/print/seating/[eventId]">) {

@@ -6,6 +6,9 @@ import { channelSummary } from "@/server/channels";
 import { db } from "@/server/db";
 import { SmsForm, TopUpButtons, WhatsAppForm } from "./forms";
 import { appUrl } from "@/lib/app-url";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("admin", "title");
 
 
 /** Platform settings: the shared WhatsApp number, SMS fallback, and credit top-up approvals. */

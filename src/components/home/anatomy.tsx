@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
+import { animate, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
@@ -17,9 +17,21 @@ export function Anatomy() {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const [active, setActive] = useState(0);
   useMotionValueEvent(scrollYProgress, "change", (v) => setActive(Math.min(LAYERS.length - 1, Math.floor(v * LAYERS.length))));
+  // A click on a layer's name scrolls to the point where that layer is on top.
+  const show = (index: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const span = el.offsetHeight - window.innerHeight;
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const target = top + span * ((index + 0.04) / LAYERS.length);
+    if (calm) return window.scrollTo(0, target);
+    // Driven here, not with the browser's smooth scroll: that one stops short when the captions change height on the way.
+    animate(window.scrollY, target, { duration: 0.7, ease: [0.22, 1, 0.36, 1], onUpdate: (y) => window.scrollTo(0, y) });
+  };
 
   return (
-    <section id="anatomy" ref={ref} aria-labelledby="anatomy-title" className="relative h-[360vh] bg-paper/60">
+    <section id="anatomy" ref={ref} aria-labelledby="anatomy-title" className="relative h-[190vh] bg-paper/60">
       <div className="sticky top-0 flex h-svh items-center overflow-hidden">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-5 md:px-8 lg:grid-cols-[1fr_1.1fr]">
           <div>
@@ -31,7 +43,14 @@ export function Anatomy() {
               {LAYERS.map((key, i) => (
                 <li key={key} className="relative py-3 pl-6">
                   <span aria-hidden className={cn("absolute top-0 bottom-0 left-0 w-px transition-colors duration-500", i === active ? "bg-ceylon" : "bg-brass/30")} />
-                  <p className={cn("font-display text-2xl transition-colors duration-500", i === active ? "text-ink" : "text-stone/50")}>{t(`${key}.title`)}</p>
+                  <button
+                    type="button"
+                    onClick={() => show(i)}
+                    aria-current={i === active ? "step" : undefined}
+                    className={cn("block text-left font-display text-2xl transition-colors duration-500 hover:text-ink", i === active ? "text-ink" : "text-stone/50")}
+                  >
+                    {t(`${key}.title`)}
+                  </button>
                   <motion.p
                     initial={false}
                     animate={{ opacity: i === active ? 1 : 0, height: i === active ? "auto" : 0 }}
@@ -44,6 +63,20 @@ export function Anatomy() {
             </ol>
             {/* Phones: just the current layer's caption. */}
             <p className="mt-6 font-display text-xl text-ink sm:hidden">{t(`${LAYERS[active]}.title`)}</p>
+            <div className="mt-3 flex gap-2 sm:hidden">
+              {LAYERS.map((key, i) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => show(i)}
+                  aria-label={t(`${key}.title`)}
+                  aria-current={i === active ? "step" : undefined}
+                  className={cn("grid size-11 place-items-center rounded-full border font-atelier text-sm", i === active ? "border-ceylon bg-ceylon text-alabaster" : "border-brass/50 text-stone")}
+                >
+                  {i + 1}
+                </button>
+              ))}
+            </div>
             <p className="mt-6 hidden font-atelier text-[0.68rem] tracking-[0.28em] text-stone/70 uppercase lg:block">{t("hint")} ↓</p>
           </div>
 

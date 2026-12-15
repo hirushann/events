@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Pre-launch fixes, group F: landing page
+- **Pricing copy (F1):** every plan has every feature, so the cards now list the same four lines and differ only by the household limit (read from `src/lib/plans.ts`). "Priority help from our team" is gone: nothing in the app provides it.
+- **Free to design (F2):** "Free to design. Pay when you publish." sits by the pricing heading and under the closing call to action, with "Pay by Visa or Mastercard on PayHere's secure page." below the plans. No refund line yet (policy not decided).
+- **Real templates (F3, F4):** the try-it demo offers the five featured templates and shows the chosen one filled with the typed names, date, time and venue; "Make this invitation" starts the event from it. The made-up styles are removed. The gallery's filters and labels are the templates' own styles from the database, named as in the app (Traditional, Playful, Modern).
+- **Four layers (F5):** the pinned section is about half as long (190vh, was 360vh) and each layer's name is a button (numbered buttons on phones).
+- **Wording (F6):** "nekath" everywhere, and times as "9:41 AM".
+- **Signed in (F7):** the header, hero, closing call to action, footer and legal pages show "Go to dashboard".
+- **Footer (F8):** an About paragraph, and a Help column with WhatsApp and email that appears once `SUPPORT_WHATSAPP` / `SUPPORT_EMAIL` are set. One footer for the home and legal pages.
+- **Page titles (F9):** "Guests · {event name} · Lotus & Lamp" on every event tab, and a title on every other page (`pageTitle` in `src/lib/page-title.ts`).
+
 ### Pre-launch fixes, group E: guest page
 - **Lamp opening (E1):** the names and "Touch each wick to light the lamp" are bright; unlit wicks have a pulsing ring; a tap anywhere on the bowl lights the next wick.
 - **Open button (E2):** every opening scene shows an "Open the invitation" button after 5 seconds.

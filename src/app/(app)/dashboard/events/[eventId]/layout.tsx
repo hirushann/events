@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { ChevronLeft } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -13,6 +14,13 @@ import { GettingStartedBar, loadSteps } from "./getting-started";
 import { OffOverview } from "./off-overview";
 import { PublishControls } from "./publish-controls";
 import { EventTabs } from "./tabs";
+
+// Tabs are titled "Guests · {event name} · Lotus & Lamp": each page gives its own name, this adds the event's.
+export async function generateMetadata({ params }: LayoutProps<"/dashboard/events/[eventId]">): Promise<Metadata> {
+  const { eventId } = await params;
+  const [{ event }, t] = await Promise.all([requireEventAccess(eventId), getTranslations("app")]);
+  return { title: { default: event.title, template: `%s · ${event.title} · ${t("name")}` } };
+}
 
 export default async function EventLayout({ children, params }: LayoutProps<"/dashboard/events/[eventId]">) {
   const { eventId } = await params;

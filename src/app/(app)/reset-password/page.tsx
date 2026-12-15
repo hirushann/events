@@ -5,6 +5,9 @@ import { Logo } from "@/components/logo";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { resetTokenValid } from "@/server/account";
 import { ResetPasswordForm } from "../login/password-forms";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("login", "resetTitle");
 
 export default async function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {
   await connection(); // the token check reads the clock

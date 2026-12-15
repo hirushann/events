@@ -13,6 +13,9 @@ import { db } from "@/server/db";
 import { loadEventDesign } from "@/server/designs";
 import { rsvpProgress } from "@/server/events";
 import { RsvpBar } from "./rsvp-bar";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("nav", "events");
 
 const STEPS = ["design", "share", "rsvp", "manage"] as const;
 

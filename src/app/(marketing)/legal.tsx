@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
-import { MarketingFooter, MarketingHeader } from "./chrome";
+import { MarketingHeader } from "./chrome";
+import { SiteFooter } from "./site-footer";
 
 // Plain-language drafts for early testers, marked for legal review. Text lives in `legal.*`.
 const SECTIONS = {
@@ -39,7 +40,7 @@ export async function LegalPage({ kind }: { kind: keyof typeof SECTIONS }) {
           {t("back")}
         </Link>
       </main>
-      <MarketingFooter />
+      <SiteFooter />
     </div>
   );
 }

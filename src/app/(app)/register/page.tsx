@@ -11,6 +11,9 @@ import { signupSource } from "@/lib/signup-source";
 import { currentUserId } from "@/server/access";
 import { db } from "@/server/db";
 import { RegisterForm } from "../login/password-forms";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("login", "registerTitle");
 
 // Reads the session per request (signed-in hosts are sent on), so the page blocks instead of prerendering a shell.
 export const instant = false;

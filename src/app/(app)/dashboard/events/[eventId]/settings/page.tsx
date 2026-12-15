@@ -5,6 +5,9 @@ import { db } from "@/server/db";
 import { changeSlug, deleteEvent, renameEvent, setCeremony, setDailySummary, setEventPassword, setRsvpDeadline } from "../../actions";
 import { createCohostInvite, removeMember } from "../../member-actions";
 import { DeleteEventButton, EventSettingsForm, PeoplePanel } from "./forms";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("event.tabs", "settings");
 
 export default async function EventSettingsPage({ params }: PageProps<"/dashboard/events/[eventId]/settings">) {
   const { eventId } = await params;

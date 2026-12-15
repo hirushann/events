@@ -8,6 +8,9 @@ import { validCohostInvite } from "@/server/cohost";
 import { db } from "@/server/db";
 import { acceptCohostInvite } from "../../events/member-actions";
 import { JoinButton } from "./join-button";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("nav", "events");
 
 /** Landing page of a co-host invite link: shows which event it is and asks before joining. */
 export default async function JoinEventPage({ params, searchParams }: PageProps<"/dashboard/join/[eventId]">) {

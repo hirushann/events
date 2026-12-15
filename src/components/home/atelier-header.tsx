@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { cn } from "@/lib/utils";
-import { useCurrency, type Currency } from "./motion-kit";
+import { useCurrency, useSignedIn, type Currency } from "./motion-kit";
 
 export function CurrencySwitch({ className }: { className?: string }) {
   const t = useTranslations("marketing.nav");
@@ -33,6 +33,7 @@ export function CurrencySwitch({ className }: { className?: string }) {
 
 export function AtelierHeader({ brand }: { brand: string }) {
   const t = useTranslations("marketing.nav");
+  const signedIn = useSignedIn();
   return (
     <header className="sticky top-0 z-50 border-b border-brass/25 bg-alabaster/70 backdrop-blur-xl backdrop-saturate-150">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-5 py-3 sm:gap-6 md:px-8">
@@ -58,11 +59,13 @@ export function AtelierHeader({ brand }: { brand: string }) {
         </nav>
         <div className="ml-auto flex items-center gap-3 lg:ml-0">
           <CurrencySwitch className="hidden sm:flex" />
-          <Link href="/login" className="hidden font-atelier text-sm text-ink hover:underline sm:inline">
-            {t("signIn")}
-          </Link>
-          <Link href="/register" className="rounded-full bg-ink px-4 py-2 font-atelier text-sm font-medium whitespace-nowrap text-alabaster transition-colors hover:bg-ceylon">
-            {t("start")}
+          {!signedIn && (
+            <Link href="/login" className="hidden font-atelier text-sm text-ink hover:underline sm:inline">
+              {t("signIn")}
+            </Link>
+          )}
+          <Link href={signedIn ? "/dashboard" : "/register"} className="rounded-full bg-ink px-4 py-2 font-atelier text-sm font-medium whitespace-nowrap text-alabaster transition-colors hover:bg-ceylon">
+            {signedIn ? t("dashboard") : t("start")}
           </Link>
         </div>
       </div>

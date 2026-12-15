@@ -15,6 +15,9 @@ import { loadEventRsvpData, loadNotes } from "@/server/rsvp";
 import { AutoRefresh } from "./auto-refresh";
 import { QuestionsEditor } from "./questions-editor";
 import { RemindersPanel, WhatsappReminder } from "./reminders-panel";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("event.tabs", "rsvps");
 
 const card = "grid min-w-0 gap-4 rounded-2xl border bg-card p-5";
 

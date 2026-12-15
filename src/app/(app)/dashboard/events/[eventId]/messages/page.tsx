@@ -7,6 +7,9 @@ import { whatsappAccount } from "@/server/channels";
 import { db } from "@/server/db";
 import { smsProvider } from "@/server/sms";
 import { CreditPacks, ScheduleForm } from "./forms";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("event.tabs", "messages");
 
 const STATUS_STYLE: Record<string, string> = {
   QUEUED: "bg-muted text-muted-foreground",

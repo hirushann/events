@@ -6,13 +6,15 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { InviteFace, Lotus, WaxSeal } from "./invite-card";
-import { EASE, Eyebrow, MaskedLines, PAPER } from "./motion-kit";
+import { EASE, Eyebrow, MaskedLines, PAPER, useSignedIn } from "./motion-kit";
 import { PondCanvas } from "./pond-canvas";
 
 const SPRING = { stiffness: 150, damping: 18, mass: 0.6 };
 
 export function Hero() {
   const t = useTranslations("marketing.hero");
+  const nav = useTranslations("marketing.nav");
+  const signedIn = useSignedIn();
   const c = useTranslations("marketing.card");
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -64,8 +66,8 @@ export function Hero() {
             transition={{ duration: 1, ease: EASE, delay: 0.75 }}
             className="mt-10 flex flex-wrap items-center gap-4"
           >
-            <Link href="/register" className="rounded-full bg-brass px-7 py-3.5 font-atelier text-sm font-semibold text-ink shadow-[0_10px_40px_-10px_rgba(255,179,71,0.55)] transition-colors hover:bg-alabaster">
-              {t("start")}
+            <Link href={signedIn ? "/dashboard" : "/register"} className="rounded-full bg-brass px-7 py-3.5 font-atelier text-sm font-semibold text-ink shadow-[0_10px_40px_-10px_rgba(255,179,71,0.55)] transition-colors hover:bg-alabaster">
+              {signedIn ? nav("dashboard") : t("start")}
             </Link>
             <a href="#anatomy" className="font-atelier text-sm text-alabaster underline decoration-brass/70 underline-offset-[6px] hover:decoration-alabaster">
               {t("explore")}

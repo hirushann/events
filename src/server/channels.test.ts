@@ -11,7 +11,9 @@ describe("credential encryption", () => {
     expect(box).not.toContain("EAAB");
     expect(decryptJson(box)).toEqual({ accessToken: "EAAB..." });
     const parts = box.split(".");
-    expect(decryptJson([...parts.slice(0, 3), parts[3].slice(0, -2) + "AA"].join("."))).toBeNull();
+    // Change the first character to a different one (the box is random: a fixed replacement sometimes changed nothing).
+    const tampered = (parts[3][0] === "A" ? "B" : "A") + parts[3].slice(1);
+    expect(decryptJson([...parts.slice(0, 3), tampered].join("."))).toBeNull();
     process.env.CREDENTIALS_KEY = "another";
     expect(decryptJson(box)).toBeNull();
     delete process.env.CREDENTIALS_KEY;

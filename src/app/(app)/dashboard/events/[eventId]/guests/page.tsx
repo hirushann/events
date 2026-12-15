@@ -4,6 +4,9 @@ import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
 import { eventLanguages, guestUrl, householdLocale } from "@/server/guest";
 import { GuestList, type HouseholdRow } from "./guest-list";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("event.tabs", "guests");
 
 export default async function GuestsPage({ params }: PageProps<"/dashboard/events/[eventId]/guests">) {
   const { eventId } = await params;

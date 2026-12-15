@@ -12,13 +12,18 @@ const VIEWPORT = { once: true, amount: 0.25 } as const;
 export type Currency = "LKR" | "USD";
 const CurrencyContext = createContext<{ currency: Currency; setCurrency: (c: Currency) => void }>({ currency: "LKR", setCurrency: () => {} });
 export const useCurrency = () => useContext(CurrencyContext);
+const SignedInContext = createContext(false);
+/** True for a visitor with a session: calls to action lead to the dashboard, not sign-up. */
+export const useSignedIn = () => useContext(SignedInContext);
 
 /** Wraps the whole page: honours the visitor's reduced-motion setting and holds the currency. */
-export function AtelierRoot({ children }: { children: ReactNode }) {
+export function AtelierRoot({ children, signedIn = false }: { children: ReactNode; signedIn?: boolean }) {
   const [currency, setCurrency] = useState<Currency>("LKR");
   return (
     <MotionConfig reducedMotion="user">
-      <CurrencyContext.Provider value={{ currency, setCurrency }}>{children}</CurrencyContext.Provider>
+      <SignedInContext.Provider value={signedIn}>
+        <CurrencyContext.Provider value={{ currency, setCurrency }}>{children}</CurrencyContext.Provider>
+      </SignedInContext.Provider>
     </MotionConfig>
   );
 }

@@ -14,6 +14,9 @@ import { uploadsAvailable } from "@/server/local-uploads";
 import { TemplateGallery } from "../../../templates/gallery";
 import { BlankDesignButtons } from "./blank-design";
 import { DesignEditor } from "./editor";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("event.tabs", "design");
 
 export default async function DesignPage({ params, searchParams }: PageProps<"/dashboard/events/[eventId]/design">) {
   const { eventId } = await params;

@@ -9,7 +9,7 @@ import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { CurrencySwitch } from "./atelier-header";
-import { EASE, Eyebrow, MaskedLines, PAPER, Reveal, useCurrency } from "./motion-kit";
+import { EASE, Eyebrow, MaskedLines, PAPER, Reveal, useCurrency, useSignedIn } from "./motion-kit";
 
 // The plainer sections: process, pricing, stories, questions, closing call.
 
@@ -47,6 +47,7 @@ export function Process() {
 
 // Prices and limits live in src/lib/plans.ts, shared with checkout.
 const PLANS = PAID_PLANS.map((plan) => PLAN_INFO[plan]);
+const INCLUDED = ["i1", "i2", "i3", "i4"] as const;
 
 export function Pricing() {
   const t = useTranslations("marketing.pricing");
@@ -62,6 +63,7 @@ export function Pricing() {
               <MaskedLines lines={[t("title")]} />
             </h2>
             <p className="mt-6 font-atelier text-lg text-stone">{t("body")}</p>
+            <p className="mt-4 font-display text-2xl text-ceylon italic">{t("free")}</p>
           </div>
           <CurrencySwitch />
         </div>
@@ -84,13 +86,20 @@ export function Pricing() {
                   </span>
                   <span className={cn("font-atelier text-xs", popular ? "text-alabaster/70" : "text-stone")}>{t("perEvent")}</span>
                 </p>
+                {/* Every plan has every feature: the household limit is the only difference (src/lib/plans.ts). */}
                 <ul className="mt-8 flex-1 space-y-3 font-atelier text-sm">
-                  {(["f1", "f2", "f3"] as const).map((f) => (
+                  <li className="flex gap-3 font-semibold">
+                    <span aria-hidden className="text-brass">
+                      ✦
+                    </span>
+                    {plan.households === null ? t("unlimited") : t("upTo", { count: plan.households })}
+                  </li>
+                  {INCLUDED.map((f) => (
                     <li key={f} className="flex gap-3">
                       <span aria-hidden className="text-brass">
                         ✦
                       </span>
-                      {t(`plans.${plan.key}.${f}`)}
+                      {t(`included.${f}`)}
                     </li>
                   ))}
                 </ul>
@@ -108,6 +117,7 @@ export function Pricing() {
             );
           })}
         </div>
+        <p className="mt-10 text-center font-atelier text-sm text-stone">{t("methods")}</p>
       </div>
     </section>
   );
@@ -197,6 +207,8 @@ export function Faq() {
 
 export function ClosingCta() {
   const t = useTranslations("marketing.cta");
+  const nav = useTranslations("marketing.nav");
+  const signedIn = useSignedIn();
   return (
     // The page ends where it began: on the water. The gradient shows until the scene draws, or without WebGL.
     <section aria-labelledby="cta-title" className="relative overflow-hidden bg-[linear-gradient(180deg,#030d0a,#123a2f_32%,#04130f)] text-alabaster">
@@ -209,13 +221,16 @@ export function ClosingCta() {
         <Reveal delay={0.1}>
           <p className="mx-auto mt-8 max-w-xl font-atelier text-lg text-alabaster/70">{t("body")}</p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-6">
-            <Link href="/register" className="rounded-full bg-brass px-8 py-4 font-atelier text-sm font-semibold text-ink transition-colors hover:bg-alabaster">
-              {t("start")}
+            <Link href={signedIn ? "/dashboard" : "/register"} className="rounded-full bg-brass px-8 py-4 font-atelier text-sm font-semibold text-ink transition-colors hover:bg-alabaster">
+              {signedIn ? nav("dashboard") : t("start")}
             </Link>
-            <Link href="/login" className="font-atelier text-sm text-alabaster/80 underline underline-offset-[6px] hover:text-alabaster">
-              {t("signIn")}
-            </Link>
+            {!signedIn && (
+              <Link href="/login" className="font-atelier text-sm text-alabaster/80 underline underline-offset-[6px] hover:text-alabaster">
+                {t("signIn")}
+              </Link>
+            )}
           </div>
+          <p className="mt-8 font-atelier text-sm text-alabaster/70">{t("free")}</p>
         </Reveal>
       </div>
     </section>

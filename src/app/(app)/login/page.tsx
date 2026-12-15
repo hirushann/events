@@ -12,6 +12,9 @@ import { emailLinkEnabled, googleEnabled } from "@/server/auth";
 import { signInWithGoogle } from "./actions";
 import { EmailForm } from "./email-form";
 import { LoginForm } from "./password-forms";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("login", "title");
 
 // Reads the session per request (signed-in hosts are sent on), so the page blocks instead of prerendering a shell.
 export const instant = false;

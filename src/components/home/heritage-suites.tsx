@@ -7,16 +7,16 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { EASE, Eyebrow, MaskedLines, PAPER, Reveal } from "./motion-kit";
 
-export const SUITE_FILTERS = ["kandyan", "chapel", "coastal", "muhurtham", "minimal"] as const;
-export type SuiteCategory = (typeof SUITE_FILTERS)[number];
-/** One real template, rendered on the server at two sizes. */
-export type Suite = { key: string; name: string; category: SuiteCategory; thumb: ReactNode; large: ReactNode };
+/** One real template, rendered on the server at two sizes. `style` is the template's own (Template.style), named as in the app's gallery. */
+export type Suite = { key: string; name: string; style: string; styleLabel: string; thumb: ReactNode; large: ReactNode };
 
 export function HeritageSuites({ suites }: { suites: Suite[] }) {
   const t = useTranslations("marketing.suites");
-  const [filter, setFilter] = useState<"all" | SuiteCategory>("all");
+  const [filter, setFilter] = useState("all");
+  // The filters are the styles these templates have, in the order they appear.
+  const styles = [...new Map(suites.map((s) => [s.style, s.styleLabel]))];
   const [open, setOpen] = useState<Suite | null>(null);
-  const shown = filter === "all" ? suites : suites.filter((s) => s.category === filter);
+  const shown = filter === "all" ? suites : suites.filter((s) => s.style === filter);
 
   return (
     <section id="suites" aria-labelledby="suites-title" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-28 md:px-8 lg:py-36">
@@ -31,10 +31,9 @@ export function HeritageSuites({ suites }: { suites: Suite[] }) {
           </Reveal>
         </div>
         <div role="group" aria-label={t("filtersLabel")} className="flex flex-wrap gap-x-6 gap-y-2 font-atelier text-sm">
-          {/* Only the filters that have a template behind them. */}
-          {(["all", ...SUITE_FILTERS.filter((f) => suites.some((x) => x.category === f))] as const).map((f) => (
+          {[["all", t("all")], ...styles].map(([f, label]) => (
             <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={cn("relative pb-1.5 transition-colors", filter === f ? "text-ink" : "text-stone hover:text-ink")}>
-              {t(`filters.${f}`)}
+              {label}
               {filter === f && <motion.span layoutId="suite-filter" className="absolute inset-x-0 bottom-0 h-px bg-brass" />}
             </button>
           ))}
@@ -57,7 +56,7 @@ export function HeritageSuites({ suites }: { suites: Suite[] }) {
                   {suite.thumb}
                 </motion.div>
                 <p className="mt-4 font-display text-xl text-ink">{suite.name}</p>
-                <p className="font-atelier text-[0.65rem] tracking-[0.2em] text-stone uppercase">{t(`filters.${suite.category}`)}</p>
+                <p className="font-atelier text-[0.65rem] tracking-[0.2em] text-stone uppercase">{suite.styleLabel}</p>
               </button>
             </motion.li>
           ))}
@@ -91,13 +90,13 @@ function SuiteDrawer({ suite, onClose }: { suite: Suite; onClose: () => void }) 
           {suite.large}
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.5, ease: EASE, delay: 0.15 }} className="space-y-4">
-          <Eyebrow>{t(`filters.${suite.category}`)}</Eyebrow>
+          <Eyebrow>{suite.styleLabel}</Eyebrow>
           <p id="suite-drawer-title" className="font-display text-4xl text-ink">
             {suite.name}
           </p>
           <p className="font-atelier text-stone">{t("body")}</p>
           <div className="flex flex-wrap gap-3 pt-2">
-            <Link href="/register" className="rounded-full bg-ceylon px-6 py-3 font-atelier text-sm font-medium text-alabaster hover:bg-ink">
+            <Link href={`/start?type=WEDDING&tpl=${suite.key}`} className="rounded-full bg-ceylon px-6 py-3 font-atelier text-sm font-medium text-alabaster hover:bg-ink">
               {t("use")}
             </Link>
             <button ref={close} type="button" onClick={onClose} className="rounded-full border border-ink/30 px-6 py-3 font-atelier text-sm text-ink hover:border-ink">

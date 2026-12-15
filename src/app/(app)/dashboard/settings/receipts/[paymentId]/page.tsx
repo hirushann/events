@@ -7,6 +7,9 @@ import { readBilling } from "@/lib/plans";
 import { requireUserId } from "@/server/access";
 import { db } from "@/server/db";
 import { PrintButton } from "./print-button";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("receipt", "title");
 
 // A receipt for one of the signed-in user's own paid payments. Printable: the browser's print dialog saves a PDF.
 export default async function ReceiptPage({ params }: PageProps<"/dashboard/settings/receipts/[paymentId]">) {

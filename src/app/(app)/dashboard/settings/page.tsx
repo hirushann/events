@@ -8,6 +8,9 @@ import { isPlatformAdmin } from "@/server/admin";
 import { signOut } from "@/server/auth";
 import { db } from "@/server/db";
 import { DeleteAccountForm, PasswordForm, ProfileForm } from "./account-forms";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("nav", "settings");
 
 // Account settings: details, password, plan, sign out (phones), delete account (plus the platform admin link outside prototype
 // mode, where the admin page has WhatsApp/SMS and top-ups to manage).

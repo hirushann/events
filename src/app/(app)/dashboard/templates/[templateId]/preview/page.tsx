@@ -14,6 +14,9 @@ import { requireEventAccess, requireUserId } from "@/server/access";
 import { db } from "@/server/db";
 import { eventDataFor } from "@/server/designs";
 import { UseTemplateButton } from "../../use-template-button";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("nav", "templates");
 
 /**
  * Plays a template the way a guest will meet it: the entrance (with sound), then the card coming alive.

@@ -3,6 +3,9 @@ import { requireEventAccess } from "@/server/access";
 import { eventLanguages, previewKey } from "@/server/guest";
 import { uploadsAvailable } from "@/server/local-uploads";
 import { GuestPageEditor } from "./editor";
+import { pageTitle } from "@/lib/page-title";
+
+export const generateMetadata = pageTitle("event.tabs", "guestPage");
 
 export default async function GuestPageSettings({ params }: PageProps<"/dashboard/events/[eventId]/guest-page">) {
   const { eventId } = await params;
