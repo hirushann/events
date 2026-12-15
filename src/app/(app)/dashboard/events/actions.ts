@@ -24,7 +24,7 @@ import {
 import { fail, invalid, ok, type Result } from "@/lib/result";
 import { requireEventAccess, requireUserId } from "@/server/access";
 import { db } from "@/server/db";
-import { softDeletedEvent } from "@/server/events";
+import { slugBeforeDelete, softDeletedEvent } from "@/server/events";
 import { eventLanguages, eventTag, guestUrl, slugTag } from "@/server/guest";
 import { hashPassword } from "@/server/password";
 import { paymentsEnabled } from "@/server/payhere";
@@ -205,7 +205,27 @@ export async function deleteEvent(eventId: unknown): Promise<Result> {
   const { event } = await access(eventId, "OWNER");
   await db.event.update({ where: { id: event.id }, data: softDeletedEvent(event) });
   updateTag(eventTag(event.id));
-  redirect("/dashboard/events");
+  // The events list offers Undo for this id (see <Flash>).
+  redirect(`/dashboard/events?flash=deleted&id=${event.id}`);
+}
+
+/** Undo for deleteEvent: brings back an event its owner deleted. Deleted events are outside requireEventAccess, so the owner check is made here. */
+export async function restoreEvent(eventId: unknown): Promise<Result> {
+  const userId = await requireUserId();
+  const id = z.string().min(1).max(40).safeParse(eventId);
+  if (!id.success) return fail("notFound");
+  const event = await db.event.findFirst({
+    where: { id: id.data, deletedAt: { not: null }, members: { some: { userId, role: "OWNER" } } },
+    select: { id: true, slug: true },
+  });
+  if (!event) return fail("notFound");
+  const slug = slugBeforeDelete(event);
+  // Someone may have taken the link meanwhile: then the event comes back with a link of its own to rename in Settings.
+  const taken = await db.event.findFirst({ where: { slug, id: { not: event.id } }, select: { id: true } });
+  const restored = taken ? `${slug}-${event.id.slice(-6)}` : slug;
+  await db.event.update({ where: { id: event.id }, data: { deletedAt: null, slug: restored } });
+  changed(event.id, restored);
+  return ok();
 }
 
 // ─── Functions ──────────────────────────────────────────────────────

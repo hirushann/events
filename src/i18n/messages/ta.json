@@ -120,7 +120,19 @@
       "waTitle": "{a} & {b} · திருமண அழைப்பிதழ்",
       "waSite": "Lotus & Lamp",
       "envelopeLabel": "உறை முன்னோட்டம்",
-      "note": "நீங்கள் பதிவு செய்யும் வரை எதுவும் சேமிக்கப்படாது."
+      "note": "நீங்கள் பதிவு செய்யும் வரை எதுவும் சேமிக்கப்படாது.",
+      "when": "தேதி மற்றும் சுப நேரம்",
+      "picker": {
+        "placeholder": "தேதி மற்றும் நேரத்தைத் தேர்ந்தெடுக்கவும்",
+        "prevMonth": "முந்தைய மாதம்",
+        "nextMonth": "அடுத்த மாதம்",
+        "hour": "மணி",
+        "minute": "நிமிடம்",
+        "period": "முற்பகல் அல்லது பிற்பகல்",
+        "clear": "அழி",
+        "done": "சரி",
+        "past": "இந்தத் தேதி ஏற்கனவே கடந்துவிட்டது."
+      }
     },
     "rsvp": {
       "eyebrow": "விருந்தினர் பார்ப்பது",
@@ -363,7 +375,50 @@
     "templates": "[TODO] Templates",
     "settings": "[TODO] Settings",
     "signOut": "[TODO] Sign out",
-    "account": "கணக்கு"
+    "account": "கணக்கு",
+    "cancel": "[TODO] Cancel",
+    "flash": {
+      "applied": "[TODO] Template applied. This is now the card your guests see.",
+      "deleted": "[TODO] Event deleted.",
+      "undo": "[TODO] Undo",
+      "restored": "[TODO] Event restored.",
+      "restoreFailed": "[TODO] The event could not be restored."
+    },
+    "help": {
+      "label": "[TODO] Help",
+      "guides": "[TODO] Guides",
+      "shortcuts": "[TODO] Keyboard shortcuts",
+      "shortcutsHint": "[TODO] These work in the card designer.",
+      "whatsapp": "[TODO] Ask us on WhatsApp",
+      "email": "[TODO] Email support",
+      "close": "[TODO] Close",
+      "guide": {
+        "start": {
+          "title": "[TODO] Set up your event",
+          "body": "[TODO] Create an event and add its functions (for example the Poruwa ceremony and the reception) with their dates and venues. The Getting started list on the event's Overview shows what is left to do."
+        },
+        "design": {
+          "title": "[TODO] Design the invitation",
+          "body": "[TODO] Open Design, pick a template, then change the wording, colours and photos. The card marked “Guests see this card” is the one on your guest page. Download gives you an image or a PDF."
+        },
+        "guests": {
+          "title": "[TODO] Add your guests",
+          "body": "[TODO] Open Guests and add households one at a time, or import a spreadsheet (.csv or .xlsx). Each household gets its own link and its own number of seats."
+        },
+        "share": {
+          "title": "[TODO] Publish and share",
+          "body": "[TODO] Press Publish, then open Share. Send each household its personal link on WhatsApp, or share the one general link or its QR code."
+        },
+        "rsvps": {
+          "title": "[TODO] Follow the replies",
+          "body": "[TODO] Replies appear under RSVPs as they arrive. Set a reply deadline in Settings, and set up reminders under RSVPs for households that have not answered."
+        },
+        "seating": {
+          "title": "[TODO] Plan the seating",
+          "body": "[TODO] Open Seating, choose a function and set up its tables. Drag guests to a table, tap a guest and then a table, or let the app seat everyone for you."
+        }
+      }
+    }
   },
   "dashboard": {
     "comingSoon": "[TODO] Coming soon.",
@@ -519,7 +574,10 @@
         "dressCode": "[TODO] The dress code",
         "contact": "[TODO] A phone number or email to contact"
       },
-      "missingLink": "[TODO] Add them on the Guest page tab"
+      "missingLink": "[TODO] Add them on the Guest page tab",
+      "unpublished": "[TODO] Back to draft. Guests now see “not ready yet”.",
+      "republished": "[TODO] Published again.",
+      "undo": "[TODO] Undo"
     },
     "stats": {
       "daysToGo": "மீதமுள்ள நாட்கள்",
@@ -593,7 +651,10 @@
     },
     "nameSi": "[TODO] Name in Sinhala (optional)",
     "nameTa": "[TODO] Name in Tamil (optional)",
-    "nameOtherHint": "[TODO] Shown to guests who read the page in this language."
+    "nameOtherHint": "[TODO] Shown to guests who read the page in this language.",
+    "deleted": "[TODO] “{name}” deleted",
+    "saved": "[TODO] “{name}” saved",
+    "added": "[TODO] Function added"
   },
   "eventSettings": {
     "title": "[TODO] Event name",
@@ -607,7 +668,7 @@
     "dangerZone": "[TODO] Delete event",
     "deleteHint": "[TODO] Removes the event from your dashboard and takes the guest page offline.",
     "delete": "[TODO] Delete event",
-    "confirmDelete": "[TODO] Delete ”{title}”? The guest page will stop working.",
+    "confirmDelete": "[TODO] Delete “{title}”? The guest page and every guest's link stop working, and the event leaves your list. You can undo this straight afterwards.",
     "dailySummary": "[TODO] Daily RSVP summary email",
     "dailySummaryHint": "[TODO] Owners and co-hosts get one email each morning until the RSVP deadline.",
     "ceremonyHint": "விருந்தினர்கள் சுப நேரத்தை எந்தப் பெயரில் பார்ப்பார்கள் (நல்ல நேரம் அல்லது முகூர்த்தம்) என்பதை மாற்றும்.",
@@ -653,7 +714,8 @@
       "joinInvalid": "[TODO] It may have expired. Ask the event's owner for a new one.",
       "toEvents": "[TODO] Your events",
       "alreadyMember": "[TODO] You already have access to this event.",
-      "openEvent": "[TODO] Open event"
+      "openEvent": "[TODO] Open event",
+      "removeYes": "[TODO] Remove"
     }
   },
   "errors": {
@@ -712,7 +774,9 @@
     "planRequired": "[TODO] Choose a plan before publishing.",
     "planLimit": "[TODO] Your plan's household limit is reached. Upgrade the plan to add more.",
     "pastDate": "[TODO] That date has already passed.",
-    "inviteInvalid": "[TODO] This invite link no longer works. Ask the event's owner for a new one."
+    "inviteInvalid": "[TODO] This invite link no longer works. Ask the event's owner for a new one.",
+    "requiredField": "[TODO] {field} is needed.",
+    "tooLongField": "[TODO] {field} is too long. Shorten it."
   },
   "design": {
     "filterType": "[TODO] Event",
@@ -838,7 +902,7 @@
     "movePageDown": "[TODO] Move page later",
     "deletePage": "[TODO] Delete page",
     "pageN": "[TODO] Page {n}",
-    "confirmDeletePage": "[TODO] Delete page {n}?",
+    "confirmDeletePage": "[TODO] Delete page {n}? Everything on it is removed. Undo in the toolbar brings it back.",
     "brandKit": "[TODO] Brand kit",
     "brandKitHint": "[TODO] Colours, fonts and monogram for the whole event. Applying restyles every design.",
     "headingFont": "[TODO] Heading font",
@@ -1008,8 +1072,15 @@
       "hint": "[TODO] Guests who read the page in another language see the main card unless you choose one for them here.",
       "make": "[TODO] Make a {language} version of this card",
       "use": "[TODO] Show this card to {language} guests",
-      "stop": "[TODO] Stop showing this card to {language} guests"
-    }
+      "stop": "[TODO] Stop showing this card to {language} guests",
+      "saved": "[TODO] Language cards updated"
+    },
+    "colorPicker": {
+      "shade": "[TODO] Shade and brightness",
+      "hue": "[TODO] Hue",
+      "hex": "[TODO] Colour code"
+    },
+    "confirmReplaceYes": "[TODO] Replace design"
   },
   "guest": {
     "open": "திறக்க தட்டவும்",
@@ -1169,7 +1240,18 @@
       "done": "[TODO] Every household with a phone number has been sent its link.",
       "startOver": "[TODO] Go through skipped ones",
       "noPhone": "[TODO] {count, plural, one {# household has} other {# households have}} no phone number: copy the link and send it another way, then mark it as sent."
-    }
+    },
+    "pager": {
+      "range": "[TODO] {from}–{to} of {total}",
+      "prev": "[TODO] Previous page",
+      "next": "[TODO] Next page"
+    },
+    "selectAll": "[TODO] Select all {count}",
+    "selected": "[TODO] {count} selected",
+    "select": "[TODO] Select {name}",
+    "bulkSent": "[TODO] {count, plural, one {# household} other {# households}} marked as sent.",
+    "bulkNotSent": "[TODO] {count, plural, one {# household} other {# households}} marked as not sent.",
+    "noMatches": "[TODO] No household matches that search."
   },
   "guestPage": {
     "sections": "[TODO] Sections",
@@ -1354,7 +1436,15 @@
     },
     "householdSaved": "[TODO] Saved {name}",
     "householdAdded": "[TODO] Added {name}",
-    "newLinkTip": "[TODO] New personal link (the old one stops working)"
+    "newLinkTip": "[TODO] New personal link (the old one stops working)",
+    "undo": "[TODO] Undo",
+    "restored": "[TODO] {count, plural, one {# household} other {# households}} restored.",
+    "confirmInviteYes": "[TODO] Send invitations",
+    "pager": {
+      "range": "[TODO] {from}–{to} of {total}",
+      "prev": "[TODO] Previous page",
+      "next": "[TODO] Next page"
+    }
   },
   "rsvpSettings": {
     "openTitle": "[TODO] Open RSVP link",
@@ -1385,7 +1475,9 @@
     "options": "[TODO] Choices",
     "optionsHint": "[TODO] One per line, e.g. Vegetarian, Chicken, Fish.",
     "save": "[TODO] Save",
-    "cancel": "[TODO] Cancel"
+    "cancel": "[TODO] Cancel",
+    "saved": "[TODO] Saved",
+    "deleted": "[TODO] Question deleted"
   },
   "rsvpDashboard": {
     "live": "[TODO] Updates every 15 seconds",
@@ -1442,7 +1534,8 @@
         "left": "[TODO] {count, plural, one {# household} other {# households}} to go.",
         "done": "[TODO] Every household with a phone number that has not replied was reminded in the last day.",
         "startOver": "[TODO] Go through skipped ones"
-      }
+      },
+      "confirmNowYes": "[TODO] Send reminders"
     },
     "caterer": {
       "generated": "[TODO] Generated {date}",
@@ -1589,7 +1682,8 @@
       "DELIVERED": "[TODO] Delivered",
       "READ": "[TODO] Read",
       "FAILED": "[TODO] Failed"
-    }
+    },
+    "confirmBuyYes": "[TODO] Request credits"
   },
   "legal": {
     "draft": "[TODO] Draft for review: this is a plain-language summary written for early testers and has not been checked by a lawyer yet.",
@@ -1817,7 +1911,18 @@
       "guest": "[TODO] Guest",
       "household": "[TODO] Household",
       "reply": "[TODO] Reply"
-    }
+    },
+    "confirmDeleteYes": "[TODO] Delete table",
+    "tableSaved": "[TODO] Table saved",
+    "tablesCreated": "[TODO] Tables created",
+    "tableDeleted": "[TODO] Table deleted",
+    "pager": {
+      "range": "[TODO] {from}–{to} of {total}",
+      "prev": "[TODO] Previous page",
+      "next": "[TODO] Next page"
+    },
+    "findGuest": "[TODO] Find a guest or household",
+    "noMatches": "[TODO] No one waiting matches that search."
   },
   "notFound": {
     "code": "404",

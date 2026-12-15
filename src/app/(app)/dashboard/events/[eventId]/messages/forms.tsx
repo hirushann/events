@@ -1,8 +1,9 @@
 "use client";
 
+import { ask } from "@/components/confirm";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { describe, Field, useErrorText } from "@/components/form";
+import { Checkbox, describe, Field, useErrorText } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { MessagingSchedule } from "@/lib/messaging";
@@ -27,8 +28,8 @@ export function CreditPacks({ eventId, packs }: { eventId: string; packs: { id: 
             variant="outline"
             size="lg"
             disabled={pending}
-            onClick={() =>
-              confirm(t("confirmBuy", { credits: p.credits, price: p.price })) &&
+            onClick={async () =>
+              (await ask(t("confirmBuy", { credits: p.credits, price: p.price }), t("confirmBuyYes"))) &&
               start(async () => {
                 const res = await requestCredits(eventId, p.id);
                 setNotice(res.ok ? { text: t("requested") } : { text: errorText(res.error)!, error: true });
@@ -68,7 +69,7 @@ export function ScheduleForm({ eventId, canEdit, hasDeadline, initial }: { event
         <Input {...describe("wa-days")} value={days} onChange={(e) => setDays(e.target.value)} inputMode="numeric" placeholder="14, 7, 2" className="h-10 max-w-48" disabled={!canEdit} />
       </Field>
       <label className="flex items-start gap-2 text-base">
-        <input type="checkbox" className="mt-0.5 size-4" checked={dayBefore} disabled={!canEdit} onChange={(e) => setDayBefore(e.target.checked)} />
+        <Checkbox className="mt-0.5" checked={dayBefore} disabled={!canEdit} onChange={(e) => setDayBefore(e.target.checked)} />
         <span>
           <span className="font-medium">{t("dayBefore")}</span>
           <br />
@@ -76,7 +77,7 @@ export function ScheduleForm({ eventId, canEdit, hasDeadline, initial }: { event
         </span>
       </label>
       <Notice notice={notice} />
-      {canEdit && <Button type="submit" size="lg" className="justify-self-start" disabled={pending}>{t("save")}</Button>}
+      {canEdit && <Button type="submit" size="lg" className="justify-self-start" pending={pending}>{t("save")}</Button>}
     </form>
   );
 }

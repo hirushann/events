@@ -1,17 +1,20 @@
 "use client";
 
+import { Pager, usePaged } from "@/components/pager";
+import { ask } from "@/components/confirm";
+import { toast } from "@/components/toast";
 import { Copy, Download, FileUp, Info, Link2, MessageCircle, Pencil, Plus, RefreshCw, Search, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useMemo, useState, useTransition } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { Select, useErrorText } from "@/components/form";
+import { Checkbox, Select, useErrorText } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tip } from "@/components/tooltip";
 import { listTotals, SIDES, STATUSES, type HouseholdStatus, type InviteStage } from "@/lib/guests";
 import { cn } from "@/lib/utils";
-import { bulkUpdate, regenerateToken, sendInvites } from "./actions";
+import { bulkUpdate, regenerateToken, restoreHouseholds, sendInvites } from "./actions";
 import { HouseholdForm } from "./household-form";
 import { ImportPanel } from "./import-panel";
 import { Sheet } from "./sheet";
@@ -103,6 +106,9 @@ export function GuestList({
   }, [households, side, tag, fn, status, q, sort]);
 
   // Selection only counts households still on the list (deleted or filtered-out ones drop out).
+  // Long lists come a page at a time; filters, sorting, "select all" and the bulk actions still cover every match.
+  const paged = usePaged(shown);
+  const pagerLabels = { range: (from: number, to: number, total: number) => t("pager.range", { from, to, total }), prev: t("pager.prev"), next: t("pager.next") };
   const picked = shown.filter((h) => selected.has(h.id));
   const allPicked = shown.length > 0 && picked.length === shown.length;
   const toggle = (id: string) =>
@@ -217,7 +223,7 @@ export function GuestList({
           >
             <Input aria-label={t("bulkTag")} placeholder={t("bulkTag")} value={bulkTag} onChange={(e) => setBulkTag(e.target.value)} list="guest-tags" className="h-9 w-32" maxLength={32} />
             <datalist id="guest-tags">{allTags.map((s) => <option key={s} value={s} />)}</datalist>
-            <Button type="submit" variant="outline" size="lg" disabled={pending}>{t("apply")}</Button>
+            <Button type="submit" variant="outline" size="lg" pending={pending}>{t("apply")}</Button>
           </form>
           <Select
             aria-label={t("bulkInvite")}
@@ -234,8 +240,8 @@ export function GuestList({
             variant="outline"
             size="lg"
             disabled={pending}
-            onClick={() => {
-              if (!confirm(t("confirmInvite", { count: picked.length }))) return;
+            onClick={async () => {
+              if (!(await ask(t("confirmInvite", { count: picked.length }), t("confirmInviteYes")))) return;
               startTransition(async () => {
                 const res = await sendInvites(eventId, picked.map((h) => h.id));
                 if (res.ok) return say(t("invitesQueued", { count: res.data.queued, cost: res.data.cost }));
@@ -253,10 +259,26 @@ export function GuestList({
             variant="destructive"
             size="lg"
             disabled={pending}
-            onClick={() => {
-              if (!confirm(t("confirmDelete", { count: picked.length }))) return;
-              bulk({ action: "delete", ids: picked.map((h) => h.id) }, (count) => t("deleted", { count }));
+            onClick={async () => {
+              if (!(await ask(t("confirmDelete", { count: picked.length }), t("delete"), true))) return;
+              const ids = picked.map((h) => h.id);
               setSelected(new Set());
+              startTransition(async () => {
+                const res = await bulkUpdate(eventId, { action: "delete", ids });
+                if (!res.ok) return say(errorText(res.error)!, true);
+                setNotice(undefined);
+                // Deleted households are only hidden, so Undo can bring them back with the same links.
+                toast(t("deleted", { count: res.data.count }), {
+                  action: {
+                    label: t("undo"),
+                    run: () =>
+                      startTransition(async () => {
+                        const back = await restoreHouseholds(eventId, ids);
+                        toast(back.ok ? t("restored", { count: back.data.count }) : errorText(back.error)!, { tone: back.ok ? "ok" : "error" });
+                      }),
+                  },
+                });
+              });
             }}
           >
             <Trash2 aria-hidden /> {t("delete")}
@@ -280,13 +302,14 @@ export function GuestList({
       ) : shown.length === 0 ? (
         <EmptyState icon={Search} body={t("noMatches")} />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs max-md:border-0 max-md:bg-transparent max-md:shadow-none">
+        <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs max-md:border-0 max-md:bg-transparent max-md:shadow-none xl:overflow-x-clip">
           <table className="w-full text-base max-md:block">
-            <thead className="bg-muted/50 text-left text-sm tracking-wide text-muted-foreground uppercase max-md:sr-only">
+            {/* On wide screens the table fits, so the column names can stay in view while the page scrolls. */}
+            <thead className={cn("bg-muted text-left text-sm tracking-wide text-muted-foreground uppercase max-md:sr-only xl:sticky xl:z-[5]", picked.length > 0 ? "xl:top-[3.375rem]" : "xl:top-0")}>
               <tr>
                 {canEdit && (
                   <th className="w-10 p-2">
-                    <input type="checkbox" className="size-4" aria-label={t("selectAll")} checked={allPicked} onChange={() => setSelected(allPicked ? new Set() : new Set(shown.map((h) => h.id)))} />
+                    <Checkbox aria-label={t("selectAll")} checked={allPicked} onChange={() => setSelected(allPicked ? new Set() : new Set(shown.map((h) => h.id)))} />
                   </th>
                 )}
                 {(["household", "members", "side", "tags", "functions", "seats", "status"] as const).map((c) => (
@@ -296,11 +319,11 @@ export function GuestList({
               </tr>
             </thead>
             <tbody className="max-md:grid max-md:gap-3">
-              {shown.map((h) => (
+              {paged.rows.map((h) => (
                 <tr key={h.id} className={cn("border-t align-top transition-colors md:hover:bg-muted/40 max-md:grid max-md:bg-card max-md:gap-x-3 max-md:gap-y-1 max-md:rounded-lg max-md:border max-md:p-3", canEdit && "max-md:grid-cols-[auto_1fr]")}>
                   {canEdit && (
                     <td className="p-2 max-md:row-span-6 max-md:p-0 max-md:pt-1">
-                      <input type="checkbox" className="size-4" aria-label={t("select", { name: h.name })} checked={selected.has(h.id)} onChange={() => toggle(h.id)} />
+                      <Checkbox aria-label={t("select", { name: h.name })} checked={selected.has(h.id)} onChange={() => toggle(h.id)} />
                     </td>
                   )}
                   <td className="p-2 max-md:p-0">
@@ -341,21 +364,19 @@ export function GuestList({
                   </td>
                   <td className={cn("p-1 max-md:p-0", canEdit && "max-md:col-start-2")}>
                     <div className="flex gap-1 md:justify-end">
-                      <Tip label={t("copyLink")}>
-                        <Button variant="ghost" size="icon-lg" aria-label={`${t("copyLink")}: ${h.name}`} onClick={() => copy(h.url, t("linkCopied", { name: h.name }))}>
+                        <Button tip={t("copyLink")} variant="ghost" size="icon-lg" aria-label={`${t("copyLink")}: ${h.name}`} onClick={() => copy(h.url, t("linkCopied", { name: h.name }))}>
                           <Link2 aria-hidden />
                         </Button>
-                      </Tip>
                       {canEdit && (
                         <>
-                          <Tip label={t("newLinkTip")}>
                           <Button
+                            tip={t("newLinkTip")}
                             variant="ghost"
                             size="icon-lg"
                             aria-label={`${t("newLink")}: ${h.name}`}
                             disabled={pending}
-                            onClick={() => {
-                              if (!confirm(t("confirmNewLink", { name: h.name }))) return;
+                            onClick={async () => {
+                              if (!(await ask(t("confirmNewLink", { name: h.name }), t("newLink")))) return;
                               startTransition(async () => {
                                 const res = await regenerateToken(eventId, h.id);
                                 say(res.ok ? t("newLinkDone", { name: h.name }) : errorText(res.error)!, !res.ok);
@@ -364,12 +385,9 @@ export function GuestList({
                           >
                             <RefreshCw aria-hidden />
                           </Button>
-                          </Tip>
-                          <Tip label={t("edit")}>
-                            <Button variant="ghost" size="icon-lg" aria-label={`${t("edit")}: ${h.name}`} onClick={() => setDrawer(h)}>
+                            <Button tip={t("edit")} variant="ghost" size="icon-lg" aria-label={`${t("edit")}: ${h.name}`} onClick={() => setDrawer(h)}>
                               <Pencil aria-hidden />
                             </Button>
-                          </Tip>
                         </>
                       )}
                     </div>
@@ -380,6 +398,7 @@ export function GuestList({
           </table>
         </div>
       )}
+      <Pager {...paged} labels={pagerLabels} />
 
       <Sheet
         open={drawer !== null && drawer !== "import"}

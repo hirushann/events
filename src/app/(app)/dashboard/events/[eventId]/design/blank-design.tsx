@@ -21,7 +21,7 @@ export function BlankDesignButtons({ eventId, formats }: { eventId: string; form
             key={f}
             variant="outline"
             size="lg"
-            disabled={pending}
+            pending={pending}
             onClick={() =>
               startTransition(async () => {
                 const res = await createBlankDesign(eventId, f); // redirects to the editor

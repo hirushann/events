@@ -41,7 +41,7 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
       <Field id="profile-current" label={t("currentPassword")} hint={t("currentPasswordHint")} error={e.field("currentPassword")}>
         <Input {...describe("profile-current", e.field("currentPassword"))} name="currentPassword" type="password" autoComplete="current-password" className="h-10" />
       </Field>
-      <Button type="submit" size="lg" className="justify-self-start" disabled={pending}>
+      <Button type="submit" size="lg" className="justify-self-start" pending={pending}>
         {pending ? t("saving") : t("saveProfile")}
       </Button>
     </form>
@@ -68,7 +68,7 @@ export function PasswordForm() {
       <Field id="pw-confirm" label={t("confirmPassword")} error={e.field("confirm")}>
         <Input {...describe("pw-confirm", e.field("confirm"))} name="confirm" type="password" autoComplete="new-password" required className="h-10" />
       </Field>
-      <Button type="submit" size="lg" variant="outline" className="justify-self-start" disabled={pending}>
+      <Button type="submit" size="lg" variant="outline" className="justify-self-start" pending={pending}>
         {pending ? t("saving") : t("changePassword")}
       </Button>
     </form>
@@ -85,7 +85,7 @@ export function DeleteAccountForm() {
       <Field id="delete-confirm" label={t("deleteConfirmLabel")} error={e.field("confirm")}>
         <Input {...describe("delete-confirm", e.field("confirm"))} name="confirm" autoComplete="off" autoCapitalize="characters" required className="h-10 max-w-48" />
       </Field>
-      <Button type="submit" size="lg" variant="destructive" className="justify-self-start" disabled={pending}>
+      <Button type="submit" size="lg" variant="destructive" className="justify-self-start" pending={pending}>
         {pending ? t("deleting") : t("deleteButton")}
       </Button>
     </form>

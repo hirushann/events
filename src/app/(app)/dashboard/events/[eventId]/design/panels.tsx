@@ -1,11 +1,12 @@
 "use client";
 
+import { ColorField } from "@/components/color-field";
 import { AlignCenter, AlignLeft, AlignRight, Bold, CalendarCheck, Eraser, ImageUp, Italic, CaseUpper, PencilLine, Play, Plus, RotateCcw, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { FitText } from "@/components/fit-text";
-import { Field, Select, Textarea, useErrorText } from "@/components/form";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Field, FileButton, Select, Textarea, useErrorText } from "@/components/form";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ANIMATION_CSS, designToHtml, fillText, PLACEHOLDERS, usedPlaceholders, type PlaceholderData } from "@/lib/design/render-html";
 import {
@@ -33,6 +34,12 @@ export type Upload = (file: File) => Promise<string | undefined>;
 
 const FONT_GROUPS = ["latin", "sinhala", "tamil"] as const;
 
+/** The colour picker's labels, from `design.colorPicker`. */
+function useColorLabels() {
+  const t = useTranslations("design.colorPicker");
+  return { shade: t("shade"), hue: t("hue"), hex: t("hex") };
+}
+
 export function FontSelect({ id, value, onChange }: { id: string; value: FontFamily; onChange: (f: FontFamily) => void }) {
   const t = useTranslations("design");
   return (
@@ -56,6 +63,7 @@ export function FontSelect({ id, value, onChange }: { id: string; value: FontFam
 function ColorPicker({ label, value, onChange, allowNone }: { label: string; value: string | null; onChange: (c: string | null) => void; allowNone?: boolean }) {
   const t = useTranslations("design");
   const isPalette = value !== null && (PALETTE_KEYS as readonly string[]).includes(value);
+  const colorLabels = useColorLabels();
   return (
     <div className="grid gap-1.5" role="group" aria-label={label}>
       <p className="text-base font-medium">{label}</p>
@@ -70,21 +78,17 @@ function ColorPicker({ label, value, onChange, allowNone }: { label: string; val
             {t(`paletteColors.${k}`)}
           </button>
         ))}
-        <label className="flex items-center gap-1.5 text-sm">
-          {/* Until a custom colour is picked, a rainbow swatch (not a misleading black one) invites picking one. */}
-          <span
-            className={cn("relative size-8 overflow-hidden rounded-md border", value && !isPalette && "ring-2 ring-ring")}
-            style={{ background: value && !isPalette ? value : "conic-gradient(#e5484d, #f5d90a, #30a46c, #0091ff, #8e4ec6, #e5484d)" }}
-          >
-            <input
-              type="color"
-              value={value && !isPalette ? value : "#B69658"}
-              onChange={(e) => onChange(e.target.value.toUpperCase())}
-              className="absolute inset-0 size-full cursor-pointer opacity-0"
+        {/* Until a custom colour is picked, a rainbow swatch (not a misleading black one) invites picking one. */}
+        <ColorField label={`${label}: ${t("customColor")}`} labels={colorLabels} value={value && !isPalette ? value : "#B69658"} onChange={onChange}>
+          <button type="button" className="flex items-center gap-1.5 rounded-md text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+            <span
+              aria-hidden
+              className={cn("size-8 rounded-md border", value && !isPalette && "ring-2 ring-ring")}
+              style={{ background: value && !isPalette ? value : "conic-gradient(#e5484d, #f5d90a, #30a46c, #0091ff, #8e4ec6, #e5484d)" }}
             />
-          </span>
-          {t("customColor")}
-        </label>
+            {t("customColor")}
+          </button>
+        </ColorField>
       </div>
     </div>
   );
@@ -102,6 +106,7 @@ function NumberField({ id, label, value, min, max, step = 1, onChange }: { id: s
 }
 
 export function PaletteEditor({ palette, onChange }: { palette: Palette; onChange: (p: Palette) => void }) {
+  const colorLabels = useColorLabels();
   const t = useTranslations("design");
   return (
     <section className="grid gap-3">
@@ -117,10 +122,10 @@ export function PaletteEditor({ palette, onChange }: { palette: Palette; onChang
       </div>
       <div className="grid grid-cols-2 gap-2">
         {PALETTE_KEYS.map((k) => (
-          <label key={k} className="grid min-w-0 justify-items-center gap-1 text-sm">
-            <input type="color" value={palette[k]} onChange={(e) => onChange({ ...palette, [k]: e.target.value.toUpperCase() })} className="h-9 w-full cursor-pointer rounded-md border" />
-            {t(`paletteColors.${k}`)}
-          </label>
+          <div key={k} className="grid min-w-0 justify-items-center gap-1 text-sm">
+            <ColorField label={t(`paletteColors.${k}`)} labels={colorLabels} value={palette[k]} onChange={(hex) => onChange({ ...palette, [k]: hex })} />
+            <span aria-hidden>{t(`paletteColors.${k}`)}</span>
+          </div>
         ))}
       </div>
     </section>
@@ -267,23 +272,14 @@ export function ImagePanel({
       {/* eslint-disable-next-line @next/next/no-img-element -- user upload or bundled art, shown as-is */}
       <img src={el.src} alt="" className="h-24 w-full rounded-md bg-muted object-contain" />
       {canUpload ? (
-        <label className={cn(buttonVariants({ variant: "outline", size: "lg" }), "cursor-pointer", busy && "pointer-events-none opacity-50")}>
-          <ImageUp aria-hidden /> {busy === "upload" ? t("uploading") : t("replaceImage")}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="sr-only"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (!file) return;
+        <FileButton accept="image/jpeg,image/png,image/webp" busy={!!busy} onFile={async (file) => {
               setBusy("upload");
               const url = await upload(file);
               setBusy(null);
               if (url) onChange({ src: url });
-            }}
-          />
-        </label>
+        }}>
+          <ImageUp aria-hidden /> {busy === "upload" ? t("uploading") : t("replaceImage")}
+        </FileButton>
       ) : (
         <p className="text-base text-muted-foreground">{errorText("storageUnavailable")}</p>
       )}
@@ -465,23 +461,14 @@ export function BackgroundPanel({ page, canUpload, upload, onChange }: { page: D
       <ColorPicker label={t("backgroundColor")} value={bg.color} onChange={(c) => onChange({ ...bg, color: c ?? "background" })} />
       <div className="flex flex-wrap gap-2">
         {canUpload && (
-          <label className={cn(buttonVariants({ variant: "outline", size: "lg" }), "cursor-pointer", busy && "pointer-events-none opacity-50")}>
-            <ImageUp aria-hidden /> {busy ? t("uploading") : t("backgroundImage")}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              className="sr-only"
-              onChange={async (e) => {
-                const file = e.target.files?.[0];
-                e.target.value = "";
-                if (!file) return;
+          <FileButton accept="image/jpeg,image/png,image/webp" busy={!!busy} onFile={async (file) => {
                 setBusy(true);
                 const src = await upload(file);
                 setBusy(false);
                 if (src) onChange({ type: "image", src, color: bg.color });
-              }}
-            />
-          </label>
+          }}>
+            <ImageUp aria-hidden /> {busy ? t("uploading") : t("backgroundImage")}
+          </FileButton>
         )}
         {bg.type === "image" && (
           <Button variant="ghost" size="lg" onClick={() => onChange({ type: "color", color: bg.color })}>

@@ -1,6 +1,9 @@
 "use client";
 
-import { Eraser, GripVertical, Pencil, Plus, Trash2, Users, Wand2, X } from "lucide-react";
+import { Pager, usePaged } from "@/components/pager";
+import { toast } from "@/components/toast";
+import { ask } from "@/components/confirm";
+import { Eraser, GripVertical, Pencil, Plus, Search, Trash2, Users, Wand2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, useTransition, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Select, useErrorText } from "@/components/form";
@@ -66,6 +69,11 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
 
   // Households stay together in the waiting list: that's how hosts think about seating.
   const households = [...Map.groupBy(unseated, (g) => g.householdId).values()];
+  // A long waiting list: search it by name and page through it, a household at a time.
+  const [find, setFind] = useState("");
+  const needle = find.trim().toLowerCase();
+  const matching = needle ? households.filter((members) => members.some((g) => `${g.name} ${g.household}`.toLowerCase().includes(needle))) : households;
+  const waiting = usePaged(matching, 25);
 
   const beginDrag: BeginDrag = (e, ids, label) => {
     const target = e.target as Element;
@@ -123,7 +131,7 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
         </p>
       )}
 
-      {canEdit && seatTables.length === 0 && <QuickSetup pending={pending} onCreate={(v) => run(() => createTables(eventId, functionId, v, t("tablePrefix")))} />}
+      {canEdit && seatTables.length === 0 && <QuickSetup pending={pending} onCreate={(v) => run(() => createTables(eventId, functionId, v, t("tablePrefix")), () => toast(t("tablesCreated")))} />}
       {canEdit && seatTables.length > 0 && (
         <div className="grid gap-3 rounded-2xl border bg-card p-4">
           <AddTable names={tables.map((tb) => tb.name)} pending={pending} onAdd={(v) => run(() => createTable(eventId, functionId, v))} />
@@ -142,7 +150,7 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
               <Wand2 aria-hidden /> {t("autoSeat")}
             </Button>
             {anySeated && (
-              <Button variant="ghost" disabled={pending} onClick={() => confirm(t("confirmClear")) && run(() => clearSeats(eventId, functionId))}>
+              <Button variant="ghost" disabled={pending} onClick={async () => (await ask(t("confirmClear"), t("clearSeats"))) && run(() => clearSeats(eventId, functionId))}>
                 <Eraser aria-hidden /> {t("clearSeats")}
               </Button>
             )}
@@ -187,8 +195,8 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
                 canEdit={canEdit}
                 pending={pending}
                 beginDrag={beginDrag}
-                onSave={(v, done) => run(() => updateTable(eventId, selected.id, v), done)}
-                onDelete={() => confirm(t("confirmDelete", { name: selected.name })) && run(() => deleteTable(eventId, selected.id))}
+                onSave={(v, done) => run(() => updateTable(eventId, selected.id, v), () => (done(), toast(t("tableSaved"))))}
+                onDelete={async () => (await ask(t("confirmDelete", { name: selected.name }), t("confirmDeleteYes"), true)) && run(() => deleteTable(eventId, selected.id), () => toast(t("tableDeleted")))}
                 onUnseat={(seatId) => run(() => unseatGuest(eventId, seatId))}
               />
             </ul>
@@ -209,11 +217,21 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
               )}
             </div>
           ) : (
+            <>
+            {households.length > 8 && (
+              <label className="relative">
+                <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
+                <Input type="search" value={find} onChange={(e) => setFind(e.target.value)} placeholder={t("findGuest")} aria-label={t("findGuest")} className="h-10 pl-9" />
+              </label>
+            )}
+            {matching.length === 0 && <p className="text-base text-muted-foreground">{t("noMatches")}</p>}
             <ul className="grid gap-2 *:min-w-0 lg:max-h-[44rem] lg:overflow-y-auto lg:pr-1">
-              {households.map((members) => (
+              {waiting.rows.map((members) => (
                 <HouseholdCard key={members[0].householdId} members={members} canEdit={canEdit} seatPicker={seatPicker} beginDrag={beginDrag} pick={pick} picked={picked} />
               ))}
             </ul>
+            <Pager {...waiting} labels={{ range: (from, to, total) => t("pager.range", { from, to, total }), prev: t("pager.prev"), next: t("pager.next") }} />
+            </>
           )}
         </section>
       </div>
@@ -515,7 +533,7 @@ function AddTable({ names, pending, onAdd }: { names: string[]; pending: boolean
       className="flex flex-wrap items-end gap-3"
     >
       <TableFields idPrefix="new-table" defaults={{ name: nextTableName(names, t("tablePrefix")), capacity: 10, shape: "round" }} />
-      <Button type="submit" size="lg" disabled={pending}>
+      <Button type="submit" size="lg" pending={pending}>
         <Plus aria-hidden /> {t("addTable")}
       </Button>
     </form>
@@ -557,7 +575,7 @@ function QuickSetup({ pending, onCreate }: { pending: boolean; onCreate: (v: { c
             ))}
           </Select>
         </div>
-        <Button type="submit" size="lg" disabled={pending}>
+        <Button type="submit" size="lg" pending={pending}>
           <Plus aria-hidden /> {t("quickCreate")}
         </Button>
       </div>
@@ -594,7 +612,7 @@ function TableCard({ table, canEdit, pending, beginDrag, onSave, onDelete, onUns
         >
           <TableFields idPrefix={`table-${table.id}`} defaults={table} />
           <div className="flex gap-2">
-            <Button type="submit" disabled={pending}>
+            <Button type="submit" pending={pending}>
               {t("save")}
             </Button>
             <Button type="button" variant="ghost" onClick={() => setEditing(false)}>

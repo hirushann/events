@@ -1,5 +1,6 @@
 "use client";
 
+import { ask } from "@/components/confirm";
 import { MessageCircle, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -100,8 +101,8 @@ export function RemindersPanel({
         <Button
           size="lg"
           disabled={disabled || pendingWithEmail === 0}
-          onClick={() => {
-            if (!confirm(t("confirmNow", { count: pendingWithEmail }))) return;
+          onClick={async () => {
+            if (!(await ask(t("confirmNow", { count: pendingWithEmail }), t("confirmNowYes")))) return;
             startTransition(async () => {
               const res = await sendRemindersNow(eventId);
               setNotice(res.ok ? { text: t("queued") } : { text: errorText(res.error)!, error: true });

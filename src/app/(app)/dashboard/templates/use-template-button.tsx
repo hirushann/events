@@ -1,5 +1,6 @@
 "use client";
 
+import { ask } from "@/components/confirm";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useErrorText } from "@/components/form";
@@ -17,9 +18,9 @@ export function UseTemplateButton({ eventId, templateId, confirmReplace, label, 
       <Button
         variant={primary ? "default" : "outline"}
         size={primary ? "lg" : "default"}
-        disabled={pending}
-        onClick={() =>
-          (!confirmReplace || confirm(t("confirmReplace"))) &&
+        pending={pending}
+        onClick={async () =>
+          (!confirmReplace || (await ask(t("confirmReplace"), t("confirmReplaceYes"), true))) &&
           startTransition(async () => {
             const res = await chooseTemplate(eventId, templateId); // redirects to the editor
             if (!res.ok) setError(errorText(res.error));

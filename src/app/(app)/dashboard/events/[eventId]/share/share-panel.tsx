@@ -1,5 +1,7 @@
 "use client";
 
+import { Pager, usePaged } from "@/components/pager";
+import { toast } from "@/components/toast";
 import { Download, ExternalLink, Lock, MessageCircle, Search, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CopyButton as SharedCopyButton } from "@/components/copy-button";
@@ -11,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { INVITE_STAGES, type InviteStage } from "@/lib/guests";
 import { cn } from "@/lib/utils";
 import { markSent } from "../guests/actions";
-import { Select } from "@/components/form";
+import { Checkbox, Select } from "@/components/form";
 import { Input } from "@/components/ui/input";
 import { buttonVariants } from "@/components/ui/button";
 import { whatsappNumber } from "@/lib/guest-page";
@@ -74,6 +76,18 @@ export function SharePanel({
     </Button>
   );
   const shown = households.filter((h) => h.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const paged = usePaged(shown);
+  // Bulk: tick households (or all that match the search) and mark them sent or not sent in one go.
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const picked = shown.filter((h) => selected.has(h.id));
+  const allPicked = shown.length > 0 && picked.length === shown.length;
+  const canBulk = published && canEdit;
+  const markPicked = (on: boolean) =>
+    startTransition(async () => {
+      const res = await markSent(eventId, picked.map((h) => h.id), on);
+      if (res.ok) toast(t(on ? "bulkSent" : "bulkNotSent", { count: picked.length }));
+      setSelected(new Set());
+    });
 
   return (
     <div className="grid w-full gap-5">
@@ -122,9 +136,30 @@ export function SharePanel({
             </Link>
           </EmptyState>
         ) : (
+          <>
+          {canBulk && (
+            <div className="sticky top-0 z-10 flex min-h-12 flex-wrap items-center gap-2 rounded-lg border bg-background px-4 py-1.5 shadow-xs">
+              <label className="flex items-center gap-2 text-base font-medium">
+                <Checkbox checked={allPicked} onChange={() => setSelected(allPicked ? new Set() : new Set(shown.map((h) => h.id)))} />
+                {picked.length ? t("selected", { count: picked.length }) : t("selectAll", { count: shown.length })}
+              </label>
+              {picked.length > 0 && (
+                <>
+                  <span className="flex-1" />
+                  <Button variant="outline" onClick={() => markPicked(true)}>
+                    {t("markSent")}
+                  </Button>
+                  <Button variant="ghost" onClick={() => markPicked(false)}>
+                    {t("markNotSent")}
+                  </Button>
+                </>
+              )}
+            </div>
+          )}
           <ul className="divide-y rounded-xl border">
-            {shown.map((h) => (
+            {paged.rows.map((h) => (
               <li key={h.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5 transition-colors hover:bg-muted/40">
+                {canBulk && <Checkbox aria-label={t("select", { name: h.name })} checked={selected.has(h.id)} onChange={() => setSelected((old) => { const next = new Set(old); if (!next.delete(h.id)) next.add(h.id); return next; })} />}
                 <span className="grid min-w-40 flex-1 justify-items-start gap-0.5">
                   <span className="font-medium">{h.name}</span>
                   <span className={cn("rounded-full px-2 py-0.5 text-sm font-medium", STAGE_STYLE[h.stage])}>{t(`stage.${h.stage}`)}</span>
@@ -154,6 +189,9 @@ export function SharePanel({
               </li>
             ))}
           </ul>
+          {shown.length === 0 && <p className="text-base text-muted-foreground">{t("noMatches")}</p>}
+          <Pager {...paged} labels={{ range: (from, to, total) => t("pager.range", { from, to, total }), prev: t("pager.prev"), next: t("pager.next") }} />
+          </>
         )}
       </section>
 

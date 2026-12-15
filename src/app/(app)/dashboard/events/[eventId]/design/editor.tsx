@@ -1,5 +1,7 @@
 "use client";
 
+import { SHORTCUTS } from "@/lib/design/shortcuts";
+import { ask } from "@/components/confirm";
 import { Menu } from "@base-ui/react/menu";
 import { Popover } from "@base-ui/react/popover";
 import {
@@ -80,18 +82,6 @@ type Props = {
 const newId = () => `el-${crypto.randomUUID().slice(0, 12)}`;
 const AUTOSAVE_MS = 1200;
 const TABS = ["add", "layers", "brand", "history"] as const;
-// Keys as typed, and the key of each one's description under design.shortcutList.
-const SHORTCUTS = [
-  ["Ctrl/⌘ Z", "undo"],
-  ["Ctrl/⌘ Shift Z", "redo"],
-  ["Ctrl/⌘ D", "duplicate"],
-  ["Ctrl/⌘ G", "group"],
-  ["Ctrl/⌘ L", "lock"],
-  ["← ↑ ↓ →", "nudge"],
-  ["Del", "delete"],
-  ["+ / −", "zoom"],
-  ["Ctrl/⌘ 0", "fit"],
-] as const;
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
 export function DesignEditor({ eventId, designId, format, designs, initial, data, canUpload, bgRemoval, brandKit, versions: initialVersions, revision, isCard, languageCards, usesAuspicious }: Props) {
@@ -205,8 +195,8 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
       change((d) => ({ ...d, pages: [...d.pages.slice(0, pageIndex + 1), copy, ...d.pages.slice(pageIndex + 1)] }));
       setPageIndex(pageIndex + 1);
     },
-    remove: () => {
-      if (doc.pages.length === 1 || !confirm(t("confirmDeletePage", { n: pageIndex + 1 }))) return;
+    remove: async () => {
+      if (doc.pages.length === 1 || !(await ask(t("confirmDeletePage", { n: pageIndex + 1 }), t("delete"), true))) return;
       change((d) => ({ ...d, pages: d.pages.filter((_, i) => i !== pageIndex) }));
       setPageIndex(Math.max(0, pageIndex - 1));
       setSelected([]);
@@ -392,7 +382,7 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
   // Names live in the event's settings; dates, venues and times with its functions.
   const editDetail = (key: Detail) => void go(`/dashboard/events/${eventId}${key === "hostNames" || key === "eventTitle" ? "/settings" : "#functions-title"}`);
   const removeDesign = async () => {
-    if (confirm(t("confirmDeleteDesign"))) await deleteDesign(eventId, designId);
+    if (await ask(t("confirmDeleteDesign"), t("delete"), true)) await deleteDesign(eventId, designId);
   };
   const saveText = { saved: t("saved"), saving: t("saving"), unsaved: t("unsaved"), error: t("saveFailed"), conflict: t("saveFailed") }[save];
 
@@ -500,26 +490,26 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
 
       {/* Edit toolbar: one row; on a narrow screen it scrolls sideways instead of wrapping. */}
       <div role="toolbar" aria-label={t("toolbar")} className="flex items-center gap-1 overflow-x-auto rounded-lg border bg-card p-1 [&>*]:shrink-0">
-        <Button variant="ghost" size="icon-lg" aria-label={t("undo")} title={`${t("undo")} (Ctrl+Z)`} disabled={!history.past.length} onClick={() => setHistory(undo)}><Undo2 aria-hidden /></Button>
-        <Button variant="ghost" size="icon-lg" aria-label={t("redo")} title={`${t("redo")} (Ctrl+Shift+Z)`} disabled={!history.future.length} onClick={() => setHistory(redo)}><Redo2 aria-hidden /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("undo")} disabled={!history.past.length} onClick={() => setHistory(undo)}><Undo2 aria-hidden /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("redo")} disabled={!history.future.length} onClick={() => setHistory(redo)}><Redo2 aria-hidden /></Button>
         <span className="mx-1 h-6 w-px bg-border" />
-        <Button variant="ghost" size="icon-lg" aria-label={t("duplicate")} title={`${t("duplicate")} (Ctrl+D)`} disabled={!selectedEls.length} onClick={() => paste(selectedEls)}><Copy aria-hidden /></Button>
-        <Button variant="ghost" size="icon-lg" aria-label={t("group")} title={`${t("group")} (Ctrl+G)`} disabled={selectedEls.length < 2} onClick={group}><GroupIcon aria-hidden /></Button>
-        <Button variant="ghost" size="icon-lg" aria-label={t("ungroup")} title={`${t("ungroup")} (Ctrl+Shift+G)`} disabled={!selectedEls.some((el) => el.groupId)} onClick={ungroup}><Ungroup aria-hidden /></Button>
-        <Button variant="ghost" size="icon-lg" aria-label={t("lockToggle")} title={`${t("lockToggle")} (Ctrl+L)`} aria-pressed={!!selectedEls.length && selectedEls.every((el) => el.locked)} disabled={!selectedEls.length} onClick={() => toggleLock(selected)}><Lock aria-hidden /></Button>
-        <Button variant="ghost" size="icon-lg" aria-label={t("delete")} title={`${t("delete")} (Del)`} disabled={!unlockedSelected.length} onClick={remove}><Trash2 aria-hidden /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("duplicate")} disabled={!selectedEls.length} onClick={() => paste(selectedEls)}><Copy aria-hidden /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("group")} disabled={selectedEls.length < 2} onClick={group}><GroupIcon aria-hidden /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("ungroup")} disabled={!selectedEls.some((el) => el.groupId)} onClick={ungroup}><Ungroup aria-hidden /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("lockToggle")} aria-pressed={!!selectedEls.length && selectedEls.every((el) => el.locked)} disabled={!selectedEls.length} onClick={() => toggleLock(selected)}><Lock aria-hidden /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("delete")} disabled={!unlockedSelected.length} onClick={remove}><Trash2 aria-hidden /></Button>
         <span className="mx-1 h-6 w-px bg-border" />
-        <Button variant="ghost" size="icon-lg" aria-label={t("zoomOut")} title={t("zoomOut")} onClick={() => setZoomClamped(effectiveZoom / 1.2)}><ZoomOut aria-hidden /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("zoomOut")} onClick={() => setZoomClamped(effectiveZoom / 1.2)}><ZoomOut aria-hidden /></Button>
         {/* Says what it is (the zoom level) and what pressing it does; "Fit to screen" is the button after next. */}
         <button type="button" className="h-9 min-w-14 rounded px-1 text-base tabular-nums hover:bg-muted" onClick={() => setZoom(1)} aria-label={t("zoomLevel", { percent: Math.round(effectiveZoom * 100) })} title={t("zoomActual")}>
           {Math.round(effectiveZoom * 100)}%
         </button>
-        <Button variant="ghost" size="icon-lg" aria-label={t("zoomIn")} title={t("zoomIn")} onClick={() => setZoomClamped(effectiveZoom * 1.2)}><ZoomIn aria-hidden /></Button>
-        <Button variant="ghost" size="icon-lg" aria-label={t("zoomFit")} title={`${t("zoomFit")} (Ctrl+0)`} onClick={() => setZoom(null)}><Maximize aria-hidden /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("zoomIn")} onClick={() => setZoomClamped(effectiveZoom * 1.2)}><ZoomIn aria-hidden /></Button>
+        <Button variant="ghost" size="icon-lg" aria-label={t("zoomFit")} onClick={() => setZoom(null)}><Maximize aria-hidden /></Button>
         <span className="flex-1" />
         <span aria-live="polite" className={cn("px-2 text-base whitespace-nowrap", save === "error" ? "text-destructive" : "text-muted-foreground")}>{saveText}</span>
         <Popover.Root>
-          <Popover.Trigger render={<Button variant="ghost" size="icon-lg" aria-label={t("shortcuts")} title={t("shortcuts")} />}>
+          <Popover.Trigger render={<Button variant="ghost" size="icon-lg" aria-label={t("shortcuts")} />}>
             <CircleHelp aria-hidden />
           </Popover.Trigger>
           <Popover.Portal>

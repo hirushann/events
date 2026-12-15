@@ -120,7 +120,19 @@
       "waTitle": "{a} & {b} · Wedding invitation",
       "waSite": "Lotus & Lamp",
       "envelopeLabel": "Envelope preview",
-      "note": "Nothing is saved until you sign up."
+      "note": "Nothing is saved until you sign up.",
+      "when": "Date and auspicious time",
+      "picker": {
+        "placeholder": "Pick a date and time",
+        "prevMonth": "Previous month",
+        "nextMonth": "Next month",
+        "hour": "Hour",
+        "minute": "Minute",
+        "period": "AM or PM",
+        "clear": "Clear",
+        "done": "Done",
+        "past": "This date has already passed."
+      }
     },
     "rsvp": {
       "eyebrow": "What guests see",
@@ -363,7 +375,50 @@
     "templates": "Templates",
     "settings": "Settings",
     "signOut": "Sign out",
-    "account": "Account"
+    "account": "Account",
+    "cancel": "Cancel",
+    "flash": {
+      "applied": "Template applied. This is now the card your guests see.",
+      "deleted": "Event deleted.",
+      "undo": "Undo",
+      "restored": "Event restored.",
+      "restoreFailed": "The event could not be restored."
+    },
+    "help": {
+      "label": "Help",
+      "guides": "Guides",
+      "shortcuts": "Keyboard shortcuts",
+      "shortcutsHint": "These work in the card designer.",
+      "whatsapp": "Ask us on WhatsApp",
+      "email": "Email support",
+      "close": "Close",
+      "guide": {
+        "start": {
+          "title": "Set up your event",
+          "body": "Create an event and add its functions (for example the Poruwa ceremony and the reception) with their dates and venues. The Getting started list on the event's Overview shows what is left to do."
+        },
+        "design": {
+          "title": "Design the invitation",
+          "body": "Open Design, pick a template, then change the wording, colours and photos. The card marked “Guests see this card” is the one on your guest page. Download gives you an image or a PDF."
+        },
+        "guests": {
+          "title": "Add your guests",
+          "body": "Open Guests and add households one at a time, or import a spreadsheet (.csv or .xlsx). Each household gets its own link and its own number of seats."
+        },
+        "share": {
+          "title": "Publish and share",
+          "body": "Press Publish, then open Share. Send each household its personal link on WhatsApp, or share the one general link or its QR code."
+        },
+        "rsvps": {
+          "title": "Follow the replies",
+          "body": "Replies appear under RSVPs as they arrive. Set a reply deadline in Settings, and set up reminders under RSVPs for households that have not answered."
+        },
+        "seating": {
+          "title": "Plan the seating",
+          "body": "Open Seating, choose a function and set up its tables. Drag guests to a table, tap a guest and then a table, or let the app seat everyone for you."
+        }
+      }
+    }
   },
   "dashboard": {
     "comingSoon": "Coming soon.",
@@ -519,7 +574,10 @@
         "dressCode": "The dress code",
         "contact": "A phone number or email to contact"
       },
-      "missingLink": "Add them on the Guest page tab"
+      "missingLink": "Add them on the Guest page tab",
+      "unpublished": "Back to draft. Guests now see “not ready yet”.",
+      "republished": "Published again.",
+      "undo": "Undo"
     },
     "stats": {
       "daysToGo": "Days to go",
@@ -593,7 +651,10 @@
     },
     "nameSi": "Name in Sinhala (optional)",
     "nameTa": "Name in Tamil (optional)",
-    "nameOtherHint": "Shown to guests who read the page in this language."
+    "nameOtherHint": "Shown to guests who read the page in this language.",
+    "deleted": "“{name}” deleted",
+    "saved": "“{name}” saved",
+    "added": "Function added"
   },
   "eventSettings": {
     "title": "Event name",
@@ -607,7 +668,7 @@
     "dangerZone": "Delete event",
     "deleteHint": "Removes the event from your dashboard and takes the guest page offline.",
     "delete": "Delete event",
-    "confirmDelete": "Delete “{title}”? The guest page will stop working.",
+    "confirmDelete": "Delete “{title}”? The guest page and every guest's link stop working, and the event leaves your list. You can undo this straight afterwards.",
     "dailySummary": "Daily RSVP summary email",
     "dailySummaryHint": "Owners and co-hosts get one email each morning until the RSVP deadline.",
     "ceremonyHint": "Changes how guests see the auspicious time named (nekath or muhurtham).",
@@ -653,7 +714,8 @@
       "joinInvalid": "It may have expired. Ask the event's owner for a new one.",
       "toEvents": "Your events",
       "alreadyMember": "You already have access to this event.",
-      "openEvent": "Open event"
+      "openEvent": "Open event",
+      "removeYes": "Remove"
     }
   },
   "errors": {
@@ -712,7 +774,9 @@
     "planRequired": "Choose a plan before publishing.",
     "planLimit": "Your plan's household limit is reached. Upgrade the plan to add more.",
     "pastDate": "That date has already passed.",
-    "inviteInvalid": "This invite link no longer works. Ask the event's owner for a new one."
+    "inviteInvalid": "This invite link no longer works. Ask the event's owner for a new one.",
+    "requiredField": "{field} is needed.",
+    "tooLongField": "{field} is too long. Shorten it."
   },
   "design": {
     "filterType": "Event",
@@ -838,7 +902,7 @@
     "movePageDown": "Move page later",
     "deletePage": "Delete page",
     "pageN": "Page {n}",
-    "confirmDeletePage": "Delete page {n}?",
+    "confirmDeletePage": "Delete page {n}? Everything on it is removed. Undo in the toolbar brings it back.",
     "brandKit": "Brand kit",
     "brandKitHint": "Colours, fonts and monogram for the whole event. Applying restyles every design.",
     "headingFont": "Heading font",
@@ -1008,8 +1072,15 @@
       "hint": "Guests who read the page in another language see the main card unless you choose one for them here.",
       "make": "Make a {language} version of this card",
       "use": "Show this card to {language} guests",
-      "stop": "Stop showing this card to {language} guests"
-    }
+      "stop": "Stop showing this card to {language} guests",
+      "saved": "Language cards updated"
+    },
+    "colorPicker": {
+      "shade": "Shade and brightness",
+      "hue": "Hue",
+      "hex": "Colour code"
+    },
+    "confirmReplaceYes": "Replace design"
   },
   "guest": {
     "open": "Tap to open",
@@ -1169,7 +1240,18 @@
       "done": "Every household with a phone number has been sent its link.",
       "startOver": "Go through skipped ones",
       "noPhone": "{count, plural, one {# household has} other {# households have}} no phone number: copy the link and send it another way, then mark it as sent."
-    }
+    },
+    "pager": {
+      "range": "{from}–{to} of {total}",
+      "prev": "Previous page",
+      "next": "Next page"
+    },
+    "selectAll": "Select all {count}",
+    "selected": "{count} selected",
+    "select": "Select {name}",
+    "bulkSent": "{count, plural, one {# household} other {# households}} marked as sent.",
+    "bulkNotSent": "{count, plural, one {# household} other {# households}} marked as not sent.",
+    "noMatches": "No household matches that search."
   },
   "guestPage": {
     "sections": "Sections",
@@ -1354,7 +1436,15 @@
     },
     "householdSaved": "Saved {name}",
     "householdAdded": "Added {name}",
-    "newLinkTip": "New personal link (the old one stops working)"
+    "newLinkTip": "New personal link (the old one stops working)",
+    "undo": "Undo",
+    "restored": "{count, plural, one {# household} other {# households}} restored.",
+    "confirmInviteYes": "Send invitations",
+    "pager": {
+      "range": "{from}–{to} of {total}",
+      "prev": "Previous page",
+      "next": "Next page"
+    }
   },
   "rsvpSettings": {
     "openTitle": "Open RSVP link",
@@ -1385,7 +1475,9 @@
     "options": "Choices",
     "optionsHint": "One per line, e.g. Vegetarian, Chicken, Fish.",
     "save": "Save",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "saved": "Saved",
+    "deleted": "Question deleted"
   },
   "rsvpDashboard": {
     "live": "Updates every 15 seconds",
@@ -1442,7 +1534,8 @@
         "left": "{count, plural, one {# household} other {# households}} to go.",
         "done": "Every household with a phone number that has not replied was reminded in the last day.",
         "startOver": "Go through skipped ones"
-      }
+      },
+      "confirmNowYes": "Send reminders"
     },
     "caterer": {
       "generated": "Generated {date}",
@@ -1589,7 +1682,8 @@
       "DELIVERED": "Delivered",
       "READ": "Read",
       "FAILED": "Failed"
-    }
+    },
+    "confirmBuyYes": "Request credits"
   },
   "legal": {
     "draft": "Draft for review: this is a plain-language summary written for early testers and has not been checked by a lawyer yet.",
@@ -1817,7 +1911,18 @@
       "guest": "Guest",
       "household": "Household",
       "reply": "Reply"
-    }
+    },
+    "confirmDeleteYes": "Delete table",
+    "tableSaved": "Table saved",
+    "tablesCreated": "Tables created",
+    "tableDeleted": "Table deleted",
+    "pager": {
+      "range": "{from}–{to} of {total}",
+      "prev": "Previous page",
+      "next": "Next page"
+    },
+    "findGuest": "Find a guest or household",
+    "noMatches": "No one waiting matches that search."
   },
   "notFound": {
     "code": "404",

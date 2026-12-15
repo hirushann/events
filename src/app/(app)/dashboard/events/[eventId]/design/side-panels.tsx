@@ -4,8 +4,8 @@ import { ArrowDown, ArrowUp, Circle, Copy, Heading, ImagePlus, Lock, LockOpen, M
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { DesignThumb } from "@/components/design-thumb";
-import { Field } from "@/components/form";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Field, FileButton } from "@/components/form";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { BrandKit } from "@/lib/design/brand";
 import { fillText, usedPlaceholders, type PlaceholderData } from "@/lib/design/render-html";
@@ -127,23 +127,14 @@ export function AddPanel({ page, monogram, canUpload, upload, onAdd }: { page: D
         <Button variant="outline" size="lg" onClick={() => shape("line")}><Minus aria-hidden /> {t("shapes.line")}</Button>
       </div>
       {canUpload && (
-        <label className={cn(buttonVariants({ variant: "outline", size: "lg" }), "cursor-pointer", busy && "pointer-events-none opacity-50")}>
-          <ImagePlus aria-hidden /> {busy ? t("uploading") : t("addImage")}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            className="sr-only"
-            onChange={async (e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (!file) return;
+        <FileButton accept="image/jpeg,image/png,image/webp" busy={!!busy} onFile={async (file) => {
               setBusy(true);
               const src = await upload(file);
               setBusy(false);
               if (src) image(src, w / 2, w / 2);
-            }}
-          />
-        </label>
+        }}>
+          <ImagePlus aria-hidden /> {busy ? t("uploading") : t("addImage")}
+        </FileButton>
       )}
       <p className="text-sm font-medium text-muted-foreground">{t("stickers")}</p>
       <div className="grid grid-cols-4 gap-1.5">

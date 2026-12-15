@@ -11,9 +11,14 @@ async function pickDateTime(page: Page, label: string, hour: string, minute: str
   await page.getByLabel(label).click();
   await page.getByRole("button", { name: "Next month" }).click();
   await page.getByRole("button", { name: /\s10,/ }).click(); // day buttons are named like "Saturday, April 10, 2027"
-  await page.getByLabel("Hour").selectOption(hour);
-  await page.getByLabel("Minute").selectOption(minute);
-  await page.getByLabel("AM or PM").selectOption(period);
+  // The app's own select (src/components/form.tsx): open it, then pick the option by its text.
+  const choose = async (name: string, option: string) => {
+    await page.getByLabel(name).click();
+    await page.getByRole("option", { name: option, exact: true }).click();
+  };
+  await choose("Hour", hour);
+  await choose("Minute", minute.padStart(2, "0"));
+  await choose("AM or PM", period.toUpperCase());
   await page.getByRole("button", { name: "Done" }).click();
 }
 

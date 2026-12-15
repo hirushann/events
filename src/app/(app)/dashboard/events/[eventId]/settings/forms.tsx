@@ -1,10 +1,12 @@
 "use client";
 
+import { ask } from "@/components/confirm";
+import { DateTimePicker, usePickerLabels } from "@/components/date-time-picker";
 import { MessageCircle, UserPlus, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition, type FormEvent } from "react";
 import { CopyButton } from "@/components/copy-button";
-import { describe, Field, Select, useErrorText } from "@/components/form";
+import { Checkbox, describe, Field, Select, useErrorText } from "@/components/form";
 import { toast } from "@/components/toast";
 import { CEREMONIES } from "@/lib/events";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -35,6 +37,7 @@ export function EventSettingsForm({
 }) {
   const t = useTranslations("eventSettings");
   const tw = useTranslations("wizard");
+  const pickerLabels = usePickerLabels();
   const errorText = useErrorText();
   const [saved, setSaved] = useState(initial);
   const [values, setValues] = useState(initial);
@@ -93,7 +96,7 @@ export function EventSettingsForm({
         "general",
         <>
           <Field id="setting-title" label={t("title")} error={errors.title}>
-            <Input className="h-10" autoComplete="off" value={values.title} onChange={(e) => set({ title: e.target.value })} {...describe("setting-title", errors.title)} />
+            <Input className="h-10" autoComplete="off" value={values.title} onChange={(e) => (set({ title: e.target.value }), errors.title && setErrors((x) => ({ ...x, title: undefined })))} onBlur={() => !values.title.trim() && setErrors((x) => ({ ...x, title: errorText("required") }))} {...describe("setting-title", errors.title)} />
           </Field>
           <div className="grid gap-1">
             <Field id="setting-slug" label={t("slug")} error={errors.slug}>
@@ -134,12 +137,12 @@ export function EventSettingsForm({
           </Field>
           {protectedNow && (
             <label className="-mt-3 flex items-center gap-2 text-base">
-              <input type="checkbox" className="size-4" checked={removePassword} onChange={(e) => setRemovePassword(e.target.checked)} />
+              <Checkbox checked={removePassword} onChange={(e) => setRemovePassword(e.target.checked)} />
               {t("passwordRemove")}
             </label>
           )}
           <Field id="setting-rsvpDeadline" label={t("deadline")} hint={t("deadlineHint")} error={errors.rsvpDeadline}>
-            <Input type="date" className="h-10" value={values.rsvpDeadline} onChange={(e) => set({ rsvpDeadline: e.target.value })} {...describe("setting-rsvpDeadline", errors.rsvpDeadline)} />
+            <DateTimePicker dateOnly optional labels={pickerLabels} value={values.rsvpDeadline} onChange={(v) => set({ rsvpDeadline: v })} {...describe("setting-rsvpDeadline", errors.rsvpDeadline)} />
           </Field>
         </>,
       )}
@@ -147,7 +150,7 @@ export function EventSettingsForm({
         "notifications",
         <div className="grid gap-1">
           <label className="flex items-start gap-3 text-base">
-            <input type="checkbox" className="mt-0.5 size-4" checked={values.dailySummary} onChange={(e) => set({ dailySummary: e.target.checked })} />
+            <Checkbox className="mt-0.5" checked={values.dailySummary} onChange={(e) => set({ dailySummary: e.target.checked })} />
             <span className="grid gap-1">
               <span className="font-medium">{t("dailySummary")}</span>
               <span className="text-muted-foreground">{t("dailySummaryHint")}</span>
@@ -157,7 +160,7 @@ export function EventSettingsForm({
         </div>,
       )}
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" size="lg" disabled={pending || !dirty}>
+        <Button type="submit" size="lg" pending={pending} disabled={!dirty}>
           {pending ? t("saving") : t("saveAll")}
         </Button>
         {dirty && !pending && (
@@ -225,8 +228,8 @@ export function PeoplePanel({
                   size="icon-lg"
                   aria-label={t("remove", { name: m.name || m.email })}
                   disabled={pending}
-                  onClick={() =>
-                    confirm(t("confirmRemove", { name: m.name || m.email })) &&
+                  onClick={async () =>
+                    (await ask(t("confirmRemove", { name: m.name || m.email }), t("removeYes"), true)) &&
                     startTransition(async () => {
                       const res = await remove(m.id);
                       setError(res.ok ? undefined : errorText(res.error));
@@ -293,9 +296,9 @@ export function DeleteEventButton({ action, title }: { action: () => Promise<Res
         variant="destructive"
         size="lg"
         className="justify-self-start"
-        disabled={pending}
-        onClick={() =>
-          confirm(t("confirmDelete", { title })) &&
+        pending={pending}
+        onClick={async () =>
+          (await ask(t("confirmDelete", { title }), t("delete"), true)) &&
           startTransition(async () => {
             const res = await action(); // redirects on success
             if (!res.ok) setError(errorText(res.error));

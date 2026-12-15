@@ -1,7 +1,10 @@
 "use client";
 
+import { EmptyState } from "@/components/empty-state";
+import { toast } from "@/components/toast";
+import { ask } from "@/components/confirm";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -33,11 +36,13 @@ export function FunctionsEditor({ eventId, functions, canEdit, languages }: { ev
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
 
-  const run = (action: () => Promise<Result>) =>
+  /** `done`: what to say in a toast when it worked. */
+  const run = (action: () => Promise<Result>, done?: string) =>
     startTransition(async () => {
       setError(undefined);
       const res = await action();
       if (!res.ok) setError(errorText(res.error));
+      else if (done) toast(done);
     });
 
   const move = (index: number, by: -1 | 1) => {
@@ -58,7 +63,15 @@ export function FunctionsEditor({ eventId, functions, canEdit, languages }: { ev
       </div>
 
       {error && <p role="alert" className="text-base text-destructive">{error}</p>}
-      {functions.length === 0 && editing !== "new" && <p className="text-muted-foreground">{t("empty")}</p>}
+      {functions.length === 0 && editing !== "new" && (
+        <EmptyState compact icon={CalendarDays} body={t("empty")}>
+          {canEdit && (
+            <Button size="lg" onClick={() => setEditing("new")}>
+              <Plus aria-hidden /> {t("add")}
+            </Button>
+          )}
+        </EmptyState>
+      )}
 
       <ol className="grid gap-3">
         {functions.map((fn, i) => (
@@ -71,7 +84,7 @@ export function FunctionsEditor({ eventId, functions, canEdit, languages }: { ev
                     languages={languages}
                     defaultValues={fn.values}
                     action={(values) => updateFunction(eventId, fn.id, values)}
-                    onDone={() => setEditing(null)}
+                    onDone={() => (setEditing(null), toast(t("saved", { name: fn.values.name })))}
                   />
                 ) : (
                   <div className="flex flex-wrap items-start justify-between gap-3">
@@ -83,21 +96,21 @@ export function FunctionsEditor({ eventId, functions, canEdit, languages }: { ev
                     </div>
                     {canEdit && (
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="icon-lg" aria-label={t("moveUp")} title={t("moveUp")} disabled={pending || i === 0} onClick={() => move(i, -1)}>
+                        <Button variant="ghost" size="icon-lg" aria-label={t("moveUp")} disabled={pending || i === 0} onClick={() => move(i, -1)}>
                           <ArrowUp aria-hidden />
                         </Button>
-                        <Button variant="ghost" size="icon-lg" aria-label={t("moveDown")} title={t("moveDown")} disabled={pending || i === functions.length - 1} onClick={() => move(i, 1)}>
+                        <Button variant="ghost" size="icon-lg" aria-label={t("moveDown")} disabled={pending || i === functions.length - 1} onClick={() => move(i, 1)}>
                           <ArrowDown aria-hidden />
                         </Button>
-                        <Button variant="ghost" size="icon-lg" aria-label={t("edit")} title={t("edit")} onClick={() => setEditing(fn.id)}>
+                        <Button variant="ghost" size="icon-lg" aria-label={t("edit")} onClick={() => setEditing(fn.id)}>
                           <Pencil aria-hidden />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon-lg"
-                          aria-label={t("delete")} title={t("delete")}
+                          aria-label={t("delete")}
                           disabled={pending}
-                          onClick={() => confirm(t("confirmDelete", { name: fn.values.name })) && run(() => deleteFunction(eventId, fn.id))}
+                          onClick={async () => (await ask(t("confirmDelete", { name: fn.values.name }), t("delete"), true)) && run(() => deleteFunction(eventId, fn.id), t("deleted", { name: fn.values.name }))}
                         >
                           <Trash2 aria-hidden />
                         </Button>
@@ -114,7 +127,7 @@ export function FunctionsEditor({ eventId, functions, canEdit, languages }: { ev
       {editing === "new" && (
         <Card>
           <CardContent>
-            <FunctionForm languages={languages} defaultValues={EMPTY} action={(values) => createFunction(eventId, values)} onDone={() => setEditing(null)} />
+            <FunctionForm languages={languages} defaultValues={EMPTY} action={(values) => createFunction(eventId, values)} onDone={() => (setEditing(null), toast(t("added")))} />
           </CardContent>
         </Card>
       )}
@@ -203,7 +216,7 @@ function FunctionForm({
         <Button type="button" variant="outline" size="lg" className="flex-1" onClick={onDone}>
           {t("cancel")}
         </Button>
-        <Button type="submit" size="lg" className="flex-1" disabled={isSubmitting}>
+        <Button type="submit" size="lg" className="flex-1" pending={isSubmitting}>
           {t("save")}
         </Button>
       </div>

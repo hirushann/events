@@ -3,7 +3,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { describe, Field, Select, useErrorText } from "@/components/form";
+import { Checkbox, describe, Field, Select, useBlurCheck, useErrorText } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { householdSchema, SIDES } from "@/lib/guests";
@@ -51,20 +51,23 @@ export function HouseholdForm({
     if (Number(seatCap) === members.length) setSeatCap(String(members.length + 1));
   };
 
+  const read = () => ({
+    name,
+    phone,
+    email,
+    // Empty new rows are ignored; with none left, the household name becomes its one member.
+    members: members.filter((m) => m.id || m.name.trim()).map(({ id, name }) => ({ id, name })),
+    seatCap,
+    plusOne,
+    side,
+    tags: tags.split(",").map((s) => s.trim()).filter(Boolean),
+    functionIds,
+  });
+  const { check, edited } = useBlurCheck(householdSchema, read, setErrors);
+
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const input = {
-      name,
-      phone,
-      email,
-      // Empty new rows are ignored; with none left, the household name becomes its one member.
-      members: members.filter((m) => m.id || m.name.trim()).map(({ id, name }) => ({ id, name })),
-      seatCap,
-      plusOne,
-      side,
-      tags: tags.split(",").map((s) => s.trim()).filter(Boolean),
-      functionIds,
-    };
+    const input = read();
     const parsed = householdSchema.safeParse(input);
     if (!parsed.success) {
       const res = invalid(parsed.error);
@@ -87,14 +90,14 @@ export function HouseholdForm({
   return (
     <form onSubmit={submit} className="grid gap-4" noValidate>
       <Field id="h-name" label={t("fields.name")} error={err("name")}>
-        <Input {...describe("h-name", err("name"))} value={name} onChange={(e) => setName(e.target.value)} placeholder={t("drawer.namePlaceholder")} className="h-10" />
+        <Input {...describe("h-name", err("name"))} onBlur={check("name")} value={name} onChange={(e) => (setName(e.target.value), edited("name"))} placeholder={t("drawer.namePlaceholder")} className="h-10" />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field id="h-phone" label={t("fields.phone")} error={err("phone")}>
-          <Input {...describe("h-phone", err("phone"))} type="tel" inputMode="tel" autoComplete="off" value={phone} onChange={(e) => setPhone(e.target.value)} className="h-10" />
+          <Input {...describe("h-phone", err("phone"))} onBlur={check("phone")} type="tel" inputMode="tel" autoComplete="off" value={phone} onChange={(e) => (setPhone(e.target.value), edited("phone"))} className="h-10" />
         </Field>
         <Field id="h-email" label={t("fields.email")} error={err("email")}>
-          <Input {...describe("h-email", err("email"))} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} className="h-10" />
+          <Input {...describe("h-email", err("email"))} onBlur={check("email")} type="email" autoComplete="off" value={email} onChange={(e) => (setEmail(e.target.value), edited("email"))} className="h-10" />
         </Field>
       </div>
 
@@ -145,7 +148,7 @@ export function HouseholdForm({
         </Field>
       </div>
       <label className="flex items-center gap-2 text-base">
-        <input type="checkbox" className="size-4" checked={plusOne} onChange={(e) => setPlusOne(e.target.checked)} />
+        <Checkbox checked={plusOne} onChange={(e) => setPlusOne(e.target.checked)} />
         {t("fields.plusOne")}
       </label>
 
@@ -153,9 +156,7 @@ export function HouseholdForm({
         <legend className="mb-1.5 text-base font-medium">{t("fields.functions")}</legend>
         {functions.map((f) => (
           <label key={f.id} className="flex items-center gap-2 text-base">
-            <input
-              type="checkbox"
-              className="size-4"
+            <Checkbox
               checked={functionIds.includes(f.id)}
               onChange={(e) => setFunctionIds((ids) => (e.target.checked ? [...ids, f.id] : ids.filter((x) => x !== f.id)))}
             />
@@ -170,7 +171,7 @@ export function HouseholdForm({
 
       {formError && <p role="alert" className="text-base text-destructive">{formError}</p>}
       <div className="flex gap-2">
-        <Button type="submit" size="lg" disabled={pending}>{t("drawer.save")}</Button>
+        <Button type="submit" size="lg" pending={pending}>{t("drawer.save")}</Button>
         <Button type="button" variant="ghost" size="lg" onClick={onDone}>{t("drawer.cancel")}</Button>
       </div>
     </form>

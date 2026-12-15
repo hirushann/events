@@ -135,7 +135,7 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
           <label htmlFor="import-paste" className="text-base font-medium">{t("import.paste")}</label>
           <Textarea id="import-paste" rows={4} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={t("import.pastePlaceholder")} className="font-mono text-sm" />
           <span className="text-sm text-muted-foreground">{t("import.pasteHint")}</span>
-          <Button variant="outline" size="lg" className="justify-self-start" disabled={pending || !pasted.trim()} onClick={takePasted}>
+          <Button variant="outline" size="lg" className="justify-self-start" pending={pending} disabled={!pasted.trim()} onClick={takePasted}>
             <ClipboardPaste aria-hidden /> {t("import.usePasted")}
           </Button>
         </div>
@@ -209,7 +209,7 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
       <div className="flex flex-wrap gap-2">
         <Button variant="ghost" size="lg" onClick={() => setRows(null)}>{t("import.back")}</Button>
         {!report ? (
-          <Button size="lg" disabled={pending} onClick={() => run(false)}>{t("import.check")}</Button>
+          <Button size="lg" pending={pending} onClick={() => run(false)}>{t("import.check")}</Button>
         ) : (
           <>
             {report.rows.some((r) => r.status !== "ok") && (
@@ -217,7 +217,7 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
                 <Download aria-hidden /> {t("import.report")}
               </Button>
             )}
-            <Button size="lg" disabled={pending || !count("ok")} onClick={() => run(true)}>{t("import.run", { count: count("ok") })}</Button>
+            <Button size="lg" pending={pending} disabled={!count("ok")} onClick={() => run(true)}>{t("import.run", { count: count("ok") })}</Button>
           </>
         )}
       </div>

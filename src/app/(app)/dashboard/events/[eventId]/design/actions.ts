@@ -48,7 +48,7 @@ export async function chooseTemplate(eventId: unknown, templateId: unknown): Pro
     select: { id: true },
   });
   await makeInvitationCard(event.id, created.id); // a newly chosen template becomes the guest page card
-  redirect(editorUrl(event.id, created.id));
+  redirect(`${editorUrl(event.id, created.id)}&flash=applied`);
 }
 
 /** Blank design in any format, in the brand kit's colours. */

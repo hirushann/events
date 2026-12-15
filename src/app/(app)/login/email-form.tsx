@@ -32,7 +32,7 @@ export function EmailForm({ callbackUrl }: { callbackUrl?: string }) {
           {error}
         </p>
       )}
-      <Button type="submit" variant="outline" disabled={pending}>
+      <Button type="submit" variant="outline" pending={pending}>
         {t("sendLink")}
       </Button>
     </form>

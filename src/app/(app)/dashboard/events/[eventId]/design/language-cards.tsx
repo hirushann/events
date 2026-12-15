@@ -1,5 +1,6 @@
 "use client";
 
+import { toast } from "@/components/toast";
 import { Menu } from "@base-ui/react/menu";
 import { Check, ChevronDown, CopyPlus, Languages, X } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -27,6 +28,7 @@ export function LanguageCards({ eventId, designId, cards, flush, onError }: { ev
       await flush(); // a copy is made from what is saved
       const res = await action();
       if (!res.ok) return onError(res.error);
+      toast(t("saved"));
       router.refresh();
     });
   const mine = cards.filter((c) => c.designId === designId);

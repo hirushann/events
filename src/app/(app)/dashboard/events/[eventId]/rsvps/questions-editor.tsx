@@ -1,9 +1,12 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { EmptyState } from "@/components/empty-state";
+import { toast } from "@/components/toast";
+import { ask } from "@/components/confirm";
+import { ArrowDown, ArrowUp, MessageCircleQuestion, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { describe, Field, Select, Textarea, useErrorText } from "@/components/form";
+import { Checkbox, describe, Field, Select, Textarea, useErrorText } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -34,11 +37,13 @@ export function QuestionsEditor({
   const [pending, startTransition] = useTransition();
   const fnName = (id: string) => functions.find((f) => f.id === id)?.name ?? t("wholeEvent");
 
-  const run = (action: () => Promise<Result>) =>
+  /** `done`: what to say in a toast when it worked. */
+  const run = (action: () => Promise<Result>, done?: string) =>
     startTransition(async () => {
       setError(undefined);
       const res = await action();
       if (!res.ok) setError(errorText(res.error));
+      else if (done) toast(done);
     });
   const move = (i: number, by: -1 | 1) => {
     const ids = questions.map((q) => q.id);
@@ -51,12 +56,11 @@ export function QuestionsEditor({
       <section className="grid gap-2 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
         <h2 className="text-lg font-semibold">{t("openTitle")}</h2>
         <label className="flex items-start gap-3 text-base">
-          <input
-            type="checkbox"
-            className="mt-0.5 size-4"
+          <Checkbox
+            className="mt-0.5"
             checked={openRsvp}
             disabled={!canEdit || pending}
-            onChange={(e) => run(() => setOpenRsvp(eventId, e.target.checked))}
+            onChange={(e) => run(() => setOpenRsvp(eventId, e.target.checked), t("saved"))}
           />
           <span className="grid gap-1">
             <span className="font-medium">{t("openLabel")}</span>
@@ -76,7 +80,15 @@ export function QuestionsEditor({
         </div>
         <p className="text-base text-muted-foreground">{t("questionsHint")}</p>
         {error && <p role="alert" className="text-base text-destructive">{error}</p>}
-        {questions.length === 0 && editing !== "new" && <p className="text-muted-foreground">{t("empty")}</p>}
+        {questions.length === 0 && editing !== "new" && (
+          <EmptyState compact icon={MessageCircleQuestion} body={t("empty")}>
+            {canEdit && (
+              <Button size="lg" onClick={() => setEditing("new")}>
+                <Plus aria-hidden /> {t("add")}
+              </Button>
+            )}
+          </EmptyState>
+        )}
 
         <ol className="grid gap-3">
           {questions.map((q, i) =>
@@ -99,21 +111,21 @@ export function QuestionsEditor({
                     </div>
                     {canEdit && (
                       <div className="flex gap-1">
-                        <Button variant="ghost" size="icon-lg" disabled={i === 0 || pending} aria-label={`${t("moveUp")}: ${q.label}`} title={t("moveUp")} onClick={() => move(i, -1)}>
+                        <Button variant="ghost" size="icon-lg" disabled={i === 0 || pending} aria-label={`${t("moveUp")}: ${q.label}`} onClick={() => move(i, -1)}>
                           <ArrowUp aria-hidden />
                         </Button>
-                        <Button variant="ghost" size="icon-lg" disabled={i === questions.length - 1 || pending} aria-label={`${t("moveDown")}: ${q.label}`} title={t("moveDown")} onClick={() => move(i, 1)}>
+                        <Button variant="ghost" size="icon-lg" disabled={i === questions.length - 1 || pending} aria-label={`${t("moveDown")}: ${q.label}`} onClick={() => move(i, 1)}>
                           <ArrowDown aria-hidden />
                         </Button>
-                        <Button variant="ghost" size="icon-lg" aria-label={`${t("edit")}: ${q.label}`} title={t("edit")} onClick={() => setEditing(q.id)}>
+                        <Button variant="ghost" size="icon-lg" aria-label={`${t("edit")}: ${q.label}`} onClick={() => setEditing(q.id)}>
                           <Pencil aria-hidden />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon-lg"
                           disabled={pending}
-                          aria-label={`${t("delete")}: ${q.label}`} title={t("delete")}
-                          onClick={() => confirm(t("confirmDelete", { label: q.label })) && run(() => deleteQuestion(eventId, q.id))}
+                          aria-label={`${t("delete")}: ${q.label}`}
+                          onClick={async () => (await ask(t("confirmDelete", { label: q.label }), t("delete"), true)) && run(() => deleteQuestion(eventId, q.id), t("deleted"))}
                         >
                           <Trash2 aria-hidden />
                         </Button>
@@ -164,7 +176,7 @@ function QuestionForm({
     }
     startTransition(async () => {
       const res = await saveQuestion(eventId, question?.id ?? null, input);
-      if (res.ok) return onDone();
+      if (res.ok) return (toast(t("saved")), onDone());
       setErrors({ ...res.fieldErrors, form: res.error });
     });
   };
@@ -175,7 +187,7 @@ function QuestionForm({
       <CardContent>
         <form onSubmit={submit} noValidate className="grid gap-4">
           <Field id="q-label" label={t("label")} hint={t("labelHint")} error={err("label")}>
-            <Input {...describe("q-label", err("label"))} value={label} onChange={(e) => setLabel(e.target.value)} className="h-10" />
+            <Input {...describe("q-label", err("label"))} value={label} onChange={(e) => (setLabel(e.target.value), errors.label && setErrors((x) => ({ ...x, label: "" })))} onBlur={() => !label.trim() && setErrors((x) => ({ ...x, label: "required" }))} className="h-10" />
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field id="q-type" label={t("type")}>
@@ -196,12 +208,12 @@ function QuestionForm({
             </Field>
           )}
           <label className="flex items-center gap-2 text-base">
-            <input type="checkbox" className="size-4" checked={required} onChange={(e) => setRequired(e.target.checked)} />
+            <Checkbox checked={required} onChange={(e) => setRequired(e.target.checked)} />
             {t("requiredLabel")}
           </label>
           {errors.form && <p role="alert" className="text-base text-destructive">{errorText(errors.form)}</p>}
           <div className="flex gap-2">
-            <Button type="submit" size="lg" disabled={pending}>{t("save")}</Button>
+            <Button type="submit" size="lg" pending={pending}>{t("save")}</Button>
             <Button type="button" variant="ghost" size="lg" onClick={onDone}>{t("cancel")}</Button>
           </div>
         </form>

@@ -1,5 +1,17 @@
 # Changelog
 
+## Pre-launch fixes, group H: controls and feedback
+
+- **Styled controls.** The app's selects, checkboxes, colour pickers, file buttons and date fields are now its own components (`Select`, `Checkbox`, `FileButton` in `src/components/form.tsx`; `ColorField`; `DateTimePicker`, with a date-only mode for the RSVP deadline). `Select` is still written with `<option>` children. Guest pages keep the native language select on purpose.
+- **Feedback after every save.** A toast confirms saving a household, function, question, table, guest page, settings, language cards, an applied template and taking an event back to draft. Actions that end in a redirect show theirs on arrival (`?flash=`, `<Flash>`).
+- **Spinners and skeletons.** `<Button pending>` shows a spinner and blocks a second press; submit buttons use it. Every dashboard route has a loading skeleton shaped like its page (table, form, board, designer).
+- **Confirm dialogs.** The browser's `confirm()` is gone: `ask()` / `confirmAction()` (`src/components/confirm.tsx`) open a dialog whose title is the question and whose body says what will happen. **Undo** is offered after taking an event back to draft, deleting households and deleting an event.
+- **Empty states.** `EmptyState` has a small lotus drawing, one sentence and one primary action; functions and RSVP questions use it too.
+- **Validation on blur.** Household, question, event settings, sign-in, register and reset forms check a field when you leave it, with messages that name the field ("Household name is needed."). A message clears as soon as the field is edited.
+- **Tooltips.** Every icon-only `<Button>` with an `aria-label` shows it as a tooltip (`tip` overrides the text).
+- **Help menu.** A "?" in the app shell: six short guides, the designer's keyboard shortcuts, and WhatsApp / email support when `SUPPORT_WHATSAPP` / `SUPPORT_EMAIL` are set.
+- **Long lists.** The guest list, Share and the seating waiting list show 50 (25 for seating) at a time with a pager; the guest list's column names and the bulk bars stay in view; Share gained select-all with "Mark as sent / not sent"; seating gained a search box. Checked with 420 households.
+
 ## Pre-launch fixes, group G: visual system
 
 - **One theme.** `globals.css` now holds the tokens for the landing page, the app and guest pages: a type scale of ten sizes (`text-xs` 12px to `text-4xl`, plus `text-display` and `text-display-lg`; Tailwind's other sizes are switched off), shadows (`shadow-card`, `-raised`, `-paper`, `-float`), motion (`--ease-brand`, `--duration-quick`, `--duration-slow`) and the brand colours.

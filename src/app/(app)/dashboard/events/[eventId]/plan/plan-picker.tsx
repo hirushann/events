@@ -150,7 +150,7 @@ export function PlanPicker({
           </div>
           {formError && <p role="alert" className="text-base text-destructive">{formError}</p>}
           <div className="grid gap-2">
-            <Button type="submit" size="lg" className="h-11 justify-self-start px-5" disabled={pending || leaving}>
+            <Button type="submit" size="lg" className="h-11 justify-self-start px-5" pending={pending || leaving}>
               {leaving ? t("redirecting") : t("pay", { price: money(choice.upgrade) })}
             </Button>
             <p className="text-sm text-muted-foreground">{t("lkrNote")}</p>

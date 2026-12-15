@@ -1,9 +1,10 @@
 "use client";
 
+import { toast } from "@/components/toast";
 import { ArrowDown, ArrowUp, ExternalLink, Music, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { Field, Textarea, useErrorText } from "@/components/form";
+import { Checkbox, Field, FileButton, Textarea, useErrorText } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { GuestPage } from "@/lib/guest-page";
@@ -57,6 +58,7 @@ export function GuestPageEditor({
         setVersion((v) => v + 1);
         setDirty(false);
         setEditing(null);
+        toast(t("saved"));
       }
       setStatus(res.ok ? { saved: true } : { error: errorText(Object.values(res.fieldErrors ?? {})[0] ?? res.error) });
     });
@@ -74,7 +76,7 @@ export function GuestPageEditor({
 
   const saveBar = (
     <div className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-3 shadow-xs">
-      <Button size="lg" onClick={save} disabled={saving || !dirty}>
+      <Button size="lg" onClick={save} pending={saving} disabled={!dirty}>
         {saving ? t("saving") : t("save")}
       </Button>
       <a href={`/e/${slug}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "lg" })}>
@@ -96,9 +98,7 @@ export function GuestPageEditor({
           {page.sections.map((s, i) => (
             <li key={s.key} className="flex items-center gap-2 rounded-lg border p-2">
               <label className="flex min-h-10 items-center gap-2 px-1">
-                <input
-                  type="checkbox"
-                  className="size-4"
+                <Checkbox
                   checked={s.visible}
                   aria-label={`${t("show")}: ${s.title || tSection(s.key)}`}
                   onChange={(e) => set({ sections: page.sections.map((x) => (x.key === s.key ? { ...x, visible: e.target.checked } : x)) })}
@@ -134,10 +134,10 @@ export function GuestPageEditor({
                   </Button>
                 </span>
               )}
-              <Button variant="ghost" size="icon-lg" aria-label={t("moveUp")} title={t("moveUp")} disabled={i === 0} onClick={() => moveSection(i, -1)}>
+              <Button variant="ghost" size="icon-lg" aria-label={t("moveUp")} disabled={i === 0} onClick={() => moveSection(i, -1)}>
                 <ArrowUp aria-hidden />
               </Button>
-              <Button variant="ghost" size="icon-lg" aria-label={t("moveDown")} title={t("moveDown")} disabled={i === page.sections.length - 1} onClick={() => moveSection(i, 1)}>
+              <Button variant="ghost" size="icon-lg" aria-label={t("moveDown")} disabled={i === page.sections.length - 1} onClick={() => moveSection(i, 1)}>
                 <ArrowDown aria-hidden />
               </Button>
             </li>
@@ -200,7 +200,7 @@ export function GuestPageEditor({
           </Field>
         </div>
         <label className="flex items-center gap-2 text-base">
-          <input type="checkbox" className="size-4" checked={page.contact.whatsapp} onChange={(e) => setContact({ whatsapp: e.target.checked })} />
+          <Checkbox checked={page.contact.whatsapp} onChange={(e) => setContact({ whatsapp: e.target.checked })} />
           {t("contactWhatsapp")}
         </label>
       </section>
@@ -211,19 +211,11 @@ export function GuestPageEditor({
         {page.musicUrl && <audio controls src={page.musicUrl} className="w-full" />}
         <div className="flex flex-wrap gap-2">
           {canUpload ? (
-            <label className={cn(buttonVariants({ variant: "outline", size: "lg" }), "cursor-pointer", uploading && "pointer-events-none opacity-50")}>
+            <FileButton accept="audio/mpeg,audio/mp4" busy={!!uploading} onFile={(file) => {
+                  void uploadMusic(file);
+            }}>
               <Music aria-hidden /> {uploading ? t("uploading") : t("uploadMusic")}
-              <input
-                type="file"
-                accept="audio/mpeg,audio/mp4"
-                className="sr-only"
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  e.target.value = "";
-                  if (file) void uploadMusic(file);
-                }}
-              />
-            </label>
+            </FileButton>
           ) : (
             <p className="text-base text-muted-foreground">{errorText("storageUnavailable")}</p>
           )}

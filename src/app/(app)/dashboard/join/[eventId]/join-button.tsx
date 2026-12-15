@@ -13,7 +13,7 @@ export function JoinButton({ action, label }: { action: () => Promise<Result>; l
     <div className="grid justify-items-center gap-2">
       <Button
         size="lg"
-        disabled={pending}
+        pending={pending}
         onClick={() =>
           startTransition(async () => {
             const res = await action(); // redirects to the event on success

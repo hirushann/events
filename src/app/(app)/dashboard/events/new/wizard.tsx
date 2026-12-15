@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import type { z } from "zod";
 import { DateTimePicker, today, usePickerLabels } from "@/components/date-time-picker";
-import { describe, Field, Select, useErrorText } from "@/components/form";
+import { Checkbox, describe, Field, Select, useErrorText } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { EventType } from "@/generated/prisma/enums";
@@ -138,7 +138,7 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
       {step === 0 && (
         <div className="grid gap-4">
           <Field id="type" label={t("type")}>
-            <Select {...describe("type")} {...register("type")}>
+            <Select {...describe("type")} value={type} onChange={(e) => setValue("type", e.target.value as EventType, { shouldDirty: true, shouldValidate: true })}>
               {Object.values(EventType).map((value) => (
                 <option key={value} value={value}>
                   {tTypes(value)}
@@ -252,7 +252,7 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
             <legend className="mb-1 text-base font-medium">{t("languages")}</legend>
             {locales.map((l) => (
               <label key={l} className="flex min-h-10 items-center gap-3 rounded-lg border px-3 text-base">
-                <input type="checkbox" value={l} className="size-4" {...register("languages")} />
+                <Checkbox value={l}  {...register("languages")} />
                 {tLang(l)}
               </label>
             ))}
@@ -294,7 +294,7 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
             {t("back")}
           </Button>
         )}
-        <Button type="submit" size="lg" className="flex-1" disabled={isSubmitting}>
+        <Button type="submit" size="lg" className="flex-1" pending={isSubmitting}>
           {step < STEPS.length - 1 ? t("next") : t("create")}
         </Button>
       </div>

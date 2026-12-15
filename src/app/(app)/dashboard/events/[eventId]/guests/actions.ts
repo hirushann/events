@@ -168,6 +168,18 @@ export async function bulkUpdate(eventId: string, input: unknown): Promise<Resul
   return ok({ count: rows.length });
 }
 
+/** Undo for a bulk delete: the households come back with the same links, if the plan still has room for them. */
+export async function restoreHouseholds(eventId: string, input: unknown): Promise<Result<{ count: number }>> {
+  const { event } = await access(eventId);
+  const ids = z.array(z.string().min(1).max(40)).min(1).max(MAX_IMPORT_ROWS).safeParse(input);
+  if (!ids.success) return invalid(ids.error);
+  const where = { id: { in: ids.data }, eventId: event.id, deletedAt: { not: null } };
+  if (!(await roomFor(event, await db.household.count({ where })))) return fail("planLimit");
+  const { count } = await db.household.updateMany({ where, data: { deletedAt: null } });
+  refresh();
+  return ok({ count });
+}
+
 // ─── Import ─────────────────────────────────────────────────────────
 
 const MAX_FILE_BYTES = 900_000; // stays under the 1 MB Server Action body limit

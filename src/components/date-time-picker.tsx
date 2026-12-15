@@ -4,6 +4,8 @@ import { Popover } from "@base-ui/react/popover";
 import { CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ComponentProps } from "react";
+import { Select } from "@/components/form";
+import { Tip } from "@/components/tooltip";
 import { cn } from "@/lib/utils";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -22,7 +24,7 @@ export function usePickerLabels(): DateTimeLabels {
   return { placeholder: t("placeholder"), prevMonth: t("prevMonth"), nextMonth: t("nextMonth"), hour: t("hour"), minute: t("minute"), period: t("period"), clear: t("clear"), done: t("done"), past: t("past") };
 }
 
-const select = "h-10 rounded-lg border border-input bg-transparent px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 md:text-base";
+const select = "w-auto gap-1 px-2";
 
 /**
  * Date and time in one control, as the wall-clock string the forms send ("YYYY-MM-DDTHH:mm", "" when empty).
@@ -35,6 +37,7 @@ export function DateTimePicker({
   onChange,
   min,
   optional,
+  dateOnly,
   labels,
   className,
   ...trigger
@@ -44,19 +47,21 @@ export function DateTimePicker({
   min?: string;
   /** Shows a Clear button. */
   optional?: boolean;
+  /** A day without a time: the value is "YYYY-MM-DD". */
+  dateOnly?: boolean;
   labels: DateTimeLabels;
 } & Omit<ComponentProps<"button">, "value" | "onChange">) {
   const locale = useLocale();
   const [open, setOpen] = useState(false);
-  const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(value);
   const date = match ? { y: +match[1], m: +match[2] - 1, d: +match[3] } : null;
-  const time = match ? { h: +match[4], min: +match[5] } : { h: 10, min: 0 };
+  const time = match?.[4] ? { h: +match[4], min: +match[5] } : { h: 10, min: 0 };
   const now = new Date();
   // The month on show: follows the value until the host pages away from it.
   const [paged, setPaged] = useState<{ y: number; m: number } | null>(null);
   const view = paged ?? (date ? { y: date.y, m: date.m } : { y: now.getFullYear(), m: now.getMonth() });
 
-  const set = (d: { y: number; m: number; d: number }, t = time) => onChange(`${ymd(d.y, d.m, d.d)}T${pad(t.h)}:${pad(t.min)}`);
+  const set = (d: { y: number; m: number; d: number }, t = time) => onChange(dateOnly ? ymd(d.y, d.m, d.d) : `${ymd(d.y, d.m, d.d)}T${pad(t.h)}:${pad(t.min)}`);
   const setTime = (t: { h: number; min: number }) => date && set(date, t);
   const page = (by: number) => {
     const next = new Date(view.y, view.m + by, 1);
@@ -64,7 +69,7 @@ export function DateTimePicker({
   };
 
   // Local Dates carry the wall-clock parts only for formatting; no time zone maths happens here.
-  const shown = date && new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" }).format(new Date(date.y, date.m, date.d, time.h, time.min));
+  const shown = date && new Intl.DateTimeFormat(locale, dateOnly ? { dateStyle: "medium" } : { dateStyle: "medium", timeStyle: "short" }).format(new Date(date.y, date.m, date.d, time.h, time.min));
   const monthTitle = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date(view.y, view.m, 1));
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
   const fullDay = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
@@ -98,15 +103,19 @@ export function DateTimePicker({
           <Popover.Positioner sideOffset={6} align="start" className="z-50">
             <Popover.Popup className="grid w-[19rem] max-w-[calc(100vw-1.5rem)] gap-3 rounded-2xl border bg-card p-3 shadow-xl outline-none">
               <div className="flex items-center justify-between gap-2">
-                <button type="button" aria-label={labels.prevMonth} onClick={() => page(-1)} className="grid size-9 place-items-center rounded-lg hover:bg-muted">
-                  <ChevronLeft className="size-4" aria-hidden />
-                </button>
+                <Tip label={labels.prevMonth}>
+                  <button type="button" aria-label={labels.prevMonth} onClick={() => page(-1)} className="grid size-9 place-items-center rounded-lg hover:bg-muted">
+                    <ChevronLeft className="size-4" aria-hidden />
+                  </button>
+                </Tip>
                 <p aria-live="polite" className="text-base font-semibold">
                   {monthTitle}
                 </p>
-                <button type="button" aria-label={labels.nextMonth} onClick={() => page(1)} className="grid size-9 place-items-center rounded-lg hover:bg-muted">
-                  <ChevronRight className="size-4" aria-hidden />
-                </button>
+                <Tip label={labels.nextMonth}>
+                  <button type="button" aria-label={labels.nextMonth} onClick={() => page(1)} className="grid size-9 place-items-center rounded-lg hover:bg-muted">
+                    <ChevronRight className="size-4" aria-hidden />
+                  </button>
+                </Tip>
               </div>
               <div className="grid grid-cols-7 gap-0.5 text-center">
                 {Array.from({ length: 7 }, (_, i) => (
@@ -141,25 +150,29 @@ export function DateTimePicker({
                 })}
               </div>
               <div className="flex items-center gap-1.5 border-t pt-3">
-                <select aria-label={labels.hour} disabled={!date} className={select} value={hour12} onChange={(e) => setTime({ h: (+e.target.value % 12) + (pm ? 12 : 0), min: time.min })}>
-                  {Array.from({ length: 12 }, (_, i) => (
-                    <option key={i} value={i + 1}>
-                      {i + 1}
-                    </option>
-                  ))}
-                </select>
-                <span aria-hidden>:</span>
-                <select aria-label={labels.minute} disabled={!date} className={select} value={time.min} onChange={(e) => setTime({ h: time.h, min: +e.target.value })}>
-                  {Array.from({ length: 60 }, (_, i) => (
-                    <option key={i} value={i}>
-                      {pad(i)}
-                    </option>
-                  ))}
-                </select>
-                <select aria-label={labels.period} disabled={!date} className={select} value={pm ? "pm" : "am"} onChange={(e) => setTime({ h: (time.h % 12) + (e.target.value === "pm" ? 12 : 0), min: time.min })}>
-                  <option value="am">AM</option>
-                  <option value="pm">PM</option>
-                </select>
+                {!dateOnly && (
+                  <>
+                    <Select aria-label={labels.hour} disabled={!date} className={select} value={hour12} onChange={(e) => setTime({ h: (+e.target.value % 12) + (pm ? 12 : 0), min: time.min })}>
+                      {Array.from({ length: 12 }, (_, i) => (
+                        <option key={i} value={i + 1}>
+                          {i + 1}
+                        </option>
+                      ))}
+                    </Select>
+                    <span aria-hidden>:</span>
+                    <Select aria-label={labels.minute} disabled={!date} className={select} value={time.min} onChange={(e) => setTime({ h: time.h, min: +e.target.value })}>
+                      {Array.from({ length: 60 }, (_, i) => (
+                        <option key={i} value={i}>
+                          {pad(i)}
+                        </option>
+                      ))}
+                    </Select>
+                    <Select aria-label={labels.period} disabled={!date} className={select} value={pm ? "pm" : "am"} onChange={(e) => setTime({ h: (time.h % 12) + (e.target.value === "pm" ? 12 : 0), min: time.min })}>
+                      <option value="am">AM</option>
+                      <option value="pm">PM</option>
+                    </Select>
+                  </>
+                )}
                 <span className="flex-1" />
                 {optional && value && (
                   <button type="button" onClick={() => onChange("")} className="rounded-lg px-2 py-2 text-base text-muted-foreground hover:bg-muted">

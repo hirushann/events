@@ -1,5 +1,7 @@
 "use client";
 
+import { ask } from "@/components/confirm";
+import { toast } from "@/components/toast";
 import { Dialog } from "@base-ui/react/dialog";
 import { CircleCheck, Download, Eye, Globe, MessageCircle, Undo2, Users } from "lucide-react";
 import Link from "next/link";
@@ -43,11 +45,22 @@ export function PublishControls({
   const [dialog, setDialog] = useState<"confirm" | Published | null>(null);
   const live = dialog && dialog !== "confirm" ? dialog : null;
 
-  const unpublish = () => {
-    if (!confirm(t("confirmUnpublish"))) return;
+  const unpublish = async () => {
+    if (!(await ask(t("confirmUnpublish"), t("unpublish")))) return;
     startTransition(async () => {
       const res = await setPublished(eventId, false);
       setError(res.ok ? undefined : errorText(res.error));
+      if (!res.ok) return;
+      toast(t("unpublished"), {
+        action: {
+          label: t("undo"),
+          run: () =>
+            startTransition(async () => {
+              const back = await setPublished(eventId, true);
+              toast(back.ok ? t("republished") : errorText(back.error)!, { tone: back.ok ? "ok" : "error" });
+            }),
+        },
+      });
     });
   };
   const publish = () =>
@@ -66,7 +79,7 @@ export function PublishControls({
         </a>
         {canPublish &&
           (published ? (
-            <Button variant="ghost" size="lg" disabled={pending} onClick={unpublish}>
+            <Button variant="ghost" size="lg" pending={pending} onClick={unpublish}>
               <Undo2 aria-hidden /> {t("unpublish")}
             </Button>
           ) : needsPlan ? (
@@ -138,8 +151,8 @@ export function PublishControls({
                       <Users aria-hidden /> {t("addGuestsFirst")}
                     </Link>
                   )}
-                  <Button size="lg" disabled={pending} onClick={publish}>
-                    <Globe aria-hidden /> {pending ? t("publishing") : hasGuests ? t("publishNow") : t("publishAnyway")}
+                  <Button size="lg" pending={pending} onClick={publish}>
+                    {!pending && <Globe aria-hidden />} {pending ? t("publishing") : hasGuests ? t("publishNow") : t("publishAnyway")}
                   </Button>
                 </div>
               </>

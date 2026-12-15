@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { DateTimePicker } from "@/components/date-time-picker";
 import { DesignThumb } from "@/components/design-thumb";
 import { clockTime, longDate } from "@/lib/datetime";
 import { INTL_LOCALE } from "@/lib/design/data";
@@ -35,6 +36,8 @@ export function SealPreviewer({ templates }: { templates: DemoTemplate[] }) {
   const t = useTranslations("marketing.seal");
   const c = useTranslations("marketing.card");
   const locale = useLocale();
+  const p = useTranslations("marketing.seal.picker");
+  const pickerLabels = { placeholder: p("placeholder"), prevMonth: p("prevMonth"), nextMonth: p("nextMonth"), hour: p("hour"), minute: p("minute"), period: p("period"), clear: p("clear"), done: p("done"), past: p("past") };
   const [a, setA] = useState(t("aDefault"));
   const [b, setB] = useState(t("bDefault"));
   const [date, setDate] = useState("2027-03-12");
@@ -84,14 +87,20 @@ export function SealPreviewer({ templates }: { templates: DemoTemplate[] }) {
               <span className={LABEL}>{t("b")}</span>
               <input name="b" value={b} onChange={(e) => setB(e.target.value)} maxLength={90} autoComplete="off" className={FIELD} />
             </label>
-            <label className="block space-y-1">
-              <span className={LABEL}>{t("date")}</span>
-              <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={FIELD} />
-            </label>
-            <label className="block space-y-1">
-              <span className={LABEL}>{t("time")}</span>
-              <input type="time" value={time} onChange={(e) => setTime(e.target.value)} className={FIELD} />
-            </label>
+            <div className="space-y-1 sm:col-span-2">
+              <span id="seal-when" className={LABEL}>{t("when")}</span>
+              <DateTimePicker
+                aria-labelledby="seal-when"
+                labels={pickerLabels}
+                value={`${date}T${time}`}
+                onChange={(v) => {
+                  if (!v) return;
+                  setDate(v.slice(0, 10));
+                  setTime(v.slice(11));
+                }}
+                className="rounded-none border-0 border-b border-brass/50 px-0 font-atelier text-ink focus-visible:border-ceylon focus-visible:ring-0"
+              />
+            </div>
           </div>
           <label className="block space-y-1">
             <span className={LABEL}>{t("venue")}</span>

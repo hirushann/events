@@ -1,1 +1,1 @@
-export { TabSkeleton as default } from "@/components/page-skeleton";
+export { BoardSkeleton as default } from "@/components/page-skeleton";

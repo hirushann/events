@@ -1,5 +1,6 @@
 "use client";
 
+import { ask } from "@/components/confirm";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { describe, Field, Select, useErrorText } from "@/components/form";
@@ -178,7 +179,7 @@ export function TopUpButtons({ id }: { id: string }) {
     });
   return (
     <div className="flex items-center gap-2">
-      <Button size="lg" disabled={pending} onClick={() => confirm(t("confirmApprove")) && run(true)}>{t("approve")}</Button>
+      <Button size="lg" disabled={pending} onClick={async () => (await ask(t("confirmApprove"), t("approve"))) && run(true)}>{t("approve")}</Button>
       <Button variant="ghost" size="lg" disabled={pending} onClick={() => run(false)}>{t("reject")}</Button>
       {error && <span role="alert" className="text-base text-destructive">{error}</span>}
     </div>
