@@ -76,12 +76,12 @@ export function SharePanel({
   const shown = households.filter((h) => h.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl gap-5">
+    <div className="grid w-full gap-5">
       <section className="grid gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="grid gap-1">
             <h2 className="text-lg font-semibold">{t("personal")}</h2>
-            <p className="max-w-xl text-sm text-muted-foreground">{t("personalHint")}</p>
+            <p className="max-w-xl text-base text-muted-foreground">{t("personalHint")}</p>
           </div>
           {households.length > 8 && (
             <label className="relative w-full sm:w-64">
@@ -91,7 +91,7 @@ export function SharePanel({
           )}
         </div>
         {households.length > 0 && (
-          <ul className="flex flex-wrap gap-2 text-sm" aria-label={t("progress")}>
+          <ul className="flex flex-wrap gap-2 text-base" aria-label={t("progress")}>
             {INVITE_STAGES.map((s) => (
               <li key={s} className={cn("rounded-full px-2.5 py-0.5 font-medium tabular-nums", STAGE_STYLE[s])}>
                 {t(`stageCount.${s}`, { count: count(s) })}
@@ -114,7 +114,7 @@ export function SharePanel({
             }}
           />
         )}
-        {published && noPhone > 0 && <p className="text-sm text-muted-foreground">{t("queue.noPhone", { count: noPhone })}</p>}
+        {published && noPhone > 0 && <p className="text-base text-muted-foreground">{t("queue.noPhone", { count: noPhone })}</p>}
         {households.length === 0 ? (
           <EmptyState icon={Users} body={t("noHouseholds")} className="py-8">
             <Link href={`/dashboard/events/${eventId}/guests`} className={buttonVariants({ size: "lg" })}>
@@ -127,7 +127,7 @@ export function SharePanel({
               <li key={h.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5 transition-colors hover:bg-muted/40">
                 <span className="grid min-w-40 flex-1 justify-items-start gap-0.5">
                   <span className="font-medium">{h.name}</span>
-                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", STAGE_STYLE[h.stage])}>{t(`stage.${h.stage}`)}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-sm font-medium", STAGE_STYLE[h.stage])}>{t(`stage.${h.stage}`)}</span>
                 </span>
                 {!published ? (
                   publishFirst
@@ -160,9 +160,9 @@ export function SharePanel({
       <div className="grid gap-5 lg:grid-cols-[1fr_auto]">
       <section className="grid content-start gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
         <h2 className="text-lg font-semibold">{t("link")}</h2>
-        <p className="max-w-xl text-sm text-muted-foreground">{openRsvp ? t("linkHintOpen") : t("linkHint")}</p>
+        <p className="max-w-xl text-base text-muted-foreground">{openRsvp ? t("linkHintOpen") : t("linkHint")}</p>
         {languages.length > 1 && (
-          <label className="grid max-w-xs gap-1.5 text-sm font-medium">
+          <label className="grid max-w-xs gap-1.5 text-base font-medium">
             {t("messageLanguage")}
             <Select value={lang} onChange={(e) => setLang(e.target.value)}>
               {languages.map((l) => (
@@ -189,12 +189,12 @@ export function SharePanel({
             <ExternalLink aria-hidden /> {t("open")}
           </a>
         </div>
-        {isProtected && <p className="text-sm text-muted-foreground">{t("protectedNote")}</p>}
+        {isProtected && <p className="text-base text-muted-foreground">{t("protectedNote")}</p>}
       </section>
 
       <section className="grid content-start justify-items-start gap-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
         <h2 className="text-lg font-semibold">{t("qr")}</h2>
-        <p className="text-sm text-muted-foreground">{t("qrHint")}</p>
+        <p className="text-base text-muted-foreground">{t("qrHint")}</p>
         {/* eslint-disable-next-line @next/next/no-img-element -- data URL generated on the server */}
         <img src={qr} alt={`${t("qr")}: ${messages[languages[0]].link}`} width={168} height={168} className="rounded-xl border bg-white p-1" />
         <a href={qr} download={`${slug}-qr.png`} className={buttonVariants({ variant: "outline", size: "lg" })}>

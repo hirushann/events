@@ -62,8 +62,8 @@ async function Rsvp({ event, locale, searchParams }: { event: GuestEvent; locale
 const mapsSearch = (q: string) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
 const mapsDirections = (q: string) => `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(q)}`;
 // The page below the card wears the brand: Cormorant titles over Plus Jakarta Sans, ivory paper, deep green and brass.
-const pill = "inline-flex min-h-11 items-center gap-1.5 rounded-full border border-ceylon/25 bg-white px-4 text-sm font-medium text-ceylon";
-const box = "rounded-2xl border border-brass/30 bg-white p-5 shadow-[0_1px_3px_rgba(23,21,19,0.05)]";
+const pill = "btn btn-secondary h-auto min-h-11 px-4 text-sm";
+const box = "rounded-2xl border border-brass/30 bg-white p-5 shadow-card";
 const textLink = "inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-ceylon underline decoration-brass/60 underline-offset-4";
 
 export async function GuestView({ event, locale, searchParams, preview }: { event: GuestEvent; locale: Locale; searchParams: Search; /** The host's draft preview key: kept on links that stay on this page. */ preview?: string }) {
@@ -272,7 +272,7 @@ export async function GuestView({ event, locale, searchParams, preview }: { even
   const scene = sceneKind(event.card?.entrance);
   const seenKey = `envelope:${event.slug}:${event.card?.entrance ?? "envelope"}`;
   return (
-    <div lang={locale} className="bg-alabaster pb-16 font-sans text-[17px] leading-relaxed text-ink">
+    <div lang={locale} className="bg-alabaster pb-16 font-sans text-base leading-relaxed text-ink">
       {/* Without JS the envelope can't open, so hide it. A guest who already opened it (this device) skips it. */}
       <noscript dangerouslySetInnerHTML={{ __html: "<style>[data-envelope]{display:none!important}html{overflow:auto!important}</style>" }} />
       <style href="envelope-seen" precedence="default">{"html[data-envelope-seen] [data-envelope]{display:none!important}"}</style>
@@ -323,7 +323,7 @@ export async function GuestView({ event, locale, searchParams, preview }: { even
               </Personal>
             </Suspense>
             <p className={eyebrow}>{t("invited")}</p>
-            <h1 id="guest-title" tabIndex={-1} className={`font-heading font-medium outline-none ${latin ? "text-5xl leading-tight" : "text-3xl leading-snug"}`}>{event.title}</h1>
+            <h1 id="guest-title" tabIndex={-1} className={`font-heading font-medium outline-none ${latin ? "text-4xl leading-tight" : "text-3xl leading-snug"}`}>{event.title}</h1>
             {next && (
               <BigCountdown
                 at={next.startsAt.getTime()}
@@ -372,7 +372,7 @@ export async function GuestView({ event, locale, searchParams, preview }: { even
           <span aria-hidden className="mb-2 h-px w-16 bg-brass/40" />
           <a
             href={`/start?type=${event.type}${event.branding.templateKey ? `&tpl=${event.branding.templateKey}` : ""}&ref=${encodeURIComponent(`invite:${event.slug}`)}`}
-            className="inline-flex min-h-11 items-center gap-2 rounded-full border border-brass/40 bg-white px-4 font-medium text-ink"
+            className="btn btn-secondary h-auto min-h-11 gap-2 px-4"
           >
             <LogoMark className="size-5" />
             {event.branding.templateKey ? t("loveDesign") : t("createOwn")}

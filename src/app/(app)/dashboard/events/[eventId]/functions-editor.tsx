@@ -57,7 +57,7 @@ export function FunctionsEditor({ eventId, functions, canEdit, languages }: { ev
         )}
       </div>
 
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-base text-destructive">{error}</p>}
       {functions.length === 0 && editing !== "new" && <p className="text-muted-foreground">{t("empty")}</p>}
 
       <ol className="grid gap-3">
@@ -75,7 +75,7 @@ export function FunctionsEditor({ eventId, functions, canEdit, languages }: { ev
                   />
                 ) : (
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="grid gap-0.5 text-sm">
+                    <div className="grid gap-0.5 text-base">
                       <p className="text-base font-medium">{fn.values.name}</p>
                       <p>{fn.when}</p>
                       {fn.auspicious && <p className="text-muted-foreground">{t("nekath", { time: fn.auspicious })}</p>}
@@ -198,7 +198,7 @@ function FunctionForm({
       {field("mapUrl", "url")}
       {field("dressCode")}
       {field("notes")}
-      {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
+      {formError && <p role="alert" className="text-base text-destructive">{formError}</p>}
       <div className="flex gap-2">
         <Button type="button" variant="outline" size="lg" className="flex-1" onClick={onDone}>
           {t("cancel")}

@@ -15,7 +15,7 @@ export function RsvpBar({ responded, total }: { responded: number; total: number
       >
         <div className="h-full rounded-full bg-primary" style={{ width: `${total ? (responded / total) * 100 : 0}%` }} />
       </div>
-      <p className="text-xs text-muted-foreground">{label}</p>
+      <p className="text-sm text-muted-foreground">{label}</p>
     </div>
   );
 }

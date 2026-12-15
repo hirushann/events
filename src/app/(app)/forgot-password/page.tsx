@@ -14,12 +14,12 @@ export default async function ForgotPasswordPage() {
       <Logo />
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>{t("forgotTitle")}</CardTitle>
+          <CardTitle as="h1">{t("forgotTitle")}</CardTitle>
           <CardDescription>{t("forgotSubtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
           <ForgotPasswordForm />
-          <Link href="/login" className="text-center text-sm underline underline-offset-4">
+          <Link href="/login" className="text-center text-base underline underline-offset-4">
             {t("backToSignIn")}
           </Link>
         </CardContent>

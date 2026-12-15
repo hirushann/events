@@ -19,11 +19,11 @@ export function HeritageSuites({ suites }: { suites: Suite[] }) {
   const shown = filter === "all" ? suites : suites.filter((s) => s.style === filter);
 
   return (
-    <section id="suites" aria-labelledby="suites-title" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-28 md:px-8 lg:py-36">
+    <section id="suites" aria-labelledby="suites-title" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-28 [contain-intrinsic-size:auto_900px] [content-visibility:auto] md:px-8 lg:py-36">
       <div className="flex flex-wrap items-end justify-between gap-8">
         <div className="max-w-2xl">
           <Eyebrow>{t("eyebrow")}</Eyebrow>
-          <h2 id="suites-title" className="mt-4 font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-[1] font-medium text-ink">
+          <h2 id="suites-title" className="mt-4 font-display text-display leading-[1] font-medium text-ink">
             <MaskedLines lines={[t("title")]} />
           </h2>
           <Reveal delay={0.1}>
@@ -56,7 +56,7 @@ export function HeritageSuites({ suites }: { suites: Suite[] }) {
                   {suite.thumb}
                 </motion.div>
                 <p className="mt-4 font-display text-xl text-ink">{suite.name}</p>
-                <p className="font-atelier text-[0.65rem] tracking-[0.2em] text-stone uppercase">{suite.styleLabel}</p>
+                <p className="font-atelier text-xs tracking-[0.2em] text-stone uppercase">{suite.styleLabel}</p>
               </button>
             </motion.li>
           ))}
@@ -96,10 +96,10 @@ function SuiteDrawer({ suite, onClose }: { suite: Suite; onClose: () => void }) 
           </p>
           <p className="font-atelier text-stone">{t("body")}</p>
           <div className="flex flex-wrap gap-3 pt-2">
-            <Link href={`/start?type=WEDDING&tpl=${suite.key}`} className="rounded-full bg-ceylon px-6 py-3 font-atelier text-sm font-medium text-alabaster hover:bg-ink">
+            <Link href={`/start?type=WEDDING&tpl=${suite.key}`} className="btn btn-primary btn-xl">
               {t("use")}
             </Link>
-            <button ref={close} type="button" onClick={onClose} className="rounded-full border border-ink/30 px-6 py-3 font-atelier text-sm text-ink hover:border-ink">
+            <button ref={close} type="button" onClick={onClose} className="btn btn-secondary btn-xl">
               {t("close")}
             </button>
           </div>

@@ -58,7 +58,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   const scene = sceneKind(design.entrance);
 
   return (
-    <div className="mx-auto grid w-full max-w-[440px] gap-5">
+    <div className="grid w-full max-w-[440px] gap-5">
       <Envelope
         card={null}
         title={title}
@@ -79,7 +79,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
       />
       <div className="grid gap-1 text-center">
         <h1 className="text-3xl font-semibold">{template.name}</h1>
-        <p className="text-sm text-muted-foreground">{keep ? t("keepHint") : t("previewHint")}</p>
+        <p className="text-base text-muted-foreground">{keep ? t("keepHint") : t("previewHint")}</p>
       </div>
       <div className="flex flex-wrap items-start justify-center gap-2">
         {use && <UseTemplateButton eventId={use} templateId={template.id} confirmReplace={false} primary label={keep ? t("keep") : undefined} />}
@@ -98,7 +98,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
       </div>
       {mine.length > 0 && (
         <nav aria-labelledby="use-existing" className="grid gap-2 border-t pt-4 text-center">
-          <h2 id="use-existing" className="text-sm font-medium text-muted-foreground">{t("useExisting")}</h2>
+          <h2 id="use-existing" className="text-base font-medium text-muted-foreground">{t("useExisting")}</h2>
           <ul className="flex flex-wrap justify-center gap-2">
             {mine.map((e) => (
               <li key={e.id}>

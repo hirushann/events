@@ -17,7 +17,7 @@ export function CeremonySwitcher() {
       <div className="mx-auto grid max-w-7xl gap-14 px-5 py-28 md:px-8 lg:grid-cols-[1fr_1.1fr] lg:py-36">
         <div>
           <Eyebrow>{t("eyebrow")}</Eyebrow>
-          <h2 id="ceremonies-title" className="mt-4 font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-[1] font-medium">
+          <h2 id="ceremonies-title" className="mt-4 font-display text-display leading-[1] font-medium">
             <MaskedLines lines={[t("title")]} />
           </h2>
           <Reveal delay={0.1}>
@@ -78,7 +78,7 @@ export function CeremonySwitcher() {
 function Detail({ term, value }: { term: string; value: string }) {
   return (
     <div>
-      <dt className="font-atelier text-[0.65rem] font-medium tracking-[0.22em] text-brass uppercase">{term}</dt>
+      <dt className="font-atelier text-xs font-medium tracking-[0.22em] text-brass-deep uppercase">{term}</dt>
       <dd className="mt-1 font-atelier text-sm leading-relaxed text-ink">{value}</dd>
     </div>
   );

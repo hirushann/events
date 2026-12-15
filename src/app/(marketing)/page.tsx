@@ -1,3 +1,4 @@
+import { FontsWhenNear } from "@/components/fonts-when-near";
 import type { Metadata } from "next";
 import { cache, Suspense } from "react";
 import { connection } from "next/server";
@@ -69,10 +70,9 @@ async function Suites() {
     };
   });
   return (
-    <>
-      <link rel="stylesheet" href={fontsUrl} precedence="default" />
+    <FontsWhenNear href={fontsUrl}>
       <HeritageSuites suites={suites} />
-    </>
+    </FontsWhenNear>
   );
 }
 
@@ -81,10 +81,9 @@ async function Demo() {
   const { featured, fontsUrl } = await loadFeatured();
   const templates: DemoTemplate[] = featured.map(({ key, name, design }) => ({ key, name, design }));
   return (
-    <>
-      {templates.length > 0 && <link rel="stylesheet" href={fontsUrl} precedence="default" />}
+    <FontsWhenNear href={fontsUrl}>
       <SealPreviewer templates={templates} />
-    </>
+    </FontsWhenNear>
   );
 }
 

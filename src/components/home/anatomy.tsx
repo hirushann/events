@@ -36,7 +36,7 @@ export function Anatomy() {
         <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-5 md:px-8 lg:grid-cols-[1fr_1.1fr]">
           <div>
             <Eyebrow>{t("eyebrow")}</Eyebrow>
-            <h2 id="anatomy-title" className="mt-4 font-display text-[clamp(2.2rem,4.5vw,4rem)] leading-[1] font-medium text-ink">
+            <h2 id="anatomy-title" className="mt-4 font-display text-display leading-[1] font-medium text-ink">
               <MaskedLines lines={[t("title")]} />
             </h2>
             <ol className="mt-8 hidden space-y-1 sm:block">
@@ -47,7 +47,7 @@ export function Anatomy() {
                     type="button"
                     onClick={() => show(i)}
                     aria-current={i === active ? "step" : undefined}
-                    className={cn("block text-left font-display text-2xl transition-colors duration-500 hover:text-ink", i === active ? "text-ink" : "text-stone/50")}
+                    className={cn("block text-left font-display text-2xl transition-colors duration-500 hover:text-ink", i === active ? "text-ink" : "text-stone")}
                   >
                     {t(`${key}.title`)}
                   </button>
@@ -77,7 +77,7 @@ export function Anatomy() {
                 </button>
               ))}
             </div>
-            <p className="mt-6 hidden font-atelier text-[0.68rem] tracking-[0.28em] text-stone/70 uppercase lg:block">{t("hint")} ↓</p>
+            <p className="mt-6 hidden font-atelier text-xs tracking-[0.28em] text-stone uppercase lg:block">{t("hint")} ↓</p>
           </div>
 
           <div className="relative mx-auto aspect-[4/5] w-[min(78vw,24rem)]">
@@ -165,7 +165,7 @@ function LayerFace({ layer }: { layer: (typeof LAYERS)[number] }) {
           <p className="font-atelier text-xs text-stone">{CEREMONIES[0].coords}</p>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="font-atelier text-[0.65rem] tracking-[0.18em] text-stone uppercase">{t("dressCode")}</span>
+              <span className="font-atelier text-xs tracking-[0.18em] text-stone uppercase">{t("dressCode")}</span>
               {CEREMONIES[0].palette.map((hex) => (
                 <span key={hex} className="size-4 rounded-full border border-ink/10" style={{ background: hex }} />
               ))}

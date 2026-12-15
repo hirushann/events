@@ -45,13 +45,13 @@ export function LayersPanel({
   const layers = [...page.elements].reverse();
   return (
     <section className="grid gap-2" aria-labelledby="layers-title">
-      <h3 id="layers-title" className="text-sm font-semibold">{t("layers")}</h3>
-      {layers.length === 0 && <p className="text-xs text-muted-foreground">{t("noLayers")}</p>}
+      <h2 id="layers-title" className="text-base font-semibold">{t("layers")}</h2>
+      {layers.length === 0 && <p className="text-sm text-muted-foreground">{t("noLayers")}</p>}
       <ol className="grid max-h-72 grid-cols-[minmax(0,1fr)] gap-0.5 overflow-y-auto xl:max-h-none">
         {layers.map((el, i) => {
           const on = selected.includes(el.id);
           return (
-            <li key={el.id} className={cn("flex items-center gap-1 rounded-md pl-2 text-sm", on ? "bg-primary/10" : "hover:bg-muted")}>
+            <li key={el.id} className={cn("flex items-center gap-1 rounded-md pl-2 text-base", on ? "bg-primary/10" : "hover:bg-muted")}>
               <button type="button" className="min-w-0 flex-1 truncate py-1.5 text-left" aria-pressed={on} onClick={(e) => onSelect([el.id], e.shiftKey)}>
                 {el.groupId && <span className="mr-1 text-muted-foreground" aria-label={t("grouped")}>⧉</span>}
                 {label(el, t, data)}
@@ -109,8 +109,8 @@ export function AddPanel({ page, monogram, canUpload, upload, onAdd }: { page: D
 
   return (
     <section className="grid gap-3" aria-labelledby="add-title">
-      <h3 id="add-title" className="text-sm font-semibold">{t("add")}</h3>
-      <div className="grid grid-cols-3 gap-1.5">
+      <h2 id="add-title" className="text-base font-semibold">{t("add")}</h2>
+      <div className="grid grid-cols-2 gap-1.5">
         <Button variant="outline" size="lg" onClick={() => text("heading")}><Heading aria-hidden /> {t("heading")}</Button>
         <Button variant="outline" size="lg" onClick={() => text("body")}><Type aria-hidden /> {t("text")}</Button>
         <Button
@@ -145,7 +145,7 @@ export function AddPanel({ page, monogram, canUpload, upload, onAdd }: { page: D
           />
         </label>
       )}
-      <p className="text-xs font-medium text-muted-foreground">{t("stickers")}</p>
+      <p className="text-sm font-medium text-muted-foreground">{t("stickers")}</p>
       <div className="grid grid-cols-4 gap-1.5">
         {STICKERS.map(([src, sw, sh]) => (
           <button key={src} type="button" onClick={() => image(src, (sw * w) / 1080, (sh * w) / 1080)} className="grid aspect-square place-items-center rounded-md border p-1.5 hover:bg-muted" aria-label={`${t("sticker")}: ${src.split("/").pop()!.replace(/^sticker-|\.svg$/g, "")}`}>
@@ -181,7 +181,7 @@ export function PagesStrip({
   return (
     <section className="grid shrink-0 gap-1" aria-labelledby="pages-title">
       <div className="flex items-center justify-between gap-2">
-        <h3 id="pages-title" className="text-sm font-semibold">{t("pages")}</h3>
+        <h2 id="pages-title" className="text-base font-semibold">{t("pages")}</h2>
         <div className="flex gap-0.5">
           <Button variant="ghost" size="icon-sm" disabled={pages.length >= MAX_PAGES} aria-label={t("addPage")} onClick={onAdd}><Plus aria-hidden /></Button>
           <Button variant="ghost" size="icon-sm" disabled={pages.length >= MAX_PAGES} aria-label={t("duplicatePage")} onClick={onDuplicate}><Copy aria-hidden /></Button>
@@ -194,7 +194,7 @@ export function PagesStrip({
       <ol className={cn("flex gap-2 overflow-x-auto pb-1", pages.length === 1 && "hidden")}>
         {pages.map((p, i) => (
           <li key={i}>
-            <button type="button" onClick={() => onSelect(i)} aria-current={i === current ? "page" : undefined} aria-label={t("pageN", { n: i + 1 })} className={cn("grid justify-items-center gap-0.5 rounded-md p-1 text-xs", i === current ? "ring-2 ring-primary" : "hover:bg-muted")}>
+            <button type="button" onClick={() => onSelect(i)} aria-current={i === current ? "page" : undefined} aria-label={t("pageN", { n: i + 1 })} className={cn("grid justify-items-center gap-0.5 rounded-md p-1 text-sm", i === current ? "ring-2 ring-primary" : "hover:bg-muted")}>
               <DesignThumb design={p} data={data} width={44} />
               {i + 1}
             </button>
@@ -210,8 +210,8 @@ export function BrandPanel({ kit, onChange, onApply, applying }: { kit: BrandKit
   return (
     <section className="grid gap-4" aria-labelledby="brand-title">
       <div>
-        <h3 id="brand-title" className="text-sm font-semibold">{t("brandKit")}</h3>
-        <p className="text-xs text-muted-foreground">{t("brandKitHint")}</p>
+        <h2 id="brand-title" className="text-base font-semibold">{t("brandKit")}</h2>
+        <p className="text-sm text-muted-foreground">{t("brandKitHint")}</p>
       </div>
       <PaletteEditor palette={kit.palette} onChange={(palette) => onChange({ ...kit, palette })} />
       <Field id="brand-heading" label={t("headingFont")}>
@@ -238,12 +238,12 @@ export function VersionsPanel({ versions, onRestore, restoring }: { versions: { 
   const format = useFormatter();
   return (
     <section className="grid gap-2" aria-labelledby="versions-title">
-      <h3 id="versions-title" className="text-sm font-semibold">{t("versions")}</h3>
-      <p className="text-xs text-muted-foreground">{t("versionsHint")}</p>
+      <h2 id="versions-title" className="text-base font-semibold">{t("versions")}</h2>
+      <p className="text-sm text-muted-foreground">{t("versionsHint")}</p>
       {versions.length === 0 ? (
-        <p className="text-xs text-muted-foreground">{t("noVersions")}</p>
+        <p className="text-sm text-muted-foreground">{t("noVersions")}</p>
       ) : (
-        <ol className="grid max-h-72 gap-1 overflow-y-auto text-sm">
+        <ol className="grid max-h-72 gap-1 overflow-y-auto text-base">
           {versions.map((v, i) => (
             <li key={v.id} className="flex items-center justify-between gap-2 border-t pt-1">
               <span>

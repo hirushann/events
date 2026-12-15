@@ -12,7 +12,7 @@ import { InviteFace, WaxSeal, initials } from "./invite-card";
 import { EASE, Eyebrow, MaskedLines, PAPER, Reveal } from "./motion-kit";
 
 const FIELD = "w-full rounded-none border-0 border-b border-brass/50 bg-transparent px-0 py-2 font-atelier text-ink outline-none focus:border-ceylon";
-const LABEL = "font-atelier text-[0.68rem] font-medium tracking-[0.2em] text-stone uppercase";
+const LABEL = "font-atelier text-xs font-medium tracking-[0.2em] text-stone uppercase";
 
 // Inputs are plain strings ("2027-03-12", "09:41"); formatting them in UTC keeps server and browser output identical.
 // Same formats as the app's cards and guest pages (longDate, clockTime).
@@ -60,10 +60,10 @@ export function SealPreviewer({ templates }: { templates: DemoTemplate[] }) {
   const ratio = template ? template.design.width / template.design.height : 4 / 5;
 
   return (
-    <section aria-labelledby="seal-title" className="mx-auto max-w-7xl px-5 py-28 md:px-8 lg:py-36">
+    <section aria-labelledby="seal-title" className="mx-auto max-w-7xl px-5 py-28 [contain-intrinsic-size:auto_1100px] [content-visibility:auto] md:px-8 lg:py-36">
       <div className="max-w-2xl">
         <Eyebrow>{t("eyebrow")}</Eyebrow>
-        <h2 id="seal-title" className="mt-4 font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-[1] font-medium text-ink">
+        <h2 id="seal-title" className="mt-4 font-display text-display leading-[1] font-medium text-ink">
           <MaskedLines lines={[t("title")]} />
         </h2>
         <Reveal delay={0.1}>
@@ -122,11 +122,11 @@ export function SealPreviewer({ templates }: { templates: DemoTemplate[] }) {
               type="button"
               onClick={() => setOpen((o) => !o)}
               aria-pressed={open}
-              className="rounded-full border border-ink px-6 py-3 font-atelier text-sm font-medium text-ink transition-colors hover:bg-ink hover:text-alabaster"
+              className="btn btn-secondary btn-xl"
             >
               {open ? t("reseal") : t("preview")}
             </button>
-            <button type="submit" className="rounded-full bg-ceylon px-6 py-3 font-atelier text-sm font-medium text-alabaster transition-colors hover:bg-ink">
+            <button type="submit" className="btn btn-primary btn-xl">
               {t("make")}
             </button>
           </div>
@@ -175,12 +175,12 @@ function Envelope({ open, card, ratio, letters, label }: { open: boolean; card: 
   return (
     <div role="img" aria-label={label} className="relative mx-auto mt-40 aspect-[3/2] w-full max-w-md [perspective:1200px]">
       {/* Back of the envelope. */}
-      <div className="absolute inset-0 rounded-sm bg-[#d9ccb4] shadow-[0_30px_60px_-25px_rgba(23,21,19,0.5)]" />
+      <div className="absolute inset-0 rounded-sm bg-[#d9ccb4] shadow-float" />
       {/* The card: slides up out of the pocket once the flap is open. */}
       {/* The card is taller than the envelope: clip it at the envelope's bottom edge only. */}
       <div className="absolute inset-0 z-[2] [clip-path:inset(-300%_-10%_0_-10%)]">
         <motion.div
-          className="absolute inset-x-[6%] top-[6%] overflow-hidden rounded-sm border border-brass/40 bg-paper text-[clamp(9px,2.6vw,13px)] shadow-[0_10px_30px_-12px_rgba(23,21,19,0.4)]"
+          className="absolute inset-x-[6%] top-[6%] overflow-hidden rounded-sm border border-brass/40 bg-paper text-[clamp(9px,2.6vw,13px)] shadow-raised"
           style={{ aspectRatio: ratio }}
           initial={false}
           // The same rise whatever the card's shape (a taller card moves a smaller share of its height).
@@ -222,7 +222,7 @@ function Envelope({ open, card, ratio, letters, label }: { open: boolean; card: 
 function WhatsAppPreview({ face, thumb, a, b }: { face: Face; thumb: ReactNode; a: string; b: string }) {
   const t = useTranslations("marketing.seal");
   return (
-    <div className="mx-auto max-w-md overflow-hidden rounded-2xl border border-ink/10 shadow-[0_24px_50px_-28px_rgba(23,21,19,0.5)]">
+    <div className="mx-auto max-w-md overflow-hidden rounded-2xl border border-ink/10 shadow-float">
       <div className="flex items-center gap-3 bg-[#075e54] px-4 py-3 text-white">
         <span className="grid size-9 place-items-center rounded-full bg-white/20 font-atelier text-sm font-semibold">{t("waGroup")[0]}</span>
         <p className="font-atelier text-sm font-semibold">{t("waGroup")}</p>
@@ -234,15 +234,15 @@ function WhatsAppPreview({ face, thumb, a, b }: { face: Face; thumb: ReactNode; 
               {thumb}
             </div>
             <div className="min-w-0 py-1">
-              <p className="truncate font-atelier text-[0.8rem] font-semibold text-[#111b21]">{t("waTitle", { a: a.trim() || "…", b: b.trim() || "…" })}</p>
-              <p className="line-clamp-2 font-atelier text-[0.72rem] text-[#54656f]">
+              <p className="truncate font-atelier text-sm font-semibold text-[#111b21]">{t("waTitle", { a: a.trim() || "…", b: b.trim() || "…" })}</p>
+              <p className="line-clamp-2 font-atelier text-xs text-[#54656f]">
                 {face.date} · {face.venue}
               </p>
-              <p className="mt-1 font-atelier text-[0.68rem] text-[#54656f]">{t("waSite")}</p>
+              <p className="mt-1 font-atelier text-xs text-[#54656f]">{t("waSite")}</p>
             </div>
           </div>
-          <p className="px-1.5 pt-1.5 font-atelier text-[0.82rem] text-[#111b21]">{t("waMessage")}</p>
-          <p className="px-1.5 text-right font-atelier text-[0.65rem] text-[#667781]">9:41 ✓✓</p>
+          <p className="px-1.5 pt-1.5 font-atelier text-sm text-[#111b21]">{t("waMessage")}</p>
+          <p className="px-1.5 text-right font-atelier text-xs text-[#667781]">9:41 ✓✓</p>
         </div>
       </div>
     </div>

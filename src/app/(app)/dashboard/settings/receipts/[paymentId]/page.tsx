@@ -34,9 +34,9 @@ export default async function ReceiptPage({ params }: PageProps<"/dashboard/sett
   const row = "flex flex-wrap justify-between gap-x-6 gap-y-1 border-b py-3";
 
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-5">
+    <div className="grid w-full max-w-2xl gap-5">
       <div className="flex items-center justify-between gap-3 print:hidden">
-        <Link href="/dashboard/settings" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+        <Link href="/dashboard/settings" className="flex items-center gap-1 text-base text-muted-foreground hover:text-foreground">
           <ArrowLeft className="size-4" aria-hidden /> {t("receipt.back")}
         </Link>
         <PrintButton label={t("receipt.print")} />
@@ -51,7 +51,7 @@ export default async function ReceiptPage({ params }: PageProps<"/dashboard/sett
           </p>
           <h1 className="font-heading text-3xl font-semibold">{t("receipt.title")}</h1>
         </header>
-        <dl className="text-sm">
+        <dl className="text-base">
           <div className={row}>
             <dt className="text-muted-foreground">{t("receipt.number")}</dt>
             <dd className="font-medium break-all">{payment.id}</dd>

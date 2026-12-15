@@ -21,7 +21,7 @@ function useErrors(state: AuthFormResult) {
 
 function FormError({ text }: { text?: string }) {
   return text ? (
-    <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">
+    <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-base text-destructive">
       {text}
     </p>
   ) : null;
@@ -41,7 +41,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
       <Field id="password" label={t("passwordLabel")} error={e.field("password")}>
         <Input {...describe("password", e.field("password"))} name="password" type="password" autoComplete="current-password" required className="h-10" />
       </Field>
-      <Link href="/forgot-password" className="-mt-2 justify-self-end text-sm underline underline-offset-4">
+      <Link href="/forgot-password" className="-mt-2 justify-self-end text-base underline underline-offset-4">
         {t("forgot")}
       </Link>
       <Button type="submit" size="lg" disabled={pending}>

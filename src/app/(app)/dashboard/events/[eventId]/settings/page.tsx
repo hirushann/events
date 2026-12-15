@@ -20,7 +20,7 @@ export default async function EventSettingsPage({ params }: PageProps<"/dashboar
   });
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl gap-5">
+    <div className="grid w-full gap-5">
       <EventSettingsForm
         initial={{
           title: event.title,

@@ -1,5 +1,16 @@
 # Changelog
 
+## Pre-launch fixes, group G: visual system
+
+- **One theme.** `globals.css` now holds the tokens for the landing page, the app and guest pages: a type scale of ten sizes (`text-xs` 12px to `text-4xl`, plus `text-display` and `text-display-lg`; Tailwind's other sizes are switched off), shadows (`shadow-card`, `-raised`, `-paper`, `-float`), motion (`--ease-brand`, `--duration-quick`, `--duration-slow`) and the brand colours.
+- **Larger text.** App body text is 16px and secondary text 14px; nothing in the app, on guest pages or in landing-page labels is under 12px. The miniature invitation drawn in the landing hero keeps its scaled-down type.
+- **Readable gold.** Small gold text on light backgrounds uses the new `brass-deep` (#7a5f24, 5.7:1 on ivory). Brass stays for decoration, large text and text on the deep green.
+- **One button set.** `.btn` with `btn-primary`, `btn-secondary`, `btn-ghost`, `btn-destructive` (plus `btn-link`, `btn-inverse` for dark backgrounds) and sizes `btn-xs` to `btn-xl`; `<Button>` and the landing-page and guest-page buttons all use it.
+- **One page width.** Dashboard screens share one left edge and one maximum width; forms keep a readable line length inside it. The designer and seating use the full width (`data-wide`).
+- **Heading order.** Card titles are real headings (`<CardTitle as>`), designer panels are `h2`, the Guests tab has a section heading; no screen skips a level.
+- **Template fonts on demand.** The gallery, event list and read-only design page request only the fonts their cards use; the landing page adds the template stylesheet when the template sections come near the viewport (`<FontsWhenNear>`).
+- Fixed along the way: select text clipped in the designer toolbar, Add buttons and colour labels that no longer fitted, a truncated note on the overview tiles.
+
 ## Unreleased
 
 ### Pre-launch fixes, group F: landing page

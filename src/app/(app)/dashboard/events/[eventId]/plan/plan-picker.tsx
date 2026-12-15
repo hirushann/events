@@ -75,7 +75,7 @@ export function PlanPicker({
 
   return (
     <div className="grid gap-6">
-      <p className="text-sm text-muted-foreground">
+      <p className="text-base text-muted-foreground">
         {t("current")}: <span className="font-semibold text-foreground">{t(`names.${current}`)}</span> · {t("households", { count: households })}
       </p>
       <ul className="grid gap-4 md:grid-cols-3">
@@ -88,17 +88,17 @@ export function PlanPicker({
             <li key={o.plan} className={cn("grid content-start gap-3 rounded-2xl border bg-card p-5 shadow-xs", active && "border-primary ring-2 ring-primary/20", mine && "border-brass")}>
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-heading text-2xl font-semibold">{t(`names.${o.plan}`)}</h3>
-                {mine && <span className="rounded-full bg-brass/15 px-2.5 py-0.5 text-xs font-semibold">{t("yours")}</span>}
+                {mine && <span className="rounded-full bg-brass/15 px-2.5 py-0.5 text-sm font-semibold">{t("yours")}</span>}
               </div>
               <p>
-                <span className="font-heading text-3xl font-semibold lining-nums">{money(o.price)}</span> <span className="text-xs text-muted-foreground">{t("perEvent")}</span>
+                <span className="font-heading text-3xl font-semibold lining-nums">{money(o.price)}</span> <span className="text-sm text-muted-foreground">{t("perEvent")}</span>
               </p>
-              <p className="flex items-center gap-2 text-sm">
+              <p className="flex items-center gap-2 text-base">
                 <Check className="size-4 text-success" aria-hidden /> {o.limit === null ? t("unlimited") : t("limit", { count: o.limit })}
               </p>
-              {!mine && !included && o.upgrade !== null && o.upgrade !== o.price && <p className="text-sm text-muted-foreground">{t("upgradePrice", { price: money(o.upgrade) })}</p>}
-              {included && <p className="text-sm text-muted-foreground">{t("included")}</p>}
-              {!o.fits && <p className="text-sm text-destructive">{t("tooSmall")}</p>}
+              {!mine && !included && o.upgrade !== null && o.upgrade !== o.price && <p className="text-base text-muted-foreground">{t("upgradePrice", { price: money(o.upgrade) })}</p>}
+              {included && <p className="text-base text-muted-foreground">{t("included")}</p>}
+              {!o.fits && <p className="text-base text-destructive">{t("tooSmall")}</p>}
               {canPick && (
                 <Button variant={active ? "default" : "outline"} size="lg" aria-pressed={active} onClick={() => setSelected(o.plan)}>
                   {active ? t("selected") : t("choose", { plan: t(`names.${o.plan}`) })}
@@ -110,11 +110,11 @@ export function PlanPicker({
       </ul>
 
       {!enabled ? (
-        <p role="note" className="rounded-xl border bg-muted/40 px-4 py-3 text-sm">{t("off")}</p>
+        <p role="note" className="rounded-xl border bg-muted/40 px-4 py-3 text-base">{t("off")}</p>
       ) : !owner ? (
-        <p role="note" className="rounded-xl border bg-muted/40 px-4 py-3 text-sm">{t("ownerOnly")}</p>
+        <p role="note" className="rounded-xl border bg-muted/40 px-4 py-3 text-base">{t("ownerOnly")}</p>
       ) : !choice || choice.upgrade === null ? (
-        buyable.length === 0 && current !== "FREE" && <p role="note" className="rounded-xl border bg-muted/40 px-4 py-3 text-sm">{t("top")}</p>
+        buyable.length === 0 && current !== "FREE" && <p role="note" className="rounded-xl border bg-muted/40 px-4 py-3 text-base">{t("top")}</p>
       ) : (
         <form
           noValidate
@@ -126,7 +126,7 @@ export function PlanPicker({
         >
           <div className="grid gap-1">
             <h3 className="text-lg font-semibold">{t("billingTitle")}</h3>
-            <p className="text-sm text-muted-foreground">{t("billingHint")}</p>
+            <p className="text-base text-muted-foreground">{t("billingHint")}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {BILLING.map((name) => {
@@ -148,12 +148,12 @@ export function PlanPicker({
               );
             })}
           </div>
-          {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
+          {formError && <p role="alert" className="text-base text-destructive">{formError}</p>}
           <div className="grid gap-2">
             <Button type="submit" size="lg" className="h-11 justify-self-start px-5" disabled={pending || leaving}>
               {leaving ? t("redirecting") : t("pay", { price: money(choice.upgrade) })}
             </Button>
-            <p className="text-xs text-muted-foreground">{t("lkrNote")}</p>
+            <p className="text-sm text-muted-foreground">{t("lkrNote")}</p>
           </div>
         </form>
       )}

@@ -34,7 +34,7 @@ export async function GettingStartedBar({ steps: { items, done, next } }: { step
   return (
     <Link
       href={next.href}
-      className="group flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border bg-paper px-4 py-2.5 text-sm transition-colors hover:border-brass/50"
+      className="group flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border bg-paper px-4 py-2.5 text-base transition-colors hover:border-brass/50"
     >
       <span className="font-semibold">{t("checklistTitle")}</span>
       <span className="flex items-center gap-2 text-muted-foreground">
@@ -66,7 +66,7 @@ export async function GettingStarted({ event }: { event: { id: string; status: s
   return (
     <section aria-labelledby="next-step-title" className="overflow-hidden rounded-2xl border bg-card shadow-sm">
       <div className="relative grid gap-4 bg-gradient-to-br from-paper via-paper to-accent p-6 md:p-8">
-        <p className="text-xs font-semibold tracking-[0.18em] text-brass uppercase">
+        <p className="text-sm font-semibold tracking-[0.18em] text-brass-deep uppercase">
           {t("checklistTitle")} · {t("stepsLeft", { count: items.length - done })}
         </p>
         <h2 id="next-step-title" className="font-heading text-3xl leading-tight font-semibold md:text-4xl">
@@ -86,11 +86,11 @@ export async function GettingStarted({ event }: { event: { id: string; status: s
               <Link
                 href={item.href}
                 aria-current={item === next ? "step" : undefined}
-                className={cn("flex items-center gap-2.5 rounded-lg px-2 py-2 text-sm transition-colors hover:bg-muted", item === next && "bg-muted")}
+                className={cn("flex items-center gap-2.5 rounded-lg px-2 py-2 text-base transition-colors hover:bg-muted", item === next && "bg-muted")}
               >
                 <span
                   className={cn(
-                    "grid size-6 shrink-0 place-items-center rounded-full text-xs font-semibold",
+                    "grid size-6 shrink-0 place-items-center rounded-full text-sm font-semibold",
                     item.done ? "bg-success text-white" : item === next ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground ring-1 ring-border",
                   )}
                 >

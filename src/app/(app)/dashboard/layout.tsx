@@ -35,12 +35,12 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           {!prototypeMode() && <LanguageSwitcher />}
           <div className="flex items-center gap-2 rounded-xl border bg-card p-2 shadow-xs">
             <Link href="/dashboard/settings" aria-label={t("nav.account")} className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
-              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-semibold text-primary-foreground uppercase">
+              <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-full bg-primary text-base font-semibold text-primary-foreground uppercase">
                 {name.charAt(0)}
               </span>
               <span className="grid min-w-0 leading-tight">
-                <span className="truncate text-sm font-semibold">{name}</span>
-                {user?.name && <span className="truncate text-xs text-muted-foreground">{user.email}</span>}
+                <span className="truncate text-base font-semibold">{name}</span>
+                {user?.name && <span className="truncate text-sm text-muted-foreground">{user.email}</span>}
               </span>
             </Link>
             <form
@@ -61,7 +61,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
           <Logo href="/dashboard/events" />
           {!prototypeMode() && <LanguageSwitcher />}
         </header>
-        <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-28 has-[[data-designer]]:max-w-none md:p-10 md:has-[[data-designer]]:px-6 md:has-[[data-designer]]:pt-5 md:has-[[data-designer]]:pb-4">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 p-4 pb-28 has-[[data-designer]]:max-w-none has-[[data-wide]]:max-w-none md:p-10 md:has-[[data-designer]]:px-6 md:has-[[data-designer]]:pt-5 md:has-[[data-designer]]:pb-4">{children}</main>
         <Toaster />
       </div>
       <DashboardNav variant="bottom" />

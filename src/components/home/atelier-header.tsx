@@ -13,7 +13,7 @@ export function CurrencySwitch({ className }: { className?: string }) {
   const { currency, setCurrency } = useCurrency();
   const id = useId(); // header and pricing each have a switch; each pill slides only within its own
   return (
-    <div role="radiogroup" aria-label={t("currency")} className={cn("flex rounded-full border border-brass/40 p-0.5 font-atelier text-[0.68rem] font-semibold tracking-[0.14em]", className)}>
+    <div role="radiogroup" aria-label={t("currency")} className={cn("flex rounded-full border border-brass/40 p-0.5 font-atelier text-xs font-semibold tracking-[0.14em]", className)}>
       {(["LKR", "USD"] as Currency[]).map((c) => (
         <button
           key={c}
@@ -64,7 +64,7 @@ export function AtelierHeader({ brand }: { brand: string }) {
               {t("signIn")}
             </Link>
           )}
-          <Link href={signedIn ? "/dashboard" : "/register"} className="rounded-full bg-ink px-4 py-2 font-atelier text-sm font-medium whitespace-nowrap text-alabaster transition-colors hover:bg-ceylon">
+          <Link href={signedIn ? "/dashboard" : "/register"} className="btn btn-primary btn-lg px-4 text-sm">
             {signedIn ? t("dashboard") : t("start")}
           </Link>
         </div>

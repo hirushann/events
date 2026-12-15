@@ -80,7 +80,7 @@ export function GuestPageEditor({
       <a href={`/e/${slug}`} target="_blank" rel="noopener noreferrer" className={buttonVariants({ variant: "outline", size: "lg" })}>
         <ExternalLink aria-hidden /> {t("view")}
       </a>
-      <span aria-live="polite" className={cn("basis-full text-sm", status.error ? "text-destructive" : "text-muted-foreground")}>
+      <span aria-live="polite" className={cn("basis-full text-base", status.error ? "text-destructive" : "text-muted-foreground")}>
         {status.error ?? (status.saved ? t("saved") : dirty ? t("unsaved") : "")}
       </span>
     </div>
@@ -91,7 +91,7 @@ export function GuestPageEditor({
     <div className="grid min-w-0 gap-5">
       <section className="grid gap-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
         <h2 className="text-lg font-semibold">{t("sections")}</h2>
-        <p className="text-sm text-muted-foreground">{t("sectionsHint")}</p>
+        <p className="text-base text-muted-foreground">{t("sectionsHint")}</p>
         <ol className="grid gap-2">
           {page.sections.map((s, i) => (
             <li key={s.key} className="flex items-center gap-2 rounded-lg border p-2">
@@ -128,7 +128,7 @@ export function GuestPageEditor({
               ) : (
                 <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2">
                   <span className={cn("truncate font-medium", !s.visible && "text-muted-foreground line-through")}>{s.title || tSection(s.key)}</span>
-                  {s.title && <span className="text-xs text-muted-foreground">{t("customTitle", { title: tSection(s.key) })}</span>}
+                  {s.title && <span className="text-sm text-muted-foreground">{t("customTitle", { title: tSection(s.key) })}</span>}
                   <Button variant="ghost" size="sm" aria-label={`${t("editTitle")}: ${s.title || tSection(s.key)}`} onClick={() => setEditing(s.key)}>
                     <Pencil aria-hidden /> {t("editTitle")}
                   </Button>
@@ -199,7 +199,7 @@ export function GuestPageEditor({
             <Input id="c-email" type="email" className="h-10" value={page.contact.email} onChange={(e) => setContact({ email: e.target.value })} />
           </Field>
         </div>
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-base">
           <input type="checkbox" className="size-4" checked={page.contact.whatsapp} onChange={(e) => setContact({ whatsapp: e.target.checked })} />
           {t("contactWhatsapp")}
         </label>
@@ -207,7 +207,7 @@ export function GuestPageEditor({
 
       <section className="grid gap-2 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
         <h2 className="text-lg font-semibold">{t("music")}</h2>
-        <p className="text-sm text-muted-foreground">{t("musicHint")}</p>
+        <p className="text-base text-muted-foreground">{t("musicHint")}</p>
         {page.musicUrl && <audio controls src={page.musicUrl} className="w-full" />}
         <div className="flex flex-wrap gap-2">
           {canUpload ? (
@@ -225,7 +225,7 @@ export function GuestPageEditor({
               />
             </label>
           ) : (
-            <p className="text-sm text-muted-foreground">{errorText("storageUnavailable")}</p>
+            <p className="text-base text-muted-foreground">{errorText("storageUnavailable")}</p>
           )}
           {page.musicUrl && (
             <Button variant="ghost" size="lg" onClick={() => set({ musicUrl: "" })}>
@@ -245,7 +245,7 @@ export function GuestPageEditor({
         <div className="overflow-hidden rounded-[2rem] border-[6px] border-ink/85 bg-paper shadow-lg">
           <iframe key={version} src={previewUrl} title={t("preview")} loading="lazy" className="block h-[min(34rem,calc(100dvh-16rem))] w-full" />
         </div>
-        <p className="text-xs text-muted-foreground">{t("previewHint")}</p>
+        <p className="text-sm text-muted-foreground">{t("previewHint")}</p>
       </aside>
     </div>
   );

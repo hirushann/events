@@ -19,15 +19,15 @@ export default async function ResetPasswordPage({ searchParams }: PageProps<"/re
       <Logo />
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>{t("resetTitle")}</CardTitle>
+          <CardTitle as="h1">{t("resetTitle")}</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-4">
           {valid ? (
             <ResetPasswordForm token={token} />
           ) : (
             <>
-              <p role="alert" className="text-sm text-destructive">{t("errors.resetInvalid")}</p>
-              <Link href="/forgot-password" className="text-sm underline underline-offset-4">
+              <p role="alert" className="text-base text-destructive">{t("errors.resetInvalid")}</p>
+              <Link href="/forgot-password" className="text-base underline underline-offset-4">
                 {t("forgotTitle")}
               </Link>
             </>

@@ -46,7 +46,7 @@ const DesignCanvas = dynamic(() => import("./canvas").then((m) => m.DesignCanvas
 function CanvasLoading() {
   const t = useTranslations("design");
   return (
-    <div role="status" className="grid animate-pulse place-items-center bg-card text-sm text-muted-foreground" style={{ width: "var(--cw)", height: "var(--ch)" }}>
+    <div role="status" className="grid animate-pulse place-items-center bg-card text-base text-muted-foreground" style={{ width: "var(--cw)", height: "var(--ch)" }}>
       <span className="flex items-center gap-2">
         <LoaderCircle className="size-5 animate-spin" aria-hidden /> {t("loadingCanvas")}
       </span>
@@ -54,7 +54,7 @@ function CanvasLoading() {
   );
 }
 
-const menuPopup = "z-50 grid min-w-52 gap-0.5 rounded-xl border bg-card p-1 text-sm shadow-lg outline-none";
+const menuPopup = "z-50 grid min-w-52 gap-0.5 rounded-xl border bg-card p-1 text-base shadow-lg outline-none";
 const menuItem = "flex cursor-default items-center gap-2 rounded-lg px-2.5 py-2 outline-none select-none data-highlighted:bg-muted [&_svg]:size-4";
 
 type Props = {
@@ -398,11 +398,12 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
 
   return (
     <div data-designer className="grid gap-2">
+      {/* The designer offers every font, so it declares them all; the browser downloads a font file only once text uses it. */}
       <link rel="stylesheet" href={fontsCssUrl()} precedence="default" />
 
       {/* Design and format bar */}
       <div className="flex flex-wrap items-center gap-2">
-        <label className="flex items-center gap-2 text-sm">
+        <label className="flex items-center gap-2 text-base">
           <span className="sr-only">{t("design")}</span>
           <Select value={designId} onChange={(e) => void go(`/dashboard/events/${eventId}/design?d=${e.target.value}`)} className="h-9 w-auto max-w-56">
             {designs.map((d) => (
@@ -438,7 +439,7 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
         {format === "card" &&
           (isCard ? (
             // A status, not a control: small, with a dot, like the event's Draft / Published badge.
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-success/30 bg-success/10 px-2.5 py-0.5 text-sm font-semibold text-success">
               <span aria-hidden className="size-1.5 rounded-full bg-current" /> {t("isCard")}
             </span>
           ) : (
@@ -476,7 +477,7 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
                 <Menu.Item className={menuItem} render={<a href={pdfHref} download />} onClick={(e) => void download(e, pdfHref)}>
                   <Download aria-hidden /> {t("downloadPdf")}
                 </Menu.Item>
-                <p className="max-w-52 px-2.5 py-1 text-xs text-muted-foreground">{t("downloadHint")}</p>
+                <p className="max-w-52 px-2.5 py-1 text-sm text-muted-foreground">{t("downloadHint")}</p>
               </Menu.Popup>
             </Menu.Positioner>
           </Menu.Portal>
@@ -510,38 +511,38 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
         <span className="mx-1 h-6 w-px bg-border" />
         <Button variant="ghost" size="icon-lg" aria-label={t("zoomOut")} title={t("zoomOut")} onClick={() => setZoomClamped(effectiveZoom / 1.2)}><ZoomOut aria-hidden /></Button>
         {/* Says what it is (the zoom level) and what pressing it does; "Fit to screen" is the button after next. */}
-        <button type="button" className="h-9 min-w-14 rounded px-1 text-sm tabular-nums hover:bg-muted" onClick={() => setZoom(1)} aria-label={t("zoomLevel", { percent: Math.round(effectiveZoom * 100) })} title={t("zoomActual")}>
+        <button type="button" className="h-9 min-w-14 rounded px-1 text-base tabular-nums hover:bg-muted" onClick={() => setZoom(1)} aria-label={t("zoomLevel", { percent: Math.round(effectiveZoom * 100) })} title={t("zoomActual")}>
           {Math.round(effectiveZoom * 100)}%
         </button>
         <Button variant="ghost" size="icon-lg" aria-label={t("zoomIn")} title={t("zoomIn")} onClick={() => setZoomClamped(effectiveZoom * 1.2)}><ZoomIn aria-hidden /></Button>
         <Button variant="ghost" size="icon-lg" aria-label={t("zoomFit")} title={`${t("zoomFit")} (Ctrl+0)`} onClick={() => setZoom(null)}><Maximize aria-hidden /></Button>
         <span className="flex-1" />
-        <span aria-live="polite" className={cn("px-2 text-sm whitespace-nowrap", save === "error" ? "text-destructive" : "text-muted-foreground")}>{saveText}</span>
+        <span aria-live="polite" className={cn("px-2 text-base whitespace-nowrap", save === "error" ? "text-destructive" : "text-muted-foreground")}>{saveText}</span>
         <Popover.Root>
           <Popover.Trigger render={<Button variant="ghost" size="icon-lg" aria-label={t("shortcuts")} title={t("shortcuts")} />}>
             <CircleHelp aria-hidden />
           </Popover.Trigger>
           <Popover.Portal>
             <Popover.Positioner align="end" sideOffset={6} className="z-50">
-              <Popover.Popup className="grid w-72 gap-2 rounded-xl border bg-card p-4 text-sm shadow-lg outline-none">
+              <Popover.Popup className="grid w-72 gap-2 rounded-xl border bg-card p-4 text-base shadow-lg outline-none">
                 <Popover.Title className="font-semibold">{t("shortcuts")}</Popover.Title>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
                   {SHORTCUTS.map(([keys, label]) => (
                     <div key={label} className="contents">
-                      <dt><kbd className="rounded border bg-muted px-1.5 py-0.5 font-sans text-xs whitespace-nowrap">{keys}</kbd></dt>
+                      <dt><kbd className="rounded border bg-muted px-1.5 py-0.5 font-sans text-sm whitespace-nowrap">{keys}</kbd></dt>
                       <dd className="text-muted-foreground">{t(`shortcutList.${label}`)}</dd>
                     </div>
                   ))}
                 </dl>
-                <p className="text-xs text-muted-foreground">{t("shortcutsTouch")}</p>
+                <p className="text-sm text-muted-foreground">{t("shortcutsTouch")}</p>
               </Popover.Popup>
             </Popover.Positioner>
           </Popover.Portal>
         </Popover.Root>
       </div>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-base text-destructive">{error}</p>}
       {save === "conflict" && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-sm">
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-lg border border-destructive/40 bg-destructive/5 p-3 text-base">
           <p className="flex-1 text-destructive">{errorText("conflict")}</p>
           <Button size="sm" onClick={() => location.reload()}>
             {t("reload")}
@@ -553,7 +554,7 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
       <div ref={workspace} className="grid gap-4 lg:grid-cols-[15rem_minmax(0,1fr)] xl:h-[var(--ws-h,70dvh)] xl:grid-cols-[16rem_minmax(0,1fr)_19rem] xl:grid-rows-[minmax(0,1fr)]">
         {/* Left: tools */}
         <aside className="order-3 grid content-start gap-4 lg:order-1 xl:min-h-0 xl:overflow-y-auto xl:pr-1">
-          <div role="tablist" aria-label={t("tools")} className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1 text-xs">
+          <div role="tablist" aria-label={t("tools")} className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1 text-sm">
             {TABS.map((k) => (
               <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("rounded-md px-1 py-1.5 font-medium", tab === k && "bg-background shadow-sm")}>
                 {t(`tabs.${k}`)}
@@ -632,7 +633,7 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
               <CommonPanel el={single} onChange={patchOne} />
             </>
           ) : selectedEls.length > 1 ? (
-            <p className="text-sm text-muted-foreground">{t("multiSelected", { count: selectedEls.length })}</p>
+            <p className="text-base text-muted-foreground">{t("multiSelected", { count: selectedEls.length })}</p>
           ) : (
             <>
               <MissingDetails missing={missing} onAdd={editDetail} />

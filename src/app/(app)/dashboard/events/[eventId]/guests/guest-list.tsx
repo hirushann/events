@@ -175,7 +175,7 @@ export function GuestList({
         </Select>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-base text-muted-foreground">
         <p aria-live="polite" className="flex flex-wrap items-center gap-1.5">
           {filtered && <span>{t("countShown", { shown: shown.length, total: households.length })} ·</span>}
           <span>{t("countTotals", totals)}</span>
@@ -194,7 +194,7 @@ export function GuestList({
       </div>
 
       {notice && (
-        <p role={notice.error ? "alert" : "status"} className={cn("text-sm", notice.error ? "text-destructive" : "text-emerald-700 dark:text-emerald-400")}>
+        <p role={notice.error ? "alert" : "status"} className={cn("text-base", notice.error ? "text-destructive" : "text-emerald-700 dark:text-emerald-400")}>
           {notice.text}
           {notice.credits && (
             <>
@@ -207,7 +207,7 @@ export function GuestList({
 
       {canEdit && picked.length > 0 && (
         <div role="region" aria-label={t("bulk")} className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border bg-background p-2 shadow-sm">
-          <span className="px-1 text-sm font-medium">{t("selected", { count: picked.length })}</span>
+          <span className="px-1 text-base font-medium">{t("selected", { count: picked.length })}</span>
           <form
             className="flex gap-1"
             onSubmit={(e) => {
@@ -281,8 +281,8 @@ export function GuestList({
         <EmptyState icon={Search} body={t("noMatches")} />
       ) : (
         <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs max-md:border-0 max-md:bg-transparent max-md:shadow-none">
-          <table className="w-full text-sm max-md:block">
-            <thead className="bg-muted/50 text-left text-xs tracking-wide text-muted-foreground uppercase max-md:sr-only">
+          <table className="w-full text-base max-md:block">
+            <thead className="bg-muted/50 text-left text-sm tracking-wide text-muted-foreground uppercase max-md:sr-only">
               <tr>
                 {canEdit && (
                   <th className="w-10 p-2">
@@ -306,34 +306,34 @@ export function GuestList({
                   <td className="p-2 max-md:p-0">
                     <div className="font-medium">
                       {h.name}
-                      {h.selfAdded && <span className="ml-1.5 rounded-full border px-1.5 py-0.5 text-[0.7rem] font-normal text-muted-foreground">{t("selfAdded")}</span>}
+                      {h.selfAdded && <span className="ml-1.5 rounded-full border px-1.5 py-0.5 text-xs font-normal text-muted-foreground">{t("selfAdded")}</span>}
                     </div>
-                    {h.phone && <div className="text-xs text-muted-foreground">{h.phone}</div>}
+                    {h.phone && <div className="text-sm text-muted-foreground">{h.phone}</div>}
                   </td>
                   <td className="p-2 text-muted-foreground max-md:p-0">{h.members.map((m) => m.name).join(", ")}</td>
                   <td className="p-2 whitespace-nowrap max-md:hidden">{h.side ? t(`sides.${h.side as (typeof SIDES)[number]}`) : "—"}</td>
                   <td className="p-2 max-md:p-0">
                     <div className="flex flex-wrap gap-1">
-                      {h.side && <span className="rounded-full border px-2 py-0.5 text-xs md:hidden">{t(`sides.${h.side as (typeof SIDES)[number]}`)}</span>}
-                      {h.tags.map((s) => <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-xs">{s}</span>)}
+                      {h.side && <span className="rounded-full border px-2 py-0.5 text-sm md:hidden">{t(`sides.${h.side as (typeof SIDES)[number]}`)}</span>}
+                      {h.tags.map((s) => <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-sm">{s}</span>)}
                     </div>
                   </td>
-                  <td className="p-2 md:min-w-52 max-md:p-0 max-md:text-xs">{functions.length > 1 && functions.every((f) => h.functionIds.includes(f.id)) ? t("anyFunction") : functions.filter((f) => h.functionIds.includes(f.id)).map((f) => f.name).join(", ") || "—"}</td>
-                  <td className="p-2 whitespace-nowrap max-md:p-0 max-md:text-xs">
+                  <td className="p-2 md:min-w-52 max-md:p-0 max-md:text-sm">{functions.length > 1 && functions.every((f) => h.functionIds.includes(f.id)) ? t("anyFunction") : functions.filter((f) => h.functionIds.includes(f.id)).map((f) => f.name).join(", ") || "—"}</td>
+                  <td className="p-2 whitespace-nowrap max-md:p-0 max-md:text-sm">
                     <span className="md:sr-only">{t("columns.seats")}: </span>
                     {h.seatCap}{h.plusOne && " +1"}
                   </td>
                   <td className="p-2 max-md:p-0">
-                    <span className={cn("inline-block rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", STATUS_STYLE[h.status])}>
+                    <span className={cn("inline-block rounded-full px-2 py-0.5 text-sm font-medium whitespace-nowrap", STATUS_STYLE[h.status])}>
                       {t(`statuses.${h.status}`)}
                       {h.status === "attending" && ` · ${h.attending}`}
                     </span>
-                    {h.stage !== "replied" && <span className="mt-1 block text-xs whitespace-nowrap text-muted-foreground">{t(`stage.${h.stage}`)}</span>}
+                    {h.stage !== "replied" && <span className="mt-1 block text-sm whitespace-nowrap text-muted-foreground">{t(`stage.${h.stage}`)}</span>}
                     {!messaging ? null : h.optedOut ? (
-                      <span className="mt-1 block text-xs text-muted-foreground">{t("optedOut")}</span>
+                      <span className="mt-1 block text-sm text-muted-foreground">{t("optedOut")}</span>
                     ) : (
                       h.message && (
-                        <span className={cn("mt-1 block text-xs whitespace-nowrap", MSG_STYLE[h.message.status])}>
+                        <span className={cn("mt-1 block text-sm whitespace-nowrap", MSG_STYLE[h.message.status])}>
                           {h.message.channel === "SMS" ? "SMS" : "WhatsApp"}: {t(`msgStatus.${h.message.status}`)}
                         </span>
                       )

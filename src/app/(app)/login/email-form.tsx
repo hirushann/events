@@ -28,7 +28,7 @@ export function EmailForm({ callbackUrl }: { callbackUrl?: string }) {
         aria-describedby={error ? "link-email-error" : undefined}
       />
       {error && (
-        <p id="link-email-error" role="alert" className="text-sm text-destructive">
+        <p id="link-email-error" role="alert" className="text-base text-destructive">
           {error}
         </p>
       )}

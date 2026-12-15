@@ -19,9 +19,9 @@ type Labels = {
 };
 
 // The same dress as the landing page's demo: ivory paper, a brass hairline, deep green buttons.
-const card = "grid gap-4 rounded-2xl border border-brass/30 bg-white p-5 shadow-[0_1px_3px_rgba(23,21,19,0.05)]";
-const primary = "min-h-12 rounded-full bg-ceylon px-6 font-medium text-white disabled:opacity-60";
-const secondary = "min-h-11 rounded-full border border-ceylon/25 bg-white px-4 text-sm font-medium text-ceylon";
+const card = "grid gap-4 rounded-2xl border border-brass/30 bg-white p-5 shadow-card";
+const primary = "btn btn-primary btn-xl";
+const secondary = "btn btn-secondary h-auto min-h-11 px-4 text-sm";
 const field = "h-11 rounded-lg border border-ink/20 bg-white px-3 text-base font-normal";
 const heading = (latin: boolean) => `text-center font-heading font-medium ${latin ? "text-4xl" : "text-2xl"}`;
 

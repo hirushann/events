@@ -99,7 +99,7 @@ export function HouseholdForm({
       </div>
 
       <fieldset className="grid gap-2">
-        <legend className="mb-1.5 text-sm font-medium">{t("fields.members")}</legend>
+        <legend className="mb-1.5 text-base font-medium">{t("fields.members")}</legend>
         {members.map((m, i) => (
           <div key={m.key} className="flex gap-2">
             <Input
@@ -124,7 +124,7 @@ export function HouseholdForm({
           </div>
         ))}
         {(err("members") || Object.keys(errors).some((k) => k.startsWith("members."))) && (
-          <p role="alert" className="text-sm text-destructive">{err("members") ?? errorText("required")}</p>
+          <p role="alert" className="text-base text-destructive">{err("members") ?? errorText("required")}</p>
         )}
         <Button type="button" variant="outline" size="lg" className="justify-self-start" onClick={addMember}>
           <Plus aria-hidden /> {t("drawer.addMember")}
@@ -144,15 +144,15 @@ export function HouseholdForm({
           </Select>
         </Field>
       </div>
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-base">
         <input type="checkbox" className="size-4" checked={plusOne} onChange={(e) => setPlusOne(e.target.checked)} />
         {t("fields.plusOne")}
       </label>
 
       <fieldset className="grid gap-2">
-        <legend className="mb-1.5 text-sm font-medium">{t("fields.functions")}</legend>
+        <legend className="mb-1.5 text-base font-medium">{t("fields.functions")}</legend>
         {functions.map((f) => (
-          <label key={f.id} className="flex items-center gap-2 text-sm">
+          <label key={f.id} className="flex items-center gap-2 text-base">
             <input
               type="checkbox"
               className="size-4"
@@ -168,7 +168,7 @@ export function HouseholdForm({
         <Input {...describe("h-tags", err("tags"))} value={tags} onChange={(e) => setTags(e.target.value)} className="h-10" />
       </Field>
 
-      {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
+      {formError && <p role="alert" className="text-base text-destructive">{formError}</p>}
       <div className="flex gap-2">
         <Button type="submit" size="lg" disabled={pending}>{t("drawer.save")}</Button>
         <Button type="button" variant="ghost" size="lg" onClick={onDone}>{t("drawer.cancel")}</Button>

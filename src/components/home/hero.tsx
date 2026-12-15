@@ -46,9 +46,9 @@ export function Hero() {
       <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pt-16 pb-24 md:px-8 lg:grid-cols-[1.05fr_1fr] lg:pt-24 lg:pb-36">
         <div>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, ease: EASE }}>
-            <Eyebrow>{t("eyebrow")}</Eyebrow>
+            <Eyebrow onDark>{t("eyebrow")}</Eyebrow>
           </motion.div>
-          <h1 id="hero-title" className="mt-6 font-display text-[clamp(3rem,6vw,5.6rem)] leading-[0.95] font-medium tracking-[-0.01em] text-alabaster">
+          <h1 id="hero-title" className="mt-6 font-display text-display-lg leading-[0.95] font-medium tracking-[-0.01em] text-alabaster">
             <MaskedLines lines={[t("line1"), t("line2")]} onLoad delay={0.1} />
             <MaskedLines lines={[t("line3")]} onLoad delay={0.34} className="text-[#e3c583] italic" />
           </h1>
@@ -66,7 +66,7 @@ export function Hero() {
             transition={{ duration: 1, ease: EASE, delay: 0.75 }}
             className="mt-10 flex flex-wrap items-center gap-4"
           >
-            <Link href={signedIn ? "/dashboard" : "/register"} className="rounded-full bg-brass px-7 py-3.5 font-atelier text-sm font-semibold text-ink shadow-[0_10px_40px_-10px_rgba(255,179,71,0.55)] transition-colors hover:bg-alabaster">
+            <Link href={signedIn ? "/dashboard" : "/register"} className="btn btn-inverse btn-xl px-7 font-semibold shadow-[0_10px_40px_-10px_rgba(255,179,71,0.55)]">
               {signedIn ? nav("dashboard") : t("start")}
             </Link>
             <a href="#anatomy" className="font-atelier text-sm text-alabaster underline decoration-brass/70 underline-offset-[6px] hover:decoration-alabaster">
@@ -106,7 +106,7 @@ export function Hero() {
             <motion.div style={{ y: midY, rotate: midR, z: -30 }} className={cn(PAPER, "absolute inset-[4%] rounded-sm bg-[#f6f1e8]")}>
               <div className="flex h-full flex-col justify-end gap-2 p-8 font-atelier text-xs tracking-[0.18em] text-stone uppercase">
                 <span>{c("sampleDate")}</span>
-                <span className="text-brass">{c("nekath", { time: c("sampleTime") })}</span>
+                <span className="text-brass-deep">{c("nekath", { time: c("sampleTime") })}</span>
               </div>
             </motion.div>
             <motion.div style={{ y: frontY }} className={cn(PAPER, "absolute inset-0 overflow-hidden rounded-sm text-[clamp(13px,3.4vw,17px)]")}>
@@ -147,7 +147,7 @@ function Badge({ label, className, style, delay, live }: { label: string; classN
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: EASE, delay }}
-        className="flex items-center gap-2 rounded-full border border-brass/40 bg-alabaster/85 px-4 py-2 font-atelier text-[0.7rem] font-medium tracking-[0.12em] text-ink uppercase shadow-[0_10px_30px_-14px_rgba(23,21,19,0.45)] backdrop-blur"
+        className="flex items-center gap-2 rounded-full border border-brass/40 bg-alabaster/85 px-4 py-2 font-atelier text-xs font-medium tracking-[0.12em] text-ink uppercase shadow-raised backdrop-blur"
       >
         <span className={cn("size-1.5 rounded-full", live ? "animate-pulse bg-[#25a35a]" : "bg-brass")} />
         {label}

@@ -66,7 +66,7 @@ export default async function SharePage({ params }: PageProps<"/dashboard/events
   return (
     <>
       {event.status !== "PUBLISHED" && (
-        <p role="note" className="mx-auto mb-6 max-w-4xl rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
+        <p role="note" className="mb-6 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-base text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100">
           {tShare("draftNote")}
         </p>
       )}

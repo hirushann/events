@@ -102,7 +102,7 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
       <div className="grid gap-4 rounded-2xl border bg-card p-5 shadow-xs">
         <div className="grid gap-3 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="grid min-w-0 gap-1.5">
-            <p className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("guestPage")}</p>
+            <p className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{t("guestPage")}</p>
             <p className="rounded-xl border bg-muted/40 px-3.5 py-2.5 font-medium break-all">{link}</p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -146,7 +146,7 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
                     {t(`quick.${key}.title`)}
                     <ArrowRight className="size-4 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
                   </span>
-                  <span className="text-sm text-muted-foreground">{t(`quick.${key}.body`)}</span>
+                  <span className="text-base text-muted-foreground">{t(`quick.${key}.body`)}</span>
                 </span>
               </Link>
             </li>

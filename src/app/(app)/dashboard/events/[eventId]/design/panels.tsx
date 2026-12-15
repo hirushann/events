@@ -58,19 +58,19 @@ function ColorPicker({ label, value, onChange, allowNone }: { label: string; val
   const isPalette = value !== null && (PALETTE_KEYS as readonly string[]).includes(value);
   return (
     <div className="grid gap-1.5" role="group" aria-label={label}>
-      <p className="text-sm font-medium">{label}</p>
+      <p className="text-base font-medium">{label}</p>
       <div className="flex flex-wrap items-center gap-1.5">
         {allowNone && (
-          <button type="button" onClick={() => onChange(null)} aria-pressed={value === null} className={cn("rounded-md border px-2 py-1 text-xs", value === null && "ring-2 ring-ring")}>
+          <button type="button" onClick={() => onChange(null)} aria-pressed={value === null} className={cn("rounded-md border px-2 py-1 text-sm", value === null && "ring-2 ring-ring")}>
             {t("none")}
           </button>
         )}
         {PALETTE_KEYS.map((k) => (
-          <button key={k} type="button" onClick={() => onChange(k)} aria-pressed={value === k} className={cn("rounded-md border px-2 py-1 text-xs", value === k && "ring-2 ring-ring")}>
+          <button key={k} type="button" onClick={() => onChange(k)} aria-pressed={value === k} className={cn("rounded-md border px-2 py-1 text-sm", value === k && "ring-2 ring-ring")}>
             {t(`paletteColors.${k}`)}
           </button>
         ))}
-        <label className="flex items-center gap-1.5 text-xs">
+        <label className="flex items-center gap-1.5 text-sm">
           {/* Until a custom colour is picked, a rainbow swatch (not a misleading black one) invites picking one. */}
           <span
             className={cn("relative size-8 overflow-hidden rounded-md border", value && !isPalette && "ring-2 ring-ring")}
@@ -105,7 +105,7 @@ export function PaletteEditor({ palette, onChange }: { palette: Palette; onChang
   const t = useTranslations("design");
   return (
     <section className="grid gap-3">
-      <h3 className="text-sm font-semibold">{t("palette")}</h3>
+      <h2 className="text-base font-semibold">{t("palette")}</h2>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("presets")}>
         {Object.entries(PALETTES).map(([name, preset]) => (
           <button key={name} type="button" aria-label={t(`paletteNames.${name}`)} title={t(`paletteNames.${name}`)} onClick={() => onChange(preset)} className="flex items-stretch overflow-hidden rounded-md border hover:ring-2 hover:ring-ring">
@@ -115,9 +115,9 @@ export function PaletteEditor({ palette, onChange }: { palette: Palette; onChang
           </button>
         ))}
       </div>
-      <div className="grid grid-cols-4 gap-2">
+      <div className="grid grid-cols-2 gap-2">
         {PALETTE_KEYS.map((k) => (
-          <label key={k} className="grid justify-items-center gap-1 text-xs">
+          <label key={k} className="grid min-w-0 justify-items-center gap-1 text-sm">
             <input type="color" value={palette[k]} onChange={(e) => onChange({ ...palette, [k]: e.target.value.toUpperCase() })} className="h-9 w-full cursor-pointer rounded-md border" />
             {t(`paletteColors.${k}`)}
           </label>
@@ -138,8 +138,8 @@ export function MissingDetails({ missing, onAdd }: { missing: Detail[]; onAdd: (
   if (!missing.length) return null;
   return (
     <section className="grid gap-2 rounded-xl border border-dashed border-brass/50 bg-paper p-3">
-      <h3 className="text-sm font-semibold">{t("missingTitle")}</h3>
-      <p className="text-xs text-muted-foreground">{t("missingHint")}</p>
+      <h2 className="text-base font-semibold">{t("missingTitle")}</h2>
+      <p className="text-sm text-muted-foreground">{t("missingHint")}</p>
       <div className="flex flex-wrap gap-1.5">
         {missing.map((key) => (
           <Button key={key} variant="outline" size="sm" onClick={() => onAdd(key)}>
@@ -175,13 +175,13 @@ export function TextPanel({ el, data, onChange, onEditDetail }: { el: TextElemen
     <section className="grid gap-4">
       {details.length > 0 && (
         <div className="grid gap-2 rounded-xl border bg-paper p-3">
-          <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary">
+          <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-sm font-semibold text-primary">
             <CalendarCheck className="size-3.5" aria-hidden /> {t("filledFromEvent")}
           </p>
           {resolved === null ? (
-            <p className="text-sm text-muted-foreground">{t("hiddenLine")}</p>
+            <p className="text-base text-muted-foreground">{t("hiddenLine")}</p>
           ) : (
-            <p className="text-sm font-medium break-words whitespace-pre-wrap">{resolved.trim()}</p>
+            <p className="text-base font-medium break-words whitespace-pre-wrap">{resolved.trim()}</p>
           )}
           <div className="flex flex-wrap gap-1.5">
             {(empty.length ? empty : details.slice(0, 1)).map((key) => (
@@ -203,10 +203,10 @@ export function TextPanel({ el, data, onChange, onEditDetail }: { el: TextElemen
         </Field>
       )}
       <div className="grid gap-1.5">
-        <p className="text-xs text-muted-foreground">{t("placeholders")}</p>
+        <p className="text-sm text-muted-foreground">{t("placeholders")}</p>
         <div className="flex flex-wrap gap-1">
           {PLACEHOLDERS.map((key) => (
-            <button key={key} type="button" onClick={() => onChange({ text: `${el.text}{{${key}}}` })} className="rounded border px-1.5 py-0.5 text-xs hover:bg-muted">
+            <button key={key} type="button" onClick={() => onChange({ text: `${el.text}{{${key}}}` })} className="rounded border px-1.5 py-0.5 text-sm hover:bg-muted">
               {t(`placeholder.${key}`)}
             </button>
           ))}
@@ -285,7 +285,7 @@ export function ImagePanel({
           />
         </label>
       ) : (
-        <p className="text-sm text-muted-foreground">{errorText("storageUnavailable")}</p>
+        <p className="text-base text-muted-foreground">{errorText("storageUnavailable")}</p>
       )}
       {removeBg && uploaded && (
         <Button
@@ -339,9 +339,9 @@ export function CommonPanel({ el, onChange }: { el: DesignElement; onChange: (pa
         <NumberField id="el-rotation" label={t("rotation")} value={Math.round(el.rotation)} min={-180} max={180} onChange={(rotation) => onChange({ rotation })} />
       </section>
       <section className="grid gap-3" aria-labelledby="anim-title">
-        <h3 id="anim-title" className="text-sm font-semibold">
+        <h2 id="anim-title" className="text-base font-semibold">
           {t("animation.title")}
-        </h3>
+        </h2>
         <Field id="el-enter" label={t("animation.enter")}>
           <Select id="el-enter" value={el.enter} onChange={(e) => onChange({ enter: e.target.value as DesignElement["enter"] })}>
             {ENTER_ANIMATIONS.map((a) => (
@@ -461,7 +461,7 @@ export function BackgroundPanel({ page, canUpload, upload, onChange }: { page: D
   const [busy, setBusy] = useState(false);
   return (
     <section className="grid gap-3">
-      <h3 className="text-sm font-semibold">{t("background")}</h3>
+      <h2 className="text-base font-semibold">{t("background")}</h2>
       <ColorPicker label={t("backgroundColor")} value={bg.color} onChange={(c) => onChange({ ...bg, color: c ?? "background" })} />
       <div className="flex flex-wrap gap-2">
         {canUpload && (

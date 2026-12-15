@@ -141,7 +141,7 @@ export function PasswordForm({
             {labels.wrong}
           </p>
         )}
-        <button type="submit" disabled={pending} className="h-11 rounded-full bg-ceylon font-medium text-white disabled:opacity-60">
+        <button type="submit" disabled={pending} className="btn btn-primary h-11">
           {labels.submit}
         </button>
       </form>

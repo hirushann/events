@@ -26,7 +26,7 @@ export function Toaster() {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] grid justify-items-center gap-2 px-4 md:bottom-6">
       {items.map((item) => (
-        <p key={item.id} className="flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-sm font-medium text-paper shadow-lg animate-in fade-in slide-in-from-bottom-2">
+        <p key={item.id} className="flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-base font-medium text-paper shadow-lg animate-in fade-in slide-in-from-bottom-2">
           <CircleCheck className="size-4 text-brass" aria-hidden /> {item.text}
         </p>
       ))}

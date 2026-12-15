@@ -50,7 +50,7 @@ export function QuestionsEditor({
     <div className="grid gap-5">
       <section className="grid gap-2 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
         <h2 className="text-lg font-semibold">{t("openTitle")}</h2>
-        <label className="flex items-start gap-3 text-sm">
+        <label className="flex items-start gap-3 text-base">
           <input
             type="checkbox"
             className="mt-0.5 size-4"
@@ -74,8 +74,8 @@ export function QuestionsEditor({
             </Button>
           )}
         </div>
-        <p className="text-sm text-muted-foreground">{t("questionsHint")}</p>
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <p className="text-base text-muted-foreground">{t("questionsHint")}</p>
+        {error && <p role="alert" className="text-base text-destructive">{error}</p>}
         {questions.length === 0 && editing !== "new" && <p className="text-muted-foreground">{t("empty")}</p>}
 
         <ol className="grid gap-3">
@@ -92,7 +92,7 @@ export function QuestionsEditor({
                       <p className="font-medium">
                         {q.label} {q.required && <span className="text-destructive" aria-label={t("required")} title={t("required")}>*</span>}
                       </p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-base text-muted-foreground">
                         {t(`types.${q.type}`)} · {fnName(q.functionId)}
                         {q.options.length > 0 && ` · ${q.options.join(", ")}`}
                       </p>
@@ -195,11 +195,11 @@ function QuestionForm({
               <Textarea {...describe("q-options", err("options"))} rows={4} value={options} onChange={(e) => setOptions(e.target.value)} />
             </Field>
           )}
-          <label className="flex items-center gap-2 text-sm">
+          <label className="flex items-center gap-2 text-base">
             <input type="checkbox" className="size-4" checked={required} onChange={(e) => setRequired(e.target.checked)} />
             {t("requiredLabel")}
           </label>
-          {errors.form && <p role="alert" className="text-sm text-destructive">{errorText(errors.form)}</p>}
+          {errors.form && <p role="alert" className="text-base text-destructive">{errorText(errors.form)}</p>}
           <div className="flex gap-2">
             <Button type="submit" size="lg" disabled={pending}>{t("save")}</Button>
             <Button type="button" variant="ghost" size="lg" onClick={onDone}>{t("cancel")}</Button>

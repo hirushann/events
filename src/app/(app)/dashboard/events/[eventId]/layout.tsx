@@ -33,13 +33,13 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
   return (
     // The card designer wants the room: with it on the page, the header above tightens up (group-has-… below).
     <div className="group/event grid gap-4 has-[[data-designer]]:gap-2.5">
-      <Link href="/dashboard/events" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground group-has-[[data-designer]]/event:hidden">
+      <Link href="/dashboard/events" className="flex items-center gap-1 text-base text-muted-foreground hover:text-foreground group-has-[[data-designer]]/event:hidden">
         <ChevronLeft className="size-4" aria-hidden /> {t("event.allEvents")}
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-4xl font-semibold group-has-[[data-designer]]/event:text-2xl">{event.title}</h1>
-          <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+          <p className="mt-1 flex items-center gap-2 text-base text-muted-foreground">
             {t(`events.types.${event.type}`)}
             <StatusBadge status={event.status} label={t(`events.status.${event.status}`)} />
           </p>

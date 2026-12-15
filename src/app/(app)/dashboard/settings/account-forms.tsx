@@ -19,8 +19,8 @@ function useErrors(state: FormResult) {
 
 function Status({ state, saved }: { state: FormResult; saved: string }) {
   const e = useErrors(state);
-  if (e.form) return <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-sm text-destructive">{e.form}</p>;
-  return state?.ok ? <p role="status" className="text-sm text-emerald-700 dark:text-emerald-400">{saved}</p> : null;
+  if (e.form) return <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-base text-destructive">{e.form}</p>;
+  return state?.ok ? <p role="status" className="text-base text-emerald-700 dark:text-emerald-400">{saved}</p> : null;
 }
 
 export function ProfileForm({ name, email }: { name: string; email: string }) {
@@ -81,7 +81,7 @@ export function DeleteAccountForm() {
   const e = useErrors(state);
   return (
     <form action={action} noValidate className="grid gap-4">
-      <p className="text-sm text-muted-foreground">{t("dangerBody")}</p>
+      <p className="text-base text-muted-foreground">{t("dangerBody")}</p>
       <Field id="delete-confirm" label={t("deleteConfirmLabel")} error={e.field("confirm")}>
         <Input {...describe("delete-confirm", e.field("confirm"))} name="confirm" autoComplete="off" autoCapitalize="characters" required className="h-10 max-w-48" />
       </Field>

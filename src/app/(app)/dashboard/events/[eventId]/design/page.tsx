@@ -1,3 +1,4 @@
+import { fontsUsed } from "@/lib/design/render-html";
 import { getTranslations } from "next-intl/server";
 import { DesignThumb } from "@/components/design-thumb";
 import { buttonVariants } from "@/components/ui/button";
@@ -48,7 +49,7 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
         {canEdit && (
           <section className="grid gap-2 border-t pt-6">
             <h2 className="text-lg font-semibold">{t("startBlank")}</h2>
-            <p className="-mt-1 text-sm text-muted-foreground">{t("startBlankHint")}</p>
+            <p className="-mt-1 text-base text-muted-foreground">{t("startBlankHint")}</p>
             <BlankDesignButtons eventId={event.id} formats={FORMAT_KEYS} />
           </section>
         )}
@@ -63,9 +64,9 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
   if (!canEdit) {
     return (
       <div className="grid justify-items-start gap-4">
-        <link rel="stylesheet" href={fontsCssUrl()} precedence="default" />
+        <link rel="stylesheet" href={fontsCssUrl(fontsUsed(loaded.design))} precedence="default" />
         <DesignThumb design={loaded.design} data={loaded.data} width={320} />
-        <p className="text-sm text-muted-foreground">{t("readOnly")}</p>
+        <p className="text-base text-muted-foreground">{t("readOnly")}</p>
         <div className="flex gap-2">
           <a className={buttonVariants({ variant: "outline" })} href={`/api/events/${event.id}/design/png?d=${loaded.row.id}`} download>
             {t("downloadPng")}

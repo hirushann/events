@@ -9,7 +9,7 @@ const TONE = {
 /** An event's status as a coloured pill (label comes translated from the caller). */
 export function StatusBadge({ status, label, className }: { status: keyof typeof TONE; label: string; className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-semibold ring-1", TONE[status], className)}>
+    <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-sm font-semibold ring-1", TONE[status], className)}>
       <span aria-hidden className="size-1.5 rounded-full bg-current" />
       {label}
     </span>

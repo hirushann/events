@@ -51,7 +51,7 @@ export function EventTabs({ eventId, canManage, messaging }: { eventId: string; 
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "-mb-px block border-b-2 px-3 py-3 text-sm whitespace-nowrap transition-colors",
+                  "-mb-px block border-b-2 px-3 py-3 text-base whitespace-nowrap transition-colors",
                   active ? "border-primary font-semibold text-foreground" : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
                 )}
               >

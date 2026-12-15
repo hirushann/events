@@ -13,7 +13,7 @@ export default async function TemplatesPage({ searchParams }: PageProps<"/dashbo
     <div className="grid gap-6">
       <div>
         <h1 className="text-4xl font-semibold">{t("nav.templates")}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t("design.browseHint")}</p>
+        <p className="mt-1 text-base text-muted-foreground">{t("design.browseHint")}</p>
       </div>
       <TemplateGallery searchParams={await searchParams} basePath="/dashboard/templates" dataFor={sampleData} />
     </div>

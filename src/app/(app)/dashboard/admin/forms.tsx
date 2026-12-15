@@ -49,7 +49,7 @@ function useSubmit(form: ReturnType<typeof useForm>) {
 }
 
 function Notice({ notice }: { notice?: { text: string; error?: boolean } }) {
-  return notice ? <p role={notice.error ? "alert" : "status"} className={notice.error ? "text-sm text-destructive" : "text-sm text-emerald-700 dark:text-emerald-400"}>{notice.text}</p> : null;
+  return notice ? <p role={notice.error ? "alert" : "status"} className={notice.error ? "text-base text-destructive" : "text-base text-emerald-700 dark:text-emerald-400"}>{notice.text}</p> : null;
 }
 
 const WA_FIELDS = ["phoneNumberId", "wabaId", "graphVersion", "templates.invite", "templates.reminder", "templates.dayBefore", "languages.en", "languages.si", "languages.ta"];
@@ -95,19 +95,19 @@ export function WhatsAppForm({ config, storedSecrets }: { config: unknown; store
         <TextField name="appSecret" label={t("appSecret")} type="password" form={form} hint={secretHint("appSecret")} />
       </div>
       <fieldset className="grid gap-4 sm:grid-cols-3">
-        <legend className="mb-2 text-sm font-medium">{t("templates")}</legend>
+        <legend className="mb-2 text-base font-medium">{t("templates")}</legend>
         <TextField name="templates.invite" label={t("templateInvite")} form={form} />
         <TextField name="templates.reminder" label={t("templateReminder")} form={form} />
         <TextField name="templates.dayBefore" label={t("templateDayBefore")} form={form} />
       </fieldset>
       <fieldset className="grid gap-4 sm:grid-cols-3">
-        <legend className="mb-2 text-sm font-medium">{t("languageCodes")}</legend>
+        <legend className="mb-2 text-base font-medium">{t("languageCodes")}</legend>
         <TextField name="languages.en" label="English" form={form} />
         <TextField name="languages.si" label="සිංහල" form={form} />
         <TextField name="languages.ta" label="தமிழ்" form={form} />
       </fieldset>
       <Notice notice={form.notice} />
-      {connection && <p role="status" className="text-sm">{connection}</p>}
+      {connection && <p role="status" className="text-base">{connection}</p>}
       <div className="flex gap-2">
         <Button type="submit" size="lg" disabled={form.pending}>{t("save")}</Button>
         <Button
@@ -180,7 +180,7 @@ export function TopUpButtons({ id }: { id: string }) {
     <div className="flex items-center gap-2">
       <Button size="lg" disabled={pending} onClick={() => confirm(t("confirmApprove")) && run(true)}>{t("approve")}</Button>
       <Button variant="ghost" size="lg" disabled={pending} onClick={() => run(false)}>{t("reject")}</Button>
-      {error && <span role="alert" className="text-sm text-destructive">{error}</span>}
+      {error && <span role="alert" className="text-base text-destructive">{error}</span>}
     </div>
   );
 }

@@ -10,7 +10,7 @@ async function Year() {
   return <p>{t("year", { year: new Date().getFullYear() })}</p>;
 }
 
-const HEAD = "text-[0.68rem] font-medium tracking-[0.2em] text-stone uppercase";
+const HEAD = "text-xs font-medium tracking-[0.2em] text-stone uppercase";
 
 /** Footer for the home page and the legal pages: about, help (shown once SUPPORT_* are set) and the site's links. */
 export async function SiteFooter({ signedIn = false, children }: { signedIn?: boolean; /** Extra small print (photo credit). */ children?: React.ReactNode }) {
@@ -64,7 +64,7 @@ export async function SiteFooter({ signedIn = false, children }: { signedIn?: bo
           </Link>
         </nav>
       </div>
-      <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-5 pb-10 text-xs text-stone/80 md:px-8">
+      <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-2 px-5 pb-10 text-xs text-stone md:px-8">
         <Suspense>
           <Year />
         </Suspense>

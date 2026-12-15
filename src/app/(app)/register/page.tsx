@@ -38,13 +38,13 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
       <Logo />
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>{t("registerTitle")}</CardTitle>
+          <CardTitle as="h1">{t("registerTitle")}</CardTitle>
           <CardDescription>{t("registerSubtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
-          {plan && <p className="rounded-lg border border-brass/40 bg-paper px-3 py-2 text-sm">{t("planNote", { plan: tPlans(`names.${plan}`) })}</p>}
+          {plan && <p className="rounded-lg border border-brass/40 bg-paper px-3 py-2 text-base">{t("planNote", { plan: tPlans(`names.${plan}`) })}</p>}
           <RegisterForm callbackUrl={callback} plan={plan ?? undefined} source={signupSource(ref) ?? undefined} />
-          <p className="text-center text-sm">
+          <p className="text-center text-base">
             {t("haveAccount")}{" "}
             <Link href={`/login${query}`} className="font-medium underline underline-offset-4">
               {t("signIn")}

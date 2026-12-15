@@ -9,7 +9,7 @@ import type { MessagingSchedule } from "@/lib/messaging";
 import { requestCredits, setMessagingSchedule } from "./actions";
 
 function Notice({ notice }: { notice?: { text: string; error?: boolean } }) {
-  return notice ? <p role={notice.error ? "alert" : "status"} className={notice.error ? "text-sm text-destructive" : "text-sm text-emerald-700 dark:text-emerald-400"}>{notice.text}</p> : null;
+  return notice ? <p role={notice.error ? "alert" : "status"} className={notice.error ? "text-base text-destructive" : "text-base text-emerald-700 dark:text-emerald-400"}>{notice.text}</p> : null;
 }
 
 export function CreditPacks({ eventId, packs }: { eventId: string; packs: { id: string; credits: number; price: string }[] }) {
@@ -19,7 +19,7 @@ export function CreditPacks({ eventId, packs }: { eventId: string; packs: { id: 
   const [pending, start] = useTransition();
   return (
     <div className="grid gap-2">
-      <p className="text-sm font-medium">{t("buy")}</p>
+      <p className="text-base font-medium">{t("buy")}</p>
       <div className="flex flex-wrap gap-2">
         {packs.map((p) => (
           <Button
@@ -39,7 +39,7 @@ export function CreditPacks({ eventId, packs }: { eventId: string; packs: { id: 
           </Button>
         ))}
       </div>
-      <p className="text-xs text-muted-foreground">{t("buyHint")}</p>
+      <p className="text-sm text-muted-foreground">{t("buyHint")}</p>
       <Notice notice={notice} />
     </div>
   );
@@ -67,7 +67,7 @@ export function ScheduleForm({ eventId, canEdit, hasDeadline, initial }: { event
       <Field id="wa-days" label={t("reminderDays")} hint={hasDeadline ? t("reminderDaysHint") : t("needsDeadline")}>
         <Input {...describe("wa-days")} value={days} onChange={(e) => setDays(e.target.value)} inputMode="numeric" placeholder="14, 7, 2" className="h-10 max-w-48" disabled={!canEdit} />
       </Field>
-      <label className="flex items-start gap-2 text-sm">
+      <label className="flex items-start gap-2 text-base">
         <input type="checkbox" className="mt-0.5 size-4" checked={dayBefore} disabled={!canEdit} onChange={(e) => setDayBefore(e.target.checked)} />
         <span>
           <span className="font-medium">{t("dayBefore")}</span>

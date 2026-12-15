@@ -23,7 +23,7 @@ export function JoinButton({ action, label }: { action: () => Promise<Result>; l
       >
         {label}
       </Button>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-base text-destructive">{error}</p>}
     </div>
   );
 }

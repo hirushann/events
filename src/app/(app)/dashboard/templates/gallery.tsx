@@ -1,3 +1,4 @@
+import { fontsUsed } from "@/lib/design/render-html";
 import { LayoutTemplate, Play } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -79,11 +80,12 @@ export async function TemplateGallery({
 
   return (
     <div className="grid gap-6">
-      <link rel="stylesheet" href={fontsCssUrl()} precedence="default" />
+      {/* Only the fonts the templates on screen use, not the whole catalogue. */}
+      {templates.length > 0 && <link rel="stylesheet" href={fontsCssUrl(templates.flatMap((x) => { const d = designSchema.safeParse(x.design); return d.success ? fontsUsed(d.data) : []; }))} precedence="default" />}
       <div className="grid gap-3">
         {groups.map((group) => (
           <nav key={group.key} aria-label={group.label} className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
-            <span className="shrink-0 text-sm text-muted-foreground">{group.label}</span>
+            <span className="shrink-0 text-base text-muted-foreground">{group.label}</span>
             {[{ value: undefined, label: t("design.all") }, ...group.options].map(({ value, label }) => {
               const active = filters[group.key] === value;
               const n = count(group.key, value);
@@ -94,7 +96,7 @@ export async function TemplateGallery({
                   href={href(group.key, value)}
                   aria-current={active ? "true" : undefined}
                   className={cn(
-                    "shrink-0 rounded-full border px-3 py-1.5 text-sm whitespace-nowrap",
+                    "shrink-0 rounded-full border px-3 py-1.5 text-base whitespace-nowrap",
                     active ? "border-primary bg-primary text-primary-foreground" : "hover:bg-muted",
                   )}
                 >
@@ -126,12 +128,12 @@ export async function TemplateGallery({
                   className="group relative block overflow-hidden rounded-xl border bg-muted shadow-xs transition-shadow hover:shadow-md"
                 >
                   <DesignThumb design={design} data={dataFor(design.language)} />
-                  <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-black/55 py-2 text-sm font-medium text-white transition-colors group-hover:bg-black/75">
+                  <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-black/55 py-2 text-base font-medium text-white transition-colors group-hover:bg-black/75">
                     <Play aria-hidden className="size-4 fill-current" /> {t("design.previewTemplate")}
                   </span>
                 </a>
-                <p className="text-sm font-medium">{template.name}</p>
-                <p className="text-xs text-muted-foreground">
+                <p className="text-base font-medium">{template.name}</p>
+                <p className="text-sm text-muted-foreground">
                   {t(`languages.${design.language}`)} · {t(`design.styles.${template.style}`)}
                 </p>
                 {/* Plays the opening with this event's names first; the host keeps it or tries another there. */}

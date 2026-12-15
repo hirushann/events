@@ -33,7 +33,7 @@ export function InviteFace({
       <p className="max-w-[16em] font-display text-[0.8em] leading-snug text-stone">{request}</p>
       <div aria-hidden className={cn("w-[4em] border-t", theme.rule)} />
       <p className="font-atelier text-[0.62em] font-medium tracking-[0.2em] uppercase">{date}</p>
-      <p className={cn("rounded-full border px-[0.9em] py-[0.25em] font-atelier text-[0.58em] font-medium tracking-[0.14em] uppercase", theme.rule, theme.accent)}>
+      <p className={cn("rounded-full border px-[0.9em] py-[0.25em] font-atelier text-[0.58em] font-medium tracking-[0.14em] uppercase text-brass-deep", theme.rule)}>
         {nekath}
       </p>
       <p className="font-display text-[0.85em] italic">{venue}</p>

@@ -27,7 +27,7 @@ export function RsvpSimulator() {
     <section aria-labelledby="rsvp-title" className="mx-auto grid max-w-7xl items-center gap-14 px-5 py-28 md:px-8 lg:grid-cols-[1fr_0.9fr] lg:py-36">
       <div>
         <Eyebrow>{t("eyebrow")}</Eyebrow>
-        <h2 id="rsvp-title" className="mt-4 font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-[1] font-medium text-ink">
+        <h2 id="rsvp-title" className="mt-4 font-display text-display leading-[1] font-medium text-ink">
           <MaskedLines lines={[t("title")]} />
         </h2>
         <Reveal delay={0.1}>
@@ -37,7 +37,7 @@ export function RsvpSimulator() {
 
       <Reveal className={cn(PAPER, "mx-auto w-full max-w-md overflow-hidden rounded-[1.75rem] bg-alabaster")}>
         <div className="border-b border-brass/30 px-7 pt-7 pb-5 text-center">
-          <p className="font-atelier text-[0.65rem] tracking-[0.22em] text-stone uppercase">{t("household")}</p>
+          <p className="font-atelier text-xs tracking-[0.22em] text-stone uppercase">{t("household")}</p>
           <p className="mt-2 font-display text-3xl text-ink">{t("cardTitle")}</p>
         </div>
         <AnimatePresence mode="wait" initial={false}>
@@ -66,7 +66,7 @@ export function RsvpSimulator() {
               className="space-y-6 p-7"
             >
               <fieldset>
-                <legend className="font-atelier text-[0.68rem] font-medium tracking-[0.2em] text-stone uppercase">{t("meal")}</legend>
+                <legend className="font-atelier text-xs font-medium tracking-[0.2em] text-stone uppercase">{t("meal")}</legend>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {MEALS.map((m) => (
                     <label
@@ -85,7 +85,7 @@ export function RsvpSimulator() {
               </fieldset>
 
               <div className="flex items-center justify-between">
-                <span id="party-label" className="font-atelier text-[0.68rem] font-medium tracking-[0.2em] text-stone uppercase">
+                <span id="party-label" className="font-atelier text-xs font-medium tracking-[0.2em] text-stone uppercase">
                   {t("party")}
                 </span>
                 <div className="flex items-center gap-3" role="group" aria-labelledby="party-label">
@@ -106,7 +106,7 @@ export function RsvpSimulator() {
               </div>
 
               <label className="block">
-                <span className="font-atelier text-[0.68rem] font-medium tracking-[0.2em] text-stone uppercase">{t("note")}</span>
+                <span className="font-atelier text-xs font-medium tracking-[0.2em] text-stone uppercase">{t("note")}</span>
                 <textarea
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
@@ -118,7 +118,7 @@ export function RsvpSimulator() {
 
               <div className="rounded-xl border border-brass/30 bg-paper/50 p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <span className="font-atelier text-[0.68rem] font-medium tracking-[0.2em] text-stone uppercase">{t("music")}</span>
+                  <span className="font-atelier text-xs font-medium tracking-[0.2em] text-stone uppercase">{t("music")}</span>
                   <button
                     type="button"
                     onClick={() => setPlaying((p) => !p)}
@@ -151,7 +151,7 @@ export function RsvpSimulator() {
                     />
                   ))}
                 </div>
-                <p className="mt-2 font-atelier text-[0.65rem] text-stone/80">{t("musicNote")}</p>
+                <p className="mt-2 font-atelier text-xs text-stone">{t("musicNote")}</p>
               </div>
 
               <button type="submit" className="w-full rounded-full bg-ceylon py-3.5 font-atelier text-sm font-medium text-alabaster transition-colors hover:bg-ink">

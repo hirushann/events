@@ -34,8 +34,8 @@ export function DashboardNav({ variant }: { variant: "side" | "bottom" }) {
             href={href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-2.5 rounded-xl text-sm transition-colors",
-              variant === "side" ? "px-3 py-2.5" : "min-h-14 flex-col justify-center gap-1 text-xs",
+              "flex items-center gap-2.5 rounded-xl text-base transition-colors",
+              variant === "side" ? "px-3 py-2.5" : "min-h-14 flex-col justify-center gap-1 text-sm",
               active ? "font-semibold text-foreground" : "text-muted-foreground hover:text-foreground",
               active && variant === "side" && "bg-card shadow-sm ring-1 ring-border",
               !active && variant === "side" && "hover:bg-sidebar-accent",

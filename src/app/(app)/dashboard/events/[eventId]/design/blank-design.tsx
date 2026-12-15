@@ -38,7 +38,7 @@ export function BlankDesignButtons({ eventId, formats }: { eventId: string; form
           </Button>
         ))}
       </div>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-base text-destructive">{error}</p>}
     </>
   );
 }

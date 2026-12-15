@@ -28,7 +28,7 @@ export function UseTemplateButton({ eventId, templateId, confirmReplace, label, 
       >
         {label ?? t("use")}
       </Button>
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-base text-destructive">{error}</p>}
     </>
   );
 }

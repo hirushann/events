@@ -10,7 +10,7 @@ export function Tip({ label, children }: { label: string; children: ReactElement
       <Tooltip.Trigger render={children} />
       <Tooltip.Portal>
         <Tooltip.Positioner sideOffset={6} className="z-[70]">
-          <Tooltip.Popup className="rounded-md bg-ink px-2 py-1 text-xs font-medium text-paper shadow-md transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0">
+          <Tooltip.Popup className="rounded-md bg-ink px-2 py-1 text-sm font-medium text-paper shadow-md transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0">
             {label}
           </Tooltip.Popup>
         </Tooltip.Positioner>

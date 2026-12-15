@@ -29,7 +29,7 @@ export default async function SeatingPrintPage({ params, searchParams }: PagePro
           <ArrowLeft aria-hidden /> {t("print.back")}
         </Link>
         <PrintButton label={t("print.print")} />
-        <p className="text-sm text-neutral-600">{t("print.hint")}</p>
+        <p className="text-base text-neutral-600">{t("print.hint")}</p>
       </div>
 
       <header className="grid gap-1 border-b border-neutral-300 pb-3">
@@ -49,12 +49,12 @@ export default async function SeatingPrintPage({ params, searchParams }: PagePro
               <li key={tb.id} className="break-inside-avoid rounded-lg border border-neutral-400 p-3">
                 <p className="flex items-baseline justify-between gap-2 border-b border-neutral-300 pb-1 font-semibold">
                   {tb.name}
-                  <span className="text-xs font-normal text-neutral-600 tabular-nums">{t("occupancy", { used: tb.guests.length, capacity: tb.capacity })}</span>
+                  <span className="text-sm font-normal text-neutral-600 tabular-nums">{t("occupancy", { used: tb.guests.length, capacity: tb.capacity })}</span>
                 </p>
                 {tb.guests.length === 0 ? (
-                  <p className="pt-2 text-sm text-neutral-500">{t("emptyTable")}</p>
+                  <p className="pt-2 text-base text-neutral-500">{t("emptyTable")}</p>
                 ) : (
-                  <ol className="list-decimal pt-2 pl-5 text-sm leading-relaxed">
+                  <ol className="list-decimal pt-2 pl-5 text-base leading-relaxed">
                     {tb.guests.map((g, i) => (
                       <li key={i}>
                         {g.name}
@@ -72,7 +72,7 @@ export default async function SeatingPrintPage({ params, searchParams }: PagePro
       {byName.length > 0 && (
         <section aria-labelledby="print-names" className="grid gap-3 print:break-before-page">
           <h2 id="print-names" className="text-lg font-semibold">{t("print.byName")}</h2>
-          <ul className="columns-2 gap-8 text-sm md:columns-3 print:columns-3">
+          <ul className="columns-2 gap-8 text-base md:columns-3 print:columns-3">
             {byName.map((g, i) => (
               <li key={i} className="flex break-inside-avoid justify-between gap-3 border-b border-dotted border-neutral-300 py-1">
                 <span>{g.name}</span>

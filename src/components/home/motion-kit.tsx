@@ -67,8 +67,9 @@ export function Reveal({ delay = 0, className, ...rest }: HTMLMotionProps<"div">
   );
 }
 
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("font-atelier text-[0.7rem] font-medium tracking-[0.28em] text-brass uppercase", className)}>{children}</p>;
+/** Small caps label above a headline. `onDark`: over the pond or deep green, where the lighter gold is the readable one. */
+export function Eyebrow({ children, className, onDark }: { children: ReactNode; className?: string; onDark?: boolean }) {
+  return <p className={cn("font-atelier text-xs font-medium tracking-[0.28em] uppercase", onDark ? "text-brass" : "text-brass-deep", className)}>{children}</p>;
 }
 
 // Fractal noise as a data URI: the cotton-rag texture laid over the whole page.
@@ -80,4 +81,4 @@ export function Grain() {
 
 /** The heavy-stationery look: paper fill, brass hairline, layered soft shadow. */
 export const PAPER =
-  "bg-paper border border-brass/40 shadow-[0_1px_1px_rgba(23,21,19,0.04),0_8px_16px_-6px_rgba(23,21,19,0.12),0_28px_56px_-20px_rgba(23,21,19,0.22)]";
+  "bg-paper border border-brass/40 shadow-paper";

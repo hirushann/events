@@ -40,7 +40,7 @@ export default async function SettingsPage() {
   ]);
   const section = "grid gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6";
   return (
-    <div className="mx-auto grid w-full max-w-2xl gap-6">
+    <div className="grid w-full gap-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="text-4xl font-semibold">{t("nav.settings")}</h1>
         {/* Wider screens sign out from the sidebar; phones have no sidebar, so the button lives here. */}
@@ -67,13 +67,13 @@ export default async function SettingsPage() {
       <section aria-labelledby="plan-title" className={section}>
         <div className="grid gap-1">
           <h2 id="plan-title" className="font-semibold">{t("account.planTitle")}</h2>
-          <p className="text-sm text-muted-foreground">{t("account.planBody")}</p>
+          <p className="text-base text-muted-foreground">{t("account.planBody")}</p>
           {account.intendedPlan && account.intendedPlan !== "FREE" && (
-            <p className="text-sm text-muted-foreground">{t("account.signupPlan", { plan: t(`plans.names.${account.intendedPlan}`) })}</p>
+            <p className="text-base text-muted-foreground">{t("account.signupPlan", { plan: t(`plans.names.${account.intendedPlan}`) })}</p>
           )}
         </div>
         {owned.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("account.planNone")}</p>
+          <p className="text-base text-muted-foreground">{t("account.planNone")}</p>
         ) : (
           <ul className="divide-y rounded-xl border">
             {owned.map((event) => {
@@ -85,12 +85,12 @@ export default async function SettingsPage() {
                     <Link href={`/dashboard/events/${event.id}`} className="truncate font-medium underline-offset-4 hover:underline">
                       {event.title}
                     </Link>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-sm text-muted-foreground">
                       {limit === null ? t("account.planUsageUnlimited", { count }) : t("account.planUsage", { count, limit })}
                     </span>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
-                    <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${event.plan === "FREE" ? "bg-secondary" : "bg-primary text-primary-foreground"}`}>
+                    <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${event.plan === "FREE" ? "bg-secondary" : "bg-primary text-primary-foreground"}`}>
                       {t(`plans.names.${event.plan}`)}
                     </span>
                     {event.plan !== "HERITAGE" && (
@@ -108,11 +108,11 @@ export default async function SettingsPage() {
       <section aria-labelledby="receipts-title" className={section}>
         <h2 id="receipts-title" className="font-semibold">{t("account.receiptsTitle")}</h2>
         {payments.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("account.receiptsNone")}</p>
+          <p className="text-base text-muted-foreground">{t("account.receiptsNone")}</p>
         ) : (
           <div className="overflow-x-auto rounded-xl border">
-            <table className="w-full text-left text-sm">
-              <thead className="text-xs text-muted-foreground">
+            <table className="w-full text-left text-base">
+              <thead className="text-sm text-muted-foreground">
                 <tr className="border-b">
                   <th scope="col" className="px-4 py-2 font-medium">{t("account.receiptDate")}</th>
                   <th scope="col" className="px-4 py-2 font-medium">{t("account.receiptItem")}</th>

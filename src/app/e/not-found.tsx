@@ -14,7 +14,7 @@ export default function GuestNotFound() {
         <p className="font-semibold">இந்த அழைப்பிதழ் கிடைக்கவில்லை</p>
         <p className="text-sm text-stone">இணைப்பைச் சரிபார்க்கவும், அல்லது அதை மீண்டும் அனுப்புமாறு விருந்தோம்புநர்களிடம் கேளுங்கள்.</p>
       </div>
-      <Link href="/" className="inline-flex min-h-11 items-center rounded-full border border-ceylon/25 px-5 text-sm font-medium text-ceylon">
+      <Link href="/" className="btn btn-secondary h-auto min-h-11 px-5 text-sm">
         Lotus &amp; Lamp
       </Link>
     </Notice>

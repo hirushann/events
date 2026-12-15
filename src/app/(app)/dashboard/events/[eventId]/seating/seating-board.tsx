@@ -98,7 +98,7 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
       value=""
       disabled={pending || seatTables.length === 0}
       onChange={(e) => e.target.value && seat(e.target.value, guestIds)}
-      className="h-9 w-auto max-w-36 shrink-0 text-sm"
+      className="h-9 w-auto max-w-36 shrink-0 text-base"
     >
       <option value="">{t("seatAt")}</option>
       {seatTables.map((tb) => (
@@ -112,13 +112,13 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
   return (
     <div className={cn("grid min-w-0 gap-6", drag && "cursor-grabbing select-none")}>
       {error && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-base text-destructive">
           {error}
         </p>
       )}
 
       {notice && (
-        <p role="status" className="rounded-xl bg-success/10 px-4 py-2.5 text-sm text-success">
+        <p role="status" className="rounded-xl bg-success/10 px-4 py-2.5 text-base text-success">
           {notice}
         </p>
       )}
@@ -146,7 +146,7 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
                 <Eraser aria-hidden /> {t("clearSeats")}
               </Button>
             )}
-            <span className="ml-auto text-sm text-muted-foreground">{t("addArea")}</span>
+            <span className="ml-auto text-base text-muted-foreground">{t("addArea")}</span>
             {ZONE_PRESETS.map((zone) => (
               <Button key={zone} variant="outline" size="sm" disabled={pending} onClick={() => run(() => createTable(eventId, functionId, { name: t(`zones.${zone}`), capacity: 0, shape: ZONE }))}>
                 <Plus aria-hidden /> {t(`zones.${zone}`)}
@@ -162,7 +162,7 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
             {t("floorTitle")}
           </h3>
           {picked && (
-            <p role="status" className="flex items-center justify-between gap-3 rounded-xl bg-primary px-4 py-2 text-sm text-primary-foreground">
+            <p role="status" className="flex items-center justify-between gap-3 rounded-xl bg-primary px-4 py-2 text-base text-primary-foreground">
               {t("tapHint", { name: picked.label })}
               <button type="button" onClick={() => setPicked(null)} className="shrink-0 underline underline-offset-4">
                 {t("cancel")}
@@ -178,7 +178,7 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
             onSelect={(id) => (picked && tables.find((tb) => tb.id === id)?.shape !== ZONE ? seat(id, picked.ids) : setSelectedId(id))}
             onMove={(id, point) => run(() => moveTable(eventId, id, point))}
           />
-          <p className="text-sm text-muted-foreground">{tables.length === 0 ? t("noTables") : canEdit ? t("floorHint") : t("floorHintView")}</p>
+          <p className="text-base text-muted-foreground">{tables.length === 0 ? t("noTables") : canEdit ? t("floorHint") : t("floorHintView")}</p>
           {selected && (
             <ul>
               <TableCard
@@ -200,7 +200,7 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
             {t("waitingTitle", { count: unseated.length })}
           </h3>
           {unseated.length === 0 ? (
-            <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+            <div className="grid justify-items-center gap-3 rounded-2xl border border-dashed p-6 text-center text-base text-muted-foreground">
               {guestsHref ? t("noGuests") : t("allSeated")}
               {guestsHref && (
                 <Link href={guestsHref} className={buttonVariants({ variant: "outline", size: "lg" })}>
@@ -221,7 +221,7 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
       {drag && (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-50 translate-x-3 translate-y-3 rounded-full bg-primary px-3 py-1.5 text-sm font-medium whitespace-nowrap text-primary-foreground shadow-lg"
+          className="pointer-events-none fixed z-50 translate-x-3 translate-y-3 rounded-full bg-primary px-3 py-1.5 text-base font-medium whitespace-nowrap text-primary-foreground shadow-lg"
           style={{ left: drag.x, top: drag.y }}
         >
           {drag.label}
@@ -352,7 +352,7 @@ function FloorPlan({
                     aria-hidden
                     title={tb.seats[i]?.guest.name}
                     className={cn(
-                      "absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border text-[10px] leading-none font-semibold",
+                      "absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border text-xs leading-none font-semibold",
                       i < used ? "size-[18px] border-primary bg-primary text-primary-foreground" : "size-3 border-brass/70 bg-card",
                     )}
                     style={{ left: dot.x - 2, top: dot.y - 2 }} // -2: the table's own border offsets absolute children
@@ -361,11 +361,11 @@ function FloorPlan({
                     {tb.seats[i] && [...tb.seats[i].guest.name][0]}
                   </span>
                 ))}
-                <span className={cn("px-2 font-heading leading-tight font-semibold", tb.shape === "tall" ? "text-sm break-words" : "truncate text-xl")} style={{ maxWidth: size.width - 8 }}>
+                <span className={cn("px-2 font-heading leading-tight font-semibold", tb.shape === "tall" ? "text-base break-words" : "truncate text-xl")} style={{ maxWidth: size.width - 8 }}>
                   {tb.name}
                 </span>
                 {!zone && (
-                  <span className={cn("text-sm lining-nums", used >= tb.capacity ? "font-medium text-success" : "text-muted-foreground")}>
+                  <span className={cn("text-base lining-nums", used >= tb.capacity ? "font-medium text-success" : "text-muted-foreground")}>
                     {used}/{tb.capacity}
                   </span>
                 )}
@@ -414,7 +414,7 @@ function HouseholdCard({
         onPointerDown={(e) => beginDrag(e, allIds, allLabel)}
         onClick={(e) => pick(e, allIds, allLabel)}
       >
-        <p className="flex min-w-0 items-center gap-1.5 text-sm font-medium">
+        <p className="flex min-w-0 items-center gap-1.5 text-base font-medium">
           {canEdit ? <Grip /> : <Users aria-hidden className="size-4 shrink-0 text-brass" />}
           <span className="truncate">{household}</span>
           {members.length > 1 && <span className="shrink-0 whitespace-nowrap text-muted-foreground lining-nums">· {members.length}</span>}
@@ -425,7 +425,7 @@ function HouseholdCard({
         {members.map((g) => (
           <li
             key={g.id}
-            className={cn("flex min-h-9 items-center justify-between gap-2 rounded-lg text-sm", canEdit && "cursor-grab", members.length > 1 && isPicked([g.id]) && "bg-primary/10")}
+            className={cn("flex min-h-9 items-center justify-between gap-2 rounded-lg text-base", canEdit && "cursor-grab", members.length > 1 && isPicked([g.id]) && "bg-primary/10")}
             onPointerDown={(e) => beginDrag(e, [g.id], g.name)}
             onClick={(e) => pick(e, [g.id], g.name)}
           >
@@ -438,7 +438,7 @@ function HouseholdCard({
         ))}
       </ul>
       {canEdit && members.length > 1 && (
-        <button type="button" onClick={() => setSplit(!split)} className="justify-self-start text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+        <button type="button" onClick={() => setSplit(!split)} className="justify-self-start text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
           {split ? t("seatTogether") : t("seatSeparately")}
         </button>
       )}
@@ -453,7 +453,7 @@ function GuestName({ guest }: { guest: BoardGuest }) {
     <span className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
       <span className={cn("truncate", guest.removed && "line-through")}>{guest.name}</span>
       {guest.isChild && <span className="shrink-0 text-muted-foreground">· {t("child")}</span>}
-      {note && <span className={cn("shrink-0 text-xs whitespace-nowrap", guest.status === "DECLINED" || guest.removed ? "text-destructive" : "text-muted-foreground")}>{note}</span>}
+      {note && <span className={cn("shrink-0 text-sm whitespace-nowrap", guest.status === "DECLINED" || guest.removed ? "text-destructive" : "text-muted-foreground")}>{note}</span>}
     </span>
   );
 }
@@ -485,7 +485,7 @@ function TableFields({ defaults, idPrefix }: { defaults: TableValues; idPrefix: 
       </div>
       <div className="grid w-28 gap-1.5">
         <Label htmlFor={`${idPrefix}-shape`}>{t("shape")}</Label>
-        <Select id={`${idPrefix}-shape`} name="shape" defaultValue={defaults.shape} className="h-8 py-0 md:text-sm">
+        <Select id={`${idPrefix}-shape`} name="shape" defaultValue={defaults.shape} className="h-8 py-0 md:text-base">
           {TABLE_SHAPES.map((shape) => (
             <option key={shape} value={shape}>
               {t(`shapes.${shape}`)}
@@ -536,7 +536,7 @@ function QuickSetup({ pending, onCreate }: { pending: boolean; onCreate: (v: { c
     >
       <div className="grid gap-1">
         <p className="font-heading text-2xl font-semibold">{t("quickTitle")}</p>
-        <p className="text-sm text-muted-foreground">{t("quickBody")}</p>
+        <p className="text-base text-muted-foreground">{t("quickBody")}</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
         <div className="grid w-32 gap-1.5">
@@ -549,7 +549,7 @@ function QuickSetup({ pending, onCreate }: { pending: boolean; onCreate: (v: { c
         </div>
         <div className="grid w-32 gap-1.5">
           <Label htmlFor="quick-shape">{t("shape")}</Label>
-          <Select id="quick-shape" name="shape" defaultValue="round" className="h-8 py-0 md:text-sm">
+          <Select id="quick-shape" name="shape" defaultValue="round" className="h-8 py-0 md:text-base">
             {TABLE_SHAPES.map((shape) => (
               <option key={shape} value={shape}>
                 {t(`shapes.${shape}`)}
@@ -606,7 +606,7 @@ function TableCard({ table, canEdit, pending, beginDrag, onSave, onDelete, onUns
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate font-heading text-xl font-semibold">{table.name}</p>
-            <p className={cn("text-sm lining-nums", full && !zone ? "font-medium text-success" : "text-muted-foreground")}>{zone ? t("areaNote") : t("occupancy", { used, capacity: table.capacity })}</p>
+            <p className={cn("text-base lining-nums", full && !zone ? "font-medium text-success" : "text-muted-foreground")}>{zone ? t("areaNote") : t("occupancy", { used, capacity: table.capacity })}</p>
           </div>
           {canEdit && (
             <div className="flex shrink-0">
@@ -622,11 +622,11 @@ function TableCard({ table, canEdit, pending, beginDrag, onSave, onDelete, onUns
       )}
 
       {zone ? null : used === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("emptyTable")}</p>
+        <p className="text-base text-muted-foreground">{t("emptyTable")}</p>
       ) : (
         <ol className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
           {table.seats.map((s) => (
-            <li key={s.id} className={cn("flex items-center justify-between gap-2 text-sm", canEdit && "cursor-grab")} onPointerDown={(e) => beginDrag(e, [s.guest.id], s.guest.name)}>
+            <li key={s.id} className={cn("flex items-center justify-between gap-2 text-base", canEdit && "cursor-grab")} onPointerDown={(e) => beginDrag(e, [s.guest.id], s.guest.name)}>
               <span className="flex min-w-0 items-center">
                 {canEdit && <Grip />}
                 <GuestName guest={s.guest} />

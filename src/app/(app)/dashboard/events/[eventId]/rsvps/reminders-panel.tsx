@@ -64,9 +64,9 @@ export function RemindersPanel({
   return (
     <section className="grid gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6" aria-labelledby="reminders">
       <h2 id="reminders" className="text-lg font-semibold">{t("title")}</h2>
-      {!hasDeadline && <p className="text-sm text-muted-foreground">{t("needsDeadline")}</p>}
-      {closed && <p className="text-sm text-muted-foreground">{t("closed")}</p>}
-      <p className="text-sm text-muted-foreground">
+      {!hasDeadline && <p className="text-base text-muted-foreground">{t("needsDeadline")}</p>}
+      {closed && <p className="text-base text-muted-foreground">{t("closed")}</p>}
+      <p className="text-base text-muted-foreground">
         {t("who", { withEmail: pendingWithEmail, withoutEmail: pendingWithoutEmail })}
       </p>
 
@@ -110,16 +110,16 @@ export function RemindersPanel({
         >
           <Send aria-hidden /> {t("sendNow")}
         </Button>
-        <p className="text-sm text-muted-foreground tabular-nums">{t("log", { sent: log.sent, failed: log.failed, queued: log.queued })}</p>
+        <p className="text-base text-muted-foreground tabular-nums">{t("log", { sent: log.sent, failed: log.failed, queued: log.queued })}</p>
       </div>
 
       {notice && (
-        <p role={notice.error ? "alert" : "status"} className={notice.error ? "text-sm text-destructive" : "text-sm text-emerald-700 dark:text-emerald-400"}>
+        <p role={notice.error ? "alert" : "status"} className={notice.error ? "text-base text-destructive" : "text-base text-emerald-700 dark:text-emerald-400"}>
           {notice.text}
         </p>
       )}
       {log.recentFailures.length > 0 && (
-        <details className="text-sm">
+        <details className="text-base">
           <summary className="cursor-pointer">{t("failures")}</summary>
           <ul className="mt-2 grid gap-1 text-muted-foreground">
             {log.recentFailures.map((f, i) => (

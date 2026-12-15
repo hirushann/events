@@ -13,7 +13,7 @@ export function AutoRefresh({ seconds, label }: { seconds: number; label: string
     return () => clearInterval(id);
   }, [router, seconds]);
   return (
-    <p className="flex items-center gap-2 text-xs text-muted-foreground">
+    <p className="flex items-center gap-2 text-sm text-muted-foreground">
       <span aria-hidden className="size-2 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none" />
       {label}
     </p>

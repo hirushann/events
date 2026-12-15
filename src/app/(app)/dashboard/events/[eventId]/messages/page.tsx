@@ -43,25 +43,25 @@ export default async function MessagesPage({ params }: PageProps<"/dashboard/eve
     kind === "wa:invite" ? t("kinds.invite") : kind.startsWith("wa:reminder:") ? t("kinds.reminder", { days: kind.match(/(\d+)d$/)?.[1] ?? "" }) : kind.startsWith("wa:daybefore:") ? t("kinds.dayBefore") : kind === "wa:reply" ? t("kinds.reply") : kind;
 
   return (
-    <div className="grid max-w-4xl gap-8">
+    <div className="grid w-full gap-8">
       <section className="grid gap-2" aria-labelledby="channels">
         <h2 id="channels" className="text-lg font-semibold">{t("channels")}</h2>
-        <ul className="grid gap-1 text-sm">
+        <ul className="grid gap-1 text-base">
           <li>{wa ? t("whatsappOn") : t("whatsappOff")}</li>
           <li>{sms ? t("smsOn") : t("smsOff")}</li>
           {optedOut > 0 && <li className="text-muted-foreground">{t("optedOut", { count: optedOut })}</li>}
         </ul>
-        {event.status !== "PUBLISHED" && <p className="text-sm text-amber-700 dark:text-amber-400">{t("draft")}</p>}
+        {event.status !== "PUBLISHED" && <p className="text-base text-amber-700 dark:text-amber-400">{t("draft")}</p>}
       </section>
 
       <section className="grid gap-3" aria-labelledby="credits">
         <h2 id="credits" className="text-lg font-semibold">{t("credits")}</h2>
         <p className="text-3xl font-semibold tabular-nums">{format.number(event.messageCredits)}</p>
-        <p className="text-sm text-muted-foreground">{t("costs", { wa: CREDIT_COST.WHATSAPP, sms: CREDIT_COST.SMS })}</p>
-        {event.messageCredits === 0 && <p role="note" className="text-sm font-medium text-destructive">{t("empty")}</p>}
+        <p className="text-base text-muted-foreground">{t("costs", { wa: CREDIT_COST.WHATSAPP, sms: CREDIT_COST.SMS })}</p>
+        {event.messageCredits === 0 && <p role="note" className="text-base font-medium text-destructive">{t("empty")}</p>}
         {canEdit && <CreditPacks eventId={event.id} packs={CREDIT_PACKS.map((p) => ({ ...p, price: format.number(p.priceLkr) }))} />}
         {pendingTopUps.length > 0 && (
-          <ul className="grid gap-1 text-sm text-muted-foreground">
+          <ul className="grid gap-1 text-base text-muted-foreground">
             {pendingTopUps.map((p) => (
               <li key={p.id}>{t("pendingTopUp", { credits: p.credits ?? 0, date: format.dateTime(p.createdAt, { dateStyle: "medium" }) })}</li>
             ))}
@@ -71,17 +71,17 @@ export default async function MessagesPage({ params }: PageProps<"/dashboard/eve
 
       <section className="grid gap-3" aria-labelledby="schedule">
         <h2 id="schedule" className="text-lg font-semibold">{t("schedule")}</h2>
-        <p className="text-sm text-muted-foreground">{t("scheduleHint")}</p>
+        <p className="text-base text-muted-foreground">{t("scheduleHint")}</p>
         <ScheduleForm eventId={event.id} canEdit={canEdit} hasDeadline={!!event.rsvpDeadline} initial={schedule} />
       </section>
 
       <section className="grid gap-3" aria-labelledby="log">
         <h2 id="log" className="text-lg font-semibold">{t("log")}</h2>
         {messages.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("noMessages")}</p>
+          <p className="text-base text-muted-foreground">{t("noMessages")}</p>
         ) : (
           <div className="overflow-x-auto rounded-lg border">
-            <table className="w-full text-sm">
+            <table className="w-full text-base">
               <thead className="bg-muted/50 text-left">
                 <tr>
                   {["household", "message", "channel", "status", "time"].map((c) => (
@@ -96,8 +96,8 @@ export default async function MessagesPage({ params }: PageProps<"/dashboard/eve
                     <td className="p-2">{kindLabel(m.kind)}</td>
                     <td className="p-2">{m.channel === "WHATSAPP" ? "WhatsApp" : "SMS"}</td>
                     <td className="p-2">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_STYLE[m.status]}`}>{t(`statuses.${m.status}`)}</span>
-                      {m.error && <p className="mt-1 max-w-64 text-xs text-muted-foreground">{m.error}</p>}
+                      <span className={`rounded-full px-2 py-0.5 text-sm font-medium ${STATUS_STYLE[m.status]}`}>{t(`statuses.${m.status}`)}</span>
+                      {m.error && <p className="mt-1 max-w-64 text-sm text-muted-foreground">{m.error}</p>}
                     </td>
                     <td className="p-2 whitespace-nowrap text-muted-foreground">{format.dateTime(m.createdAt, { dateStyle: "medium", timeStyle: "short", timeZone: event.timezone })}</td>
                   </tr>

@@ -94,7 +94,7 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
   if (!rows || !mapping) {
     return (
       <div className="grid gap-4">
-        <p className="text-sm text-muted-foreground">{t("import.intro")}</p>
+        <p className="text-base text-muted-foreground">{t("import.intro")}</p>
         <label
           onDragOver={(e) => {
             e.preventDefault();
@@ -116,7 +116,7 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
             <FileUp className="size-5 text-brass" aria-hidden />
           </span>
           <span className="font-medium">{pending ? t("import.reading") : t("import.drop")}</span>
-          <span className="text-xs text-muted-foreground">{t("import.fileHint")}</span>
+          <span className="text-sm text-muted-foreground">{t("import.fileHint")}</span>
           <input
             type="file"
             aria-label={t("import.file")}
@@ -132,14 +132,14 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
           <Download aria-hidden /> {t("import.sample")}
         </a>
         <div className="grid gap-2 border-t pt-4">
-          <label htmlFor="import-paste" className="text-sm font-medium">{t("import.paste")}</label>
-          <Textarea id="import-paste" rows={4} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={t("import.pastePlaceholder")} className="font-mono text-xs" />
-          <span className="text-xs text-muted-foreground">{t("import.pasteHint")}</span>
+          <label htmlFor="import-paste" className="text-base font-medium">{t("import.paste")}</label>
+          <Textarea id="import-paste" rows={4} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={t("import.pastePlaceholder")} className="font-mono text-sm" />
+          <span className="text-sm text-muted-foreground">{t("import.pasteHint")}</span>
           <Button variant="outline" size="lg" className="justify-self-start" disabled={pending || !pasted.trim()} onClick={takePasted}>
             <ClipboardPaste aria-hidden /> {t("import.usePasted")}
           </Button>
         </div>
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {error && <p role="alert" className="text-base text-destructive">{error}</p>}
       </div>
     );
   }
@@ -153,7 +153,7 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
         <legend className="mb-1 font-medium">{t("import.mapping")}</legend>
         <div className="grid gap-x-4 gap-y-2 sm:grid-cols-2">
           {IMPORT_FIELDS.map((f) => (
-            <label key={f} className="grid grid-cols-[8rem_1fr] items-center gap-2 text-sm">
+            <label key={f} className="grid grid-cols-[8rem_1fr] items-center gap-2 text-base">
               {t(`fields.${f}`)}
               <Select
                 value={mapping[f]}
@@ -168,11 +168,11 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
             </label>
           ))}
         </div>
-        <p className="text-xs text-muted-foreground">{t("import.mappingHint")}</p>
+        <p className="text-sm text-muted-foreground">{t("import.mappingHint")}</p>
       </fieldset>
 
       {report && (
-        <div role="status" className="flex flex-wrap gap-2 text-sm">
+        <div role="status" className="flex flex-wrap gap-2 text-base">
           <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100">{t("import.ready", { count: count("ok") })}</span>
           <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">{t("import.duplicates", { count: count("duplicate") })}</span>
           <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-rose-900 dark:bg-rose-900/40 dark:text-rose-100">{t("import.errors", { count: count("error") })}</span>
@@ -180,7 +180,7 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
       )}
 
       <div className="overflow-x-auto rounded-lg border">
-        <table className="w-full text-xs">
+        <table className="w-full text-sm">
           <caption className="sr-only">{t("import.preview")}</caption>
           <thead className="bg-muted/50 text-left">
             <tr>
@@ -203,9 +203,9 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
           </tbody>
         </table>
       </div>
-      {body.length > PREVIEW_ROWS && <p className="text-xs text-muted-foreground">{t("import.more", { count: body.length - PREVIEW_ROWS })}</p>}
+      {body.length > PREVIEW_ROWS && <p className="text-sm text-muted-foreground">{t("import.more", { count: body.length - PREVIEW_ROWS })}</p>}
 
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" className="text-base text-destructive">{error}</p>}
       <div className="flex flex-wrap gap-2">
         <Button variant="ghost" size="lg" onClick={() => setRows(null)}>{t("import.back")}</Button>
         {!report ? (

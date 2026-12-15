@@ -9,8 +9,8 @@ export function EmptyState({ icon: Icon, title, body, children, className }: { i
       <span className="grid size-14 place-items-center rounded-full bg-paper ring-1 ring-brass/30">
         <Icon className="size-6 text-brass" aria-hidden />
       </span>
-      {title && <p className="font-heading text-2xl font-semibold">{title}</p>}
-      <p className="max-w-sm text-sm text-muted-foreground">{body}</p>
+      {title && <h2 className="font-heading text-2xl font-semibold">{title}</h2>}
+      <p className="max-w-sm text-base text-muted-foreground">{body}</p>
       {children && <div className="mt-2 flex flex-wrap justify-center gap-2">{children}</div>}
     </div>
   );

@@ -32,7 +32,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <Logo />
       <Card className="w-full max-w-sm">
         <CardHeader>
-          <CardTitle>{t("title")}</CardTitle>
+          <CardTitle as="h1">{t("title")}</CardTitle>
           <CardDescription>{t("subtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
@@ -41,18 +41,18 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           ) : (
             <>
               {reset && (
-                <p role="status" className="rounded-md bg-emerald-50 px-3 py-2 text-sm text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
+                <p role="status" className="rounded-md bg-emerald-50 px-3 py-2 text-base text-emerald-900 dark:bg-emerald-950 dark:text-emerald-100">
                   {t("resetDone")}
                 </p>
               )}
               <LoginForm callbackUrl={callback} />
-              <p className="text-center text-sm">
+              <p className="text-center text-base">
                 {t("noAccount")}{" "}
                 <Link href={`/register${query}`} className="font-medium underline underline-offset-4">
                   {t("createAccount")}
                 </Link>
               </p>
-              {(emailLinkEnabled() || googleEnabled()) && <p className="text-center text-sm text-muted-foreground">{t("or")}</p>}
+              {(emailLinkEnabled() || googleEnabled()) && <p className="text-center text-base text-muted-foreground">{t("or")}</p>}
               {emailLinkEnabled() && <EmailForm callbackUrl={callback} />}
               {googleEnabled() && (
                 <form action={signInWithGoogle}>

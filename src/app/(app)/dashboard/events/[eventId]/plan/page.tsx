@@ -38,7 +38,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/das
   const tone = status === "paid" ? "border-success/40 bg-success/10" : status === "pending" ? "border-brass/40 bg-paper" : "border-destructive/40 bg-destructive/5";
 
   return (
-    <div className="mx-auto grid w-full max-w-4xl gap-6">
+    <div className="grid w-full gap-6">
       <div className="grid gap-1">
         <h2 className="text-2xl font-semibold">{t("title")}</h2>
         <p className="text-muted-foreground">{t("subtitle")}</p>
@@ -48,7 +48,7 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/das
           <p className="font-medium">{t(`status.${status}`, { plan: payment?.plan ? t(`names.${payment.plan}`) : "" })}</p>
           {status === "pending" && <AutoRefresh seconds={4} label={t("status.pending")} />}
           {status === "paid" && (
-            <Link href={`/dashboard/events/${event.id}`} className="flex items-center gap-1 text-sm font-medium underline-offset-4 hover:underline">
+            <Link href={`/dashboard/events/${event.id}`} className="flex items-center gap-1 text-base font-medium underline-offset-4 hover:underline">
               <ArrowLeft className="size-4" aria-hidden /> {t("backToEvent")}
             </Link>
           )}

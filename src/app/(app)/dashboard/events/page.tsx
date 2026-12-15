@@ -1,3 +1,4 @@
+import { fontsUsed } from "@/lib/design/render-html";
 import { CalendarClock, CalendarDays, CalendarHeart, MailCheck, Plus, UserPlus, Users } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -43,7 +44,8 @@ export default async function EventsPage() {
 
   return (
     <>
-      {cards.some(Boolean) && <link rel="stylesheet" href={fontsCssUrl()} precedence="default" />}
+      {/* Only the fonts these cards use. */}
+      {cards.some(Boolean) && <link rel="stylesheet" href={fontsCssUrl(cards.flatMap((c) => (c ? fontsUsed(c.design) : [])))} precedence="default" />}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-1">
           <h1 className="text-4xl font-semibold">{t("nav.events")}</h1>
@@ -72,7 +74,7 @@ export default async function EventsPage() {
           <CardContent className="grid gap-6">
             <ol className="grid gap-3 sm:grid-cols-2">
               {STEPS.map((key, i) => (
-                <li key={key} className="flex gap-3 text-sm">
+                <li key={key} className="flex gap-3 text-base">
                   <span className="grid size-7 shrink-0 place-items-center rounded-full bg-muted font-medium">{i + 1}</span>
                   <span>
                     <span className="font-medium">{t(`marketing.steps.${key}.title`)}</span>
@@ -120,11 +122,11 @@ export default async function EventsPage() {
                       </CardTitle>
                       <CardDescription>{t(`events.types.${event.type}`)}</CardDescription>
                     </CardHeader>
-                    <CardContent className="grid gap-3 pb-5 text-sm">
+                    <CardContent className="grid gap-3 pb-5 text-base">
                       {startsAt ? (
                         <p className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-muted-foreground">{format.dateTime(startsAt, { dateStyle: "medium", timeZone: event.timezone })}</span>
-                          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold">
+                          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-semibold">
                             {days! >= 0 ? t("events.daysToGo", { count: days }) : t("events.daysAgo", { count: -days! })}
                           </span>
                         </p>
@@ -135,7 +137,7 @@ export default async function EventsPage() {
                         <RsvpBar {...progress[i]} />
                       ) : (
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-xs text-muted-foreground">{t("events.noGuests")}</span>
+                          <span className="text-sm text-muted-foreground">{t("events.noGuests")}</span>
                           <Link href={`/dashboard/events/${event.id}/guests`} className={buttonVariants({ variant: "outline", size: "sm", className: "relative z-10" })}>
                             <UserPlus aria-hidden /> {t("events.addGuests")}
                           </Link>

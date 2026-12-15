@@ -20,7 +20,7 @@ export async function NotFoundCard({ locale }: { locale?: string }) {
           <BrandName name={app("name")} />
         </span>
       </Link>
-      <p aria-hidden className="font-heading text-8xl leading-none font-semibold text-brass lining-nums">
+      <p aria-hidden className="font-heading text-display-lg leading-none font-semibold text-brass lining-nums">
         {t("code")}
       </p>
       <div className="grid gap-2">

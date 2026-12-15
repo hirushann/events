@@ -98,11 +98,12 @@ export default async function SeatingPage({ params, searchParams }: PageProps<"/
   ];
 
   return (
-    <div className="grid min-w-0 gap-6">
+    // data-wide: the dashboard layout gives this screen the whole window, like the designer.
+    <div data-wide className="grid min-w-0 gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="grid gap-1">
           <h2 className="text-2xl">{t("titleFor", { name: fn.name })}</h2>
-          <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
+          <p className="text-base text-muted-foreground">{t("subtitle")}</p>
         </div>
         {tables.some((tb) => tb.shape !== ZONE) && (
           <div className="flex flex-wrap gap-2">
@@ -118,7 +119,7 @@ export default async function SeatingPage({ params, searchParams }: PageProps<"/
 
       {functions.length > 1 && (
         <nav aria-label={t("pickFunction")} className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-muted-foreground">{t("pickFunction")}:</span>
+          <span className="text-base font-medium text-muted-foreground">{t("pickFunction")}:</span>
           {functions.map((x) => (
             <Link
               key={x.id}

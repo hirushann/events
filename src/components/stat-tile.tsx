@@ -9,9 +9,9 @@ export function StatTile({ icon: Icon, label, value, note }: { icon: LucideIcon;
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="grid min-w-0 gap-0.5">
-        <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{label}</dt>
+        <dt className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{label}</dt>
         <dd className="font-heading text-3xl leading-tight font-semibold lining-nums">{value}</dd>
-        {note && <p className="truncate text-xs text-muted-foreground">{note}</p>}
+        {note && <p className="text-sm text-muted-foreground">{note}</p>}
       </div>
     </div>
   );

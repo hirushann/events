@@ -4,6 +4,47 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * The one theme for the landing page, the host app and the guest pages.
+ * Colours, fonts and radius are in the `@theme inline` block and :root below; type, shadow and motion here.
+ */
+@theme {
+  /* Type scale: eight text sizes and two display sizes. Nothing is smaller than 12px; other sizes do not exist
+     (the defaults are cleared), so a class like text-5xl gives no size at all. */
+  --text-*: initial;
+  --text-xs: 0.75rem; /* 12: the smallest label */
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.875rem; /* 14: secondary text */
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem; /* 16: body */
+  --text-base--line-height: 1.5;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.5rem;
+  --text-2xl--line-height: 1.3;
+  --text-3xl: 1.875rem;
+  --text-3xl--line-height: 1.2;
+  --text-4xl: 2.25rem;
+  --text-4xl--line-height: 1.15;
+  --text-display: clamp(2.4rem, 5vw, 4.4rem); /* section headlines */
+  --text-display--line-height: 1;
+  --text-display-lg: clamp(3rem, 6vw, 5.6rem); /* the hero */
+  --text-display-lg--line-height: 1;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px rgb(23 21 19 / 0.05);
+  --shadow-raised: 0 10px 30px -12px rgb(23 21 19 / 0.4);
+  --shadow-paper: 0 1px 1px rgb(23 21 19 / 0.04), 0 8px 16px -6px rgb(23 21 19 / 0.12), 0 28px 56px -20px rgb(23 21 19 / 0.22);
+  --shadow-float: 0 30px 60px -25px rgb(23 21 19 / 0.5);
+
+  /* Motion: one curve; quick for controls, slow for reveals. src/components/home/motion-kit.tsx uses the same curve. */
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-quick: 150ms;
+  --duration-slow: 500ms;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -45,6 +86,7 @@
   --color-stone: var(--stone);
   --color-ceylon: var(--ceylon);
   --color-brass: var(--brass);
+  --color-brass-deep: var(--brass-deep);
   --color-cinnamon: var(--cinnamon);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -66,7 +108,8 @@
   --ink: #171513;
   --stone: #5e5852;
   --ceylon: #143d32;
-  --brass: #b69658;
+  --brass: #b69658; /* 2.6:1 on ivory: decoration, borders, icons and text of 24px or more only */
+  --brass-deep: #7a5f24; /* the gold for small text: 5.7:1 on ivory, 5.2:1 on paper */
   --cinnamon: #9e472a;
   /* Host app and sign-in pages: the same warm stationery palette, so the product feels like one brand. */
   --background: #faf8f5;
@@ -165,5 +208,117 @@
   [data-designer] :is(button, select, [role="tab"], a, label[class*="inline-flex"], input[type="color"], input[type="number"]) {
     min-height: 44px;
     min-width: 44px;
+  }
+}
+
+/*
+ * Buttons: one set for the landing page, the app and the guest pages. Plain classes (no JavaScript), so guest
+ * pages can use them without a component; <Button> and buttonVariants in src/components/ui/button.tsx map to them.
+ * Kinds: btn-primary, btn-secondary, btn-ghost, btn-destructive (and btn-link); btn-inverse is the primary on a
+ * dark background. Sizes: btn-xs, btn-sm, btn-md, btn-lg, btn-xl, and btn-icon-* squares. Utilities on the same
+ * element (h-10, w-full) win over these.
+ */
+@layer components {
+  .btn {
+    @apply inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-transparent bg-clip-padding text-base font-medium whitespace-nowrap outline-none select-none;
+    height: 2rem;
+    padding-inline: 0.875rem;
+    transition:
+      background-color var(--duration-quick) var(--ease-brand),
+      color var(--duration-quick) var(--ease-brand),
+      border-color var(--duration-quick) var(--ease-brand),
+      box-shadow var(--duration-quick) var(--ease-brand);
+  }
+  .btn:focus-visible {
+    @apply border-ring ring-3 ring-ring/50;
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"],
+  .btn[data-disabled] {
+    @apply pointer-events-none opacity-50;
+  }
+  .btn:active:not([aria-haspopup]) {
+    transform: translateY(1px);
+  }
+  .btn svg {
+    @apply pointer-events-none shrink-0;
+  }
+  .btn svg:not([class*="size-"]) {
+    @apply size-4;
+  }
+
+  .btn-primary {
+    @apply bg-primary text-primary-foreground;
+  }
+  .btn-primary:hover {
+    background-color: color-mix(in oklab, var(--primary), var(--ink) 35%);
+  }
+  .btn-secondary {
+    @apply bg-card text-foreground;
+    border-color: color-mix(in oklab, var(--primary) 28%, transparent);
+  }
+  .btn-secondary:hover,
+  .btn-secondary[aria-expanded="true"] {
+    @apply bg-muted;
+  }
+  .btn-ghost {
+    @apply text-foreground;
+  }
+  .btn-ghost:hover,
+  .btn-ghost[aria-expanded="true"] {
+    @apply bg-muted;
+  }
+  .btn-destructive {
+    @apply bg-destructive/10 text-destructive;
+  }
+  .btn-destructive:hover {
+    @apply bg-destructive/20;
+  }
+  .btn-link {
+    @apply h-auto rounded-none px-0 text-primary underline-offset-4;
+  }
+  .btn-link:hover {
+    @apply underline;
+  }
+  .btn-inverse {
+    @apply bg-brass text-ink;
+  }
+  .btn-inverse:hover {
+    @apply bg-alabaster;
+  }
+
+  .btn-xs {
+    @apply gap-1 text-sm;
+    height: 1.5rem;
+    padding-inline: 0.5rem;
+  }
+  .btn-sm {
+    @apply gap-1 text-sm;
+    height: 1.75rem;
+    padding-inline: 0.625rem;
+  }
+  .btn-md {
+    height: 2rem;
+  }
+  .btn-lg {
+    height: 2.25rem;
+  }
+  /* Calls to action on the landing page and guest pages: a full 48px thumb target. */
+  .btn-xl {
+    height: auto;
+    min-height: 3rem;
+    padding-inline: 1.5rem;
+  }
+  .btn-icon-xs {
+    @apply size-6 px-0;
+  }
+  .btn-icon-sm {
+    @apply size-7 px-0;
+  }
+  .btn-icon-md {
+    @apply size-8 px-0;
+  }
+  .btn-icon-lg {
+    @apply size-9 px-0;
   }
 }

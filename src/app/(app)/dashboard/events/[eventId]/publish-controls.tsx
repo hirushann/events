@@ -79,8 +79,8 @@ export function PublishControls({
             </Button>
           ))}
       </div>
-      {!published && <p className="max-w-xs text-right text-xs text-muted-foreground group-has-[[data-designer]]/event:hidden">{t(needsPlan ? "planHint" : "draftHint")}</p>}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {!published && <p className="max-w-xs text-right text-sm text-muted-foreground group-has-[[data-designer]]/event:hidden">{t(needsPlan ? "planHint" : "draftHint")}</p>}
+      {error && <p role="alert" className="text-base text-destructive">{error}</p>}
 
       <Dialog.Root open={dialog !== null} onOpenChange={(open) => !open && !pending && setDialog(null)}>
         <Dialog.Portal>
@@ -91,13 +91,13 @@ export function PublishControls({
                 <div className="grid justify-items-center gap-2 text-center">
                   <CircleCheck className="size-10 text-success" aria-hidden />
                   <Dialog.Title className="font-heading text-3xl font-semibold">{t("liveTitle")}</Dialog.Title>
-                  <Dialog.Description className="text-sm text-muted-foreground">{t("liveBody")}</Dialog.Description>
+                  <Dialog.Description className="text-base text-muted-foreground">{t("liveBody")}</Dialog.Description>
                 </div>
                 <p className="rounded-xl border bg-muted/40 px-3.5 py-2.5 text-center font-medium break-all">{live.link}</p>
                 <div className="grid justify-items-center gap-2">
                   {/* eslint-disable-next-line @next/next/no-img-element -- data URL generated on the server */}
                   <img src={live.qr} alt={t("qrAlt")} width={148} height={148} className="rounded-xl border bg-white p-1" />
-                  <a href={live.qr} download={`${slug}-qr.png`} className="flex items-center gap-1 text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+                  <a href={live.qr} download={`${slug}-qr.png`} className="flex items-center gap-1 text-base text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
                     <Download className="size-4" aria-hidden /> {t("downloadQr")}
                   </a>
                 </div>
@@ -119,7 +119,7 @@ export function PublishControls({
                 <Dialog.Title className="font-heading text-3xl font-semibold">{t(hasGuests ? "confirmTitle" : "noGuestsTitle")}</Dialog.Title>
                 <Dialog.Description className="text-muted-foreground">{t(hasGuests ? "confirmBody" : "noGuestsBody")}</Dialog.Description>
                 {missing.length > 0 && (
-                  <div className="grid gap-2 rounded-xl border border-brass/40 bg-paper p-3.5 text-sm">
+                  <div className="grid gap-2 rounded-xl border border-brass/40 bg-paper p-3.5 text-base">
                     <p className="font-medium">{t("missingTitle")}</p>
                     <ul className="grid list-disc gap-0.5 pl-5">
                       {missing.map((m) => (

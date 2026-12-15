@@ -22,7 +22,7 @@ export function usePickerLabels(): DateTimeLabels {
   return { placeholder: t("placeholder"), prevMonth: t("prevMonth"), nextMonth: t("nextMonth"), hour: t("hour"), minute: t("minute"), period: t("period"), clear: t("clear"), done: t("done"), past: t("past") };
 }
 
-const select = "h-10 rounded-lg border border-input bg-transparent px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 md:text-sm";
+const select = "h-10 rounded-lg border border-input bg-transparent px-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50 md:text-base";
 
 /**
  * Date and time in one control, as the wall-clock string the forms send ("YYYY-MM-DDTHH:mm", "" when empty).
@@ -86,7 +86,7 @@ export function DateTimePicker({
         <Popover.Trigger
           {...trigger}
           className={cn(
-            "flex h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-input bg-transparent px-2.5 text-left text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm",
+            "flex h-10 w-full min-w-0 items-center gap-2 rounded-lg border border-input bg-transparent px-2.5 text-left text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-base",
             !shown && "text-muted-foreground",
             className,
           )}
@@ -101,7 +101,7 @@ export function DateTimePicker({
                 <button type="button" aria-label={labels.prevMonth} onClick={() => page(-1)} className="grid size-9 place-items-center rounded-lg hover:bg-muted">
                   <ChevronLeft className="size-4" aria-hidden />
                 </button>
-                <p aria-live="polite" className="text-sm font-semibold">
+                <p aria-live="polite" className="text-base font-semibold">
                   {monthTitle}
                 </p>
                 <button type="button" aria-label={labels.nextMonth} onClick={() => page(1)} className="grid size-9 place-items-center rounded-lg hover:bg-muted">
@@ -110,7 +110,7 @@ export function DateTimePicker({
               </div>
               <div className="grid grid-cols-7 gap-0.5 text-center">
                 {Array.from({ length: 7 }, (_, i) => (
-                  <span key={i} aria-hidden className="py-1 text-xs text-muted-foreground">
+                  <span key={i} aria-hidden className="py-1 text-sm text-muted-foreground">
                     {weekday.format(new Date(2023, 0, 1 + i)) /* 1 Jan 2023 was a Sunday */}
                   </span>
                 ))}
@@ -130,7 +130,7 @@ export function DateTimePicker({
                       aria-label={fullDay.format(new Date(view.y, view.m, d))}
                       onClick={() => set({ y: view.y, m: view.m, d })}
                       className={cn(
-                        "grid h-9 place-items-center rounded-lg text-sm lining-nums outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-muted-foreground/40",
+                        "grid h-9 place-items-center rounded-lg text-base lining-nums outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-muted-foreground/40",
                         key === today() && "font-semibold text-primary ring-1 ring-brass/50",
                         chosen && "bg-primary font-semibold text-primary-foreground ring-0 hover:bg-primary",
                       )}
@@ -162,11 +162,11 @@ export function DateTimePicker({
                 </select>
                 <span className="flex-1" />
                 {optional && value && (
-                  <button type="button" onClick={() => onChange("")} className="rounded-lg px-2 py-2 text-sm text-muted-foreground hover:bg-muted">
+                  <button type="button" onClick={() => onChange("")} className="rounded-lg px-2 py-2 text-base text-muted-foreground hover:bg-muted">
                     {labels.clear}
                   </button>
                 )}
-                <button type="button" onClick={() => setOpen(false)} className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground">
+                <button type="button" onClick={() => setOpen(false)} className="rounded-lg bg-primary px-3 py-2 text-base font-medium text-primary-foreground">
                   {labels.done}
                 </button>
               </div>
@@ -175,7 +175,7 @@ export function DateTimePicker({
         </Popover.Portal>
       </Popover.Root>
       {isPast && (
-        <p role="status" className="text-xs font-medium text-amber-700">
+        <p role="status" className="text-sm font-medium text-amber-700">
           {labels.past}
         </p>
       )}

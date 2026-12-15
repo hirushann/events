@@ -25,7 +25,7 @@ export function LanguageSwitcher() {
           if (result.ok) router.refresh();
         });
       }}
-      className="h-9 rounded-lg border border-input bg-background px-2 text-sm"
+      className="h-9 rounded-lg border border-input bg-background px-2 text-base"
     >
       {locales.map((l) => (
         <option key={l} value={l}>

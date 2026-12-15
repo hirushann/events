@@ -115,16 +115,16 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
     <form
       noValidate
       onSubmit={step < STEPS.length - 1 ? (e) => (e.preventDefault(), next()) : form.handleSubmit(submit)}
-      className="mx-auto grid w-full max-w-lg gap-6"
+      className="grid w-full max-w-xl gap-6"
     >
       <h1 className="text-4xl font-semibold">{title}</h1>
       {templateName && (
-        <p role="note" className="rounded-xl border border-brass/40 bg-paper px-3 py-2 text-sm">
+        <p role="note" className="rounded-xl border border-brass/40 bg-paper px-3 py-2 text-base">
           {t("fromTemplate", { name: templateName })}
         </p>
       )}
       <div className="grid gap-1">
-        <p className="text-sm text-muted-foreground">{t("step", { current: step + 1, total: STEPS.length })}</p>
+        <p className="text-base text-muted-foreground">{t("step", { current: step + 1, total: STEPS.length })}</p>
         <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">
           {t(`steps.${STEPS[step]}`)}
         </h2>
@@ -163,7 +163,7 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
                 >
                   <ArrowUpDown aria-hidden /> {t("swap")}
                 </Button>
-                <p className="text-xs text-muted-foreground">{t("namesHint")}</p>
+                <p className="text-sm text-muted-foreground">{t("namesHint")}</p>
               </div>
               <Field id="honoree-1" label={t("secondName")} error={errorText(errors.honorees?.[1]?.message)}>
                 <Input className="h-10" autoComplete="off" {...describe("honoree-1")} {...register("honorees.1")} />
@@ -172,8 +172,8 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
           )}
           {asksCeremony && (
             <fieldset className="grid gap-2" aria-describedby="ceremony-hint">
-              <legend className="mb-1 text-sm font-medium">{t("ceremony")}</legend>
-              <p id="ceremony-hint" className="-mt-1 text-xs text-muted-foreground">
+              <legend className="mb-1 text-base font-medium">{t("ceremony")}</legend>
+              <p id="ceremony-hint" className="-mt-1 text-sm text-muted-foreground">
                 {t("ceremonyHint")}
               </p>
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -181,13 +181,13 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
                   <label
                     key={c}
                     className={cn(
-                      "grid cursor-pointer gap-0.5 rounded-xl border bg-card p-3 text-sm transition-colors hover:border-primary/40 has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                      "grid cursor-pointer gap-0.5 rounded-xl border bg-card p-3 text-base transition-colors hover:border-primary/40 has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
                       ceremony === c && "border-primary bg-primary/5 ring-1 ring-primary",
                     )}
                   >
                     <input type="radio" value={c} className="sr-only" {...register("ceremony")} />
                     <span className="font-semibold">{t(`ceremonies.${c}.label`)}</span>
-                    <span className="text-xs leading-snug text-muted-foreground">{t(`ceremonies.${c}.hint`)}</span>
+                    <span className="text-sm leading-snug text-muted-foreground">{t(`ceremonies.${c}.hint`)}</span>
                   </label>
                 ))}
               </div>
@@ -198,7 +198,7 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
 
       {step === 1 && (
         <div className="grid gap-4">
-          <p className="text-sm text-muted-foreground">{t("functionHint")}</p>
+          <p className="text-base text-muted-foreground">{t("functionHint")}</p>
           <Field id="fn-name" label={tf("name")} hint={tf("nameHint")} error={errorText(fnErr?.name?.message)}>
             <Input className="h-10" {...describe("fn-name", fnErr?.name?.message)} {...register("function.name")} />
           </Field>
@@ -249,25 +249,25 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
       {step === 2 && (
         <div className="grid gap-4">
           <fieldset className="grid gap-2" aria-describedby="languages-hint">
-            <legend className="mb-1 text-sm font-medium">{t("languages")}</legend>
+            <legend className="mb-1 text-base font-medium">{t("languages")}</legend>
             {locales.map((l) => (
-              <label key={l} className="flex min-h-10 items-center gap-3 rounded-lg border px-3 text-sm">
+              <label key={l} className="flex min-h-10 items-center gap-3 rounded-lg border px-3 text-base">
                 <input type="checkbox" value={l} className="size-4" {...register("languages")} />
                 {tLang(l)}
               </label>
             ))}
-            <p id="languages-hint" className="text-xs text-muted-foreground">
+            <p id="languages-hint" className="text-sm text-muted-foreground">
               {t("languagesHint")}
             </p>
             {errors.languages && (
-              <p role="alert" className="text-sm text-destructive">
+              <p role="alert" className="text-base text-destructive">
                 {errorText(errors.languages.message)}
               </p>
             )}
           </fieldset>
           <Field id="slug" label={t("slug")} error={errorText(errors.slug?.message)}>
             <div className="flex items-center gap-1">
-              <span className="text-sm text-muted-foreground">/e/</span>
+              <span className="text-base text-muted-foreground">/e/</span>
               <Input
                 className="h-10"
                 autoCapitalize="none"
@@ -283,7 +283,7 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
       )}
 
       {formError && (
-        <p role="alert" className="text-sm text-destructive">
+        <p role="alert" className="text-base text-destructive">
           {formError}
         </p>
       )}

@@ -23,7 +23,7 @@ export function Process() {
   return (
     <section id="process" ref={ref} aria-labelledby="process-title" className="mx-auto max-w-7xl scroll-mt-20 px-5 py-28 md:px-8 lg:py-36">
       <Eyebrow>{t("process.eyebrow")}</Eyebrow>
-      <h2 id="process-title" className="mt-4 max-w-3xl font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-[1] font-medium text-ink">
+      <h2 id="process-title" className="mt-4 max-w-3xl font-display text-display leading-[1] font-medium text-ink">
         <MaskedLines lines={[t("process.title")]} />
       </h2>
       <div className="relative mt-16">
@@ -33,7 +33,7 @@ export function Process() {
           {STEPS.map((key, i) => (
             <li key={key}>
               <Reveal delay={i * 0.12}>
-                <p className="font-display text-6xl text-brass italic">{String(i + 1).padStart(2, "0")}</p>
+                <p className="font-display text-display text-brass italic">{String(i + 1).padStart(2, "0")}</p>
                 <h3 className="mt-4 font-display text-2xl text-ink">{t(`steps.${key}.title`)}</h3>
                 <p className="mt-3 font-atelier leading-relaxed text-stone">{t(`steps.${key}.body`)}</p>
               </Reveal>
@@ -59,7 +59,7 @@ export function Pricing() {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div className="max-w-2xl">
             <Eyebrow>{t("eyebrow")}</Eyebrow>
-            <h2 id="pricing-title" className="mt-4 font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-[1] font-medium text-ink">
+            <h2 id="pricing-title" className="mt-4 font-display text-display leading-[1] font-medium text-ink">
               <MaskedLines lines={[t("title")]} />
             </h2>
             <p className="mt-6 font-atelier text-lg text-stone">{t("body")}</p>
@@ -73,11 +73,11 @@ export function Pricing() {
             const popular = plan.popular === true;
             return (
               <Reveal key={plan.key} delay={i * 0.1} className={cn(PAPER, "relative flex flex-col rounded-sm p-8", popular && "bg-ceylon text-alabaster lg:-translate-y-4")}>
-                {popular && <p className="absolute -top-3 left-8 rounded-full bg-brass px-3 py-1 font-atelier text-[0.62rem] font-semibold tracking-[0.2em] text-ink uppercase">{t("popular")}</p>}
+                {popular && <p className="absolute -top-3 left-8 rounded-full bg-brass px-3 py-1 font-atelier text-xs font-semibold tracking-[0.2em] text-ink uppercase">{t("popular")}</p>}
                 <p className="font-display text-3xl">{t(`plans.${plan.key}.name`)}</p>
                 <p className={cn("mt-1 font-atelier text-sm", popular ? "text-alabaster/70" : "text-stone")}>{t(`plans.${plan.key}.desc`)}</p>
                 <p className="mt-8 flex items-baseline gap-2">
-                  <span className="relative inline-block overflow-hidden font-display text-5xl">
+                  <span className="relative inline-block overflow-hidden font-display text-4xl">
                     <AnimatePresence mode="popLayout" initial={false}>
                       <motion.span key={currency} className="block" initial={{ y: "100%", opacity: 0 }} animate={{ y: "0%", opacity: 1 }} exit={{ y: "-100%", opacity: 0 }} transition={{ duration: 0.45, ease: EASE }}>
                         {money.format(plan[currency])}
@@ -107,8 +107,7 @@ export function Pricing() {
                   // The chosen plan rides through sign-up and is stored on the account.
                   href={`/register?plan=${plan.key}`}
                   className={cn(
-                    "mt-10 rounded-full py-3 text-center font-atelier text-sm font-medium transition-colors",
-                    popular ? "bg-alabaster text-ink hover:bg-brass" : "border border-ink text-ink hover:bg-ink hover:text-alabaster",
+                    "btn btn-xl mt-10", popular ? "btn-inverse" : "btn-secondary",
                   )}
                 >
                   {t("cta", { plan: t(`plans.${plan.key}.name`) })}
@@ -131,7 +130,7 @@ export function Stories() {
     <section aria-labelledby="stories-title" className="mx-auto grid max-w-7xl gap-14 px-5 py-28 md:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:py-36">
       <div>
         <Eyebrow>{t("eyebrow")}</Eyebrow>
-        <h2 id="stories-title" className="mt-4 font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-[1] font-medium text-ink">
+        <h2 id="stories-title" className="mt-4 font-display text-display leading-[1] font-medium text-ink">
           <MaskedLines lines={[t("title")]} />
         </h2>
         <Reveal delay={0.1} className={cn(PAPER, "mt-10 overflow-hidden rounded-sm p-2")}>
@@ -142,7 +141,7 @@ export function Stories() {
         {STORIES.map((key, i) => (
           <li key={key}>
             <Reveal delay={i * 0.1} className={cn(PAPER, "rounded-sm p-8")}>
-              <p className="mb-4 inline-block rounded-full border border-cinnamon/40 px-2.5 py-0.5 font-atelier text-[0.62rem] tracking-[0.16em] text-cinnamon uppercase">{t("placeholder")}</p>
+              <p className="mb-4 inline-block rounded-full border border-cinnamon/40 px-2.5 py-0.5 font-atelier text-xs tracking-[0.16em] text-cinnamon uppercase">{t("placeholder")}</p>
               <blockquote className="font-display text-2xl leading-snug text-ink italic">“{t(`items.${key}.quote`)}”</blockquote>
               <p className="mt-5 font-atelier text-sm font-medium text-ink">{t(`items.${key}.names`)}</p>
               <p className="font-atelier text-xs text-stone">{t(`items.${key}.where`)}</p>
@@ -161,7 +160,7 @@ export function Faq() {
   const [open, setOpen] = useState<string | null>(FAQ[0]);
   return (
     <section id="faq" aria-labelledby="faq-title" className="mx-auto max-w-4xl scroll-mt-20 px-5 py-28 md:px-8 lg:py-36">
-      <h2 id="faq-title" className="font-display text-[clamp(2.4rem,5vw,4.4rem)] leading-[1] font-medium text-ink">
+      <h2 id="faq-title" className="font-display text-display leading-[1] font-medium text-ink">
         <MaskedLines lines={[t("title")]} />
       </h2>
       <div className="mt-12 border-t border-brass/40">
@@ -215,13 +214,13 @@ export function ClosingCta() {
       <PondCanvas className="absolute inset-0 size-full" />
       <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(3,13,10,0.72),rgba(3,13,10,0.3)_70%)]" />
       <div className="relative mx-auto max-w-5xl px-5 py-28 text-center md:px-8 lg:py-40">
-        <h2 id="cta-title" className="font-display text-[clamp(2.6rem,6vw,5.4rem)] leading-[1] font-medium">
+        <h2 id="cta-title" className="font-display text-display leading-[1] font-medium">
           <MaskedLines lines={[t("title")]} />
         </h2>
         <Reveal delay={0.1}>
           <p className="mx-auto mt-8 max-w-xl font-atelier text-lg text-alabaster/70">{t("body")}</p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-6">
-            <Link href={signedIn ? "/dashboard" : "/register"} className="rounded-full bg-brass px-8 py-4 font-atelier text-sm font-semibold text-ink transition-colors hover:bg-alabaster">
+            <Link href={signedIn ? "/dashboard" : "/register"} className="btn btn-inverse btn-xl px-8 font-semibold">
               {signedIn ? nav("dashboard") : t("start")}
             </Link>
             {!signedIn && (

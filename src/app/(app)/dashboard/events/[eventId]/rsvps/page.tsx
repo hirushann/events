@@ -140,10 +140,10 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
         {title}
       </h3>
       {rows.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("none")}</p>
+        <p className="text-base text-muted-foreground">{t("none")}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full text-base">
             <thead className="text-left text-muted-foreground">
               <tr>
                 <th className="py-1 font-medium">{t("group")}</th>
@@ -180,19 +180,19 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
         <>
           <ul className="grid gap-1.5">
             {s.counts.map((c) => (
-              <li key={c.option} className="grid grid-cols-[minmax(6rem,10rem)_1fr_2.5rem] items-center gap-2 text-sm">
+              <li key={c.option} className="grid grid-cols-[minmax(6rem,10rem)_1fr_2.5rem] items-center gap-2 text-base">
                 <span className="truncate">{c.option}</span>
                 <Bar value={c.count} max={Math.max(...s.counts.map((x) => x.count), 1)} />
                 <span className="text-right tabular-nums">{c.count}</span>
               </li>
             ))}
           </ul>
-          <p className="text-xs text-muted-foreground">{t("answered", { answered: s.answered, total: s.total })}</p>
+          <p className="text-sm text-muted-foreground">{t("answered", { answered: s.answered, total: s.total })}</p>
         </>
       ) : s.answers.length === 0 ? (
-        <p className="text-sm text-muted-foreground">{t("noAnswers")}</p>
+        <p className="text-base text-muted-foreground">{t("noAnswers")}</p>
       ) : (
-        <ul className="grid max-h-60 gap-1 overflow-y-auto text-sm">
+        <ul className="grid max-h-60 gap-1 overflow-y-auto text-base">
           {s.answers.map((a, i) => (
             <li key={i}>
               <span className="text-muted-foreground">
@@ -228,7 +228,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
             />
           </svg>
           <div>
-            <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("responded")}</dt>
+            <dt className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{t("responded")}</dt>
             <dd className="font-heading text-4xl font-semibold lining-nums tabular-nums">
               {stats.totals.responded}
               <span className="text-xl text-muted-foreground">/{stats.totals.households}</span>
@@ -242,7 +242,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
           ] as const
         ).map(([label, value, tone]) => (
           <div key={label} className="rounded-2xl border bg-card p-5">
-            <dt className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{label}</dt>
+            <dt className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{label}</dt>
             <dd className={`font-heading text-4xl font-semibold lining-nums tabular-nums ${tone}`}>{value}</dd>
           </div>
         ))}
@@ -252,7 +252,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
         <h2 id="per-function" className="text-lg font-semibold">
           {t("perFunction")}
         </h2>
-        <p className="flex flex-wrap gap-4 text-xs text-muted-foreground">
+        <p className="flex flex-wrap gap-4 text-sm text-muted-foreground">
           <span>
             <span className="mr-1 inline-block size-2.5 rounded-full bg-success" />
             {t("attending")}
@@ -277,7 +277,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
                 </a>
               </div>
               <StackedBar {...f} />
-              <p className="text-sm tabular-nums">
+              <p className="text-base tabular-nums">
                 {t("functionCounts", {
                   attending: f.attending,
                   declined: f.declined,
@@ -305,13 +305,13 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
             <h2 id="notes" className="text-lg font-semibold">
               {t(event.type === "WEDDING" || event.type === "ENGAGEMENT" ? "blessings" : "notes")} ({notes.length})
             </h2>
-            <p className="text-sm text-muted-foreground">{t("notesHint")}</p>
+            <p className="text-base text-muted-foreground">{t("notesHint")}</p>
           </div>
           <ul className="grid gap-3">
             {notes.map((n) => (
               <li key={n.id} className="grid gap-1 rounded-xl border bg-muted/30 p-3.5">
                 <p className="whitespace-pre-line">{n.message}</p>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-base text-muted-foreground">
                   {n.authorName} · {format.dateTime(n.updatedAt, { dateStyle: "medium", timeZone: event.timezone })}
                 </p>
               </li>
@@ -330,16 +330,16 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
           {t("notRepliedTitle", { count: stats.pending.length })}
         </h2>
         {stats.pending.length === 0 ? (
-          <p className="text-sm text-muted-foreground">{t("allReplied")}</p>
+          <p className="text-base text-muted-foreground">{t("allReplied")}</p>
         ) : (
-          <ul className="grid gap-2 text-sm">
+          <ul className="grid gap-2 text-base">
             {stats.pending.map((h) => {
               const last = lastReminder.get(h.id);
               return (
                 <li key={h.id} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t pt-2">
                   <span className="grid">
                     <span className="font-medium">{h.name}</span>
-                    <span className="text-xs text-muted-foreground">
+                    <span className="text-sm text-muted-foreground">
                       {[h.phone, h.email ?? t("noEmail")].filter(Boolean).join(" · ")}
                       {last && ` · ${t(last.status === "FAILED" ? "reminderFailed" : "reminderSent", { date: date(last.createdAt) })}`}
                     </span>

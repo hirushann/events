@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { prototypeMode } from "@/lib/flags";
 import { hasReplied, householdStatus, inviteStage } from "@/lib/guests";
 import { requireEventAccess } from "@/server/access";
@@ -55,5 +56,11 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/event
     };
   });
 
-  return <GuestList eventId={event.id} households={rows} functions={functions} canEdit={role !== "HELPER"} messaging={!prototypeMode()} />;
+  return (
+    <>
+      {/* The list has no visible title of its own: name the section for the heading outline (h1 is the event). */}
+      <h2 className="sr-only">{(await getTranslations("event.tabs"))("guests")}</h2>
+      <GuestList eventId={event.id} households={rows} functions={functions} canEdit={role !== "HELPER"} messaging={!prototypeMode()} />
+    </>
+  );
 }
