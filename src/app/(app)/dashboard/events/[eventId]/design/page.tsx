@@ -16,6 +16,7 @@ import { TemplateGallery } from "../../../templates/gallery";
 import { BlankDesignButtons } from "./blank-design";
 import { DesignEditor } from "./editor";
 import { pageTitle } from "@/lib/page-title";
+import { downloadsLocked } from "@/server/paymentslk";
 
 export const generateMetadata = pageTitle("event.tabs", "design");
 
@@ -67,14 +68,18 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
         <link rel="stylesheet" href={fontsCssUrl(fontsUsed(loaded.design))} precedence="default" />
         <DesignThumb design={loaded.design} data={loaded.data} width={320} />
         <p className="text-base text-muted-foreground">{t("readOnly")}</p>
-        <div className="flex gap-2">
-          <a className={buttonVariants({ variant: "outline" })} href={`/api/events/${event.id}/design/png?d=${loaded.row.id}`} download>
-            {t("downloadPng")}
-          </a>
-          <a className={buttonVariants({ variant: "outline" })} href={`/api/events/${event.id}/design/pdf?d=${loaded.row.id}`} download>
-            {t("downloadPdf")}
-          </a>
-        </div>
+        {downloadsLocked(event.plan) ? (
+          <p className="text-base text-muted-foreground">{t("downloadNeedsPlan")}</p>
+        ) : (
+          <div className="flex gap-2">
+            <a className={buttonVariants({ variant: "outline" })} href={`/api/events/${event.id}/design/png?d=${loaded.row.id}`} download>
+              {t("downloadPng")}
+            </a>
+            <a className={buttonVariants({ variant: "outline" })} href={`/api/events/${event.id}/design/pdf?d=${loaded.row.id}`} download>
+              {t("downloadPdf")}
+            </a>
+          </div>
+        )}
       </div>
     );
   }
@@ -88,6 +93,7 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
     <DesignEditor
       key={loaded.row.id}
       eventId={event.id}
+      downloadsLocked={downloadsLocked(event.plan)}
       designId={loaded.row.id}
       format={format}
       designs={designs.map((d) => ({ id: d.id, format: isFormat(d.format) ? d.format : "card", name: d.name }))}

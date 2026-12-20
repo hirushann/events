@@ -15,6 +15,9 @@ export const PLAN_INFO: Record<PaidPlan, { key: "essential" | "signature" | "her
   HERITAGE: { key: "heritage", LKR: 24000, USD: 89, households: null },
 };
 
+/** The plans ranked below `plan` (FREE < ESSENTIAL < SIGNATURE < HERITAGE). */
+export const plansBelow = (plan: Plan): Plan[] => PLANS.slice(0, PLANS.indexOf(plan));
+
 export const isPaidPlan = (value: unknown): value is PaidPlan => PAID_PLANS.includes(value as PaidPlan);
 
 /** A plan from a URL or form (?plan=signature); anything else is null. */
@@ -51,13 +54,21 @@ export function upgradePrice(current: Plan, target: PaidPlan): number | null {
 
 const line = (max: number) => z.string().trim().min(1, "required").max(max, "tooLong");
 
-/** Payer details the payment gateway requires, and that the receipt shows. */
+/**
+ * Payer details given at checkout and shown on the receipt. payments.lk needs only a name (the account email is
+ * sent with it); the phone is optional. Address, city and country are kept for receipts of earlier payments.
+ */
 export const billingSchema = z.object({
   name: line(80),
-  phone: z.string().trim().regex(/^\+?[0-9 ()-]{6,20}$/, "invalidPhone"),
-  address: line(200),
-  city: line(80),
-  country: line(60),
+  phone: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^\+?[0-9 ()-]{6,20}$/.test(v), "invalidPhone")
+    .optional()
+    .default(""),
+  address: z.string().trim().max(200, "tooLong").optional(),
+  city: z.string().trim().max(80, "tooLong").optional(),
+  country: z.string().trim().max(60, "tooLong").optional(),
 });
 export type Billing = z.output<typeof billingSchema>;
 

@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { requireEventAccess } from "@/server/access";
 import { loadEventDesign } from "@/server/designs";
+import { downloadsLocked } from "@/server/paymentslk";
 import { getRender } from "@/server/render";
 
 // GET /api/events/:eventId/design/png|pdf[?d=designId&page=n] — download a design: PNG of one page (default the
@@ -9,6 +10,8 @@ export async function GET(req: Request, { params }: RouteContext<"/api/events/[e
   const { eventId, format } = await params;
   if (format !== "png" && format !== "pdf") notFound();
   const { event } = await requireEventAccess(eventId);
+  // Free events design and preview only; the files are part of a plan (the buttons lead to the Plan page).
+  if (downloadsLocked(event.plan)) return new Response("A plan is needed to download this design.", { status: 402 });
   const q = new URL(req.url).searchParams;
   const loaded = await loadEventDesign(event, q.get("d"));
   if (!loaded) notFound();

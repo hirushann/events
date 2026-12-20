@@ -228,7 +228,7 @@
         "i4": "Seating plan and the caterer report"
       },
       "free": "Free to design. Pay when you publish.",
-      "methods": "Pay by Visa or Mastercard on PayHere's secure page."
+      "methods": "Pay by Visa or Mastercard on the secure payments.lk page."
     },
     "stories": {
       "eyebrow": "Couple stories",
@@ -548,7 +548,7 @@
       "draftHint": "Draft: guest links show “not ready yet” and no reminders are sent until you publish.",
       "confirmUnpublish": "Take this event back to draft? Guests' links will show “not ready yet” and reminders stop until you publish again.",
       "choosePlan": "Choose a plan to publish",
-      "planHint": "Designing and previewing are free. Publishing needs a plan.",
+      "planHint": "Plans from LKR {price} per event. Designing and previewing stay free.",
       "confirmTitle": "Publish this event?",
       "confirmBody": "Guests who open their link will see the invitation and can reply. You can take it back to draft at any time.",
       "noGuestsTitle": "Publish without guests?",
@@ -733,7 +733,7 @@
     "generic": "Something went wrong. Please try again.",
     "imageType": "Use a JPG, PNG or WebP image.",
     "fileTooLarge": "Images must be 8 MB or smaller.",
-    "storageUnavailable": "Image uploads aren't set up yet (storage not configured).",
+    "storageUnavailable": "Image uploads aren't available right now. Please try again later.",
     "uploadFailed": "Upload failed. Please try again.",
     "invalidPhone": "Enter a valid phone number.",
     "invalidEmail": "Enter a valid email address.",
@@ -752,7 +752,7 @@
     "tooManyTags": "A household can have up to 10 tags.",
     "twoOptions": "Add at least two choices.",
     "rateLimited": "Too many tries. Please wait a few minutes.",
-    "jobsUnavailable": "The job runner isn't reachable. Try again in a minute.",
+    "jobsUnavailable": "That couldn't start just now. Please try again in a minute.",
     "closed": "The RSVP deadline has passed.",
     "notPublished": "Publish the event first.",
     "pageSize": "All pages of a design must be the same size.",
@@ -769,6 +769,7 @@
     "tableFull": "That table doesn't have enough free seats.",
     "capacityBelowSeated": "Move guests off the higher-numbered seats before making this table smaller.",
     "paymentsOff": "Online payment is not switched on yet.",
+    "paymentsError": "We couldn’t start the payment. Please try again in a minute.",
     "notAnUpgrade": "This event is already on that plan or a larger one.",
     "planTooSmall": "Your guest list has more households than that plan allows.",
     "planRequired": "Choose a plan before publishing.",
@@ -776,7 +777,18 @@
     "pastDate": "That date has already passed.",
     "inviteInvalid": "This invite link no longer works. Ask the event's owner for a new one.",
     "requiredField": "{field} is needed.",
-    "tooLongField": "{field} is too long. Shorten it."
+    "tooLongField": "{field} is too long. Shorten it.",
+    "planOutgrown": "The guest list is now larger than this event's plan covers. Upgrade the plan to publish.",
+    "alreadyPaid": "This event's payment has already gone through. The page has been updated.",
+    "paymentInProgress": "A payment for this event is still being processed. Please wait a minute before trying again; you won't be charged twice.",
+    "network": "The connection dropped. Your changes are still here: please try again.",
+    "full": "This event's plan has no room for more guests. Please contact the hosts.",
+    "seePlans": "See plans",
+    "page": {
+      "title": "Something went wrong",
+      "body": "This page couldn't load, often because the connection dropped. Nothing you saved is lost.",
+      "retry": "Try again"
+    }
   },
   "design": {
     "filterType": "Event",
@@ -1080,7 +1092,9 @@
       "hue": "Hue",
       "hex": "Colour code"
     },
-    "confirmReplaceYes": "Replace design"
+    "confirmReplaceYes": "Replace design",
+    "downloadNeedsPlan": "PNG and PDF downloads come with a plan. Designing and previewing stay free.",
+    "choosePlan": "See plans"
   },
   "guest": {
     "open": "Tap to open",
@@ -1156,7 +1170,9 @@
         "required": "Please fill this in.",
         "invalidPhone": "Please enter a valid phone number.",
         "notPublished": "This invitation isn't published yet, so replies can't be saved.",
-        "alreadyInvited": "This number is already on the guest list. Please use the personal link the hosts sent you, or ask them to send it again."
+        "alreadyInvited": "This number is already on the guest list. Please use the personal link the hosts sent you, or ask them to send it again.",
+        "network": "The connection dropped. Your answers are still here: please send again.",
+        "full": "Replies through this link are full. Please contact the hosts."
       },
       "open": {
         "intro": "Enter your name and phone number to reply.",
@@ -1190,6 +1206,11 @@
       "days": "days",
       "hours": "hours",
       "minutes": "minutes"
+    },
+    "errorPage": {
+      "title": "Sorry, something went wrong",
+      "body": "The connection may have dropped. Please try again.",
+      "retry": "Try again"
     }
   },
   "share": {
@@ -1251,7 +1272,10 @@
     "select": "Select {name}",
     "bulkSent": "{count, plural, one {# household} other {# households}} marked as sent.",
     "bulkNotSent": "{count, plural, one {# household} other {# households}} marked as not sent.",
-    "noMatches": "No household matches that search."
+    "noMatches": "No household matches that search.",
+    "publishToShare": "Publish to share",
+    "draftRows": "These personal links open once the invitation is published.",
+    "helperDraftNote": "The owner or a co-host publishes the invitation; the links open after that."
   },
   "guestPage": {
     "sections": "Sections",
@@ -1444,6 +1468,13 @@
       "range": "{from}–{to} of {total}",
       "prev": "Previous page",
       "next": "Next page"
+    },
+    "usage": {
+      "free": "{count, plural, =0 {No invitations yet.} one {# invitation so far.} other {# invitations so far.}} Plans start at LKR {price} for up to {households} invitations; you need one to publish.",
+      "limited": "{count} of {limit} invitations used on the {plan} plan.",
+      "unlimited": "{count} invitations. The {plan} plan has no limit.",
+      "choose": "Choose a plan",
+      "upgrade": "Upgrade"
     }
   },
   "rsvpSettings": {
@@ -1809,7 +1840,7 @@
         "cta": "Add a function"
       },
       "design": {
-        "body": "Pick a Kandyan, Tamil, coastal or modern design, then make it yours with your names, colours and photos.",
+        "body": "Pick a design you love, then make it yours with your names, colours and photos.",
         "cta": "Choose a design"
       },
       "guests": {
@@ -1952,15 +1983,15 @@
     "choose": "Choose {plan}",
     "selected": "Selected",
     "billingTitle": "Billing details",
-    "billingHint": "PayHere needs these to take the payment. They also appear on your receipt.",
+    "billingHint": "Your name goes on the receipt, which is emailed to {email}. Card details are entered on the payments.lk page, never here.",
     "name": "Full name",
     "phone": "Phone",
     "address": "Address",
     "city": "City",
     "country": "Country",
-    "pay": "Pay {price} with PayHere",
-    "redirecting": "Taking you to PayHere…",
-    "lkrNote": "Charged in Sri Lankan rupees. You pay on PayHere's page; we never see your card.",
+    "pay": "Pay {price} by card",
+    "redirecting": "Taking you to payments.lk…",
+    "lkrNote": "Charged in Sri Lankan rupees. You pay on the secure payments.lk page; we never see your card.",
     "off": "Online payment is not switched on yet, so publishing is free for now.",
     "ownerOnly": "Only the event's owner can pay for a plan.",
     "top": "This event is on the top plan.",
@@ -1968,9 +1999,14 @@
       "paid": "Payment received. This event is on the {plan} plan.",
       "pending": "We are confirming your payment. This page updates by itself.",
       "failed": "The payment did not go through. You have not been charged.",
-      "cancelled": "Payment cancelled. Nothing was charged."
+      "cancelled": "Payment cancelled. Nothing was charged.",
+      "slow": "This is taking longer than usual. You won't be charged twice: if the payment went through, this page updates on its own, and you can safely leave it.",
+      "support": "Message us on WhatsApp"
     },
-    "backToEvent": "Back to the event"
+    "backToEvent": "Back to the event",
+    "planItem": "{plan} plan",
+    "phoneOptional": "Phone (optional)",
+    "publishNow": "Publish the invitation now"
   },
   "receipt": {
     "title": "Receipt",
@@ -1981,7 +2017,7 @@
     "amount": "Amount paid",
     "method": "Payment method",
     "methods": {
-      "payhere": "Card, through PayHere",
+      "paymentslk": "Card, through payments.lk",
       "manual": "Bank transfer, confirmed by our team"
     },
     "reference": "Payment reference",

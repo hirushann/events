@@ -21,13 +21,14 @@ import {
   slugInputSchema,
   slugSchema,
 } from "@/lib/events";
+import { planFits } from "@/lib/plans";
 import { fail, invalid, ok, type Result } from "@/lib/result";
 import { requireEventAccess, requireUserId } from "@/server/access";
 import { db } from "@/server/db";
 import { slugBeforeDelete, softDeletedEvent } from "@/server/events";
 import { eventLanguages, eventTag, guestUrl, slugTag } from "@/server/guest";
 import { hashPassword } from "@/server/password";
-import { paymentsEnabled } from "@/server/payhere";
+import { paymentsEnabled } from "@/server/paymentslk";
 
 // After a change guests can see: expire the cached guest page (src/server/guest.ts) and refresh this view.
 function changed(eventId: string, ...slugs: string[]) {
@@ -178,7 +179,12 @@ export async function setPublished(eventId: unknown, input: unknown): Promise<Re
   if (!on.success) return invalid(on.error);
   if (event.status === "ARCHIVED") return fail("notFound");
   // Free to design and preview; publishing needs a paid plan once payments are switched on.
-  if (on.data && event.plan === "FREE" && paymentsEnabled()) return fail("planRequired");
+  if (on.data && paymentsEnabled()) {
+    if (event.plan === "FREE") return fail("planRequired");
+    // A draft has no household cap, so the list can outgrow the plan bought for it: check again before going live.
+    const households = await db.household.count({ where: { eventId: event.id, deletedAt: null } });
+    if (!planFits(event.plan, households)) return fail("planOutgrown");
+  }
   await db.event.update({ where: { id: event.id }, data: { status: on.data ? "PUBLISHED" : "DRAFT" } });
   changed(event.id);
   if (!on.data) return ok(null);

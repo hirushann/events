@@ -171,6 +171,7 @@ model Event {
   // WhatsApp/SMS: each send spends credits (src/lib/messaging.ts); hosts top up via Payment.
   messageCredits    Int         @default(0)
   messagingSchedule Json? // { reminderDays: number[], dayBefore: boolean } for WhatsApp/SMS; see src/lib/messaging.ts
+  inviteVersion     Int         @default(0) // part of co-host invite link signatures; bumped to cancel every link (src/server/cohost.ts)
   deletedAt         DateTime?
   createdAt         DateTime    @default(now())
   updatedAt         DateTime    @updatedAt

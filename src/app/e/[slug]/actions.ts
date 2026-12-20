@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { phoneKey } from "@/lib/guests";
+import { hasRoom } from "@/lib/plans";
 import { fail, invalid, ok, type Result } from "@/lib/result";
 import { openRsvpSchema, planRsvp, rsvpClosed, rsvpSchema } from "@/lib/rsvp";
 import { db } from "@/server/db";
@@ -11,6 +12,8 @@ import { clientIp, rateLimit } from "@/server/rate-limit";
 import { loadRsvp, saveNote, saveRsvp } from "@/server/rsvp";
 
 const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
+const TOKEN = /^[A-Za-z0-9_-]{16,64}$/;
 const guestEvent = (slug: unknown) => (typeof slug === "string" && slug.length <= 100 ? getGuestEvent(slug) : null);
 
 /** Password gate: on success sets the pass cookie; the page re-renders with the invitation. */
@@ -29,7 +32,10 @@ export async function submitRsvp(slug: unknown, token: unknown, input: unknown):
   const event = await guestEvent(slug);
   if (!event) return fail("notFound");
   if (!event.published) return fail("notPublished");
-  if (!rateLimit(`rsvp:${await clientIp()}`, 30, 10 * MINUTE)) return fail("rateLimited");
+  // Per invitation, not per address: many phones on one mobile network share an IP, and the evening an invitation
+  // goes out a whole family may reply at once. The per-address ceiling only stops a script.
+  if (typeof token !== "string" || !TOKEN.test(token)) return fail("notFound");
+  if (!rateLimit(`rsvp:${token}`, 20, 10 * MINUTE) || !rateLimit(`rsvp-ip:${await clientIp()}`, 300, 10 * MINUTE)) return fail("rateLimited");
   if (rsvpClosed(event.rsvpDeadline)) return fail("closed");
   const parsed = rsvpSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
@@ -53,8 +59,8 @@ export async function submitRsvp(slug: unknown, token: unknown, input: unknown):
 /** A personal link was opened in a browser: note the first time, for the host's sent / opened / replied view. */
 export async function markOpened(slug: unknown, token: unknown): Promise<Result> {
   const event = await guestEvent(slug);
-  if (!event?.published || typeof token !== "string" || !/^[A-Za-z0-9_-]{16,64}$/.test(token)) return fail("notFound");
-  if (!rateLimit(`opened:${await clientIp()}`, 60, 10 * MINUTE)) return fail("rateLimited");
+  if (!event?.published || typeof token !== "string" || !TOKEN.test(token)) return fail("notFound");
+  if (!rateLimit(`opened:${token}`, 10, 10 * MINUTE) || !rateLimit(`opened-ip:${await clientIp()}`, 600, 10 * MINUTE)) return fail("rateLimited");
   await db.household.updateMany({ where: { eventId: event.id, inviteToken: token, deletedAt: null, openedAt: null }, data: { openedAt: new Date() } });
   return ok();
 }
@@ -73,7 +79,9 @@ export async function startOpenRsvp(slug: unknown, input: unknown): Promise<Resu
   if (rsvpClosed(event.rsvpDeadline)) return fail("closed");
   const parsed = openRsvpSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  if (!rateLimit(`open-rsvp:${await clientIp()}`, 10, 10 * MINUTE)) return fail("rateLimited");
+  if (!rateLimit(`open-rsvp:${await clientIp()}`, 20, 10 * MINUTE)) return fail("rateLimited");
+  // However many addresses a script uses, one event takes at most 150 self-added households a day.
+  if (!rateLimit(`open-rsvp-event:${event.id}`, 150, DAY)) return fail("rateLimited");
 
   const key = phoneKey(parsed.data.phone);
   const households = await db.household.findMany({
@@ -81,6 +89,12 @@ export async function startOpenRsvp(slug: unknown, input: unknown): Promise<Resu
     select: { phone: true },
   });
   if (households.some((h) => phoneKey(h.phone!) === key)) return fail("alreadyInvited");
+  // Self-added households count against the plan like any other.
+  const [plan, count] = await Promise.all([
+    db.event.findUniqueOrThrow({ where: { id: event.id }, select: { plan: true } }),
+    db.household.count({ where: { eventId: event.id, deletedAt: null } }),
+  ]);
+  if (!hasRoom(plan.plan, count)) return fail("full");
 
   const token = newInviteToken();
   await db.household.create({

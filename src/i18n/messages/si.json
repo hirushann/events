@@ -228,7 +228,7 @@
         "i4": "ආසන සැලැස්ම සහ ආහාර සැපයුම්කරුගේ වාර්තාව"
       },
       "free": "නිර්මාණය නොමිලේ. ගෙවන්නේ ප්‍රකාශ කරන විට පමණි.",
-      "methods": "PayHere හි ආරක්ෂිත පිටුවෙන් Visa හෝ Mastercard මගින් ගෙවන්න."
+      "methods": "payments.lk හි ආරක්ෂිත පිටුවෙන් Visa හෝ Mastercard මගින් ගෙවන්න."
     },
     "stories": {
       "eyebrow": "යුවළයන්ගේ කතා",
@@ -548,7 +548,7 @@
       "draftHint": "[TODO] Draft: guest links show “not ready yet” and no reminders are sent until you publish.",
       "confirmUnpublish": "[TODO] Take this event back to draft? Guests' links will show “not ready yet” and reminders stop until you publish again.",
       "choosePlan": "[TODO] Choose a plan to publish",
-      "planHint": "[TODO] Designing and previewing are free. Publishing needs a plan.",
+      "planHint": "[TODO] Plans from LKR {price} per event. Designing and previewing stay free.",
       "confirmTitle": "[TODO] Publish this event?",
       "confirmBody": "[TODO] Guests who open their link will see the invitation and can reply. You can take it back to draft at any time.",
       "noGuestsTitle": "[TODO] Publish without guests?",
@@ -733,7 +733,7 @@
     "generic": "[TODO] Something went wrong. Please try again.",
     "imageType": "[TODO] Use a JPG, PNG or WebP image.",
     "fileTooLarge": "[TODO] Images must be 8 MB or smaller.",
-    "storageUnavailable": "[TODO] Image uploads aren't set up yet (storage not configured).",
+    "storageUnavailable": "[TODO] Image uploads aren't available right now. Please try again later.",
     "uploadFailed": "[TODO] Upload failed. Please try again.",
     "invalidPhone": "[TODO] Enter a valid phone number.",
     "invalidEmail": "[TODO] Enter a valid email address.",
@@ -752,7 +752,7 @@
     "tooManyTags": "[TODO] A household can have up to 10 tags.",
     "twoOptions": "[TODO] Add at least two choices.",
     "rateLimited": "[TODO] Too many tries. Please wait a few minutes.",
-    "jobsUnavailable": "[TODO] The job runner isn't reachable. Try again in a minute.",
+    "jobsUnavailable": "[TODO] That couldn't start just now. Please try again in a minute.",
     "closed": "[TODO] The RSVP deadline has passed.",
     "notPublished": "[TODO] Publish the event first.",
     "pageSize": "[TODO] All pages of a design must be the same size.",
@@ -769,6 +769,7 @@
     "tableFull": "එම මේසයේ ප්‍රමාණවත් හිස් ආසන නැත.",
     "capacityBelowSeated": "මේසය කුඩා කිරීමට පෙර ඉහළ අංක ආසනවල අමුත්තන් ඉවත් කරන්න.",
     "paymentsOff": "[TODO] Online payment is not switched on yet.",
+    "paymentsError": "[TODO] We couldn’t start the payment. Please try again in a minute.",
     "notAnUpgrade": "[TODO] This event is already on that plan or a larger one.",
     "planTooSmall": "[TODO] Your guest list has more households than that plan allows.",
     "planRequired": "[TODO] Choose a plan before publishing.",
@@ -776,7 +777,18 @@
     "pastDate": "[TODO] That date has already passed.",
     "inviteInvalid": "[TODO] This invite link no longer works. Ask the event's owner for a new one.",
     "requiredField": "[TODO] {field} is needed.",
-    "tooLongField": "[TODO] {field} is too long. Shorten it."
+    "tooLongField": "[TODO] {field} is too long. Shorten it.",
+    "planOutgrown": "[TODO] The guest list is now larger than this event's plan covers. Upgrade the plan to publish.",
+    "alreadyPaid": "[TODO] This event's payment has already gone through. The page has been updated.",
+    "paymentInProgress": "[TODO] A payment for this event is still being processed. Please wait a minute before trying again; you won't be charged twice.",
+    "network": "[TODO] The connection dropped. Your changes are still here: please try again.",
+    "full": "[TODO] This event's plan has no room for more guests. Please contact the hosts.",
+    "seePlans": "[TODO] See plans",
+    "page": {
+      "title": "[TODO] Something went wrong",
+      "body": "[TODO] This page couldn't load, often because the connection dropped. Nothing you saved is lost.",
+      "retry": "[TODO] Try again"
+    }
   },
   "design": {
     "filterType": "[TODO] Event",
@@ -1080,7 +1092,9 @@
       "hue": "[TODO] Hue",
       "hex": "[TODO] Colour code"
     },
-    "confirmReplaceYes": "[TODO] Replace design"
+    "confirmReplaceYes": "[TODO] Replace design",
+    "downloadNeedsPlan": "[TODO] PNG and PDF downloads come with a plan. Designing and previewing stay free.",
+    "choosePlan": "[TODO] See plans"
   },
   "guest": {
     "open": "විවෘත කිරීමට තට්ටු කරන්න",
@@ -1156,7 +1170,9 @@
         "required": "කරුණාකර මෙය පුරවන්න.",
         "invalidPhone": "කරුණාකර වලංගු දුරකථන අංකයක් ඇතුළත් කරන්න.",
         "notPublished": "මෙම ආරාධනය තවම ප්‍රකාශ කර නැති නිසා පිළිතුරු සුරැකිය නොහැක.",
-        "alreadyInvited": "මෙම අංකය දැනටමත් අමුත්තන් ලැයිස්තුවේ ඇත. සත්කාරකයින් ඔබට එවූ පුද්ගලික සබැඳිය භාවිත කරන්න, නැතහොත් එය නැවත එවන ලෙස ඔවුන්ගෙන් ඉල්ලන්න."
+        "alreadyInvited": "මෙම අංකය දැනටමත් අමුත්තන් ලැයිස්තුවේ ඇත. සත්කාරකයින් ඔබට එවූ පුද්ගලික සබැඳිය භාවිත කරන්න, නැතහොත් එය නැවත එවන ලෙස ඔවුන්ගෙන් ඉල්ලන්න.",
+        "network": "සම්බන්ධතාවය බිඳී ගියා. ඔබේ පිළිතුරු මෙහි ඇත: කරුණාකර නැවත යවන්න.",
+        "full": "මෙම සබැඳිය හරහා තවත් පිළිතුරු ලබා ගත නොහැක. කරුණාකර සත්කාරකයින් අමතන්න."
       },
       "open": {
         "intro": "පිළිතුරු දීමට ඔබේ නම සහ දුරකථන අංකය ඇතුළත් කරන්න.",
@@ -1190,6 +1206,11 @@
       "days": "දින",
       "hours": "පැය",
       "minutes": "මිනිත්තු"
+    },
+    "errorPage": {
+      "title": "කණගාටුයි, යමක් වැරදුණා",
+      "body": "සම්බන්ධතාවය බිඳී ගියා විය හැක. කරුණාකර නැවත උත්සාහ කරන්න.",
+      "retry": "නැවත උත්සාහ කරන්න"
     }
   },
   "share": {
@@ -1251,7 +1272,10 @@
     "select": "[TODO] Select {name}",
     "bulkSent": "[TODO] {count, plural, one {# household} other {# households}} marked as sent.",
     "bulkNotSent": "[TODO] {count, plural, one {# household} other {# households}} marked as not sent.",
-    "noMatches": "[TODO] No household matches that search."
+    "noMatches": "[TODO] No household matches that search.",
+    "publishToShare": "[TODO] Publish to share",
+    "draftRows": "[TODO] These personal links open once the invitation is published.",
+    "helperDraftNote": "[TODO] The owner or a co-host publishes the invitation; the links open after that."
   },
   "guestPage": {
     "sections": "[TODO] Sections",
@@ -1444,6 +1468,13 @@
       "range": "[TODO] {from}–{to} of {total}",
       "prev": "[TODO] Previous page",
       "next": "[TODO] Next page"
+    },
+    "usage": {
+      "free": "[TODO] {count, plural, =0 {No invitations yet.} one {# invitation so far.} other {# invitations so far.}} Plans start at LKR {price} for up to {households} invitations; you need one to publish.",
+      "limited": "[TODO] {count} of {limit} invitations used on the {plan} plan.",
+      "unlimited": "[TODO] {count} invitations. The {plan} plan has no limit.",
+      "choose": "[TODO] Choose a plan",
+      "upgrade": "[TODO] Upgrade"
     }
   },
   "rsvpSettings": {
@@ -1809,7 +1840,7 @@
         "cta": "උත්සවයක් එක් කරන්න"
       },
       "design": {
-        "body": "උඩරට, දෙමළ, වෙරළබඩ හෝ නවීන නිර්මාණයක් තෝරා, ඔබේ නම්, වර්ණ සහ ඡායාරූප සමඟ එය ඔබේම කරගන්න.",
+        "body": "[TODO] Pick a design you love, then make it yours with your names, colours and photos.",
         "cta": "නිර්මාණයක් තෝරන්න"
       },
       "guests": {
@@ -1952,15 +1983,15 @@
     "choose": "[TODO] Choose {plan}",
     "selected": "[TODO] Selected",
     "billingTitle": "[TODO] Billing details",
-    "billingHint": "[TODO] PayHere needs these to take the payment. They also appear on your receipt.",
+    "billingHint": "[TODO] Your name goes on the receipt, which is emailed to {email}. Card details are entered on the payments.lk page, never here.",
     "name": "[TODO] Full name",
     "phone": "[TODO] Phone",
     "address": "[TODO] Address",
     "city": "[TODO] City",
     "country": "[TODO] Country",
-    "pay": "[TODO] Pay {price} with PayHere",
-    "redirecting": "[TODO] Taking you to PayHere…",
-    "lkrNote": "[TODO] Charged in Sri Lankan rupees. You pay on PayHere's page; we never see your card.",
+    "pay": "[TODO] Pay {price} by card",
+    "redirecting": "[TODO] Taking you to payments.lk…",
+    "lkrNote": "[TODO] Charged in Sri Lankan rupees. You pay on the secure payments.lk page; we never see your card.",
     "off": "[TODO] Online payment is not switched on yet, so publishing is free for now.",
     "ownerOnly": "[TODO] Only the event's owner can pay for a plan.",
     "top": "[TODO] This event is on the top plan.",
@@ -1968,9 +1999,14 @@
       "paid": "[TODO] Payment received. This event is on the {plan} plan.",
       "pending": "[TODO] We are confirming your payment. This page updates by itself.",
       "failed": "[TODO] The payment did not go through. You have not been charged.",
-      "cancelled": "[TODO] Payment cancelled. Nothing was charged."
+      "cancelled": "[TODO] Payment cancelled. Nothing was charged.",
+      "slow": "[TODO] This is taking longer than usual. You won't be charged twice: if the payment went through, this page updates on its own, and you can safely leave it.",
+      "support": "[TODO] Message us on WhatsApp"
     },
-    "backToEvent": "[TODO] Back to the event"
+    "backToEvent": "[TODO] Back to the event",
+    "planItem": "[TODO] {plan} plan",
+    "phoneOptional": "[TODO] Phone (optional)",
+    "publishNow": "[TODO] Publish the invitation now"
   },
   "receipt": {
     "title": "[TODO] Receipt",
@@ -1981,7 +2017,7 @@
     "amount": "[TODO] Amount paid",
     "method": "[TODO] Payment method",
     "methods": {
-      "payhere": "[TODO] Card, through PayHere",
+      "paymentslk": "[TODO] Card, through payments.lk",
       "manual": "[TODO] Bank transfer, confirmed by our team"
     },
     "reference": "[TODO] Payment reference",

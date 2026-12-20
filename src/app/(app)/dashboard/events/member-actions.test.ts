@@ -10,7 +10,7 @@ vi.mock("next-intl/server", () => ({ getTranslations: async () => (key: string, 
 const requireEventAccess = vi.fn();
 const requireUserId = vi.fn(async () => "u2");
 vi.mock("@/server/access", () => ({ requireEventAccess, requireUserId }));
-const db = { event: { findFirst: vi.fn() }, eventMember: { upsert: vi.fn(), deleteMany: vi.fn() } };
+const db = { event: { findFirst: vi.fn(), update: vi.fn() }, eventMember: { upsert: vi.fn(), deleteMany: vi.fn() } };
 vi.mock("@/server/db", () => ({ db }));
 
 process.env.AUTH_SECRET = "test-secret";
@@ -20,7 +20,7 @@ const actions = await import("./member-actions");
 
 beforeEach(() => {
   vi.clearAllMocks();
-  requireEventAccess.mockResolvedValue({ event: { id: "e1", title: "Amaya & Dinuk" }, role: "OWNER" });
+  requireEventAccess.mockResolvedValue({ event: { id: "e1", title: "Amaya & Dinuk", inviteVersion: 0 }, role: "OWNER" });
 });
 
 describe("co-host invites", () => {
@@ -31,8 +31,8 @@ describe("co-host invites", () => {
   });
 
   it("adds the signed-in user as COHOST with a valid link, keeping an existing role", async () => {
-    db.event.findFirst.mockResolvedValue({ id: "e1" });
-    await expect(actions.acceptCohostInvite("e1", cohostInviteKey("e1"))).rejects.toThrow("REDIRECT /dashboard/events/e1");
+    db.event.findFirst.mockResolvedValue({ id: "e1", inviteVersion: 0 });
+    await expect(actions.acceptCohostInvite("e1", cohostInviteKey({ id: "e1", inviteVersion: 0 }))).rejects.toThrow("REDIRECT /dashboard/events/e1");
     expect(db.eventMember.upsert).toHaveBeenCalledWith({
       where: { eventId_userId: { eventId: "e1", userId: "u2" } },
       create: { eventId: "e1", userId: "u2", role: "COHOST" },
@@ -40,17 +40,21 @@ describe("co-host invites", () => {
     });
   });
 
-  it("refuses a link for another event, a made-up key, or a deleted event", async () => {
-    await expect(actions.acceptCohostInvite("e1", cohostInviteKey("e2"))).resolves.toMatchObject({ ok: false, error: "inviteInvalid" });
+  it("refuses a link for another event, a made-up key, a cancelled link, or a deleted event", async () => {
+    db.event.findFirst.mockResolvedValue({ id: "e1", inviteVersion: 0 });
+    await expect(actions.acceptCohostInvite("e1", cohostInviteKey({ id: "e2", inviteVersion: 0 }))).resolves.toMatchObject({ ok: false, error: "inviteInvalid" });
     await expect(actions.acceptCohostInvite("e1", "zzz.zzz")).resolves.toMatchObject({ ok: false, error: "inviteInvalid" });
+    db.event.findFirst.mockResolvedValueOnce({ id: "e1", inviteVersion: 1 });
+    await expect(actions.acceptCohostInvite("e1", cohostInviteKey({ id: "e1", inviteVersion: 0 }))).resolves.toMatchObject({ ok: false, error: "inviteInvalid" });
     db.event.findFirst.mockResolvedValue(null);
-    await expect(actions.acceptCohostInvite("e1", cohostInviteKey("e1"))).resolves.toMatchObject({ ok: false, error: "inviteInvalid" });
+    await expect(actions.acceptCohostInvite("e1", cohostInviteKey({ id: "e1", inviteVersion: 0 }))).resolves.toMatchObject({ ok: false, error: "inviteInvalid" });
     expect(db.eventMember.upsert).not.toHaveBeenCalled();
   });
 
   it("removes a member of this event but never the owner", async () => {
     db.eventMember.deleteMany.mockResolvedValueOnce({ count: 1 });
     await expect(actions.removeMember("e1", "m2")).resolves.toMatchObject({ ok: true });
+    expect(db.event.update).toHaveBeenCalledWith({ where: { id: "e1" }, data: { inviteVersion: { increment: 1 } } });
     expect(db.eventMember.deleteMany).toHaveBeenCalledWith({ where: { id: "m2", eventId: "e1", role: { not: "OWNER" } } });
     db.eventMember.deleteMany.mockResolvedValueOnce({ count: 0 });
     await expect(actions.removeMember("e1", "owner-row")).resolves.toMatchObject({ ok: false, error: "notFound" });

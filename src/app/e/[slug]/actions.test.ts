@@ -12,9 +12,9 @@ vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "203.0.113.7" }),
 }));
 const db = {
-  event: { findFirst: vi.fn() },
+  event: { findFirst: vi.fn(), findUniqueOrThrow: vi.fn(async () => ({ plan: "FREE" })) },
   design: { findFirst: vi.fn(async () => null) },
-  household: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), updateMany: vi.fn() },
+  household: { findFirst: vi.fn(), findMany: vi.fn(), create: vi.fn(), updateMany: vi.fn(), count: vi.fn(async () => 0) },
   function: { findMany: vi.fn() },
   question: { findMany: vi.fn() },
   wish: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), deleteMany: vi.fn() },
@@ -197,11 +197,20 @@ describe("startOpenRsvp", () => {
     expect(db.household.findMany).not.toHaveBeenCalled();
   });
 
+  it("refuses once the event's paid plan has no room, like any household the host adds", async () => {
+    db.event.findFirst.mockResolvedValue({ ...eventRow(null), openRsvp: true, functions: [] });
+    db.household.findMany.mockResolvedValueOnce([]);
+    db.event.findUniqueOrThrow.mockResolvedValueOnce({ plan: "ESSENTIAL" });
+    db.household.count.mockResolvedValueOnce(100);
+    await expect(startOpenRsvp("amaya-dinuk", { name: "Nimal", phone: "071 555 0000" })).resolves.toEqual({ ok: false, error: "full" });
+    expect(db.household.create).not.toHaveBeenCalled();
+  });
+
   it("rate-limits lookups per IP", async () => {
     db.event.findFirst.mockResolvedValue({ ...eventRow(null), openRsvp: true, functions: [] });
     db.household.findMany.mockResolvedValue([{ inviteToken: "existing", phone: "+94771234567" }]);
     const results = [];
-    for (let i = 0; i < 12; i++) results.push(await startOpenRsvp("amaya-dinuk", input));
+    for (let i = 0; i < 22; i++) results.push(await startOpenRsvp("amaya-dinuk", input));
     expect(results.at(-1)).toMatchObject({ ok: false, error: "rateLimited" });
   });
 });
@@ -227,6 +236,11 @@ describe("draft preview key", () => {
     expect(isPreview("e1", previewKey("e1"))).toBe(true);
     expect(isPreview("e2", previewKey("e1"))).toBe(false);
     expect(isPreview("e1", undefined)).toBe(false);
+    // Expires: a preview is for checking the draft, not a free published invitation.
+    const key = previewKey("e1", Date.UTC(2027, 0, 1));
+    expect(isPreview("e1", key, Date.UTC(2027, 0, 14))).toBe(true);
+    expect(isPreview("e1", key, Date.UTC(2027, 0, 16))).toBe(false);
+    expect(isPreview("e1", `${(Date.UTC(2030, 0, 1)).toString(36)}.${key.split(".")[1]}`, Date.UTC(2027, 0, 1))).toBe(false);
     expect(isPreview("e1", ["x"])).toBe(false);
   });
 });

@@ -30,7 +30,7 @@ export default async function ReceiptPage({ params }: PageProps<"/dashboard/sett
   const item = payment.plan
     ? t("account.itemPlan", { plan: t(`plans.names.${payment.plan}`), event })
     : t("account.itemCredits", { count: payment.credits ?? 0, event });
-  const method = payment.provider === "payhere" || payment.provider === "manual" ? t(`receipt.methods.${payment.provider}`) : payment.provider;
+  const method = payment.provider === "paymentslk" || payment.provider === "manual" ? t(`receipt.methods.${payment.provider}`) : payment.provider;
   const row = "flex flex-wrap justify-between gap-x-6 gap-y-1 border-b py-3";
 
   return (
@@ -65,9 +65,9 @@ export default async function ReceiptPage({ params }: PageProps<"/dashboard/sett
             <dd className="text-right font-medium">
               {billing?.name ?? payment.user.name ?? payment.user.email}
               <span className="block font-normal text-muted-foreground">{payment.user.email}</span>
-              {billing && (
+              {billing && [billing.address, billing.city, billing.country].some(Boolean) && (
                 <span className="block font-normal text-muted-foreground">
-                  {billing.address}, {billing.city}, {billing.country}
+                  {[billing.address, billing.city, billing.country].filter(Boolean).join(", ")}
                 </span>
               )}
             </dd>

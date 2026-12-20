@@ -116,7 +116,8 @@ export function RsvpForm({
     }
     setError(undefined);
     startTransition(async () => {
-      const res = await action(input);
+      // A dropped connection (common in WhatsApp's browser on mobile data) keeps the form and says so.
+      const res = await action(input).catch(() => ({ ok: false as const, error: "network", fieldErrors: undefined }));
       if (!res.ok) return setError({ key: res.error, path: Object.keys(res.fieldErrors ?? {})[0] });
       setView("thanks");
     });
@@ -392,7 +393,7 @@ export function OpenRsvpForm({
           e.preventDefault();
           const fd = new FormData(e.currentTarget);
           startTransition(async () => {
-            const res = await action({ name: fd.get("name"), phone: fd.get("phone") });
+            const res = await action({ name: fd.get("name"), phone: fd.get("phone") }).catch(() => ({ ok: false as const, error: "network", fieldErrors: undefined }));
             if (!res.ok) return setError(errorText(l.errors, Object.values(res.fieldErrors ?? {})[0] ?? res.error));
             router.replace(`${pathname}?t=${res.data.token}#rsvp`, { scroll: false });
           });

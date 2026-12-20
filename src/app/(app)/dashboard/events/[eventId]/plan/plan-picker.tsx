@@ -1,6 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { describe, Field, useErrorText } from "@/components/form";
@@ -12,7 +13,7 @@ import { startCheckout } from "./actions";
 
 export type PlanOption = { plan: PaidPlan; price: number; upgrade: number | null; limit: number | null; fits: boolean };
 
-const BILLING = ["name", "phone", "address", "city", "country"] as const;
+const BILLING = ["name", "phone"] as const;
 
 export function PlanPicker({
   eventId,
@@ -23,6 +24,8 @@ export function PlanPicker({
   enabled,
   owner,
   defaultName,
+  email,
+  locked,
 }: {
   eventId: string;
   current: Plan;
@@ -32,7 +35,12 @@ export function PlanPicker({
   enabled: boolean;
   owner: boolean;
   defaultName: string;
+  /** The account email: the receipt goes there, and payments.lk gets it with the name. */
+  email: string;
+  /** A payment for this event is being confirmed: no second checkout until it settles. */
+  locked: boolean;
 }) {
+  const router = useRouter();
   const t = useTranslations("plans");
   const format = useFormatter();
   const errorText = useErrorText();
@@ -40,7 +48,7 @@ export function PlanPicker({
   const buyable = options.filter((o) => o.upgrade !== null && o.fits);
   // Start on the plan picked at sign-up when it can still be bought, else the smallest one that can.
   const [selected, setSelected] = useState<PaidPlan | null>((buyable.find((o) => o.plan === preferred) ?? buyable[0])?.plan ?? null);
-  const [billing, setBilling] = useState({ name: defaultName, phone: "", address: "", city: "", country: "Sri Lanka" });
+  const [billing, setBilling] = useState({ name: defaultName, phone: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string>();
   const [pending, startTransition] = useTransition();
@@ -51,26 +59,20 @@ export function PlanPicker({
     startTransition(async () => {
       setErrors({});
       setFormError(undefined);
-      const res = await startCheckout(eventId, { plan: selected, ...billing });
+      // A dropped connection must not crash the page: keep the form and say so.
+      const res = await startCheckout(eventId, { plan: selected, ...billing }).catch(() => ({ ok: false as const, error: "network", fieldErrors: undefined }));
+      if (!res.ok && res.error === "alreadyPaid") {
+        setFormError(errorText(res.error));
+        router.refresh();
+        return;
+      }
       if (!res.ok) {
         setErrors(res.fieldErrors ?? {});
         if (!res.fieldErrors || res.fieldErrors.plan) setFormError(errorText(res.error));
         return;
       }
-      // PayHere's checkout takes a form post from the browser, not a redirect.
       setLeaving(true);
-      const form = document.createElement("form");
-      form.method = "post";
-      form.action = res.data.action;
-      for (const [name, value] of Object.entries(res.data.fields)) {
-        const input = document.createElement("input");
-        input.type = "hidden";
-        input.name = name;
-        input.value = value;
-        form.append(input);
-      }
-      document.body.append(form);
-      form.submit();
+      window.location.assign(res.data.url);
     });
 
   return (
@@ -109,7 +111,7 @@ export function PlanPicker({
         })}
       </ul>
 
-      {!enabled ? (
+      {locked ? null : !enabled ? (
         <p role="note" className="rounded-xl border bg-muted/40 px-4 py-3 text-base">{t("off")}</p>
       ) : !owner ? (
         <p role="note" className="rounded-xl border bg-muted/40 px-4 py-3 text-base">{t("ownerOnly")}</p>
@@ -126,20 +128,20 @@ export function PlanPicker({
         >
           <div className="grid gap-1">
             <h3 className="text-lg font-semibold">{t("billingTitle")}</h3>
-            <p className="text-base text-muted-foreground">{t("billingHint")}</p>
+            <p className="text-base text-muted-foreground">{t("billingHint", { email })}</p>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {BILLING.map((name) => {
               const id = `bill-${name}`;
               const error = errorText(errors[name]);
               return (
-                <div key={name} className={name === "address" ? "sm:col-span-2" : undefined}>
-                  <Field id={id} label={t(name)} error={error}>
+                <div key={name}>
+                  <Field id={id} label={name === "phone" ? t("phoneOptional") : t(name)} error={error}>
                     <Input
                       {...describe(id, error)}
                       className="h-10"
                       type={name === "phone" ? "tel" : "text"}
-                      autoComplete={{ name: "name", phone: "tel", address: "street-address", city: "address-level2", country: "country-name" }[name]}
+                      autoComplete={{ name: "name", phone: "tel" }[name]}
                       value={billing[name]}
                       onChange={(e) => setBilling({ ...billing, [name]: e.target.value })}
                     />

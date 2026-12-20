@@ -4,13 +4,14 @@ import { getTranslations } from "next-intl/server";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { db } from "@/server/db";
+import { paymentsEnabled } from "@/server/paymentslk";
 
 /**
  * First-run guide on the event overview: the next step to take, big and with one button, over a stepper of
  * all four. Disappears once every step is done. Callers checked access.
  * loadSteps is shared with the slim bar the event layout shows on the other tabs.
  */
-export async function loadSteps(event: { id: string; status: string }) {
+export async function loadSteps(event: { id: string; status: string; plan: string }) {
   const [functions, designs, households] = await Promise.all([
     db.function.count({ where: { eventId: event.id } }),
     db.design.count({ where: { eventId: event.id } }),
@@ -21,7 +22,8 @@ export async function loadSteps(event: { id: string; status: string }) {
     { key: "functions", done: functions > 0, href: `${base}#functions-title` },
     { key: "design", done: designs > 0, href: `${base}/design` },
     { key: "guests", done: households > 0, href: `${base}/guests` },
-    { key: "publish", done: event.status === "PUBLISHED", href: `${base}/share` },
+    // Publishing opens the confirm dialog; when it needs a plan first, the step goes to the Plan page.
+    { key: "publish", done: event.status === "PUBLISHED", href: paymentsEnabled() && event.plan === "FREE" ? `${base}/plan` : `${base}?publish=1` },
   ] as const;
   return { items, done: items.filter((i) => i.done).length, next: items.find((i) => !i.done), households };
 }
@@ -59,7 +61,7 @@ export async function GettingStartedBar({ steps: { items, done, next } }: { step
   );
 }
 
-export async function GettingStarted({ event }: { event: { id: string; status: string } }) {
+export async function GettingStarted({ event }: { event: { id: string; status: string; plan: string } }) {
   const [t, { items, done, next }] = await Promise.all([getTranslations("onboarding"), loadSteps(event)]);
   if (!next) return null;
 

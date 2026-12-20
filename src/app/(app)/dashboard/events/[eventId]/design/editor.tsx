@@ -61,6 +61,8 @@ const menuItem = "flex cursor-default items-center gap-2 rounded-lg px-2.5 py-2 
 
 type Props = {
   eventId: string;
+  /** Payments are on and the event has no plan yet: downloads lead to the Plan page instead. */
+  downloadsLocked: boolean;
   designId: string;
   format: FormatKey;
   designs: { id: string; format: FormatKey; name: string | null }[];
@@ -84,7 +86,7 @@ const AUTOSAVE_MS = 1200;
 const TABS = ["add", "layers", "brand", "history"] as const;
 const isTyping = (t: EventTarget | null) => t instanceof HTMLElement && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
-export function DesignEditor({ eventId, designId, format, designs, initial, data, canUpload, bgRemoval, brandKit, versions: initialVersions, revision, isCard, languageCards, usesAuspicious }: Props) {
+export function DesignEditor({ eventId, downloadsLocked, designId, format, designs, initial, data, canUpload, bgRemoval, brandKit, versions: initialVersions, revision, isCard, languageCards, usesAuspicious }: Props) {
   const t = useTranslations("design");
   const errorText = useErrorText();
   const router = useRouter();
@@ -230,7 +232,8 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
     if (target === savedDoc.current || conflicted.current) return;
     setSave("saving");
     inFlight.current = (async () => {
-      const res = await saveDesign(eventId, designId, target, savedRevision.current);
+      // A dropped connection must not leave a rejected promise here: every later save would await it and stop.
+      const res = await saveDesign(eventId, designId, target, savedRevision.current).catch(() => ({ ok: false as const, error: "network" }));
       if (res.ok) {
         savedDoc.current = target;
         savedRevision.current = res.data.revision;
@@ -245,8 +248,11 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
         setError(errorText(res.error));
       }
     })();
-    await inFlight.current;
-    inFlight.current = null;
+    try {
+      await inFlight.current;
+    } finally {
+      inFlight.current = null;
+    }
   }, [designId, errorText, eventId]);
 
   useEffect(() => {
@@ -255,6 +261,17 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
     const timer = setTimeout(() => void flush(), AUTOSAVE_MS);
     return () => clearTimeout(timer);
   }, [doc, flush, save]);
+
+  // Save at once when the host leaves: switching app or tab on a phone (the page may be killed in the background),
+  // or a tab link / the getting-started bar unmounting the editor before the autosave timer fires.
+  useEffect(() => {
+    const hidden = () => document.visibilityState === "hidden" && void flush();
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      document.removeEventListener("visibilitychange", hidden);
+      void flush();
+    };
+  }, [flush]);
 
   useEffect(() => {
     if (save === "saved") return;
@@ -461,13 +478,24 @@ export function DesignEditor({ eventId, designId, format, designs, initial, data
           <Menu.Portal>
             <Menu.Positioner align="end" sideOffset={6} className="z-50">
               <Menu.Popup className={menuPopup}>
-                <Menu.Item className={menuItem} render={<a href={pngHref} download />} onClick={(e) => void download(e, pngHref)}>
-                  <Download aria-hidden /> {t("downloadPngPage", { n: pageIndex + 1 })}
-                </Menu.Item>
-                <Menu.Item className={menuItem} render={<a href={pdfHref} download />} onClick={(e) => void download(e, pdfHref)}>
-                  <Download aria-hidden /> {t("downloadPdf")}
-                </Menu.Item>
-                <p className="max-w-52 px-2.5 py-1 text-sm text-muted-foreground">{t("downloadHint")}</p>
+                {downloadsLocked ? (
+                  <>
+                    <p className="max-w-52 px-2.5 py-1 text-sm text-muted-foreground">{t("downloadNeedsPlan")}</p>
+                    <Menu.Item className={menuItem} onClick={() => void go(`/dashboard/events/${eventId}/plan`)}>
+                      {t("choosePlan")}
+                    </Menu.Item>
+                  </>
+                ) : (
+                  <>
+                    <Menu.Item className={menuItem} render={<a href={pngHref} download />} onClick={(e) => void download(e, pngHref)}>
+                      <Download aria-hidden /> {t("downloadPngPage", { n: pageIndex + 1 })}
+                    </Menu.Item>
+                    <Menu.Item className={menuItem} render={<a href={pdfHref} download />} onClick={(e) => void download(e, pdfHref)}>
+                      <Download aria-hidden /> {t("downloadPdf")}
+                    </Menu.Item>
+                    <p className="max-w-52 px-2.5 py-1 text-sm text-muted-foreground">{t("downloadHint")}</p>
+                  </>
+                )}
               </Menu.Popup>
             </Menu.Positioner>
           </Menu.Portal>

@@ -1,18 +1,21 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Globe } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { PAID_PLANS, PLAN_INFO, planFits, upgradePrice } from "@/lib/plans";
+import { supportContact } from "@/lib/support";
+import { cn } from "@/lib/utils";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
-import { paymentsEnabled } from "@/server/payhere";
-import { AutoRefresh } from "../rsvps/auto-refresh";
+import { paymentsEnabled } from "@/server/paymentslk";
+import { ConfirmPayment } from "./confirm-payment";
 import { PlanPicker, type PlanOption } from "./plan-picker";
 import { pageTitle } from "@/lib/page-title";
 
 export const generateMetadata = pageTitle("plans", "title");
 
-// Choose and pay for the event's plan. PayHere sends the host back here with ?order=<payment id>; the plan itself
-// changes when PayHere's notification reaches /api/payhere/notify, so a just-returned payment may still be pending.
+// Choose and pay for the event's plan. payments.lk sends the host back here with ?order=<payment id>; the plan changes
+// once the payment is confirmed, by its webhook or by <ConfirmPayment> reading it back, so it may briefly be pending.
 export default async function PlanPage({ params, searchParams }: PageProps<"/dashboard/events/[eventId]/plan">) {
   const { eventId } = await params;
   const { event, role, userId } = await requireEventAccess(eventId, "COHOST");
@@ -20,11 +23,12 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/das
   const [t, households, user, payment] = await Promise.all([
     getTranslations("plans"),
     db.household.count({ where: { eventId: event.id, deletedAt: null } }),
-    db.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, intendedPlan: true } }),
+    db.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, email: true, intendedPlan: true } }),
     typeof order === "string"
       ? db.payment.findFirst({ where: { id: order, eventId: event.id, userId }, select: { status: true, plan: true } })
       : null,
   ]);
+  const support = supportContact().whatsapp;
 
   const options: PlanOption[] = PAID_PLANS.map((plan) => ({
     plan,
@@ -46,12 +50,19 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/das
       {status && (
         <div role="status" className={`grid gap-2 rounded-2xl border p-4 ${tone}`}>
           <p className="font-medium">{t(`status.${status}`, { plan: payment?.plan ? t(`names.${payment.plan}`) : "" })}</p>
-          {status === "pending" && <AutoRefresh seconds={4} label={t("status.pending")} />}
-          {status === "paid" && (
-            <Link href={`/dashboard/events/${event.id}`} className="flex items-center gap-1 text-base font-medium underline-offset-4 hover:underline">
-              <ArrowLeft className="size-4" aria-hidden /> {t("backToEvent")}
-            </Link>
+          {status === "pending" && typeof order === "string" && (
+            <ConfirmPayment eventId={event.id} paymentId={order} label={t("status.pending")} slow={t("status.slow")} support={support} supportLabel={t("status.support")} />
           )}
+          {status === "paid" &&
+            (event.status === "DRAFT" && role !== "HELPER" ? (
+              <Link href={`/dashboard/events/${event.id}?publish=1`} className={cn(buttonVariants({ size: "lg" }), "justify-self-start")}>
+                <Globe aria-hidden /> {t("publishNow")}
+              </Link>
+            ) : (
+              <Link href={`/dashboard/events/${event.id}`} className="flex items-center gap-1 text-base font-medium underline-offset-4 hover:underline">
+                <ArrowLeft className="size-4" aria-hidden /> {t("backToEvent")}
+              </Link>
+            ))}
         </div>
       )}
       <PlanPicker
@@ -63,6 +74,8 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/das
         enabled={paymentsEnabled()}
         owner={role === "OWNER"}
         defaultName={user.name ?? ""}
+        email={user.email}
+        locked={status === "pending"} // no second checkout while this one is confirmed (startCheckout checks too)
       />
     </div>
   );

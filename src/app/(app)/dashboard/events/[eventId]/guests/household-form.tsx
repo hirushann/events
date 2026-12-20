@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { householdSchema, SIDES } from "@/lib/guests";
 import { invalid } from "@/lib/result";
 import { toast } from "@/components/toast";
+import { PlanLink } from "../plan-link";
 import { saveHousehold } from "./actions";
 import type { HouseholdRow } from "./guest-list";
 
@@ -75,7 +76,7 @@ export function HouseholdForm({
       return;
     }
     startTransition(async () => {
-      const res = await saveHousehold(eventId, household?.id ?? null, input);
+      const res = await saveHousehold(eventId, household?.id ?? null, input).catch(() => ({ ok: false as const, error: "network", fieldErrors: undefined }));
       if (res.ok) {
         toast(t(household ? "householdSaved" : "householdAdded", { name: name.trim() }));
         return onDone();
@@ -169,7 +170,11 @@ export function HouseholdForm({
         <Input {...describe("h-tags", err("tags"))} value={tags} onChange={(e) => setTags(e.target.value)} className="h-10" />
       </Field>
 
-      {formError && <p role="alert" className="text-base text-destructive">{formError}</p>}
+      {formError && (
+        <p role="alert" className="text-base text-destructive">
+          {formError} {formError === errorText("planLimit") && <PlanLink eventId={eventId} />}
+        </p>
+      )}
       <div className="flex gap-2">
         <Button type="submit" size="lg" pending={pending}>{t("drawer.save")}</Button>
         <Button type="button" variant="ghost" size="lg" onClick={onDone}>{t("drawer.cancel")}</Button>

@@ -2,7 +2,7 @@
 
 import { Pager, usePaged } from "@/components/pager";
 import { toast } from "@/components/toast";
-import { Download, ExternalLink, Lock, MessageCircle, Search, Users } from "lucide-react";
+import { Download, ExternalLink, Globe, Lock, MessageCircle, Search, Users } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { CopyButton as SharedCopyButton } from "@/components/copy-button";
 import { EmptyState } from "@/components/empty-state";
@@ -70,10 +70,15 @@ export function SharePanel({
   // The queue: households with a phone number that have not been sent their link yet, in list order.
   const queue = households.filter((h) => h.stage === "notSent" && h.phone).map((h) => ({ id: h.id, name: h.name, href: waLink(h.text, h.phone) }));
   const noPhone = households.filter((h) => h.stage === "notSent" && !h.phone).length;
-  const publishFirst = (
-    <Button variant="outline" size="lg" disabled>
-      <Lock aria-hidden /> {t("publishFirst")}
-    </Button>
+  // A draft's links don't open yet: one way forward instead of a disabled button on every row.
+  const publishFirst = canEdit ? (
+    <Link href={`/dashboard/events/${eventId}?publish=1`} className={buttonVariants({ size: "lg" })}>
+      <Globe aria-hidden /> {t("publishToShare")}
+    </Link>
+  ) : (
+    <p className="flex items-center gap-2 text-base text-muted-foreground">
+      <Lock aria-hidden className="size-4" /> {t("helperDraftNote")}
+    </p>
   );
   const shown = households.filter((h) => h.name.toLowerCase().includes(query.trim().toLowerCase()));
   const paged = usePaged(shown);
@@ -112,6 +117,12 @@ export function SharePanel({
               </li>
             ))}
           </ul>
+        )}
+        {!published && households.length > 0 && (
+          <div className="flex flex-wrap items-center gap-3 rounded-xl border bg-muted/40 px-4 py-3">
+            <p className="flex-1 text-base">{t("draftRows")}</p>
+            {publishFirst}
+          </div>
         )}
         {published && canEdit && (
           <SendQueue
@@ -164,9 +175,7 @@ export function SharePanel({
                   <span className="font-medium">{h.name}</span>
                   <span className={cn("rounded-full px-2 py-0.5 text-sm font-medium", STAGE_STYLE[h.stage])}>{t(`stage.${h.stage}`)}</span>
                 </span>
-                {!published ? (
-                  publishFirst
-                ) : (
+                {!published ? null : (
                   <>
                     {canEdit && (h.stage === "notSent" || h.stage === "sent") && (
                       <Button variant="ghost" size="lg" aria-label={`${t(h.stage === "sent" ? "markNotSent" : "markSent")}: ${h.name}`} onClick={() => sent(h.id, h.stage !== "sent")}>

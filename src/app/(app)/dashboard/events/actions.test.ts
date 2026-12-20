@@ -25,6 +25,7 @@ vi.mock("@/server/access", () => ({ requireEventAccess, requireUserId }));
 
 const db = {
   event: { create: vi.fn(), update: vi.fn(), findUnique: vi.fn() },
+  household: { count: vi.fn(async () => 20) },
   template: { findFirst: vi.fn() },
   design: { create: vi.fn() },
   function: {
@@ -294,8 +295,8 @@ describe("past dates", () => {
 describe("publishing needs a plan once payments are on", () => {
   beforeEach(() => {
     vi.stubEnv("PROTOTYPE_MODE", "");
-    vi.stubEnv("PAYHERE_MERCHANT_ID", "m1");
-    vi.stubEnv("PAYHERE_MERCHANT_SECRET", "s1");
+    vi.stubEnv("PAYMENTS_LK_SECRET_KEY", "sk_test_1");
+    vi.stubEnv("PAYMENTS_LK_WEBHOOK_SECRET", "whsec_1");
   });
   afterEach(() => vi.unstubAllEnvs());
 
@@ -306,14 +307,23 @@ describe("publishing needs a plan once payments are on", () => {
     await expect(actions.setPublished("e1", false)).resolves.toMatchObject({ ok: true });
   });
 
+  it("refuses to publish when the guest list has outgrown the paid plan", async () => {
+    requireEventAccess.mockResolvedValue({ event: { ...event, status: "DRAFT", plan: "ESSENTIAL" }, role: "OWNER", userId: "u1" });
+    db.household.count.mockResolvedValueOnce(101);
+    await expect(actions.setPublished("e1", true)).resolves.toMatchObject({ ok: false, error: "planOutgrown" });
+    expect(db.event.update).not.toHaveBeenCalled();
+  });
+
   it("publishes an event with a paid plan", async () => {
     requireEventAccess.mockResolvedValue({ event: { ...event, status: "DRAFT", plan: "ESSENTIAL" }, role: "OWNER", userId: "u1" });
     await expect(actions.setPublished("e1", true)).resolves.toMatchObject({ ok: true });
   });
 
-  it("stays free in prototype mode", async () => {
+  it("needs a plan in prototype mode too, and stays free without payment keys", async () => {
     vi.stubEnv("PROTOTYPE_MODE", "true");
     requireEventAccess.mockResolvedValue({ event: { ...event, status: "DRAFT", plan: "FREE" }, role: "OWNER", userId: "u1" });
+    await expect(actions.setPublished("e1", true)).resolves.toMatchObject({ ok: false, error: "planRequired" });
+    vi.stubEnv("PAYMENTS_LK_SECRET_KEY", "");
     await expect(actions.setPublished("e1", true)).resolves.toMatchObject({ ok: true });
   });
 });

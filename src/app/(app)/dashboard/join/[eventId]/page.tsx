@@ -18,9 +18,11 @@ export default async function JoinEventPage({ params, searchParams }: PageProps<
   const { k } = await searchParams;
   const userId = await requireUserId();
   const t = await getTranslations("eventSettings.people");
-  const event = validCohostInvite(eventId, k)
-    ? await db.event.findFirst({ where: { id: eventId, deletedAt: null }, select: { id: true, title: true, members: { where: { userId }, select: { id: true } } } })
-    : null;
+  const found = await db.event.findFirst({
+    where: { id: eventId, deletedAt: null },
+    select: { id: true, title: true, inviteVersion: true, members: { where: { userId }, select: { id: true } } },
+  });
+  const event = found && validCohostInvite(found, k) ? found : null;
 
   if (!event) {
     return (

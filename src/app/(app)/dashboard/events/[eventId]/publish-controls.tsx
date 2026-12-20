@@ -5,8 +5,9 @@ import { toast } from "@/components/toast";
 import { Dialog } from "@base-ui/react/dialog";
 import { CircleCheck, Download, Eye, Globe, MessageCircle, Undo2, Users } from "lucide-react";
 import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
+import { Suspense, useEffect, useState, useTransition } from "react";
 import { CopyButton } from "@/components/copy-button";
 import { useErrorText } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -22,6 +23,7 @@ export function PublishControls({
   published,
   canPublish,
   needsPlan,
+  planFrom,
   hasGuests,
   missing,
   previewUrl,
@@ -32,6 +34,8 @@ export function PublishControls({
   canPublish: boolean;
   /** Unpaid event with payments switched on: Publish leads to the plan page instead. */
   needsPlan: boolean;
+  /** The lowest plan's price, formatted: said up front so the cost is never a surprise at the end. */
+  planFrom: string;
   hasGuests: boolean;
   /** Guest page details still empty: the dialog suggests filling them in first. */
   missing: ("welcome" | "dressCode" | "contact")[];
@@ -40,10 +44,14 @@ export function PublishControls({
   const t = useTranslations("event.publish");
   const errorText = useErrorText();
   const [error, setError] = useState<string>();
+  const [errorKey, setErrorKey] = useState<string>();
   const [pending, startTransition] = useTransition();
   // "confirm": asking before publishing. A Published value: it went live, show the link.
   const [dialog, setDialog] = useState<"confirm" | Published | null>(null);
   const live = dialog && dialog !== "confirm" ? dialog : null;
+
+  const router = useRouter();
+  const ready = canPublish && !published && !needsPlan;
 
   const unpublish = async () => {
     if (!(await ask(t("confirmUnpublish"), t("unpublish")))) return;
@@ -68,10 +76,16 @@ export function PublishControls({
       const res = await setPublished(eventId, true);
       if (res.ok && res.data) return setDialog(res.data);
       setDialog(null);
+      setErrorKey(res.ok ? undefined : res.error);
       setError(res.ok ? undefined : errorText(res.error));
     });
 
   return (
+    <>
+    {/* ?publish=1 (from "Publish now" links on other tabs and the Plan page) opens the confirm dialog. */}
+    <Suspense fallback={null}>
+      <OpenFromUrl onOpen={() => (ready ? setDialog("confirm") : needsPlan && !published ? router.push(`/dashboard/events/${eventId}/plan`) : undefined)} />
+    </Suspense>
     <div className="grid justify-items-end gap-1">
       <div className="flex flex-wrap gap-2">
         <a href={previewUrl} target="_blank" rel="noopener" className={buttonVariants({ variant: "outline", size: "lg" })}>
@@ -92,8 +106,13 @@ export function PublishControls({
             </Button>
           ))}
       </div>
-      {!published && <p className="max-w-xs text-right text-sm text-muted-foreground group-has-[[data-designer]]/event:hidden">{t(needsPlan ? "planHint" : "draftHint")}</p>}
-      {error && <p role="alert" className="text-base text-destructive">{error}</p>}
+      {!published && <p className="max-w-xs text-right text-sm text-muted-foreground group-has-[[data-designer]]/event:hidden">{needsPlan ? t("planHint", { price: planFrom }) : t("draftHint")}</p>}
+      {error && <p role="alert" className="max-w-sm text-right text-base text-destructive">{error}</p>}
+      {(errorKey === "planOutgrown" || errorKey === "planRequired") && (
+        <Link href={`/dashboard/events/${eventId}/plan`} className="text-base font-medium text-primary underline underline-offset-4">
+          {t("choosePlan")}
+        </Link>
+      )}
 
       <Dialog.Root open={dialog !== null} onOpenChange={(open) => !open && !pending && setDialog(null)}>
         <Dialog.Portal>
@@ -161,5 +180,22 @@ export function PublishControls({
         </Dialog.Portal>
       </Dialog.Root>
     </div>
+    </>
   );
+}
+
+// Reads ?publish=1 whenever the URL changes (this layout stays mounted across tabs), then drops it from the URL.
+function OpenFromUrl({ onOpen }: { onOpen: () => void }) {
+  const params = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const wanted = params.get("publish") === "1";
+  useEffect(() => {
+    if (!wanted) return;
+    const rest = new URLSearchParams(params);
+    rest.delete("publish");
+    router.replace(rest.size ? `${pathname}?${rest}` : pathname, { scroll: false });
+    onOpen();
+  }, [wanted]); // eslint-disable-line react-hooks/exhaustive-deps -- once per arrival with ?publish=1
+  return null;
 }

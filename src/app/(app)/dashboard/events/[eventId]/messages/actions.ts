@@ -22,7 +22,7 @@ export async function setMessagingSchedule(eventId: unknown, input: unknown): Pr
 
 /**
  * Asks for a credit pack. Recorded as a pending manual Payment; a platform admin approves it after payment
- * (bank transfer etc.) and the credits are added. Card payments (PayHere) will complete the same Payment.
+ * (bank transfer etc.) and the credits are added. Card payments (payments.lk) will complete the same Payment.
  */
 export async function requestCredits(eventId: unknown, packId: unknown): Promise<Result> {
   const { event, userId } = await access(eventId);

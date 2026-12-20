@@ -8,6 +8,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Textarea } from "@/components/form";
 import { guessMapping, IMPORT_FIELDS, MAX_IMPORT_ROWS, parsePasted, toCsv, type ImportMapping } from "@/lib/guests";
 import { cn } from "@/lib/utils";
+import { PlanLink } from "../plan-link";
 import { importHouseholds, readImportFile, type ImportReport } from "./actions";
 
 const PREVIEW_ROWS = 50;
@@ -139,7 +140,11 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
             <ClipboardPaste aria-hidden /> {t("import.usePasted")}
           </Button>
         </div>
-        {error && <p role="alert" className="text-base text-destructive">{error}</p>}
+        {error && (
+          <p role="alert" className="text-base text-destructive">
+            {error} {error === errorText("planLimit") && <PlanLink eventId={eventId} />}
+          </p>
+        )}
       </div>
     );
   }
@@ -205,7 +210,11 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
       </div>
       {body.length > PREVIEW_ROWS && <p className="text-sm text-muted-foreground">{t("import.more", { count: body.length - PREVIEW_ROWS })}</p>}
 
-      {error && <p role="alert" className="text-base text-destructive">{error}</p>}
+      {error && (
+          <p role="alert" className="text-base text-destructive">
+            {error} {error === errorText("planLimit") && <PlanLink eventId={eventId} />}
+          </p>
+        )}
       <div className="flex flex-wrap gap-2">
         <Button variant="ghost" size="lg" onClick={() => setRows(null)}>{t("import.back")}</Button>
         {!report ? (

@@ -135,14 +135,27 @@ const gateValue = (eventId: string, passwordHash: string) => hmac(`${eventId}:${
 const safeEqual = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 
 /**
- * Host preview of an unpublished (draft) event: ?preview=<key>. The key is fixed per event, so anyone the host
- * shares the preview link with can see the draft; publishing makes the normal links work instead.
+ * Host preview of an unpublished (draft) event: ?preview=<expiry>.<signature>. Anyone the host shares the link with
+ * can see the draft, so it expires (PREVIEW_DAYS, counted from the start of the day so the link stays the same all
+ * day): a preview is for checking the card with family, not a free published invitation.
  */
-export const previewKey = (eventId: string) => hmac(`preview:${eventId}`).slice(0, 22);
+const PREVIEW_DAYS = 14;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const previewSig = (eventId: string, expires: number) => hmac(`preview:${eventId}:${expires}`).slice(0, 22);
+export function previewKey(eventId: string, now = Date.now()) {
+  const expires = (Math.floor(now / DAY_MS) + PREVIEW_DAYS) * DAY_MS;
+  return `${expires.toString(36)}.${previewSig(eventId, expires)}`;
+}
 /** Signed card file name for messages (WhatsApp header image): works even when the event has a password. */
 export const cardSig = (eventId: string, hash: string) => hmac(`card:${eventId}:${hash}`).slice(0, 16);
 
-export const isPreview = (eventId: string, value: unknown) => typeof value === "string" && safeEqual(value, previewKey(eventId));
+export function isPreview(eventId: string, value: unknown, now = Date.now()): boolean {
+  if (typeof value !== "string" || value.length > 60) return false;
+  const [exp, sig] = value.split(".");
+  const expires = parseInt(exp ?? "", 36);
+  if (!sig || !Number.isFinite(expires) || expires < now) return false;
+  return safeEqual(sig, previewSig(eventId, expires));
+}
 
 export async function hasGatePass(eventId: string, passwordHash: string): Promise<boolean> {
   const value = (await cookies()).get(gateCookie(eventId))?.value;

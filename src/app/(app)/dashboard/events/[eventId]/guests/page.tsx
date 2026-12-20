@@ -6,6 +6,9 @@ import { db } from "@/server/db";
 import { eventLanguages, guestUrl, householdLocale } from "@/server/guest";
 import { GuestList, type HouseholdRow } from "./guest-list";
 import { pageTitle } from "@/lib/page-title";
+import Link from "next/link";
+import { householdLimit, PAID_PLANS, PLAN_INFO } from "@/lib/plans";
+import { paymentsEnabled } from "@/server/paymentslk";
 
 export const generateMetadata = pageTitle("event.tabs", "guests");
 
@@ -60,7 +63,35 @@ export default async function GuestsPage({ params }: PageProps<"/dashboard/event
     <>
       {/* The list has no visible title of its own: name the section for the heading outline (h1 is the event). */}
       <h2 className="sr-only">{(await getTranslations("event.tabs"))("guests")}</h2>
+      {paymentsEnabled() && <PlanUsage eventId={event.id} plan={event.plan} count={rows.length} canChange={role !== "HELPER"} />}
       <GuestList eventId={event.id} households={rows} functions={functions} canEdit={role !== "HELPER"} messaging={!prototypeMode()} />
     </>
+  );
+}
+
+/**
+ * How many invitations the plan covers and how many are used, so the limit is never a surprise. A free event can
+ * build its whole list; publishing needs a plan that fits it.
+ */
+async function PlanUsage({ eventId, plan, count, canChange }: { eventId: string; plan: (typeof PAID_PLANS)[number] | "FREE"; count: number; canChange: boolean }) {
+  const t = await getTranslations("guests.usage");
+  const tp = await getTranslations("plans");
+  const limit = householdLimit(plan);
+  const near = limit !== null && count >= limit * 0.8;
+  const text =
+    plan === "FREE"
+      ? t("free", { count, price: PLAN_INFO.ESSENTIAL.LKR.toLocaleString("en-LK"), households: PLAN_INFO.ESSENTIAL.households ?? 0 })
+      : limit === null
+        ? t("unlimited", { count, plan: tp(`names.${plan}`) })
+        : t("limited", { count, limit, plan: tp(`names.${plan}`) });
+  return (
+    <p className={near ? "rounded-xl border border-brass/40 bg-brass/10 px-4 py-2.5 text-base" : "text-sm text-muted-foreground"}>
+      {text}{" "}
+      {canChange && (plan === "FREE" || near) && (
+        <Link href={`/dashboard/events/${eventId}/plan`} className="font-medium text-primary underline underline-offset-4">
+          {t(plan === "FREE" ? "choose" : "upgrade")}
+        </Link>
+      )}
+    </p>
   );
 }

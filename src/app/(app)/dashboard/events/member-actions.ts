@@ -15,7 +15,7 @@ const id = z.string().min(1).max(40);
 /** Owner only: a link that lets whoever opens it (signed in) join this event as a co-host. */
 export async function createCohostInvite(eventId: unknown): Promise<Result<{ link: string; text: string; days: number }>> {
   const { event } = await requireEventAccess(typeof eventId === "string" ? eventId : "", "OWNER");
-  const link = `${appUrl()}/dashboard/join/${event.id}?k=${cohostInviteKey(event.id)}`;
+  const link = `${appUrl()}/dashboard/join/${event.id}?k=${cohostInviteKey(event)}`;
   const t = await getTranslations("eventSettings.people");
   return ok({ link, text: t("inviteMessage", { title: event.title, link }), days: COHOST_INVITE_DAYS });
 }
@@ -24,9 +24,9 @@ export async function createCohostInvite(eventId: unknown): Promise<Result<{ lin
 export async function acceptCohostInvite(eventId: unknown, key: unknown): Promise<Result> {
   const userId = await requireUserId();
   const eid = id.safeParse(eventId);
-  if (!eid.success || !validCohostInvite(eid.data, key)) return fail("inviteInvalid");
-  const event = await db.event.findFirst({ where: { id: eid.data, deletedAt: null }, select: { id: true } });
-  if (!event) return fail("inviteInvalid");
+  if (!eid.success) return fail("inviteInvalid");
+  const event = await db.event.findFirst({ where: { id: eid.data, deletedAt: null }, select: { id: true, inviteVersion: true } });
+  if (!event || !validCohostInvite(event, key)) return fail("inviteInvalid");
   await db.eventMember.upsert({
     where: { eventId_userId: { eventId: event.id, userId } },
     create: { eventId: event.id, userId, role: "COHOST" },
@@ -42,6 +42,8 @@ export async function removeMember(eventId: unknown, memberId: unknown): Promise
   if (!mid.success) return invalid(mid.error);
   const { count } = await db.eventMember.deleteMany({ where: { id: mid.data, eventId: event.id, role: { not: "OWNER" } } });
   if (!count) return fail("notFound");
+  // Cancel every invite link handed out so far: the removed person may have kept theirs.
+  await db.event.update({ where: { id: event.id }, data: { inviteVersion: { increment: 1 } } });
   refresh();
   return ok();
 }

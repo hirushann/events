@@ -9,10 +9,11 @@ import { guestPath, missingGuestInfo, readGuestPage } from "@/lib/guest-page";
 import { db } from "@/server/db";
 import { requireEventAccess } from "@/server/access";
 import { eventLanguages, previewKey } from "@/server/guest";
-import { paymentsEnabled } from "@/server/payhere";
+import { paymentsEnabled } from "@/server/paymentslk";
 import { GettingStartedBar, loadSteps } from "./getting-started";
 import { OffOverview } from "./off-overview";
 import { PublishControls } from "./publish-controls";
+import { PLAN_INFO } from "@/lib/plans";
 import { EventTabs } from "./tabs";
 
 // Tabs are titled "Guests · {event name} · Lotus & Lamp": each page gives its own name, this adds the event's.
@@ -54,6 +55,7 @@ export default async function EventLayout({ children, params }: LayoutProps<"/da
             published={event.status === "PUBLISHED"}
             canPublish={role !== "HELPER"}
             needsPlan={event.plan === "FREE" && paymentsEnabled()}
+            planFrom={PLAN_INFO.ESSENTIAL.LKR.toLocaleString("en-LK")}
             previewUrl={`${guestPath(event.slug, eventLanguages(event)[0], eventLanguages(event))}?preview=${previewKey(event.id)}&replay`} // replay: hosts see the entrance every time
           />
           </ClientMessages>
