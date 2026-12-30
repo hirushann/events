@@ -9,7 +9,9 @@ import { StatusBadge } from "@/components/status-badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { fontsCssUrl } from "@/lib/design/schema";
 import { daysUntil } from "@/lib/datetime";
+import { redirect } from "next/navigation";
 import { requireUserId } from "@/server/access";
+import { isPlatformAdmin } from "@/server/admin";
 import { db } from "@/server/db";
 import { loadEventDesign } from "@/server/designs";
 import { rsvpProgress } from "@/server/events";
@@ -22,6 +24,8 @@ const STEPS = ["design", "share", "rsvp", "manage"] as const;
 
 export default async function EventsPage() {
   const userId = await requireUserId();
+  // Sign-in lands here. A platform admin's home is the admin area; they don't keep a list of their own events.
+  if (await isPlatformAdmin()) redirect("/dashboard/admin");
   const [t, format] = await Promise.all([getTranslations(), getFormatter()]);
 
   // Listing is scoped by membership; opening an event goes through requireEventAccess.

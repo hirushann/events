@@ -14,7 +14,7 @@ import { prototypeMode } from "@/lib/flags";
 import { isPlatformAdmin } from "@/server/admin";
 import { ClientMessages } from "@/i18n/client-messages";
 import { requireUserId } from "@/server/access";
-import { DashboardNav, OutsideAdmin } from "./nav";
+import { DashboardNav } from "./nav";
 import { Toaster } from "@/components/toast";
 
 // The layout checks the session before anything renders, so entering the dashboard blocks on the server;
@@ -27,17 +27,19 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
   const [t, user, admin] = await Promise.all([getTranslations(), db.user.findUnique({ where: { id: userId }, select: { name: true, email: true } }), isPlatformAdmin()]);
   const name = user?.name || user?.email || "";
   const support = await supportContact();
+  const home = admin ? "/dashboard/admin" : "/dashboard/events";
 
   return (
     <ClientMessages namespaces={["nav", "admin.nav", "design.shortcutList"]}>
     <div className="flex flex-1">
       <aside className="sticky top-0 hidden h-svh w-60 shrink-0 flex-col gap-5 border-r bg-sidebar p-3 md:flex print:hidden">
-        <Logo href="/dashboard/events" className="px-2.5 pt-2" />
-        <OutsideAdmin>
+        <Logo href={home} className="px-2.5 pt-2" />
+        {/* An admin runs the platform and doesn't host events: no New event button, and the admin's own links below. */}
+        {!admin && (
           <Link href="/dashboard/events/new" className={buttonVariants({ size: "lg", className: "w-full" })}>
             <Plus aria-hidden /> {t("events.new")}
           </Link>
-        </OutsideAdmin>
+        )}
         {/* The admin list is long: on a short window it scrolls, and the account stays in reach. */}
         <div className="-mx-3 min-h-0 flex-1 overflow-y-auto px-3">
           <DashboardNav variant="side" admin={admin} adminSettings={!prototypeMode()} />
@@ -73,7 +75,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
       </aside>
       <div className="flex flex-1 flex-col">
         <header className="flex items-center justify-between border-b bg-background px-4 py-3 md:hidden print:hidden">
-          <Logo href="/dashboard/events" />
+          <Logo href={home} />
           <div className="flex items-center gap-1">
             {!prototypeMode() && <LanguageSwitcher />}
             <HelpMenu {...support} />
@@ -84,7 +86,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/dashbo
         <Flash />
         <ConfirmHost cancel={t("nav.cancel")} />
       </div>
-      <DashboardNav variant="bottom" />
+      <DashboardNav variant="bottom" admin={admin} />
     </div>
     </ClientMessages>
   );

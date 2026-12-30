@@ -1870,7 +1870,6 @@
     "heading": "Admin",
     "nav": {
       "label": "Admin sections",
-      "back": "Back to my events",
       "title": "Admin",
       "group": {
         "activity": "Activity",

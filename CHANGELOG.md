@@ -1,5 +1,10 @@
 # Changelog
 
+## Admin accounts see only the admin menu
+
+- A platform admin's sidebar is the admin menu on every dashboard page; the host's Events and Templates links and the New event button are gone for them. On a phone the bar holds Admin and Settings.
+- Signing in, `/dashboard` and `/dashboard/events` take an admin to the admin overview. Hosts see no change.
+
 ## Clean-up
 
 - Removed the starter template's unused images (`public/next.svg` and four others), seven message keys nothing reads, and nine exports nothing imports. `README.md` now describes this project. `samples/` is ignored by git.

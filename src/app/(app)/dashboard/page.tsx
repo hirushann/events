@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
+import { isPlatformAdmin } from "@/server/admin";
 
-export default function DashboardPage() {
-  redirect("/dashboard/events");
+export default async function DashboardPage() {
+  redirect((await isPlatformAdmin()) ? "/dashboard/admin" : "/dashboard/events");
 }

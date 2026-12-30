@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  ArrowLeft,
   Bug,
   CalendarHeart,
   CreditCard,
@@ -58,14 +57,9 @@ function SideLink({ href, active, icon: Icon, children }: { href: string; active
   );
 }
 
-/** Sidebar things that belong to a host's own work (the New event button): hidden inside the admin area. */
-export function OutsideAdmin({ children }: { children: ReactNode }) {
-  return usePathname().startsWith(ADMIN_BASE) ? null : children;
-}
-
 /**
- * The admin area's own sidebar: a way back, Overview, then the sections in groups. It replaces the host's links, so
- * "Events" and "Templates" never appear twice with two meanings.
+ * A platform admin's sidebar, on every dashboard page: Overview, then the sections in groups. An admin runs the
+ * platform and doesn't host events, so the host's links (Events, Templates, New event) are not shown to them.
  */
 function AdminSide({ settings }: { settings: boolean }) {
   const t = useTranslations("admin.nav");
@@ -80,11 +74,7 @@ function AdminSide({ settings }: { settings: boolean }) {
   return (
     <nav aria-label={t("label")} className="grid gap-5">
       <div className="grid gap-3">
-        <Link href="/dashboard/events" className={cn(row, "text-sm text-muted-foreground hover:bg-muted hover:text-foreground")}>
-          <ArrowLeft className="size-4 shrink-0" aria-hidden />
-          {t("back")}
-        </Link>
-        <p className="flex items-center gap-2 border-t px-2.5 pt-4 text-sm font-semibold text-foreground">
+        <p className="flex items-center gap-2 px-2.5 text-sm font-semibold text-foreground">
           <ShieldCheck className="size-4 text-primary" aria-hidden />
           {t("title")}
         </p>
@@ -110,15 +100,16 @@ function AdminSide({ settings }: { settings: boolean }) {
 
 // Same links for the desktop sidebar ("side") and the mobile bottom bar ("bottom").
 /**
- * `admin`: the platform admin also gets the admin area, in the sidebar (phones reach it from Settings). Inside the
- * area the sidebar becomes the area's own (`AdminSide`). `adminSettings`: the WhatsApp/SMS section, off in prototype mode.
+ * `admin`: a platform admin gets the admin area's links instead of the host's (`AdminSide`; on a phone the bar
+ * holds the admin area and the account, and the area's tab strip has its sections). `adminSettings`: the
+ * WhatsApp/SMS section, off in prototype mode.
  */
 export function DashboardNav({ variant, admin = false, adminSettings = false }: { variant: "side" | "bottom"; admin?: boolean; adminSettings?: boolean }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
 
   if (variant === "side") {
-    if (admin && pathname.startsWith(ADMIN_BASE)) return <AdminSide settings={adminSettings} />;
+    if (admin) return <AdminSide settings={adminSettings} />;
     return (
       <nav aria-label={t("label")} className="grid gap-1">
         {items.map(({ href, key, icon }) => (
@@ -126,23 +117,17 @@ export function DashboardNav({ variant, admin = false, adminSettings = false }: 
             {t(key)}
           </SideLink>
         ))}
-        {admin && (
-          <div className="mt-3 border-t pt-3">
-            <SideLink href={ADMIN_BASE} active={false} icon={ShieldCheck}>
-              {t("admin")}
-            </SideLink>
-          </div>
-        )}
       </nav>
     );
   }
 
+  const bar = admin ? ([{ href: ADMIN_BASE, key: "admin", icon: ShieldCheck }, items[2]] as const) : items;
   return (
     <nav
       aria-label={t("label")}
-      className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden print:hidden"
+      className={cn("fixed inset-x-0 bottom-0 z-20 grid border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg md:hidden print:hidden", admin ? "grid-cols-2" : "grid-cols-3")}
     >
-      {items.map(({ href, key, icon: Icon }) => {
+      {bar.map(({ href, key, icon: Icon }) => {
         const active = pathname.startsWith(href);
         return (
           <Link
