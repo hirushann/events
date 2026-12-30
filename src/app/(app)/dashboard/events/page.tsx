@@ -48,7 +48,7 @@ export default async function EventsPage() {
       {cards.some(Boolean) && <link rel="stylesheet" href={fontsCssUrl(cards.flatMap((c) => (c ? fontsUsed(c.design) : [])))} precedence="default" />}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-1">
-          <h1 className="text-4xl font-semibold">{t("nav.events")}</h1>
+          <h1 className="text-4xl">{t("nav.events")}</h1>
           <p className="text-muted-foreground">{t("events.subtitle")}</p>
         </div>
         <Link href="/dashboard/events/new" className={buttonVariants({ size: "lg", className: "md:hidden" })}>
@@ -57,7 +57,7 @@ export default async function EventsPage() {
       </div>
 
       {events.length > 0 && (
-        <dl className="mt-8 grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <dl className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
           <StatTile icon={CalendarHeart} label={t("events.summary.events")} value={events.length} />
           <StatTile icon={Users} label={t("events.summary.guests")} value={sum("total")} />
           <StatTile icon={MailCheck} label={t("events.summary.replies")} value={sum("responded")} />
@@ -101,20 +101,20 @@ export default async function EventsPage() {
             const card = cards[i];
             return (
               <li key={event.id} className="group relative">
-                  <Card className="h-full gap-0 rounded-2xl py-0 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:shadow-lg group-hover:shadow-ink/5">
+                  <Card className="panel-link h-full gap-0 py-0">
                     {/* The invitation itself, on a paper ground; an empty event shows a quiet placeholder. */}
-                    <div className="relative grid h-48 place-items-center overflow-hidden bg-paper">
+                    <div className="relative grid h-48 place-items-center overflow-hidden border-b bg-muted">
                       {card ? (
-                        <div className="translate-y-6 rotate-[-2deg] shadow-xl shadow-ink/15 transition-transform duration-500 group-hover:translate-y-4 group-hover:rotate-0">
+                        <div className="translate-y-6 rotate-[-2deg] shadow-raised transition-transform duration-500 ease-brand group-hover:translate-y-4 group-hover:rotate-0">
                           <DesignThumb design={card.design} data={card.data} width={150} />
                         </div>
                       ) : (
-                        <CalendarDays className="size-10 text-brass" aria-hidden />
+                        <CalendarDays className="size-8 text-muted-foreground/50" aria-hidden />
                       )}
-                      <StatusBadge status={event.status} label={t(`events.status.${event.status}`)} className="absolute top-3 left-3 bg-card/90" />
+                      <StatusBadge status={event.status} label={t(`events.status.${event.status}`)} className="absolute top-3 left-3 bg-card" />
                     </div>
                     <CardHeader className="pt-4">
-                      <CardTitle className="line-clamp-2 text-2xl leading-tight font-semibold break-words">
+                      <CardTitle className="line-clamp-2 text-lg leading-tight break-words">
                         {/* The title is the card's link: its ::after covers the whole card, under the button below. */}
                         <Link href={`/dashboard/events/${event.id}`} className="rounded-sm outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50">
                           {event.title}
@@ -122,11 +122,11 @@ export default async function EventsPage() {
                       </CardTitle>
                       <CardDescription>{t(`events.types.${event.type}`)}</CardDescription>
                     </CardHeader>
-                    <CardContent className="grid gap-3 pb-5 text-base">
+                    <CardContent className="grid gap-3 pt-3 pb-5 text-base">
                       {startsAt ? (
                         <p className="flex flex-wrap items-center justify-between gap-2">
                           <span className="text-muted-foreground">{format.dateTime(startsAt, { dateStyle: "medium", timeZone: event.timezone })}</span>
-                          <span className="rounded-full bg-secondary px-2.5 py-0.5 text-sm font-semibold">
+                          <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-medium">
                             {days! >= 0 ? t("events.daysToGo", { count: days }) : t("events.daysAgo", { count: -days! })}
                           </span>
                         </p>

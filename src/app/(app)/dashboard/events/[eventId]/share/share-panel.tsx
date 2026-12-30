@@ -23,9 +23,9 @@ type Household = { id: string; name: string; phone: string | null; url: string; 
 
 export const STAGE_STYLE: Record<InviteStage, string> = {
   notSent: "bg-muted text-muted-foreground",
-  sent: "bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-100",
-  opened: "bg-indigo-100 text-indigo-900 dark:bg-indigo-900/40 dark:text-indigo-100",
-  replied: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100",
+  sent: "bg-muted text-foreground",
+  opened: "bg-accent text-accent-foreground",
+  replied: "bg-success/10 text-success",
 };
 
 const waLink = (text: string, phone?: string | null) =>
@@ -96,10 +96,10 @@ export function SharePanel({
 
   return (
     <div className="grid w-full gap-5">
-      <section className="grid gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
+      <section className="grid gap-4 panel panel-pad">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="grid gap-1">
-            <h2 className="text-lg font-semibold">{t("personal")}</h2>
+            <h2 className="text-lg">{t("personal")}</h2>
             <p className="max-w-xl text-base text-muted-foreground">{t("personalHint")}</p>
           </div>
           {households.length > 8 && (
@@ -149,7 +149,7 @@ export function SharePanel({
         ) : (
           <>
           {canBulk && (
-            <div className="sticky top-0 z-10 flex min-h-12 flex-wrap items-center gap-2 rounded-lg border bg-background px-4 py-1.5 shadow-xs">
+            <div className="sticky top-0 z-10 flex min-h-12 flex-wrap items-center gap-2 rounded-lg border bg-background px-4 py-1.5 shadow-card">
               <label className="flex items-center gap-2 text-base font-medium">
                 <Checkbox checked={allPicked} onChange={() => setSelected(allPicked ? new Set() : new Set(shown.map((h) => h.id)))} />
                 {picked.length ? t("selected", { count: picked.length }) : t("selectAll", { count: shown.length })}
@@ -171,28 +171,30 @@ export function SharePanel({
             {paged.rows.map((h) => (
               <li key={h.id} className="flex flex-wrap items-center gap-2 px-4 py-2.5 transition-colors hover:bg-muted/40">
                 {canBulk && <Checkbox aria-label={t("select", { name: h.name })} checked={selected.has(h.id)} onChange={() => setSelected((old) => { const next = new Set(old); if (!next.delete(h.id)) next.add(h.id); return next; })} />}
-                <span className="grid min-w-40 flex-1 justify-items-start gap-0.5">
+                <span className="grid min-w-0 flex-1 justify-items-start gap-0.5 sm:min-w-40">
                   <span className="font-medium">{h.name}</span>
-                  <span className={cn("rounded-full px-2 py-0.5 text-sm font-medium", STAGE_STYLE[h.stage])}>{t(`stage.${h.stage}`)}</span>
+                  <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", STAGE_STYLE[h.stage])}>{t(`stage.${h.stage}`)}</span>
                 </span>
                 {!published ? null : (
                   <>
                     {canEdit && (h.stage === "notSent" || h.stage === "sent") && (
-                      <Button variant="ghost" size="lg" aria-label={`${t(h.stage === "sent" ? "markNotSent" : "markSent")}: ${h.name}`} onClick={() => sent(h.id, h.stage !== "sent")}>
+                      <Button variant="ghost" size="lg" className="text-muted-foreground" aria-label={`${t(h.stage === "sent" ? "markNotSent" : "markSent")}: ${h.name}`} onClick={() => sent(h.id, h.stage !== "sent")}>
                         {t(h.stage === "sent" ? "markNotSent" : "markSent")}
                       </Button>
                     )}
+                    <span className="flex gap-2 max-sm:w-full max-sm:[&>*]:flex-1">
                     <CopyButton text={h.url} label={h.name} />
                     <a
                       href={waLink(h.text, h.phone)}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label={`${t("whatsapp")}: ${h.name}`}
-                      className={buttonVariants({ size: "lg" })}
+                      className={buttonVariants({ variant: "outline", size: "lg", className: "[&_svg]:text-success" })}
                       onClick={() => sent(h.id)}
                     >
                       <MessageCircle aria-hidden /> WhatsApp
                     </a>
+                    </span>
                   </>
                 )}
               </li>
@@ -205,8 +207,8 @@ export function SharePanel({
       </section>
 
       <div className="grid gap-5 lg:grid-cols-[1fr_auto]">
-      <section className="grid content-start gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
-        <h2 className="text-lg font-semibold">{t("link")}</h2>
+      <section className="grid content-start gap-4 panel panel-pad">
+        <h2 className="text-lg">{t("link")}</h2>
         <p className="max-w-xl text-base text-muted-foreground">{openRsvp ? t("linkHintOpen") : t("linkHint")}</p>
         {languages.length > 1 && (
           <label className="grid max-w-xs gap-1.5 text-base font-medium">
@@ -239,8 +241,8 @@ export function SharePanel({
         {isProtected && <p className="text-base text-muted-foreground">{t("protectedNote")}</p>}
       </section>
 
-      <section className="grid content-start justify-items-start gap-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
-        <h2 className="text-lg font-semibold">{t("qr")}</h2>
+      <section className="grid content-start justify-items-start gap-3 panel panel-pad">
+        <h2 className="text-lg">{t("qr")}</h2>
         <p className="text-base text-muted-foreground">{t("qrHint")}</p>
         {/* eslint-disable-next-line @next/next/no-img-element -- data URL generated on the server */}
         <img src={qr} alt={`${t("qr")}: ${messages[languages[0]].link}`} width={168} height={168} className="rounded-xl border bg-white p-1" />

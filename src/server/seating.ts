@@ -32,4 +32,3 @@ export async function loadSeatingChart(eventId: string, functionId: string) {
     })),
   };
 }
-export type SeatingChart = NonNullable<Awaited<ReturnType<typeof loadSeatingChart>>>;

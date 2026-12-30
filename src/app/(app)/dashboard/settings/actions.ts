@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { changePasswordSchema, deleteAccountSchema, profileSchema } from "@/lib/auth-schemas";
 import { formText as text, zodFieldErrors as fieldErrors, type FormResult } from "@/lib/form-data";
 import { requireUserId } from "@/server/access";
@@ -64,7 +65,9 @@ export async function changePassword(_prev: FormResult, formData: FormData): Pro
   });
   // The new version signs out every other device; re-issue this device's session so the host stays signed in.
   await signIn("credentials", { email, password: parsed.data.password, redirect: false });
-  return { ok: true };
+  // Not a plain result: Next would redraw this page within the same request, where auth() still reads the old cookie,
+  // and send the host to /login. A redirect loads it with the new session.
+  redirect("/dashboard/settings?flash=passwordChanged");
 }
 
 export async function deleteAccount(_prev: FormResult, formData: FormData): Promise<FormResult> {

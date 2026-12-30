@@ -74,7 +74,7 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
   ] as const;
 
   return (
-    <div className="grid gap-8">
+    <div className="grid gap-7">
       {role !== "HELPER" && <GettingStarted event={event} />}
 
       <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -99,11 +99,11 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
         />
       </dl>
 
-      <div className="grid gap-4 rounded-2xl border bg-card p-5 shadow-xs">
+      <div className="grid gap-4 panel p-5">
         <div className="grid gap-3 lg:grid-cols-[1fr_auto] lg:items-end">
           <div className="grid min-w-0 gap-1.5">
-            <p className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{t("guestPage")}</p>
-            <p className="rounded-xl border bg-muted/40 px-3.5 py-2.5 font-medium break-all">{link}</p>
+            <p className="text-sm font-medium text-muted-foreground">{t("guestPage")}</p>
+            <p className="rounded-xl border bg-muted/50 px-3 py-2.5 break-all">{link}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {published ? (
@@ -128,7 +128,7 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
       </div>
 
       <section className="grid gap-3" aria-labelledby="quick-actions">
-        <h2 id="quick-actions" className="text-lg font-semibold">
+        <h2 id="quick-actions" className="text-lg">
           {t("quick.title")}
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -136,17 +136,17 @@ export default async function EventOverviewPage({ params }: PageProps<"/dashboar
             <li key={key}>
               <Link
                 href={href}
-                className="group flex h-full items-start gap-3 rounded-2xl border bg-card p-4 shadow-xs transition-all outline-none hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-3 focus-visible:ring-ring/50"
+                className="panel panel-link group flex h-full items-start gap-3 p-4"
               >
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/8 text-primary">
-                  <Icon className="size-5" aria-hidden />
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-primary">
+                  <Icon className="size-[1.125rem]" aria-hidden />
                 </span>
                 <span className="grid min-w-0 gap-0.5">
                   <span className="flex items-center gap-1 font-semibold">
                     {t(`quick.${key}.title`)}
                     <ArrowRight className="size-4 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" aria-hidden />
                   </span>
-                  <span className="text-base text-muted-foreground">{t(`quick.${key}.body`)}</span>
+                  <span className="text-sm text-muted-foreground">{t(`quick.${key}.body`)}</span>
                 </span>
               </Link>
             </li>

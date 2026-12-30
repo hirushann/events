@@ -10,10 +10,16 @@ import { clockTime, longDate } from "@/lib/datetime";
 import { INTL_LOCALE } from "@/lib/design/data";
 import type { Design } from "@/lib/design/schema";
 import { InviteFace, WaxSeal, initials } from "./invite-card";
-import { EASE, Eyebrow, MaskedLines, PAPER, Reveal } from "./motion-kit";
+import { EASE, MaskedLines, PANEL, Reveal } from "./motion-kit";
+import { OCCASIONS, SAMPLE_KEYS, SAMPLE_WHEN, type SampleKey } from "./occasions";
 
-const FIELD = "w-full rounded-none border-0 border-b border-brass/50 bg-transparent px-0 py-2 font-atelier text-ink outline-none focus:border-ceylon";
-const LABEL = "font-atelier text-xs font-medium tracking-[0.2em] text-stone uppercase";
+const FIELD = "w-full rounded-none border-0 border-b border-input bg-transparent px-0 py-2 text-foreground outline-none focus:border-primary";
+const LABEL = "text-sm font-medium text-muted-foreground";
+const chip = (on: boolean) =>
+  cn(
+    "cursor-pointer rounded-full border px-2 py-2 text-center text-xs transition-colors sm:px-4 sm:text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+    on ? "border-primary bg-primary text-primary-foreground" : "border-edge text-foreground hover:border-foreground",
+  );
 
 // Inputs are plain strings ("2027-03-12", "09:41"); formatting them in UTC keeps server and browser output identical.
 // Same formats as the app's cards and guest pages (longDate, clockTime).
@@ -29,66 +35,105 @@ function formatTime(value: string, locale: string) {
   return clockTime(new Date(Date.UTC(2000, 0, 1, h, min)), "UTC", intl(locale));
 }
 
-/** A real template the visitor can try: the same design the gallery and the app use. */
-export type DemoTemplate = { key: string; name: string; design: Design };
+/** Initials for the seal from one name: "Ananda Perera" → "AP", "Senuli" → "S". */
+const initialsOf = (name: string) =>
+  name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((w) => w[0] ?? "")
+    .join("")
+    .toUpperCase();
+
+/** A real template the visitor can try: the same design the gallery and the app use, with the event types it suits. */
+export type DemoTemplate = { key: string; name: string; types: string[]; design: Design };
 
 export function SealPreviewer({ templates }: { templates: DemoTemplate[] }) {
   const t = useTranslations("marketing.seal");
   const c = useTranslations("marketing.card");
+  const sample = useTranslations("marketing.samples");
+  const occasionName = useTranslations("marketing.occasions.items");
   const locale = useLocale();
   const p = useTranslations("marketing.seal.picker");
   const pickerLabels = { placeholder: p("placeholder"), prevMonth: p("prevMonth"), nextMonth: p("nextMonth"), hour: p("hour"), minute: p("minute"), period: p("period"), clear: p("clear"), done: p("done"), past: p("past") };
+  // The occasion picks the fields, the date and the templates on offer: those made for its event type.
+  const [occasion, setOccasion] = useState<SampleKey>("wedding");
+  const couple = occasion === "wedding";
   const [a, setA] = useState(t("aDefault"));
   const [b, setB] = useState(t("bDefault"));
-  const [date, setDate] = useState("2027-03-12");
-  const [time, setTime] = useState("09:41");
+  const [date, setDate] = useState(SAMPLE_WHEN.wedding.slice(0, 10));
+  const [time, setTime] = useState(SAMPLE_WHEN.wedding.slice(11));
   const [venue, setVenue] = useState(t("venueDefault"));
-  const [picked, setPicked] = useState(templates[0]?.key);
-  const template = templates.find((x) => x.key === picked) ?? templates[0];
+  const pickOccasion = (key: SampleKey) => {
+    setOccasion(key);
+    setA(key === "wedding" ? t("aDefault") : sample(`${key}.names`));
+    setVenue(key === "wedding" ? t("venueDefault") : sample(`${key}.venue`));
+    setDate(SAMPLE_WHEN[key].slice(0, 10));
+    setTime(SAMPLE_WHEN[key].slice(11));
+  };
+  const type = OCCASIONS.find((o) => o.key === occasion)!.type;
+  const offered = templates.filter((x) => x.types.includes(type));
+  const [picked, setPicked] = useState<string>();
+  const template = offered.find((x) => x.key === picked) ?? offered[0];
   const [open, setOpen] = useState(false);
   const [whatsapp, setWhatsapp] = useState(false);
 
-  const names = `${a.trim() || "…"} & ${b.trim() || "…"}`;
+  const names = couple ? `${a.trim() || "…"} & ${b.trim() || "…"}` : a.trim() || "…";
+  const clock = formatTime(time, locale);
   const face = {
-    together: c("together"),
+    together: couple ? c("together") : sample(`${occasion}.together`),
     names,
-    request: c("request"),
+    request: couple ? c("request") : sample(`${occasion}.request`),
     date: formatDate(date, locale),
-    nekath: c("nekath", { time: formatTime(time, locale) }),
+    pill: couple ? c("nekath", { time: clock }) : t(`pills.${occasion}`, { time: clock }),
     venue,
   };
-  // The chosen template, filled with what was typed; without templates (an unseeded database) a drawn sample card.
-  const data = { hostNames: names, eventTitle: names, date: face.date, time: formatTime(time, locale), nekath: formatTime(time, locale), venue, address: "" };
+  // The chosen template, filled with what was typed; without one (an unseeded database) a drawn sample card.
+  const data = { hostNames: names, eventTitle: names, date: face.date, time: clock, nekath: clock, venue, address: "" };
   const card = (width?: number) => (template ? <DesignThumb design={template.design} data={data} width={width} /> : <InviteFace {...face} />);
   const ratio = template ? template.design.width / template.design.height : 4 / 5;
+  const waTitle = couple ? t("waTitle", { a: a.trim() || "…", b: b.trim() || "…" }) : t(`waTitles.${occasion}`, { a: a.trim() || "…" });
 
   return (
     <section aria-labelledby="seal-title" className="mx-auto max-w-7xl px-5 py-28 [contain-intrinsic-size:auto_1100px] [content-visibility:auto] md:px-8 lg:py-36">
       <div className="max-w-2xl">
-        <Eyebrow>{t("eyebrow")}</Eyebrow>
-        <h2 id="seal-title" className="mt-4 font-display text-display leading-[1] font-medium text-ink">
+        <h2 id="seal-title" className="font-heading text-display text-foreground">
           <MaskedLines lines={[t("title")]} />
         </h2>
         <Reveal delay={0.1}>
-          <p className="mt-6 font-atelier text-lg leading-relaxed text-stone">{t("body")}</p>
+          <p className="mt-6 text-lg leading-relaxed text-muted-foreground">{t("body")}</p>
         </Reveal>
       </div>
 
-      <div className="mt-16 grid items-start gap-14 lg:grid-cols-[0.9fr_1.1fr]">
+      <div className="mt-16 grid grid-cols-[minmax(0,1fr)] items-start gap-14 lg:grid-cols-[0.9fr_1.1fr]">
         {/* GET /start carries the names through sign-up into the create-event wizard. */}
-        <form action="/start" method="get" className={cn(PAPER, "space-y-6 rounded-sm p-7 md:p-9")}>
-          <input type="hidden" name="type" value="WEDDING" />
+        <form action="/start" method="get" className={cn(PANEL, "space-y-6 p-7 md:p-9")}>
+          {/* The new event starts as this type in the create-event wizard. */}
+          <input type="hidden" name="type" value={type} />
+          <fieldset>
+            <legend className={LABEL}>{t("occasion")}</legend>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {SAMPLE_KEYS.map((key) => (
+                <label key={key} className={chip(occasion === key)}>
+                  <input type="radio" checked={occasion === key} onChange={() => pickOccasion(key)} className="sr-only" />
+                  {occasionName(`${key}.name`)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div className="grid gap-6 sm:grid-cols-2">
-            <label className="block space-y-1">
-              <span className={LABEL}>{t("a")}</span>
+            <label className={cn("block space-y-1", !couple && "sm:col-span-2")}>
+              <span className={LABEL}>{couple ? t("a") : t(`names.${occasion}`)}</span>
               <input name="a" value={a} onChange={(e) => setA(e.target.value)} maxLength={90} autoComplete="off" className={FIELD} />
             </label>
-            <label className="block space-y-1">
-              <span className={LABEL}>{t("b")}</span>
-              <input name="b" value={b} onChange={(e) => setB(e.target.value)} maxLength={90} autoComplete="off" className={FIELD} />
-            </label>
+            {couple && (
+              <label className="block space-y-1">
+                <span className={LABEL}>{t("b")}</span>
+                <input name="b" value={b} onChange={(e) => setB(e.target.value)} maxLength={90} autoComplete="off" className={FIELD} />
+              </label>
+            )}
             <div className="space-y-1 sm:col-span-2">
-              <span id="seal-when" className={LABEL}>{t("when")}</span>
+              <span id="seal-when" className={LABEL}>{couple ? t("when") : t("whenPlain")}</span>
               <DateTimePicker
                 aria-labelledby="seal-when"
                 labels={pickerLabels}
@@ -98,7 +143,7 @@ export function SealPreviewer({ templates }: { templates: DemoTemplate[] }) {
                   setDate(v.slice(0, 10));
                   setTime(v.slice(11));
                 }}
-                className="rounded-none border-0 border-b border-brass/50 px-0 font-atelier text-ink focus-visible:border-ceylon focus-visible:ring-0"
+                className="rounded-none border-0 border-b border-input px-0 text-foreground focus-visible:border-primary focus-visible:ring-0"
               />
             </div>
           </div>
@@ -106,18 +151,12 @@ export function SealPreviewer({ templates }: { templates: DemoTemplate[] }) {
             <span className={LABEL}>{t("venue")}</span>
             <input value={venue} onChange={(e) => setVenue(e.target.value)} maxLength={90} autoComplete="off" className={FIELD} />
           </label>
-          {templates.length > 0 && (
+          {offered.length > 0 && (
             <fieldset>
               <legend className={LABEL}>{t("style")}</legend>
               <div className="mt-3 grid grid-cols-2 gap-2">
-                {templates.map((x) => (
-                  <label
-                    key={x.key}
-                    className={cn(
-                      "cursor-pointer rounded-full border px-2 py-2 text-center font-atelier text-xs transition-colors sm:px-4 sm:text-sm has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ceylon",
-                      template?.key === x.key ? "border-ceylon bg-ceylon text-alabaster" : "border-brass/40 text-ink hover:border-ink",
-                    )}
-                  >
+                {offered.map((x) => (
+                  <label key={x.key} className={chip(template?.key === x.key)}>
                     {/* Sent to /start as the template the new event begins with. */}
                     <input type="radio" name="tpl" value={x.key} checked={template?.key === x.key} onChange={() => setPicked(x.key)} className="sr-only" />
                     {x.name}
@@ -139,23 +178,23 @@ export function SealPreviewer({ templates }: { templates: DemoTemplate[] }) {
               {t("make")}
             </button>
           </div>
-          <p className="font-atelier text-xs text-stone">{t("note")}</p>
+          <p className="text-xs text-muted-foreground">{t("note")}</p>
         </form>
 
         <div className="space-y-8">
-          <Envelope open={open} card={card()} ratio={ratio} letters={initials(a, b)} label={t("envelopeLabel")} />
+          <Envelope open={open} card={card()} ratio={ratio} letters={couple ? initials(a, b) : initialsOf(a)} label={t("envelopeLabel")} />
           <div className="flex items-center justify-center gap-3">
             <button
               type="button"
               role="switch"
               aria-checked={whatsapp}
               onClick={() => setWhatsapp((w) => !w)}
-              className={cn("relative h-6 w-11 rounded-full transition-colors", whatsapp ? "bg-[#25a35a]" : "bg-stone/30")}
+              className={cn("relative h-6 w-11 rounded-full transition-colors", whatsapp ? "bg-success" : "bg-input")}
             >
               <motion.span layout transition={{ type: "spring", stiffness: 500, damping: 32 }} className={cn("absolute top-1 size-4 rounded-full bg-white shadow", whatsapp ? "right-1" : "left-1")} />
               <span className="sr-only">{t("whatsapp")}</span>
             </button>
-            <span aria-hidden className="font-atelier text-sm text-ink">
+            <span aria-hidden className="text-sm text-foreground">
               {t("whatsapp")}
             </span>
           </div>
@@ -168,7 +207,7 @@ export function SealPreviewer({ templates }: { templates: DemoTemplate[] }) {
                 exit={{ opacity: 0, y: 12 }}
                 transition={{ duration: 0.5, ease: EASE }}
               >
-                <WhatsAppPreview face={face} thumb={card(64)} a={a} b={b} />
+                <WhatsAppPreview face={face} thumb={card(64)} title={waTitle} />
               </motion.div>
             )}
           </AnimatePresence>
@@ -189,7 +228,7 @@ function Envelope({ open, card, ratio, letters, label }: { open: boolean; card: 
       {/* The card is taller than the envelope: clip it at the envelope's bottom edge only. */}
       <div className="absolute inset-0 z-[2] [clip-path:inset(-300%_-10%_0_-10%)]">
         <motion.div
-          className="absolute inset-x-[6%] top-[6%] overflow-hidden rounded-sm border border-brass/40 bg-paper text-[clamp(9px,2.6vw,13px)] shadow-raised"
+          className="absolute inset-x-[6%] top-[6%] overflow-hidden rounded-sm border border-border bg-white text-[clamp(9px,2.6vw,13px)] shadow-raised"
           style={{ aspectRatio: ratio }}
           initial={false}
           // The same rise whatever the card's shape (a taller card moves a smaller share of its height).
@@ -228,13 +267,13 @@ function Envelope({ open, card, ratio, letters, label }: { open: boolean; card: 
   );
 }
 
-function WhatsAppPreview({ face, thumb, a, b }: { face: Face; thumb: ReactNode; a: string; b: string }) {
+function WhatsAppPreview({ face, thumb, title }: { face: Face; thumb: ReactNode; title: string }) {
   const t = useTranslations("marketing.seal");
   return (
-    <div className="mx-auto max-w-md overflow-hidden rounded-2xl border border-ink/10 shadow-float">
+    <div className="mx-auto max-w-md overflow-hidden rounded-2xl border border-plum/10 shadow-float">
       <div className="flex items-center gap-3 bg-[#075e54] px-4 py-3 text-white">
-        <span className="grid size-9 place-items-center rounded-full bg-white/20 font-atelier text-sm font-semibold">{t("waGroup")[0]}</span>
-        <p className="font-atelier text-sm font-semibold">{t("waGroup")}</p>
+        <span className="grid size-9 place-items-center rounded-full bg-white/20 text-sm font-semibold">{t("waGroup")[0]}</span>
+        <p className="text-sm font-semibold">{t("waGroup")}</p>
       </div>
       <div className="bg-[#efeae2] p-4">
         <div className="ml-auto max-w-[85%] rounded-lg rounded-tr-none bg-[#d9fdd3] p-1.5 shadow-sm">
@@ -243,15 +282,15 @@ function WhatsAppPreview({ face, thumb, a, b }: { face: Face; thumb: ReactNode; 
               {thumb}
             </div>
             <div className="min-w-0 py-1">
-              <p className="truncate font-atelier text-sm font-semibold text-[#111b21]">{t("waTitle", { a: a.trim() || "…", b: b.trim() || "…" })}</p>
-              <p className="line-clamp-2 font-atelier text-xs text-[#54656f]">
+              <p className="truncate text-sm font-semibold text-[#111b21]">{title}</p>
+              <p className="line-clamp-2 text-xs text-[#54656f]">
                 {face.date} · {face.venue}
               </p>
-              <p className="mt-1 font-atelier text-xs text-[#54656f]">{t("waSite")}</p>
+              <p className="mt-1 text-xs text-[#54656f]">{t("waSite")}</p>
             </div>
           </div>
-          <p className="px-1.5 pt-1.5 font-atelier text-sm text-[#111b21]">{t("waMessage")}</p>
-          <p className="px-1.5 text-right font-atelier text-xs text-[#667781]">9:41 ✓✓</p>
+          <p className="px-1.5 pt-1.5 text-sm text-[#111b21]">{t("waMessage")}</p>
+          <p className="px-1.5 text-right text-xs text-[#667781]">9:41 ✓✓</p>
         </div>
       </div>
     </div>

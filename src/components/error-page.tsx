@@ -15,8 +15,8 @@ export function ErrorPage({ reset }: { reset: () => void }) {
   return (
     <main className="grid min-h-[60dvh] place-items-center p-6 text-center">
       <div className="grid max-w-md justify-items-center gap-3">
-        <LogoMark className="size-12" />
-        <h1 className="font-heading text-3xl font-semibold">{t("title")}</h1>
+        <LogoMark className="h-14 w-16" />
+        <h1 className="font-heading text-3xl">{t("title")}</h1>
         <p className="text-base text-muted-foreground">{t("body")}</p>
         <Button
           size="lg"

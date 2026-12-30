@@ -1,5 +1,161 @@
 # Changelog
 
+## Clean-up
+
+- Removed the starter template's unused images (`public/next.svg` and four others), seven message keys nothing reads, and nine exports nothing imports. `README.md` now describes this project. `samples/` is ignored by git.
+
+## Guest pages: the photographs are in
+
+- **Photographs:** Velvet, Lace and Garden pages now show a photograph behind the names, and the Ribbon bow and Sealed envelope openings are photographs that fade from closed to open (no clips yet). The pictures were made in Google Flow; sources are in `assets-src/guest`.
+- **Landscape:** each picture has a 16:9 version (`<name>-wide`), shown on screens wider than they are tall; phones get the portrait one.
+- **Readable names:** a photograph behind the names gets a wash of the style's colour (`.g-hero[data-art]` in `themes.css`).
+
+## Guest pages: room for photographs and clips
+
+- **Photographed openings:** the Ribbon bow and Sealed envelope openings play a real clip (or fade between two photographs) when their files exist, and each styled page shows a photograph behind the names. Until the files are added, the drawn versions are used, as before.
+- **Adding them:** `assets-src/guest/README.md` lists the nine files and the Google Flow prompts for each; `npm run guest-media` (needs ffmpeg) converts them into `public/guest` and writes `src/lib/guest-media.json`. No pictures are in the repo yet.
+- **How:** `backdropArt` / `sceneFilm` in `src/lib/guest-media.ts`; `Film` in `scenes.tsx` (a muted inline clip of 3 seconds, played by the tap); `Envelope` takes `film`.
+
+## Guest page styles: cover photo, backdrops and two new openings
+
+- **Cover photo** (Guest page tab → Page style, on Velvet, Lace and Garden): one photo behind the names on the opening screen, under a wash of the style's colour so the words stay readable.
+- **Backdrops:** without a photo each style shows its own artwork behind the names: a dark flower (Velvet), a lace net (Lace), climbing leaves (Garden). Small SVG files in `public/guest`, still images.
+- **Two new openings** (Design tab → How the invitation opens): **Ribbon bow**, a sheer bow tied across the screen that unties and falls away at a tap, and **Sealed envelope**, where the wax seal (the couple's initials) breaks, the flap lifts and the letter rises. On a styled page both are drawn in the page's colours and end on them, so the opening and the page are one piece; on a Classic page they are burgundy and ivory.
+- **How:** `coverPhoto` in `guestPageSchema`; `STYLE_TONES` / `styleTone` in `src/lib/guest-page.ts` (a test holds them to `themes.css`); `ribbon` and `seal` in `ENTRANCES` and `SCENE_KINDS`, drawn in `scenes.tsx` (inline SVG, the same lazy chunk as the lamp, betel and airmail scenes); `Envelope` takes `tone`. No migration. Not yet checked on a real iPhone.
+
+## Guest page styles: the page itself as the invitation
+
+- **Guest page tab → Page style:** Classic (the page as it was, the default), or Velvet (deep wine and ivory), Lace (ivory and burgundy, script headings) and Garden (sage green, arches). A styled page opens with a full-screen cover (names, date, venue, a button down to the RSVP), then the card and a large countdown, then each section as its own coloured band, with the RSVP at the end. Sections fade in on scroll (not with reduced motion).
+- **Two new sections:** Our story (text and one photo) and Gifts (a note). Both are shown only when filled in, on every style.
+- **Colours for the day:** up to six swatches shown with the dress code.
+- **Programme** on a styled page is a timeline with each function's time.
+- **How:** `style`, `dressColors`, `story`, `storyPhoto`, `gifts` in `guestPageSchema` (`src/lib/guest-page.ts`; `readGuestPage` adds new sections to a page saved earlier, `titleLines` splits "A & B"); `src/app/e/themes.css` (tokens per `[data-style]`, CSS-only ornaments, no images); the styled layout in `guest-view.tsx`. The only new script on the guest page is a few inline lines for the scroll fade. No migration. Host labels in Sinhala and Tamil are still `[TODO]`.
+
+## Plans: features the admin switches on and off
+
+- **Admin → Plans and prices** has a Features table: tick what each paid plan includes. A larger plan always has everything a smaller one has (ticking carries upward, unticking carries downward; the server checks it too).
+- **Six features can be switched:** PNG/PDF downloads, automatic RSVP reminders, guest list import, the seating plan, the caterer report, and co-hosts. By default every plan has all six, as before.
+- **In the host app** an event on a plan without a feature sees it locked, naming the plan that has it, with a link to the Plan page (`<FeatureLock>`): the Seating tab, the reminder schedule, the import sheet, the caterer button, the co-host invite, the download menu. The actions, the download and caterer routes and the daily reminder job refuse as well (`planFeature`).
+- **Drafts:** a Free event can't be published, so it may try any feature that some plan offers (downloads stay locked for Free while payments are on, as before). Once it is on a paid plan, only that plan's features work; what was set up earlier is kept, not deleted.
+- **Home page and Plan page** list each plan's features from the same switches: the smallest plan lists its own, each larger one says "Everything in <plan below>, and:" plus what it adds. The line "Every plan has every feature" is gone from the pricing section.
+- **How:** `FEATURES`, `hasFeature`, `planWith`, `planHighlights` in `src/lib/plans.ts`; stored with prices in the `plans` setting (a plan saved before this has everything on); `eventHas` in `src/server/features.ts`. No migration.
+
+## Admin: an error log
+
+- **Admin → Error log** (`/dashboard/admin/logs`): every error the server hits while showing a page, running an action or answering a route, plus the failures the code catches and carries on from (payments.lk checkout, password-reset email, WhatsApp reply, card render, daily reminders). Each distinct error is listed once with how many times it happened, when it was last seen, where, and the stack under "Technical details". Search, filter by kind, remove one entry or clear the log.
+- The overview shows a warning with a link when there were errors in the last 24 hours.
+- **What is kept out:** query strings (personal links carry the guest's token there), passwords in connection strings, bearer tokens and phone numbers are removed before saving. Redirects and not-found pages are not errors.
+- An error not seen for 90 days is removed. If the database itself is down the log can't be written; the error is still in the server's console (`pm2 logs`).
+- **How:** `ErrorLog` (migration `20261230200000_error_log`); `onRequestError` in `src/instrumentation.ts`; `recordError` / `reportError` in `src/server/error-log.ts`; cleaning rules in `src/lib/error-log.ts`.
+
+## Admin sidebar: grouped, with its own navigation
+
+- Inside `/dashboard/admin` the sidebar is now the admin area's own: "Back to my events", Overview, then three groups with icons: **Activity** (Users, Events, Payments), **Selling** (Plans and prices, Coupons, Templates), **Setup** (Site settings, Messaging). The host's links and the New event button are hidden there, so "Events" and "Templates" no longer appear twice.
+- Outside the area, Admin sits under a divider below the host's links.
+- The sidebar's list scrolls on a short window; Help and the account stay at the bottom.
+- Groups and order live in `admin/nav-items.ts` (`ADMIN_GROUPS`, each item's `group`); the phone tab strip follows the same order.
+
+## Coupons: discounts the admin gives
+
+- **Admin → Coupons** (`/dashboard/admin/coupons`): make a code that takes a percentage or a rupee amount off a plan, with an optional number of uses and last day. The list shows how often each was used and how much it took off; a coupon can be switched off and on, not edited or deleted (payments point at it).
+- **Checkout:** the plan page has a coupon field. Apply shows the new price; the server prices it again when the checkout starts, so the browser's figure is never trusted. It works on upgrades too (the discount comes off what the host would pay).
+- **A 100% coupon** gives the plan without a card payment: a PAID `Payment` of LKR 0 with provider `coupon`.
+- A use is a paid checkout, so an abandoned checkout doesn't spend a coupon. Admin → Payments shows the coupon and the discount.
+- **How:** `Coupon` model, `Payment.couponId` / `discount` (migration `20261230180000_coupons`); rules in `src/lib/coupons.ts` (`couponProblem`, `applyCoupon`), lookup in `src/server/coupons.ts` (`priceWithCoupon`).
+
+## Admin: left navigation and things the admin controls
+
+- **Navigation:** inside `/dashboard/admin` the sidebar lists the area's sections under Admin (phones keep a tab strip). One list for both: `admin/nav-items.ts`. Each page's title is its section's name.
+- **Overview:** a "Last 30 days" panel: new accounts, new events, rupees paid in, and sign-ups a day.
+- **Plans and prices** (`/dashboard/admin/plans`): the LKR and USD price and the household limit of each paid plan. The home page, checkout, upgrade prices and the guest-list limit read them at once; each plan must cost more and hold at least as much as the one below. Payments already made don't change.
+- **Site settings** (`/dashboard/admin/site`): support WhatsApp and email (used instead of `SUPPORT_WHATSAPP` / `SUPPORT_EMAIL` once saved), and a switch that stops new sign-ups (the register page says so and creates nobody).
+- **Templates** (`/dashboard/admin/templates`): hide or show each template; cards already made from it are untouched. Re-seeding no longer brings a hidden template back.
+- **How:** a `Setting` table (migration `20261230140000_settings`), shapes and defaults in `src/lib/settings.ts`, read through `getSettings()` / `planInfo()` / `support()` in `src/server/settings.ts` (cached; saving calls `updateTag`). The helpers in `src/lib/plans.ts` take the live figures as a last argument. Unit tests get the defaults from `src/test-setup.ts`.
+- "Platform settings" (WhatsApp, SMS, top-ups) is now called "Messaging".
+
+## A clean browser console
+
+- **Dev server after a migration:** `src/server/db.ts` kept one database client across hot reloads, so after `prisma generate` every query on a changed model failed until the server was restarted. It now replaces a client from an older generation.
+- **Guest page with an animated card:** no more hydration error (the card's markup is changed by its own fit script before React sees it, so that block is `suppressHydrationWarning`).
+- **Animated card's inline script** is `BootScript` (`e/[slug]/boot-script.tsx`): a script tag in the server's HTML, an effect when React builds the card in the browser. React logged an error there and never ran it.
+- **Home page:** `instant = false`, like its layout; it reads the session, which Next reported in prototype mode.
+- **Draft preview** waits for the request before checking the preview key's age (Next reported `Date.now()` during prerender).
+- **Messages page** checks access before its prototype-mode 404, as other event pages do (Next reported the layout's title).
+
+## Admin: the whole platform in one place
+
+- **`/dashboard/admin`** is now an area with tabs, for platform admins (`PLATFORM_ADMIN_EMAILS`, verified address) and a 404 for everyone else. It also works in prototype mode.
+  - **Overview:** host accounts (and new this week), events (published / draft), households invited, rupees paid in, latest sign-ups and payments, events by plan, sign-up sources, messages by channel.
+  - **Users, Events, Payments:** every account, event (owner, plan, status, households; published ones link to the guest page) and payment, newest first, with search, a status filter and 50 a page, all in the address (`?q=&status=&page=`).
+  - **Platform settings** (`/dashboard/admin/settings`): the WhatsApp, SMS and top-up page that used to be the whole admin page; still off in prototype mode.
+- Read-only, and no guest names or phone numbers. The queries are in `src/server/admin-data.ts`, the only ones not scoped to an event membership; each checks for a platform admin itself.
+- Admins get an "Admin" link in the sidebar (phones: from Settings).
+- **Two support actions** (`admin/actions.ts`, platform admins only):
+  - **Change an event's plan** from the Events list: any plan, up or down, after a confirmation. No payment is taken or recorded; a paid plan must still fit the event's households.
+  - **Disable an account** from the Users list (and enable it again): `User.disabledAt` (migration `20261230100000_user_disabled_at`). The account is signed out everywhere and can't sign in; with the right password the sign-in page says the account is disabled. Its events and guest pages stay online. Accounts on the admin list can't be disabled.
+
+## The home page says what hosts get
+
+- **Four facts under the hero** (`Glance` in `src/components/home/host.tsx`): three languages, one link per household, no app or account for guests, nekath times. The hero also says "Free to design. Pay when you publish."
+- **A host section** (`Hosting`, `#hosting`, after the RSVP demo): a drawn sample of the replies page (head count per function, households replied / opened / sent, the reminder) beside six things the app does: guest list by household with import, who has opened the link, reminders, seating, co-hosts, PNG and print-ready PDF. The header links to it as "Features" on wide screens.
+- Copy is in `marketing.glance` and `marketing.host` in all three languages.
+
+## The host app: a neutral, denser working theme
+
+- **Pink is for what matters.** The app and sign-in pages (`[data-app]` on `<html>`, set by `src/app/(app)/layout.tsx`) take a neutral canvas, hairlines and secondary text; nelum pink is left for the main action, the current place, links and progress. The landing page and guest pages are unchanged. `brand.test.ts` checks the app palette's contrast.
+- **Type.** In the app only the page title (h1) and the logo use Yaldevi; section headings, card titles, dialog titles and numbers are Plus Jakarta Sans, semibold. The app's scale is one step denser: body 14px on a laptop and 15px on a phone, secondary 13px, labels 12px. Fields stay 16px on touch screens, so iOS does not zoom.
+- **Quieter pieces.** Stat tiles are a label, a number and a small icon; the sidebar and account chip are lighter; status chips are smaller; secondary buttons have a light edge and a faint shadow, primary ones a little depth; shadows are finer; the modal backdrop is neutral, not plum.
+- **Lists.** Functions are one divided panel with date, nekath and venue on a line; the guest table has small capital headings and roomier rows; Share rows use one primary button (Send next) with WhatsApp and Copy as secondary, side by side on a phone; event cards sit on a neutral ground.
+- The getting-started panel is white with the steps in a strip below.
+- **Landing page.** The page ground is a warm ivory, not a pink wash (`rice` is now `#fdf8f6`, `line` `#efe5e2`, in `brand.ts` and `globals.css`), and chips, toggles and secondary buttons have a light edge (`border-edge`) instead of a field's dark one.
+- **Guest pages.** Headings are a weight lighter and a size smaller so the card stays the loudest thing; borders and secondary text are neutral; each function lists date, nekath and venue with matching icons; dress code sits in a card like the other sections; questions open with a plus, not the browser's triangle.
+
+## Dashboard and admin: one look for every surface
+
+- **Controls line up.** Buttons, inputs and selects are all 40px high with the same corner (`rounded-xl`), so a row of them sits on one line. Inputs are white, darken on hover and default to this size (no more `className="h-10"`).
+- **Shared surfaces in `globals.css`.** `.panel` (+ `.panel-pad`, `.panel-split`), `.panel-link` and `.row-link` (the one hover for tiles and rows), `.notice`, `.popup` / `.popup-item`, `.overlay` / `.dialog` and `.tip`. Every menu, select list, popover, date picker, colour picker, tooltip and dialog now opens the same way, with the same shadow and layering. Shadows are the four named ones only; `surfaces.test.ts` holds pages to this.
+- **Account settings and Admin** use the event settings layout: the section's title on the left, its fields (capped, not page-wide) on the right. Admin groups its fields, lists top-ups and sign-up sources as lists, shows amounts in the payment's currency and confirms saves with a toast.
+- **Less empty space.** Empty states are shorter; section headings are one size (`text-lg`); small one-off buttons in page content are the standard size.
+- **Smaller corners.** The radius scale is based on 8px: rows 8px, controls 11px, panels and dialogs 14px (they were 14, 20 and 25).
+- **Add household is a modal, not a drawer** (`guests/sheet.tsx`, `.sheet`): centred on a laptop; on a phone it rises from the bottom with Save always in reach. Import uses the same modal.
+- **Phones and Safari.** Every page checked at iPhone (WebKit) and 360px Android widths: nothing scrolls sideways. The homepage no longer fails to hydrate in Safari (its date label was formatted differently than on the server). Small links and compact buttons take a 44px thumb (`.tap`). The card designer's top bar is one row that scrolls sideways on a phone, so the card sits near the top. Share rows and the RSVP "by side" table fit a phone. The import box no longer zooms the page on focus.
+- **Fixed:** "Done" on "Your invitation is live" did nothing if pressed while the page behind was still refreshing.
+- Text selection and scrollbars take the brand's colours; the sidebar's sign-out is a standard icon button.
+
+## A new brand: the Lit Petal
+
+- **Mark, colours, lettering.** A lotus whose centre petal is the lamp's flame; nelum pink, flame, plum and rice in place of green, brass and ivory; Yaldevi, a Sri Lankan typeface, for headings. New icon, phone icon and share picture. One source for the colours and the petal's shape: `src/lib/brand.ts`, with tests for contrast and for leftovers of the old look.
+- **Homepage.** New opening ("Every occasion, beautifully lit.") with three real cards: a wedding, a birthday and a company evening. The 3D pond, the small capitals above headings and the grain are gone. `heritage-suites.tsx` is now `designs.tsx` and `atelier-header.tsx` is `site-header.tsx`. "Use this design" starts the kind of event the design is made for (it always started a wedding).
+- **Host side.** Sign-in pages share one shell (`auth-shell.tsx`) with the petal pattern. "Awaiting reply" and "Draft" are neutral instead of amber. Emails and receipts carry the brand; emails to guests stay quiet.
+- **Guest pages** are the quiet version: plum on near-white. Invitation cards and opening scenes keep their own colours and lettering.
+- **Fixed on the way.** The Guests page no longer scrolls sideways on a 1280px laptop, nor the designer on a phone. Sinhala times are spelled out (`clockTime`), so browsers without Sinhala data agree with the server.
+
+## Fixes: password change, early taps, password reset; browser tests up to date
+
+- **Changing the password** keeps the host on Settings with a "Your password has been changed." toast. Before, the page redrew with the old session, went to sign-in and landed on Events without a word. (`Flash` now also works when an action redirects to the page it came from.)
+- **Opening an invitation:** a tap before the page's code has loaded (slow phones) is remembered and opens the invitation when it's ready, instead of being lost (`src/app/e/[slug]/early-tap.ts`). On the lamp entrance it lights the first wick.
+- **Card editor on a slow connection:** editing while a save was still on its way could send two saves at once; the second was refused as "Someone else changed this design" and saving stopped until a reload. Saves now go strictly one after another.
+- **Forgot password:** two people asking at the same moment could deadlock in MySQL and one saw an error page. The old link is now removed and the new one saved in separate steps.
+- **Browser tests** match the current pages again, and a new one holds the scripts back and taps early.
+
+## Templates for birthdays, almsgivings and company events
+
+- **Three new live templates**, each in English, Sinhala and Tamil (`prisma/templates.ts`, new art in `public/templates/`):
+  - **White Lotus** (almsgiving): white and saffron, "In loving memory of", an invitation to pirith and the almsgiving, three clay lamps and "May they attain the supreme bliss of Nibbana". Opens with the lamp, lit wick by wick.
+  - **Balloons & Bunting** (birthday): bunting drops in, balloons float either side, confetti falls and the cake arrives last. No entrance; the card is the show.
+  - **Gala Evening** (company event, and "other"): black and brass under an Art Deco fan, the company or event name as the headline, formal attire and "kindly reply on this page". Opens with the royal doors in deep green and brass.
+- **No wedding wording outside weddings.** "Light the Lamp" and "Airmail from Home" are no longer offered to almsgivings, company events, birthdays or "other"; wedding-worded templates are for weddings, engagements and homecomings only. A test keeps it that way, and checks that every line of the Sinhala and Tamil versions is translated.
+- **Gallery samples fit the occasion.** Outside an event the gallery and template preview fill a birthday card with "Senuli", an almsgiving with "Ananda Perera" and a company card with "Annual Awards Night" (`sampleData(language, eventTypes)`), not "Amaya & Dinuk".
+- **Homepage.** The try-it demo offers the real templates made for the chosen occasion (it showed a drawn sample card for anything but a wedding), and the heritage suites include the three new cards, filled with that occasion's sample names. Suite thumbnails now fit their column instead of being cut off at 280px.
+- Run `TEMPLATES_ONLY=1 npx prisma db seed` after deploying. The Sinhala and Tamil wording is a draft: have a native speaker read it, especially the almsgiving blessing.
+
+## Homepage: every occasion, not only weddings
+
+- **Hero.** "Invitations as considered as the occasion itself." The sample card turns through a wedding, a first birthday, an almsgiving and a company awards night (it holds still under the pointer, in a hidden tab and with reduced motion).
+- **Occasion switcher** (was the wedding-only ceremony switcher, `occasion-switcher.tsx`, `occasions.ts`): Wedding, Homecoming, Birthday, Almsgiving and Company event, each with its functions, time, venue and dress code.
+- **Try-it demo.** An occasion picker sets the fields ("Whose birthday is it?", "In memory of", "Company or event name"), the card's wording, its date and time, the seal and the WhatsApp preview, and starts the new event as that type. Real templates are offered for weddings only, because the seeded designs are all worded for a wedding; other occasions show the drawn sample card.
+- **Wording.** RSVP preview writes to "the hosts", steps and pricing name more than weddings, and the FAQ opens with "Is it only for weddings?". All new text is in Sinhala and Tamil too (the site shows English while prototype mode is on).
+
 ## Launch: safer payments, closed security gaps, fewer dead ends
 
 - **One payment at a time.** Starting a checkout first reads any open checkout for the event from payments.lk: one that went through is applied ("already paid") and one still processing blocks a second charge. The Plan page locks the form while a returning payment is confirmed, says plainly after a minute that it's slow (with the WhatsApp support link), and stops checking after ten minutes. A later, smaller payment never moves an event down a plan (`plansBelow`).

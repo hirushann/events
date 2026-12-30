@@ -1,16 +1,41 @@
 "use client";
 
 import { toast } from "@/components/toast";
-import { ArrowDown, ArrowUp, ExternalLink, Music, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, Music, Pencil, Plus, Trash2, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { Checkbox, Field, FileButton, Textarea, useErrorText } from "@/components/form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { GuestPage } from "@/lib/guest-page";
+import { ColorField } from "@/components/color-field";
+import { PAGE_STYLES, type GuestPage, type PageStyle } from "@/lib/guest-page";
 import { cn } from "@/lib/utils";
 import { createUpload } from "../design/actions";
 import { saveGuestPage } from "./actions";
+
+// The picker's little pictures: each style's deep colour, paper and accent (the real ones are in src/app/e/themes.css).
+const STYLE_SWATCH: Record<PageStyle, [ground: string, paper: string, ink: string]> = {
+  classic: ["#ffffff", "#f3f0f2", "#3b0f2b"],
+  velvet: ["#3a0714", "#f7f0ea", "#f7ebe4"],
+  lace: ["#6a1226", "#fbf6ee", "#fbf3ea"],
+  garden: ["#5d6e58", "#f8f1ea", "#f8f2ec"],
+};
+
+/** A phone photo is far bigger than the page shows it: scale it to 1400px on its long side before it is uploaded. */
+async function shrinkPhoto(file: File): Promise<Blob> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 1400 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
+    return blob ?? file;
+  } catch {
+    return file; // a format the browser can't draw: send it as it is
+  }
+}
 
 export function GuestPageEditor({
   eventId,
@@ -64,6 +89,18 @@ export function GuestPageEditor({
     });
   }
 
+  async function uploadPhoto(file: File, field: "storyPhoto" | "coverPhoto" = "storyPhoto") {
+    setUploading(true);
+    const photo = await shrinkPhoto(file);
+    const type = photo === file ? file.type : "image/jpeg";
+    const res = await createUpload(eventId, { kind: "image", contentType: type, size: photo.size });
+    if (!res.ok) setStatus({ error: errorText(Object.values(res.fieldErrors ?? {})[0] ?? res.error) });
+    else if ((await fetch(res.data.uploadUrl, { method: "PUT", body: photo, headers: { "content-type": type } })).ok) set({ [field]: res.data.url });
+    else setStatus({ error: errorText("uploadFailed") });
+    setUploading(false);
+  }
+  const colorLabels = { shade: t("colorShade"), hue: t("colorHue"), hex: t("colorHex") };
+
   async function uploadMusic(file: File) {
     setUploading(true);
     const res = await createUpload(eventId, { kind: "audio", contentType: file.type, size: file.size });
@@ -75,7 +112,7 @@ export function GuestPageEditor({
   }
 
   const saveBar = (
-    <div className="flex flex-wrap items-center gap-2 rounded-2xl border bg-card p-3 shadow-xs">
+    <div className="flex flex-wrap items-center gap-2 panel p-3">
       <Button size="lg" onClick={save} pending={saving} disabled={!dirty}>
         {saving ? t("saving") : t("save")}
       </Button>
@@ -91,8 +128,60 @@ export function GuestPageEditor({
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
     <div className="grid min-w-0 gap-5">
-      <section className="grid gap-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
-        <h2 className="text-lg font-semibold">{t("sections")}</h2>
+      <section className="grid gap-3 panel panel-pad" aria-labelledby="page-style">
+        <h2 id="page-style" className="text-lg">{t("style")}</h2>
+        <p className="text-base text-muted-foreground">{t("styleHint")}</p>
+        <div role="radiogroup" aria-labelledby="page-style" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {PAGE_STYLES.map((style) => {
+            const [ground, paper, ink] = STYLE_SWATCH[style];
+            const active = page.style === style;
+            return (
+              <button
+                key={style}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => set({ style })}
+                className={cn("grid content-start gap-2 rounded-xl border p-2 text-left outline-none transition-colors focus-visible:ring-3 focus-visible:ring-ring/50", active ? "border-primary ring-2 ring-primary/20" : "border-edge hover:bg-muted")}
+              >
+                <span aria-hidden className="grid h-24 overflow-hidden rounded-lg border" style={{ gridTemplateRows: "3fr 2fr" }}>
+                  <span className="grid place-items-center" style={{ background: ground, color: ink }}>
+                    <span className="h-0.5 w-8 rounded-full" style={{ background: "currentColor" }} />
+                  </span>
+                  <span style={{ background: paper }} />
+                </span>
+                <span className="px-1 font-medium">{t(`styles.${style}`)}</span>
+                <span className="px-1 pb-1 text-sm text-muted-foreground">{t(`styleNotes.${style}`)}</span>
+              </button>
+            );
+          })}
+        </div>
+        {page.style !== "classic" && (
+          <div className="grid gap-2 border-t pt-4">
+            <p className="font-medium">{t("cover")}</p>
+            <p className="text-sm text-muted-foreground">{t("coverHint")}</p>
+            <div className="flex flex-wrap items-center gap-3">
+              {/* eslint-disable-next-line @next/next/no-img-element -- the host's own upload, a small preview */}
+              {page.coverPhoto && <img src={page.coverPhoto} alt="" className="h-20 w-14 rounded-lg border object-cover" />}
+              {canUpload ? (
+                <FileButton accept="image/jpeg,image/png,image/webp" busy={uploading} onFile={(file) => void uploadPhoto(file, "coverPhoto")}>
+                  <ImagePlus aria-hidden /> {page.coverPhoto ? t("changeCover") : t("addCover")}
+                </FileButton>
+              ) : (
+                <p className="text-base text-muted-foreground">{errorText("storageUnavailable")}</p>
+              )}
+              {page.coverPhoto && (
+                <Button variant="ghost" size="lg" onClick={() => set({ coverPhoto: "" })}>
+                  {t("removeCover")}
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+      </section>
+
+      <section className="grid gap-3 panel panel-pad">
+        <h2 className="text-lg">{t("sections")}</h2>
         <p className="text-base text-muted-foreground">{t("sectionsHint")}</p>
         <ol className="grid gap-2">
           {page.sections.map((s, i) => (
@@ -145,7 +234,7 @@ export function GuestPageEditor({
         </ol>
       </section>
 
-      <div className="grid gap-6 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
+      <div className="grid gap-6 panel panel-pad">
       <Field id="welcome" label={t("welcome")}>
         <Textarea id="welcome" rows={4} maxLength={2000} value={page.welcome} onChange={(e) => set({ welcome: e.target.value })} />
       </Field>
@@ -153,10 +242,56 @@ export function GuestPageEditor({
       <Field id="dress" label={t("dressCode")} hint={t("dressCodeHint")}>
         <Textarea id="dress" maxLength={1000} value={page.dressCode} onChange={(e) => set({ dressCode: e.target.value })} />
       </Field>
+
+      <div className="grid gap-2">
+        <p className="font-medium">{t("dressColors")}</p>
+        <p className="text-sm text-muted-foreground">{t("dressColorsHint")}</p>
+        <div className="flex flex-wrap items-center gap-3">
+          {page.dressColors.map((color, i) => (
+            <span key={i} className="flex items-center gap-1 rounded-full border py-1 pr-1 pl-1.5">
+              <ColorField className="size-8 shrink-0 rounded-full" label={t("dressColorN", { n: i + 1 })} labels={colorLabels} value={color} onChange={(hex) => set({ dressColors: page.dressColors.map((c, j) => (j === i ? hex : c)) })} />
+              <Button variant="ghost" size="icon-sm" aria-label={t("removeColor", { n: i + 1 })} onClick={() => set({ dressColors: page.dressColors.filter((_, j) => j !== i) })}>
+                <X aria-hidden />
+              </Button>
+            </span>
+          ))}
+          {page.dressColors.length < 6 && (
+            <Button variant="outline" size="lg" onClick={() => set({ dressColors: [...page.dressColors, ["#6A1226", "#C98B8B", "#6B7A5E", "#4A3B36", "#D9C2A7", "#1F2A44"][page.dressColors.length]] })}>
+              <Plus aria-hidden /> {t("addColor")}
+            </Button>
+          )}
+        </div>
+      </div>
       </div>
 
-      <section className="grid gap-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
-        <h2 className="text-lg font-semibold">{t("faq")}</h2>
+      <section className="grid gap-4 panel panel-pad">
+        <h2 className="text-lg">{t("story")}</h2>
+        <Field id="story" label={t("storyText")} hint={t("storyHint")}>
+          <Textarea id="story" rows={4} maxLength={2000} value={page.story} onChange={(e) => set({ story: e.target.value })} />
+        </Field>
+        <div className="flex flex-wrap items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- the host's own upload, a small preview */}
+          {page.storyPhoto && <img src={page.storyPhoto} alt="" className="size-20 rounded-lg border object-cover" />}
+          {canUpload ? (
+            <FileButton accept="image/jpeg,image/png,image/webp" busy={uploading} onFile={(file) => void uploadPhoto(file)}>
+              <ImagePlus aria-hidden /> {page.storyPhoto ? t("changePhoto") : t("addPhoto")}
+            </FileButton>
+          ) : (
+            <p className="text-base text-muted-foreground">{errorText("storageUnavailable")}</p>
+          )}
+          {page.storyPhoto && (
+            <Button variant="ghost" size="lg" onClick={() => set({ storyPhoto: "" })}>
+              {t("removePhoto")}
+            </Button>
+          )}
+        </div>
+        <Field id="gifts" label={t("gifts")} hint={t("giftsHint")}>
+          <Textarea id="gifts" maxLength={1000} value={page.gifts} onChange={(e) => set({ gifts: e.target.value })} />
+        </Field>
+      </section>
+
+      <section className="grid gap-3 panel panel-pad">
+        <h2 className="text-lg">{t("faq")}</h2>
         {page.faq.map((item, i) => (
           <div key={i} className="grid gap-2 rounded-lg border p-3">
             <Input
@@ -186,8 +321,8 @@ export function GuestPageEditor({
         )}
       </section>
 
-      <section className="grid gap-3 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
-        <h2 className="text-lg font-semibold">{t("contact")}</h2>
+      <section className="grid gap-3 panel panel-pad">
+        <h2 className="text-lg">{t("contact")}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field id="c-name" label={t("contactName")}>
             <Input id="c-name" className="h-10" maxLength={100} value={page.contact.name} onChange={(e) => setContact({ name: e.target.value })} />
@@ -205,8 +340,8 @@ export function GuestPageEditor({
         </label>
       </section>
 
-      <section className="grid gap-2 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
-        <h2 className="text-lg font-semibold">{t("music")}</h2>
+      <section className="grid gap-2 panel panel-pad">
+        <h2 className="text-lg">{t("music")}</h2>
         <p className="text-base text-muted-foreground">{t("musicHint")}</p>
         {page.musicUrl && <audio controls src={page.musicUrl} className="w-full" />}
         <div className="flex flex-wrap gap-2">
@@ -233,8 +368,8 @@ export function GuestPageEditor({
       {/* Wide screens only: the saved guest page in a phone-sized frame. Loaded lazily, so phones never fetch it. */}
       <aside aria-labelledby="guest-preview-title" className="sticky top-6 hidden gap-3 lg:grid">
         {saveBar}
-        <h2 id="guest-preview-title" className="text-lg font-semibold">{t("preview")}</h2>
-        <div className="overflow-hidden rounded-[2rem] border-[6px] border-ink/85 bg-paper shadow-lg">
+        <h2 id="guest-preview-title" className="text-lg">{t("preview")}</h2>
+        <div className="overflow-hidden rounded-[2rem] border-[6px] border-plum bg-guest shadow-raised">
           <iframe key={version} src={previewUrl} title={t("preview")} loading="lazy" className="block h-[min(34rem,calc(100dvh-16rem))] w-full" />
         </div>
         <p className="text-sm text-muted-foreground">{t("previewHint")}</p>

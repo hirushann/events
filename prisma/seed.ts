@@ -24,8 +24,9 @@ async function main() {
   // The list in templates.ts is the whole catalogue: older templates go (designs made from them are kept, unlinked).
   await db.template.deleteMany({ where: { key: { notIn: STARTER_TEMPLATES.map((t) => t.key) } } });
   for (const [sortOrder, { key, design, ...template }] of STARTER_TEMPLATES.entries()) {
-    const data = { ...template, design: designSchema.parse(design), sortOrder, isActive: true };
-    await db.template.upsert({ where: { key }, update: data, create: { key, ...data } });
+    const data = { ...template, design: designSchema.parse(design), sortOrder };
+    // isActive only when new: re-seeding must not bring back a template the admin has hidden (Admin → Templates).
+    await db.template.upsert({ where: { key }, update: data, create: { key, ...data, isActive: true } });
   }
 
   // Production: `TEMPLATES_ONLY=1 npx prisma db seed` adds the templates without the demo login and event.

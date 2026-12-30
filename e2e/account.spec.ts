@@ -91,6 +91,7 @@ test("settings: change name and password, then delete the account", async ({ pag
   await page.getByLabel("Confirm new password").fill("another-password-1");
   await page.getByRole("button", { name: "Change password" }).click();
   await expect(page.getByText("Your password has been changed.")).toBeVisible();
+  await expect(page).toHaveURL(/\/dashboard\/settings$/); // still signed in, on the same page
 
   await page.getByLabel("Type DELETE to confirm").fill("nope");
   await page.getByRole("button", { name: "Delete my account" }).click();
@@ -100,7 +101,10 @@ test("settings: change name and password, then delete the account", async ({ pag
   await expect(page).toHaveURL(/\/$/);
 
   expect(await eventDeletedAt(eventId)).not.toBeNull();
-  expect((await page.request.get(`/e/${slug}`)).status()).toBe(404);
+  // (By content, not status: Next answers 200 for a page that was cached before the event went.)
+  const gone = await (await page.request.get(`/e/${slug}`)).text();
+  expect(gone).toContain("could not be found");
+  expect(gone).not.toContain("E2E Wedding");
   await signIn(page, email, "another-password-1");
   await expect(page.getByRole("alert").filter({ hasText: "That email and password don't match." })).toBeVisible();
 });

@@ -6,6 +6,7 @@ import { useState, useTransition } from "react";
 import { describe, Field, Select, useErrorText } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { toast } from "@/components/toast";
 import type { Result } from "@/lib/result";
 import { decideTopUp, saveSms, saveWhatsApp, testSms, testWhatsApp } from "./actions";
 
@@ -27,7 +28,7 @@ function TextField({ name, label, form, type = "text", hint }: { name: string; l
   const err = errorText(form.errors[name]);
   return (
     <Field id={id} label={label} hint={hint} error={err}>
-      <Input {...describe(id, err)} type={type} autoComplete="off" value={form.values[name] ?? ""} onChange={(e) => form.set(name, e.target.value)} className="h-10" />
+      <Input {...describe(id, err)} type={type} autoComplete="off" value={form.values[name] ?? ""} onChange={(e) => form.set(name, e.target.value)} />
     </Field>
   );
 }
@@ -40,7 +41,8 @@ function useSubmit(form: ReturnType<typeof useForm>) {
       const res = await action();
       if (res.ok) {
         form.setErrors({});
-        form.setNotice({ text: done });
+        form.setNotice(undefined);
+        toast(done);
       } else {
         // Field errors from Zod come back as config.x / secrets.x paths; map them to the field names.
         form.setErrors(Object.fromEntries(Object.entries(res.fieldErrors ?? {}).map(([k, v]) => [k.split(".").slice(-1)[0], v])));
@@ -50,7 +52,7 @@ function useSubmit(form: ReturnType<typeof useForm>) {
 }
 
 function Notice({ notice }: { notice?: { text: string; error?: boolean } }) {
-  return notice ? <p role={notice.error ? "alert" : "status"} className={notice.error ? "text-base text-destructive" : "text-base text-emerald-700 dark:text-emerald-400"}>{notice.text}</p> : null;
+  return notice ? <p role={notice.error ? "alert" : "status"} className={notice.error ? "notice notice-error" : "notice notice-success"}>{notice.text}</p> : null;
 }
 
 const WA_FIELDS = ["phoneNumberId", "wabaId", "graphVersion", "templates.invite", "templates.reminder", "templates.dayBefore", "languages.en", "languages.si", "languages.ta"];
@@ -60,13 +62,13 @@ export function WhatsAppForm({ config, storedSecrets }: { config: unknown; store
   const t = useTranslations("admin");
   const form = useForm(Object.fromEntries(WA_FIELDS.map((k) => [k, String(get(config, k) ?? WA_DEFAULTS[k] ?? "")])));
   const submit = useSubmit(form);
-  const [connection, setConnection] = useState<string>();
+  const [connection, setConnection] = useState<{ text: string; error?: boolean }>();
   const v = form.values;
   const secretHint = (k: string) => (storedSecrets.includes(k) ? t("secretStored") : undefined);
 
   return (
     <form
-      className="grid gap-4"
+      className="grid gap-6"
       noValidate
       onSubmit={(e) => {
         e.preventDefault();
@@ -95,21 +97,21 @@ export function WhatsAppForm({ config, storedSecrets }: { config: unknown; store
         <TextField name="accessToken" label={t("accessToken")} type="password" form={form} hint={secretHint("accessToken") ?? t("accessTokenHint")} />
         <TextField name="appSecret" label={t("appSecret")} type="password" form={form} hint={secretHint("appSecret")} />
       </div>
-      <fieldset className="grid gap-4 sm:grid-cols-3">
-        <legend className="mb-2 text-base font-medium">{t("templates")}</legend>
+      <div role="group" aria-labelledby="wa-templates" className="grid gap-4 border-t pt-5 sm:grid-cols-3">
+        <h3 id="wa-templates" className="font-sans text-base font-semibold tracking-normal sm:col-span-3">{t("templates")}</h3>
         <TextField name="templates.invite" label={t("templateInvite")} form={form} />
         <TextField name="templates.reminder" label={t("templateReminder")} form={form} />
         <TextField name="templates.dayBefore" label={t("templateDayBefore")} form={form} />
-      </fieldset>
-      <fieldset className="grid gap-4 sm:grid-cols-3">
-        <legend className="mb-2 text-base font-medium">{t("languageCodes")}</legend>
+      </div>
+      <div role="group" aria-labelledby="wa-languages" className="grid gap-4 border-t pt-5 sm:grid-cols-3">
+        <h3 id="wa-languages" className="font-sans text-base font-semibold tracking-normal sm:col-span-3">{t("languageCodes")}</h3>
         <TextField name="languages.en" label="English" form={form} />
         <TextField name="languages.si" label="සිංහල" form={form} />
         <TextField name="languages.ta" label="தமிழ்" form={form} />
-      </fieldset>
+      </div>
       <Notice notice={form.notice} />
-      {connection && <p role="status" className="text-base">{connection}</p>}
-      <div className="flex gap-2">
+      {connection && <Notice notice={connection} />}
+      <div className="flex flex-wrap gap-2">
         <Button type="submit" size="lg" disabled={form.pending}>{t("save")}</Button>
         <Button
           type="button"
@@ -119,7 +121,7 @@ export function WhatsAppForm({ config, storedSecrets }: { config: unknown; store
           onClick={() =>
             form.start(async () => {
               const res = await testWhatsApp();
-              setConnection(res.ok ? t("connected", res.data) : t("notConnected", { detail: res.fieldErrors?.detail ?? res.error }));
+              setConnection(res.ok ? { text: t("connected", res.data) } : { text: t("notConnected", { detail: res.fieldErrors?.detail ?? res.error }), error: true });
             })
           }
         >
@@ -156,9 +158,9 @@ export function SmsForm({ config, storedSecrets }: { config: unknown; storedSecr
         <TextField name="apiKey" label={t("apiKey")} type="password" form={form} hint={storedSecrets.includes("apiKey") ? t("secretStored") : undefined} />
       </div>
       <Notice notice={form.notice} />
-      <div className="flex flex-wrap items-end gap-2">
-        <Button type="submit" size="lg" disabled={form.pending}>{t("save")}</Button>
-        <div className="w-48"><TextField name="testPhone" label={t("testPhone")} type="tel" form={form} /></div>
+      <Button type="submit" size="lg" className="justify-self-start" disabled={form.pending}>{t("save")}</Button>
+      <div className="flex flex-wrap items-end gap-2 border-t pt-5">
+        <div className="w-full sm:w-56"><TextField name="testPhone" label={t("testPhone")} type="tel" form={form} /></div>
         <Button type="button" variant="outline" size="lg" disabled={form.pending || !v.testPhone} onClick={() => submit(() => testSms(v.testPhone), t("testSent"))}>
           {t("sendTest")}
         </Button>
@@ -181,7 +183,7 @@ export function TopUpButtons({ id }: { id: string }) {
     <div className="flex items-center gap-2">
       <Button size="lg" disabled={pending} onClick={async () => (await ask(t("confirmApprove"), t("approve"))) && run(true)}>{t("approve")}</Button>
       <Button variant="ghost" size="lg" disabled={pending} onClick={() => run(false)}>{t("reject")}</Button>
-      {error && <span role="alert" className="text-base text-destructive">{error}</span>}
+      {error && <span role="alert" className="text-sm font-medium text-destructive">{error}</span>}
     </div>
   );
 }

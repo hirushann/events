@@ -28,8 +28,8 @@ export async function RsvpSection({ event, locale, token }: { event: GuestEvent;
     if (!event.openRsvp || token) {
       return (
         <section aria-labelledby="rsvp-title" id="rsvp" className="grid scroll-mt-4 gap-4 text-center">
-          <h2 id="rsvp-title" className="font-heading text-4xl font-medium">{t("title")}</h2>
-          <p className="mx-auto max-w-md rounded-2xl border border-brass/30 bg-white px-5 py-4">{token ? t("badLink") : t("needLink")}</p>
+          <h2 id="rsvp-title" className="font-heading text-4xl">{t("title")}</h2>
+          <p className="mx-auto max-w-md rounded-2xl border border-border bg-white px-5 py-4">{token ? t("badLink") : t("needLink")}</p>
         </section>
       );
     }

@@ -7,11 +7,11 @@ function LotusArt({ icon: Icon }: { icon: LucideIcon }) {
   return (
     <span aria-hidden className="relative grid h-20 w-32 place-items-end justify-items-center">
       <svg viewBox="0 0 128 80" fill="none" className="absolute inset-0 size-full" strokeLinecap="round" strokeLinejoin="round">
-        <g className="stroke-brass" strokeWidth="1.4">
-          <path d="M64 58C42 62 24 54 14 40c18-2 38 6 50 18Z" className="fill-brass/10" />
-          <path d="M64 58c22 4 40-4 50-18-18-2-38 6-50 18Z" className="fill-brass/10" />
-          <path d="M64 58C46 54 34 40 32 22c16 4 28 18 32 36Z" className="fill-paper" />
-          <path d="M64 58c18-4 30-18 32-36-16 4-28 18-32 36Z" className="fill-paper" />
+        <g className="stroke-nelum" strokeWidth="1.4">
+          <path d="M64 58C42 62 24 54 14 40c18-2 38 6 50 18Z" className="fill-petal/50" />
+          <path d="M64 58c22 4 40-4 50-18-18-2-38 6-50 18Z" className="fill-petal/50" />
+          <path d="M64 58C46 54 34 40 32 22c16 4 28 18 32 36Z" className="fill-petal" />
+          <path d="M64 58c18-4 30-18 32-36-16 4-28 18-32 36Z" className="fill-petal" />
           <path d="M64 6C52 22 52 44 64 58 76 44 76 22 64 6Z" className="fill-card" />
         </g>
         <g className="stroke-primary/35" strokeWidth="1.4">
@@ -32,11 +32,11 @@ function LotusArt({ icon: Icon }: { icon: LucideIcon }) {
  */
 export function EmptyState({ icon, title, body, children, compact, className }: { icon: LucideIcon; title?: string; body: string; children?: ReactNode; compact?: boolean; className?: string }) {
   return (
-    <div className={cn("grid justify-items-center gap-3 rounded-2xl border border-dashed bg-card/60 px-6 text-center", compact ? "py-7" : "py-12", className)}>
+    <div className={cn("grid justify-items-center gap-3 rounded-2xl border border-dashed bg-card/60 px-6 text-center", compact ? "py-6" : "py-9", className)}>
       <LotusArt icon={icon} />
-      {title && <h2 className="font-heading text-2xl font-semibold">{title}</h2>}
+      {title && <h2 className="text-lg">{title}</h2>}
       <p className="max-w-sm text-base text-muted-foreground">{body}</p>
-      {children && <div className="mt-2 flex flex-wrap justify-center gap-2">{children}</div>}
+      {children && <div className="mt-1 flex flex-wrap justify-center gap-2">{children}</div>}
     </div>
   );
 }

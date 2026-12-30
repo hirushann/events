@@ -23,9 +23,30 @@ export function placeholderData(event: EventLike, fn: FunctionLike | undefined, 
   };
 }
 
-// Shown in the template gallery outside an event.
-export const sampleData = (language: Design["language"]) =>
-  placeholderData(
+// Sample events for templates made for other occasions than a wedding: an almsgiving card reads "In loving
+// memory of Ananda Perera", not of a couple.
+const SAMPLES = {
+  BIRTHDAY: { name: "Senuli", startsAt: "2027-04-03T10:30:00Z", venueName: "Waters Edge, Battaramulla", venueAddress: "Ethul Kotte Road, Battaramulla" },
+  ALMSGIVING: { name: "Ananda Perera", startsAt: "2027-04-17T13:00:00Z", venueName: "The family home, Nugegoda", venueAddress: "12 Temple Road, Nugegoda" },
+  CORPORATE: { name: "Annual Awards Night", startsAt: "2027-05-07T13:30:00Z", venueName: "Cinnamon Grand, Colombo", venueAddress: "77 Galle Road, Colombo 03" },
+} as const;
+
+/**
+ * Shown in the template gallery outside an event: a wedding, or, for a template that isn't offered to weddings,
+ * a sample of the first occasion it is made for (`eventTypes` as stored on the Template).
+ */
+export const sampleData = (language: Design["language"], eventTypes: unknown = []) => {
+  const types = Array.isArray(eventTypes) ? eventTypes : [];
+  const other = types.includes("WEDDING") ? undefined : (Object.keys(SAMPLES) as (keyof typeof SAMPLES)[]).find((type) => types.includes(type));
+  if (other) {
+    const s = SAMPLES[other];
+    return placeholderData(
+      { title: s.name, honorees: [s.name], timezone: "Asia/Colombo", type: other },
+      { startsAt: new Date(s.startsAt), auspiciousAt: null, venueName: s.venueName, venueAddress: s.venueAddress },
+      language,
+    );
+  }
+  return placeholderData(
     { title: "Amaya & Dinuk", honorees: ["Amaya", "Dinuk"], timezone: "Asia/Colombo" },
     {
       startsAt: new Date("2027-02-14T04:30:00Z"),
@@ -35,3 +56,4 @@ export const sampleData = (language: Design["language"]) =>
     },
     language,
   );
+};

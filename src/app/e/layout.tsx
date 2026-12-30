@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { guestFontVariables } from "../fonts";
+import { BRAND } from "@/lib/brand";
+import { systemFontStyle } from "../brand-fonts";
+import { guestFontVariables } from "./fonts";
 import "../globals.css";
+import "./themes.css";
 import { getTranslations } from "next-intl/server";
 import { appUrl } from "@/lib/app-url";
 import { ErrorTextProvider, type ErrorTexts } from "./error-text";
@@ -13,7 +16,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false }, // private invitations
 };
 
-export const viewport: Viewport = { themeColor: "#faf8f5" };
+export const viewport: Viewport = { themeColor: BRAND.guest };
 
 export default async function GuestRootLayout({ children }: { children: ReactNode }) {
   // Explicit locales keep this static: the error page picks the guest's language from the URL.
@@ -25,13 +28,12 @@ export default async function GuestRootLayout({ children }: { children: ReactNod
   return (
     <html
       lang="en"
+      data-guest="" // the quiet version of the brand (globals.css)
       suppressHydrationWarning // inline scripts flag the envelope state on <html> before hydration
       className={`${guestFontVariables} h-full antialiased`}
-      // Every variable the theme's font stacks name must exist here: one missing var() voids the whole
-      // font-family and the page falls back to Times.
-      style={{ "--font-sinhala": "system-ui", "--font-tamil": "system-ui", "--font-geist-sans": "system-ui", "--font-geist-mono": "ui-monospace" } as React.CSSProperties}
+      style={systemFontStyle}
     >
-      <body className="min-h-full bg-alabaster font-sans text-ink">
+      <body className="min-h-full bg-background font-sans text-foreground">
         <ErrorTextProvider texts={texts}>{children}</ErrorTextProvider>
       </body>
     </html>

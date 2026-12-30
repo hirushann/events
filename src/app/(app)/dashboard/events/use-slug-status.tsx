@@ -47,7 +47,7 @@ export function SlugStatusText({ status }: { status: SlugStatus }) {
   }[status];
   if (!text) return null;
   return (
-    <p aria-live="polite" className={status === "available" ? "text-base text-green-700 dark:text-green-400" : "text-base text-muted-foreground"}>
+    <p aria-live="polite" className={status === "available" ? "text-base text-success" : "text-base text-muted-foreground"}>
       {text}
     </p>
   );

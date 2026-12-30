@@ -117,15 +117,15 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
       onSubmit={step < STEPS.length - 1 ? (e) => (e.preventDefault(), next()) : form.handleSubmit(submit)}
       className="grid w-full max-w-xl gap-6"
     >
-      <h1 className="text-4xl font-semibold">{title}</h1>
+      <h1 className="text-4xl">{title}</h1>
       {templateName && (
-        <p role="note" className="rounded-xl border border-brass/40 bg-paper px-3 py-2 text-base">
+        <p role="note" className="rounded-xl border border-border bg-accent px-3 py-2 text-base">
           {t("fromTemplate", { name: templateName })}
         </p>
       )}
       <div className="grid gap-1">
         <p className="text-base text-muted-foreground">{t("step", { current: step + 1, total: STEPS.length })}</p>
-        <h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">
+        <h2 ref={heading} tabIndex={-1} className="text-xl outline-none">
           {t(`steps.${STEPS[step]}`)}
         </h2>
         <div className="mt-2 grid grid-cols-3 gap-1" aria-hidden>
@@ -151,11 +151,11 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
           </Field>
           {couple && (
             <>
-              <div className="-my-1 flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <Button
                   type="button"
                   variant="outline"
-                  size="sm"
+                  size="lg"
                   onClick={() => {
                     const [first, second] = form.getValues("honorees");
                     setValue("honorees", [second ?? "", first ?? ""], { shouldDirty: true, shouldValidate: formState.isSubmitted });
@@ -181,7 +181,7 @@ export function CreateEventWizard({ prefill, templateName, title }: { prefill?: 
                   <label
                     key={c}
                     className={cn(
-                      "grid cursor-pointer gap-0.5 rounded-xl border bg-card p-3 text-base transition-colors hover:border-primary/40 has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
+                      "panel-link grid cursor-pointer gap-0.5 rounded-xl border bg-card p-3 text-base has-focus-visible:ring-3 has-focus-visible:ring-ring/50",
                       ceremony === c && "border-primary bg-primary/5 ring-1 ring-primary",
                     )}
                   >

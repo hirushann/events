@@ -56,8 +56,8 @@ function CanvasLoading() {
   );
 }
 
-const menuPopup = "z-50 grid min-w-52 gap-0.5 rounded-xl border bg-card p-1 text-base shadow-lg outline-none";
-const menuItem = "flex cursor-default items-center gap-2 rounded-lg px-2.5 py-2 outline-none select-none data-highlighted:bg-muted [&_svg]:size-4";
+const menuPopup = "popup grid min-w-52 gap-0.5";
+const menuItem = "popup-item";
 
 type Props = {
   eventId: string;
@@ -227,7 +227,9 @@ export function DesignEditor({ eventId, downloadsLocked, designId, format, desig
   }, [doc]);
 
   const flush = useCallback(async (): Promise<void> => {
-    if (inFlight.current) await inFlight.current;
+    // Several saves can be waiting for the same one. Look again after each wait: if two went out together they would
+    // carry the same revision, and the second would be refused as another person's change.
+    while (inFlight.current) await inFlight.current;
     const target = latest.current;
     if (target === savedDoc.current || conflicted.current) return;
     setSave("saving");
@@ -404,12 +406,12 @@ export function DesignEditor({ eventId, downloadsLocked, designId, format, desig
   const saveText = { saved: t("saved"), saving: t("saving"), unsaved: t("unsaved"), error: t("saveFailed"), conflict: t("saveFailed") }[save];
 
   return (
-    <div data-designer className="grid gap-2">
+    <div data-designer className="grid grid-cols-[minmax(0,1fr)] gap-2">
       {/* The designer offers every font, so it declares them all; the browser downloads a font file only once text uses it. */}
       <link rel="stylesheet" href={fontsCssUrl()} precedence="default" />
 
-      {/* Design and format bar */}
-      <div className="flex flex-wrap items-center gap-2">
+      {/* Design and format bar. On a phone it is one row that scrolls sideways, so the card stays near the top. */}
+      <div className="flex flex-wrap items-center gap-2 max-md:-mx-4 max-md:-my-1 max-md:flex-nowrap max-md:overflow-x-auto max-md:px-4 max-md:py-1 max-md:[scrollbar-width:none] max-md:[&::-webkit-scrollbar]:hidden max-md:[&>*]:shrink-0">
         <label className="flex items-center gap-2 text-base">
           <span className="sr-only">{t("design")}</span>
           <Select value={designId} onChange={(e) => void go(`/dashboard/events/${eventId}/design?d=${e.target.value}`)} className="h-9 w-auto max-w-56">
@@ -476,7 +478,7 @@ export function DesignEditor({ eventId, downloadsLocked, designId, format, desig
             <Download aria-hidden /> {t("download")} <ChevronDown aria-hidden className="opacity-60" />
           </Menu.Trigger>
           <Menu.Portal>
-            <Menu.Positioner align="end" sideOffset={6} className="z-50">
+            <Menu.Positioner align="end" sideOffset={6} className="z-[90]">
               <Menu.Popup className={menuPopup}>
                 {downloadsLocked ? (
                   <>
@@ -505,7 +507,7 @@ export function DesignEditor({ eventId, downloadsLocked, designId, format, desig
             <Ellipsis aria-hidden /> {t("more")}
           </Menu.Trigger>
           <Menu.Portal>
-            <Menu.Positioner align="end" sideOffset={6} className="z-50">
+            <Menu.Positioner align="end" sideOffset={6} className="z-[90]">
               <Menu.Popup className={menuPopup}>
                 <Menu.Item className={cn(menuItem, "text-destructive")} onClick={() => void removeDesign()}>
                   <Trash2 aria-hidden /> {t("deleteDesign")}
@@ -541,8 +543,8 @@ export function DesignEditor({ eventId, downloadsLocked, designId, format, desig
             <CircleHelp aria-hidden />
           </Popover.Trigger>
           <Popover.Portal>
-            <Popover.Positioner align="end" sideOffset={6} className="z-50">
-              <Popover.Popup className="grid w-72 gap-2 rounded-xl border bg-card p-4 text-base shadow-lg outline-none">
+            <Popover.Positioner align="end" sideOffset={6} className="z-[90]">
+              <Popover.Popup className="popup grid w-72 gap-2 p-4">
                 <Popover.Title className="font-semibold">{t("shortcuts")}</Popover.Title>
                 <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5">
                   {SHORTCUTS.map(([keys, label]) => (
@@ -574,7 +576,7 @@ export function DesignEditor({ eventId, downloadsLocked, designId, format, desig
         <aside className="order-3 grid content-start gap-4 lg:order-1 xl:min-h-0 xl:overflow-y-auto xl:pr-1">
           <div role="tablist" aria-label={t("tools")} className="grid grid-cols-4 gap-1 rounded-lg bg-muted p-1 text-sm">
             {TABS.map((k) => (
-              <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("rounded-md px-1 py-1.5 font-medium", tab === k && "bg-background shadow-sm")}>
+              <button key={k} role="tab" type="button" aria-selected={tab === k} onClick={() => setTab(k)} className={cn("rounded-lg px-1 py-1.5 font-medium transition-colors", tab === k ? "bg-card shadow-card" : "hover:text-foreground")}>
                 {t(`tabs.${k}`)}
               </button>
             ))}
@@ -618,7 +620,7 @@ export function DesignEditor({ eventId, downloadsLocked, designId, format, desig
         <div className="order-1 flex min-w-0 flex-col gap-3 lg:order-2 xl:min-h-0">
           <div ref={viewport} className="max-h-[78dvh] overflow-auto rounded-lg bg-muted/60 p-3 [touch-action:pan-x_pan-y] xl:max-h-none xl:min-h-0 xl:flex-1">
             <div
-              className="mx-auto w-fit shadow-md ring-1 ring-border"
+              className="mx-auto w-fit shadow-soft ring-1 ring-border"
               aria-label={t("canvasLabel", { n: pageIndex + 1 })}
               role="img"
               style={{ "--cw": `${page.width * effectiveZoom}px`, "--ch": `${page.height * effectiveZoom}px` } as React.CSSProperties}

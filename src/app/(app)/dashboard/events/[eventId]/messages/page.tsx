@@ -13,16 +13,17 @@ export const generateMetadata = pageTitle("event.tabs", "messages");
 
 const STATUS_STYLE: Record<string, string> = {
   QUEUED: "bg-muted text-muted-foreground",
-  SENT: "bg-sky-100 text-sky-900 dark:bg-sky-900/40 dark:text-sky-100",
-  DELIVERED: "bg-indigo-100 text-indigo-900 dark:bg-indigo-900/40 dark:text-indigo-100",
-  READ: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100",
-  FAILED: "bg-rose-100 text-rose-900 dark:bg-rose-900/40 dark:text-rose-100",
+  SENT: "bg-muted text-foreground",
+  DELIVERED: "bg-accent text-accent-foreground",
+  READ: "bg-success/10 text-success",
+  FAILED: "bg-destructive/10 text-destructive",
 };
 
 export default async function MessagesPage({ params }: PageProps<"/dashboard/events/[eventId]/messages">) {
-  if (prototypeMode()) notFound(); // WhatsApp/SMS and credits are off in prototype mode
   const { eventId } = await params;
+  // Access first, as on every event page; only then the 404, or the page looks static beside a layout that isn't.
   const { event, role } = await requireEventAccess(eventId);
+  if (prototypeMode()) notFound(); // WhatsApp/SMS and credits are off in prototype mode
   const canEdit = role !== "HELPER";
   const [t, format, wa, sms, messages, pendingTopUps, optedOut] = await Promise.all([
     getTranslations("messages"),
@@ -45,17 +46,17 @@ export default async function MessagesPage({ params }: PageProps<"/dashboard/eve
   return (
     <div className="grid w-full gap-8">
       <section className="grid gap-2" aria-labelledby="channels">
-        <h2 id="channels" className="text-lg font-semibold">{t("channels")}</h2>
+        <h2 id="channels" className="text-lg">{t("channels")}</h2>
         <ul className="grid gap-1 text-base">
           <li>{wa ? t("whatsappOn") : t("whatsappOff")}</li>
           <li>{sms ? t("smsOn") : t("smsOff")}</li>
           {optedOut > 0 && <li className="text-muted-foreground">{t("optedOut", { count: optedOut })}</li>}
         </ul>
-        {event.status !== "PUBLISHED" && <p className="text-base text-amber-700 dark:text-amber-400">{t("draft")}</p>}
+        {event.status !== "PUBLISHED" && <p className="text-base text-muted-foreground">{t("draft")}</p>}
       </section>
 
       <section className="grid gap-3" aria-labelledby="credits">
-        <h2 id="credits" className="text-lg font-semibold">{t("credits")}</h2>
+        <h2 id="credits" className="text-lg">{t("credits")}</h2>
         <p className="text-3xl font-semibold tabular-nums">{format.number(event.messageCredits)}</p>
         <p className="text-base text-muted-foreground">{t("costs", { wa: CREDIT_COST.WHATSAPP, sms: CREDIT_COST.SMS })}</p>
         {event.messageCredits === 0 && <p role="note" className="text-base font-medium text-destructive">{t("empty")}</p>}
@@ -70,13 +71,13 @@ export default async function MessagesPage({ params }: PageProps<"/dashboard/eve
       </section>
 
       <section className="grid gap-3" aria-labelledby="schedule">
-        <h2 id="schedule" className="text-lg font-semibold">{t("schedule")}</h2>
+        <h2 id="schedule" className="text-lg">{t("schedule")}</h2>
         <p className="text-base text-muted-foreground">{t("scheduleHint")}</p>
         <ScheduleForm eventId={event.id} canEdit={canEdit} hasDeadline={!!event.rsvpDeadline} initial={schedule} />
       </section>
 
       <section className="grid gap-3" aria-labelledby="log">
-        <h2 id="log" className="text-lg font-semibold">{t("log")}</h2>
+        <h2 id="log" className="text-lg">{t("log")}</h2>
         {messages.length === 0 ? (
           <p className="text-base text-muted-foreground">{t("noMessages")}</p>
         ) : (

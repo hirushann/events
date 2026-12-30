@@ -11,6 +11,7 @@ import { cardSig, eventLanguages, getGuestEvent, guestUrl, householdLocale } fro
 import { smsProvider, type SmsProvider } from "./sms";
 import { UNREACHABLE_CODES, WhatsAppError, sendTemplate, sendText, type TemplateComponent } from "./whatsapp";
 import { appUrl } from "@/lib/app-url";
+import { reportError } from "./error-log";
 
 // WhatsApp-first messaging with SMS fallback. Every send is a Message row (QUEUED → SENT/DELIVERED/READ or FAILED)
 // and spends event credits; credits are refunded when the provider rejects the message.
@@ -162,7 +163,7 @@ async function reply(wa: WhatsAppAccount, to: string, text: string, eventId?: st
     const id = await sendText(wa, to, text);
     if (eventId) await db.message.create({ data: { eventId, householdId, channel: "WHATSAPP", kind: KINDS.reply, to, body: text, status: "SENT", providerMessageId: id, sentAt: new Date() } });
   } catch (e) {
-    console.error("[whatsapp] reply failed", e);
+    await reportError("[whatsapp] reply failed", e);
   }
 }
 

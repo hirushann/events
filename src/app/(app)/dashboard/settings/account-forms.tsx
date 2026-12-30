@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState } from "react";
 import { describe, Field } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,10 +17,10 @@ function useErrors(state: FormResult) {
   };
 }
 
-function Status({ state, saved }: { state: FormResult; saved: string }) {
+function Status({ state, saved }: { state: FormResult; saved?: string }) {
   const e = useErrors(state);
-  if (e.form) return <p role="alert" className="rounded-md bg-destructive/10 px-3 py-2 text-base text-destructive">{e.form}</p>;
-  return state?.ok ? <p role="status" className="text-base text-emerald-700 dark:text-emerald-400">{saved}</p> : null;
+  if (e.form) return <p role="alert" className="notice notice-error">{e.form}</p>;
+  return state?.ok && saved ? <p role="status" className="notice notice-success">{saved}</p> : null;
 }
 
 export function ProfileForm({ name, email }: { name: string; email: string }) {
@@ -33,13 +33,13 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
     <form action={action} noValidate className="grid gap-4" key={`${v.name}\n${v.email}`}>
       <Status state={state} saved={t("profileSaved")} />
       <Field id="name" label={t("nameLabel")} error={e.field("name")}>
-        <Input {...describe("name", e.field("name"))} name="name" autoComplete="name" required defaultValue={v.name} className="h-10" />
+        <Input {...describe("name", e.field("name"))} name="name" autoComplete="name" required defaultValue={v.name} />
       </Field>
       <Field id="email" label={t("emailLabel")} error={e.field("email")}>
-        <Input {...describe("email", e.field("email"))} name="email" type="email" autoComplete="email" required defaultValue={v.email} className="h-10" />
+        <Input {...describe("email", e.field("email"))} name="email" type="email" autoComplete="email" required defaultValue={v.email} />
       </Field>
       <Field id="profile-current" label={t("currentPassword")} hint={t("currentPasswordHint")} error={e.field("currentPassword")}>
-        <Input {...describe("profile-current", e.field("currentPassword"))} name="currentPassword" type="password" autoComplete="current-password" className="h-10" />
+        <Input {...describe("profile-current", e.field("currentPassword"))} name="currentPassword" type="password" autoComplete="current-password" />
       </Field>
       <Button type="submit" size="lg" className="justify-self-start" pending={pending}>
         {pending ? t("saving") : t("saveProfile")}
@@ -50,23 +50,19 @@ export function ProfileForm({ name, email }: { name: string; email: string }) {
 
 export function PasswordForm() {
   const t = useTranslations("account");
-  const [state, action, pending] = useActionState(changePassword, null);
+  const [state, action, pending] = useActionState(changePassword, null); // redirects back here with a toast
   const e = useErrors(state);
-  const form = useRef<HTMLFormElement>(null);
-  useEffect(() => {
-    if (state?.ok) form.current?.reset();
-  }, [state]);
   return (
-    <form ref={form} action={action} noValidate className="grid gap-4">
-      <Status state={state} saved={t("passwordChanged")} />
+    <form action={action} noValidate className="grid gap-4">
+      <Status state={state} />
       <Field id="pw-current" label={t("currentPassword")} error={e.field("currentPassword")}>
-        <Input {...describe("pw-current", e.field("currentPassword"))} name="currentPassword" type="password" autoComplete="current-password" required className="h-10" />
+        <Input {...describe("pw-current", e.field("currentPassword"))} name="currentPassword" type="password" autoComplete="current-password" required />
       </Field>
       <Field id="pw-new" label={t("newPassword")} error={e.field("password")}>
-        <Input {...describe("pw-new", e.field("password"))} name="password" type="password" autoComplete="new-password" required minLength={8} className="h-10" />
+        <Input {...describe("pw-new", e.field("password"))} name="password" type="password" autoComplete="new-password" required minLength={8} />
       </Field>
       <Field id="pw-confirm" label={t("confirmPassword")} error={e.field("confirm")}>
-        <Input {...describe("pw-confirm", e.field("confirm"))} name="confirm" type="password" autoComplete="new-password" required className="h-10" />
+        <Input {...describe("pw-confirm", e.field("confirm"))} name="confirm" type="password" autoComplete="new-password" required />
       </Field>
       <Button type="submit" size="lg" variant="outline" className="justify-self-start" pending={pending}>
         {pending ? t("saving") : t("changePassword")}
@@ -83,7 +79,7 @@ export function DeleteAccountForm() {
     <form action={action} noValidate className="grid gap-4">
       <p className="text-base text-muted-foreground">{t("dangerBody")}</p>
       <Field id="delete-confirm" label={t("deleteConfirmLabel")} error={e.field("confirm")}>
-        <Input {...describe("delete-confirm", e.field("confirm"))} name="confirm" autoComplete="off" autoCapitalize="characters" required className="h-10 max-w-48" />
+        <Input {...describe("delete-confirm", e.field("confirm"))} name="confirm" autoComplete="off" autoCapitalize="characters" required className="max-w-48" />
       </Field>
       <Button type="submit" size="lg" variant="destructive" className="justify-self-start" pending={pending}>
         {pending ? t("deleting") : t("deleteButton")}

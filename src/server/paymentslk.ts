@@ -1,3 +1,4 @@
+import { hasFeature, type Plan, type PlanInfo } from "@/lib/plans";
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { appUrl } from "@/lib/app-url";
@@ -25,8 +26,11 @@ export type PaymentsLkConfig = NonNullable<ReturnType<typeof paymentsLkConfig>>;
  * stop every host from publishing). Independent of prototype mode.
  */
 export const paymentsEnabled = () => paymentsLkConfig() !== null;
-/** Free events design and preview only while payments are on: PNG/PDF downloads come with a plan. */
-export const downloadsLocked = (plan: string) => paymentsEnabled() && plan === "FREE";
+/**
+ * PNG/PDF downloads come with a plan that includes them. Free events design and preview only while payments are on.
+ * `info`: the live plans, from `planInfo()`.
+ */
+export const downloadsLocked = (plan: Plan, info: PlanInfo) => (paymentsEnabled() && plan === "FREE") || !hasFeature(plan, "downloads", info);
 
 /** Rupees (as stored in Payment.amount) to the API's integer cents: Rs. 12,500 is 1250000. */
 export const toCents = (amount: number | string) => Math.round(Number(amount) * 100);

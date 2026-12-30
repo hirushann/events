@@ -3,14 +3,15 @@ import type { Metadata } from "next";
 import { cache, Suspense } from "react";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
-import { cormorant, jakarta } from "@/app/fonts";
 import { DesignThumb } from "@/components/design-thumb";
 import { Anatomy } from "@/components/home/anatomy";
-import { AtelierHeader } from "@/components/home/atelier-header";
-import { CeremonySwitcher } from "@/components/home/ceremony-switcher";
-import { HeritageSuites, type Suite } from "@/components/home/heritage-suites";
+import { OccasionSwitcher } from "@/components/home/occasion-switcher";
+import { Designs, type Suite } from "@/components/home/designs";
+import { OCCASIONS, SAMPLE_KEYS } from "@/components/home/occasions";
 import { Hero } from "@/components/home/hero";
-import { AtelierRoot, Grain } from "@/components/home/motion-kit";
+import { Glance, Hosting } from "@/components/home/host";
+import { HomeRoot } from "@/components/home/motion-kit";
+import { SiteHeader } from "@/components/home/site-header";
 import { RsvpSimulator } from "@/components/home/rsvp-simulator";
 import { SealPreviewer, type DemoTemplate } from "@/components/home/seal-previewer";
 import { ClosingCta, Faq, Pricing, Process, Stories } from "@/components/home/sections";
@@ -22,12 +23,23 @@ import { currentUserId } from "@/server/access";
 import { getLocale } from "next-intl/server";
 import { SiteFooter } from "./site-footer";
 import { db } from "@/server/db";
+import { planInfo } from "@/server/settings";
 
-// The home page, an editorial "atelier": server-rendered frame and data, motion sections from src/components/home.
+// The home page: server-rendered frame and data, motion sections from src/components/home.
 
-// Seeded templates (prisma/templates.ts) shown in the heritage suites and offered in the try-it demo. Their
-// names and styles come from the database, so the page says what the app's gallery says.
-const FEATURED = ["wedding-light-the-lamp", "wedding-betel-welcome", "wedding-airmail-letter", "wedding-times-front-page", "wedding-starlit-gateway"];
+// Seeded templates (prisma/templates.ts) shown under Designs and offered in the try-it demo, which
+// offers each occasion the ones whose event types include it. Their names, styles and event types come from the
+// database, so the page says what the app's gallery says.
+const FEATURED = [
+  "wedding-light-the-lamp",
+  "wedding-betel-welcome",
+  "wedding-airmail-letter",
+  "wedding-times-front-page",
+  "wedding-starlit-gateway",
+  "birthday-balloons",
+  "almsgiving-white-lotus",
+  "corporate-gala-evening",
+];
 // The one photograph on the page, from Wikimedia Commons (credit required by its licence).
 // The three stories in the locale files are placeholders. Set this to true once real ones replace them; the photo
 // credit in the footer belongs to that section and shows with it.
@@ -41,37 +53,44 @@ const loadFeatured = cache(async () => {
   const lang = locale === "si" || locale === "ta" ? locale : "en";
   const rows = await db.template.findMany({
     where: { isActive: true, key: { in: [...FEATURED, ...FEATURED.map((key) => siblingTemplateKey(key, lang))] } },
-    select: { key: true, name: true, style: true, design: true },
+    select: { key: true, name: true, style: true, design: true, eventTypes: true },
   });
-  const featured: { key: string; name: string; style: string; design: Design }[] = [];
+  const featured: { key: string; name: string; style: string; types: string[]; design: Design }[] = [];
   for (const key of FEATURED) {
     const row = rows.find((x) => x.key === siblingTemplateKey(key, lang)) ?? rows.find((x) => x.key === key);
     const parsed = row && designSchema.safeParse(row.design);
-    if (row && parsed?.success) featured.push({ key: row.key, name: row.name, style: row.style, design: parsed.data });
+    const types = Array.isArray(row?.eventTypes) ? row.eventTypes.filter((x): x is string => typeof x === "string") : [];
+    if (row && parsed?.success) featured.push({ key: row.key, name: row.name, style: row.style, types, design: parsed.data });
   }
   const fonts: FontFamily[] = featured.flatMap((f) => f.design.elements.flatMap((el) => (el.type === "text" ? [el.font] : [])));
   return { featured, fontsUrl: fontsCssUrl(fonts) };
 });
 
-/** The heritage suites read the templates per request, so they stream in behind the rest of the page. */
+/** The designs read the templates per request, so they stream in behind the rest of the page. */
 async function Suites() {
-  const [{ featured, fontsUrl }, t] = await Promise.all([loadFeatured(), getTranslations("design.styles")]);
+  const [{ featured, fontsUrl }, t, sample] = await Promise.all([loadFeatured(), getTranslations("design.styles"), getTranslations("marketing.samples")]);
   if (featured.length === 0) return null;
-  const suites: Suite[] = featured.map(({ key, name, style, design }) => {
-    const data = sampleData(design.language);
+  const suites: Suite[] = featured.map(({ key, name, style, types, design }) => {
+    // A birthday, almsgiving or company card shows that occasion's sample names and venue, not a couple's.
+    const occasion = SAMPLE_KEYS.find((k) => k !== "wedding" && types.includes(OCCASIONS.find((o) => o.key === k)!.type));
+    const data =
+      occasion && occasion !== "wedding"
+        ? { ...sampleData(design.language), hostNames: sample(`${occasion}.names`), eventTitle: sample(`${occasion}.names`), venue: sample(`${occasion}.venue`), nekath: "" }
+        : sampleData(design.language);
     return {
       key,
+      type: OCCASIONS.find((o) => o.key === (occasion ?? "wedding"))!.type,
       name,
       style,
       // The same label the template gallery in the app gives this style.
       styleLabel: (TEMPLATE_STYLES as readonly string[]).includes(style) ? t(style as (typeof TEMPLATE_STYLES)[number]) : style,
-      thumb: <DesignThumb design={design} data={data} width={280} />,
+      thumb: <DesignThumb design={design} data={data} />,
       large: <DesignThumb design={design} data={data} width={300} />,
     };
   });
   return (
     <FontsWhenNear href={fontsUrl}>
-      <HeritageSuites suites={suites} />
+      <Designs suites={suites} />
     </FontsWhenNear>
   );
 }
@@ -79,7 +98,7 @@ async function Suites() {
 /** The try-it demo with the same real templates; until they load (or with none seeded) it shows a drawn sample card. */
 async function Demo() {
   const { featured, fontsUrl } = await loadFeatured();
-  const templates: DemoTemplate[] = featured.map(({ key, name, design }) => ({ key, name, design }));
+  const templates: DemoTemplate[] = featured.map(({ key, name, types, design }) => ({ key, name, types, design }));
   return (
     <FontsWhenNear href={fontsUrl}>
       <SealPreviewer templates={templates} />
@@ -92,29 +111,34 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: `${app("name")} · ${t("what")}` } };
 }
 
+// The page reads the session (calls to action lead a signed-in host to the dashboard), so it is request-bound like
+// its layout. In prototype mode the layout reads no cookie, and without this Next reports the session read here.
+export const instant = false;
+
 export default async function Home() {
-  const [t, app, userId] = await Promise.all([getTranslations("marketing"), getTranslations("app"), currentUserId()]);
+  const [t, app, userId, plans] = await Promise.all([getTranslations("marketing"), getTranslations("app"), currentUserId(), planInfo()]);
   const signedIn = userId !== null; // header, calls to action and footer lead to the dashboard
 
   return (
     <ClientMessages namespaces={["marketing"]}>
-      <AtelierRoot signedIn={signedIn}>
-        <div className={`${cormorant.variable} ${jakarta.variable} min-h-svh bg-alabaster font-atelier text-ink antialiased selection:bg-brass/30`}>
-          <Grain />
-          <AtelierHeader brand={app("name")} />
+      <HomeRoot signedIn={signedIn}>
+        <div className="min-h-svh bg-background text-foreground antialiased selection:bg-petal">
+          <SiteHeader brand={app("name")} />
           <main>
             <Hero />
+            <Glance />
             <Anatomy />
             <Suspense fallback={<SealPreviewer templates={[]} />}>
               <Demo />
             </Suspense>
-            <CeremonySwitcher />
+            <OccasionSwitcher />
             <RsvpSimulator />
+            <Hosting />
             <Suspense>
               <Suites />
             </Suspense>
             <Process />
-            <Pricing />
+            <Pricing plans={plans} />
             {SHOW_STORIES && <Stories />}
             <Faq />
             <ClosingCta />
@@ -135,7 +159,7 @@ export default async function Home() {
             )}
           </SiteFooter>
         </div>
-      </AtelierRoot>
+      </HomeRoot>
     </ClientMessages>
   );
 }

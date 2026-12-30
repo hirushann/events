@@ -1,5 +1,6 @@
 "use server";
 
+import { eventHas } from "@/server/features";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import { fail, invalid, ok, type Result } from "@/lib/result";
@@ -21,6 +22,7 @@ const findTable = (eventId: string, tableId: string) =>
 
 export async function createTable(eventId: unknown, functionId: unknown, input: unknown): Promise<Result> {
   const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "seating"))) return fail("planFeature");
   const fid = id.safeParse(functionId);
   const parsed = tableSchema.safeParse(input);
   if (!fid.success) return invalid(fid.error);
@@ -35,6 +37,7 @@ export async function createTable(eventId: unknown, functionId: unknown, input: 
 /** Sets up the room in one go: `count` tables of `capacity` seats, named "<prefix> 1", "<prefix> 2"… */
 export async function createTables(eventId: unknown, functionId: unknown, input: unknown, prefix: unknown): Promise<Result> {
   const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "seating"))) return fail("planFeature");
   const fid = id.safeParse(functionId);
   const parsed = bulkTablesSchema.safeParse(input);
   const label = z.string().trim().min(1).max(30).safeParse(prefix);
@@ -59,6 +62,7 @@ export async function createTables(eventId: unknown, functionId: unknown, input:
 /** Seats everyone still waiting (invited to the function, not declined), keeping households together. */
 export async function autoSeat(eventId: unknown, functionId: unknown): Promise<Result<{ seated: number; left: number }>> {
   const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "seating"))) return fail("planFeature");
   const fid = id.safeParse(functionId);
   if (!fid.success) return invalid(fid.error);
   const [tables, guests] = await Promise.all([
@@ -93,6 +97,7 @@ export async function autoSeat(eventId: unknown, functionId: unknown): Promise<R
 /** Empties every table of the function (the tables and the layout stay). */
 export async function clearSeats(eventId: unknown, functionId: unknown): Promise<Result> {
   const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "seating"))) return fail("planFeature");
   const fid = id.safeParse(functionId);
   if (!fid.success) return invalid(fid.error);
   await db.seat.deleteMany({ where: { table: { functionId: fid.data, function: { eventId: event.id } } } });
@@ -102,6 +107,7 @@ export async function clearSeats(eventId: unknown, functionId: unknown): Promise
 
 export async function updateTable(eventId: unknown, tableId: unknown, input: unknown): Promise<Result> {
   const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "seating"))) return fail("planFeature");
   const tid = id.safeParse(tableId);
   const parsed = tableSchema.safeParse(input);
   if (!tid.success) return invalid(tid.error);
@@ -118,6 +124,7 @@ export async function updateTable(eventId: unknown, tableId: unknown, input: unk
 /** Saves where a table was dragged to on the floor plan. */
 export async function moveTable(eventId: unknown, tableId: unknown, input: unknown): Promise<Result> {
   const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "seating"))) return fail("planFeature");
   const tid = id.safeParse(tableId);
   const parsed = positionSchema.safeParse(input);
   if (!tid.success) return invalid(tid.error);
@@ -130,6 +137,7 @@ export async function moveTable(eventId: unknown, tableId: unknown, input: unkno
 
 export async function deleteTable(eventId: unknown, tableId: unknown): Promise<Result> {
   const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "seating"))) return fail("planFeature");
   const tid = id.safeParse(tableId);
   if (!tid.success) return invalid(tid.error);
   // Seats cascade; their guests go back to "not seated".
@@ -141,6 +149,7 @@ export async function deleteTable(eventId: unknown, tableId: unknown): Promise<R
 /** Seats guests at a table, moving them off any other table of the same function. */
 export async function seatGuests(eventId: unknown, tableId: unknown, guestIds: unknown): Promise<Result> {
   const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "seating"))) return fail("planFeature");
   const tid = id.safeParse(tableId);
   const gids = z.array(id).min(1).max(100).safeParse(guestIds);
   if (!tid.success) return invalid(tid.error);
@@ -173,6 +182,7 @@ export async function seatGuests(eventId: unknown, tableId: unknown, guestIds: u
 
 export async function unseatGuest(eventId: unknown, seatId: unknown): Promise<Result> {
   const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "seating"))) return fail("planFeature");
   const sid = id.safeParse(seatId);
   if (!sid.success) return invalid(sid.error);
   await db.seat.deleteMany({ where: { id: sid.data, table: { function: { eventId: event.id } } } });

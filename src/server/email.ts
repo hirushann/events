@@ -1,4 +1,6 @@
 import "server-only";
+import en from "@/i18n/messages/en.json";
+import { BRAND } from "@/lib/brand";
 
 export type Email = { to: string; subject: string; text: string; html: string };
 
@@ -29,10 +31,14 @@ export async function sendEmail(email: Email): Promise<{ id: string }> {
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
-/** Minimal HTML version of a plain-text email: paragraphs, plus one button link. */
-export function simpleHtml(lang: string, paragraphs: string[], button?: { label: string; href: string }) {
-  return `<!doctype html><html lang="${lang}"><body style="font-family:system-ui,sans-serif;color:#2f2a24;line-height:1.5;max-width:560px;margin:0 auto;padding:16px">
-${paragraphs.map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("\n")}
-${button ? `<p><a href="${esc(button.href)}" style="display:inline-block;background:#2f2a24;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none">${esc(button.label)}</a></p>` : ""}
+/**
+ * Minimal HTML version of a plain-text email: paragraphs, plus one button link. Hosts see our name on top (text, since
+ * many mail apps block pictures) and the pink button; to a guest the email is from the hosts, so it carries no brand.
+ */
+export function simpleHtml(lang: string, paragraphs: string[], button?: { label: string; href: string }, to: "host" | "guest" = "host") {
+  const name = to === "host" ? `<p style="font-size:20px;font-weight:700;margin:0 0 24px">${esc(en.app.name)}</p>\n` : "";
+  return `<!doctype html><html lang="${lang}"><body style="font-family:system-ui,sans-serif;color:${BRAND.plum};line-height:1.5;max-width:560px;margin:0 auto;padding:16px">
+${name}${paragraphs.map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("\n")}
+${button ? `<p><a href="${esc(button.href)}" style="display:inline-block;background:${to === "host" ? BRAND.nelum : BRAND.plum};color:#ffffff;font-weight:600;padding:12px 22px;border-radius:18px;text-decoration:none">${esc(button.label)}</a></p>` : ""}
 </body></html>`;
 }

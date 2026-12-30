@@ -16,6 +16,8 @@ import { sendEmail, simpleHtml } from "@/server/email";
 import { clientIp, rateLimit } from "@/server/rate-limit";
 import { hashUserPassword } from "@/server/user-password";
 import { appUrl } from "@/lib/app-url";
+import { getSettings } from "@/server/settings";
+import { reportError } from "@/server/error-log";
 
 // Errors are keys under login.errors.*; fieldErrors map a field name to such a key.
 export type AuthFormResult = FormResult;
@@ -26,7 +28,7 @@ async function credentialsSignIn(email: string, password: string, callbackUrl: u
     await signIn("credentials", { email, password, redirectTo: safeRedirect(callbackUrl) });
   } catch (err) {
     if (err instanceof CredentialsSignin) {
-      return { ok: false, error: err.code === "rate_limited" ? "rateLimited" : "invalidCredentials", values: { email } };
+      return { ok: false, error: err.code === "rate_limited" ? "rateLimited" : err.code === "account_disabled" ? "accountDisabled" : "invalidCredentials", values: { email } };
     }
     if (err instanceof AuthError) return { ok: false, error: "error", values: { email } };
     throw err; // Next's redirect after a successful sign-in
@@ -45,6 +47,8 @@ export async function register(_prev: AuthFormResult, formData: FormData): Promi
   const parsed = registerSchema.safeParse({ ...values, password: text(formData, "password"), confirm: text(formData, "confirm") });
   if (!parsed.success) return { ok: false, error: "invalid", fieldErrors: fieldErrors(parsed.error), values };
   if (!rateLimit(`register:${await clientIp()}`, 10, 60 * 60_000)) return { ok: false, error: "rateLimited", values };
+
+  if (!(await getSettings()).signupsOpen) return { ok: false, error: "signupsClosed", values }; // Admin → Site
 
   const { name, email, password } = parsed.data;
   // An address used before (magic link, Google, seed) can't be claimed by setting a password here.
@@ -89,7 +93,7 @@ export async function requestPasswordReset(_prev: AuthFormResult, formData: Form
         html: simpleHtml("en", lines, { label: t("button"), href: link }),
       });
     } catch (e) {
-      console.error("password reset email failed", e); // same answer to the visitor either way
+      await reportError("password reset email failed", e); // same answer to the visitor either way
     }
   }
   return { ok: true };

@@ -29,7 +29,7 @@ export function SendQueue({
 
   if (!items.length && !sentHere) return null;
   return (
-    <div className="grid gap-3 rounded-xl border border-brass/40 bg-paper/60 p-4 sm:grid-cols-[1fr_auto] sm:items-center">
+    <div className="grid gap-3 rounded-xl border border-border bg-muted p-4 sm:grid-cols-[1fr_auto] sm:items-center">
       <div className="grid gap-0.5">
         <p className="font-semibold">{l.title}</p>
         <p className="text-base text-muted-foreground" aria-live="polite">{current ? `${l.hint} ${l.left(left.length)}` : l.done}</p>

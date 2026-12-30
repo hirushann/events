@@ -1,5 +1,6 @@
 "use server";
 
+import { eventHas } from "@/server/features";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -15,6 +16,7 @@ const id = z.string().min(1).max(40);
 /** Owner only: a link that lets whoever opens it (signed in) join this event as a co-host. */
 export async function createCohostInvite(eventId: unknown): Promise<Result<{ link: string; text: string; days: number }>> {
   const { event } = await requireEventAccess(typeof eventId === "string" ? eventId : "", "OWNER");
+  if (!(await eventHas(event.plan, "cohosts"))) return fail("planFeature");
   const link = `${appUrl()}/dashboard/join/${event.id}?k=${cohostInviteKey(event)}`;
   const t = await getTranslations("eventSettings.people");
   return ok({ link, text: t("inviteMessage", { title: event.title, link }), days: COHOST_INVITE_DAYS });
@@ -25,8 +27,9 @@ export async function acceptCohostInvite(eventId: unknown, key: unknown): Promis
   const userId = await requireUserId();
   const eid = id.safeParse(eventId);
   if (!eid.success) return fail("inviteInvalid");
-  const event = await db.event.findFirst({ where: { id: eid.data, deletedAt: null }, select: { id: true, inviteVersion: true } });
+  const event = await db.event.findFirst({ where: { id: eid.data, deletedAt: null }, select: { id: true, inviteVersion: true, plan: true } });
   if (!event || !validCohostInvite(event, key)) return fail("inviteInvalid");
+  if (!(await eventHas(event.plan, "cohosts"))) return fail("planFeature"); // the plan changed after the link was made
   await db.eventMember.upsert({
     where: { eventId_userId: { eventId: event.id, userId } },
     create: { eventId: event.id, userId, role: "COHOST" },

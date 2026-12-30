@@ -41,7 +41,6 @@ export const rsvpSchema = z.object({
   /** Optional words for the hosts (a blessing for the couple). Empty removes an earlier one. */
   note: z.string().trim().max(600).optional(),
 });
-export type RsvpInput = z.input<typeof rsvpSchema>;
 
 /** Open-link form: who's replying. The phone is how we find their household. */
 export const openRsvpSchema = z.object({

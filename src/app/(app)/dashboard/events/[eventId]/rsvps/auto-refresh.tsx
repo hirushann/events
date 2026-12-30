@@ -14,7 +14,7 @@ export function AutoRefresh({ seconds, label }: { seconds: number; label: string
   }, [router, seconds]);
   return (
     <p className="flex items-center gap-2 text-sm text-muted-foreground">
-      <span aria-hidden className="size-2 animate-pulse rounded-full bg-emerald-500 motion-reduce:animate-none" />
+      <span aria-hidden className="size-2 animate-pulse rounded-full bg-success motion-reduce:animate-none" />
       {label}
     </p>
   );

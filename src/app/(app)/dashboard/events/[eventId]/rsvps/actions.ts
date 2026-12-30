@@ -1,5 +1,6 @@
 "use server";
 
+import { eventHas } from "@/server/features";
 import { refresh, updateTag } from "next/cache";
 import { after } from "next/server";
 import { prototypeMode } from "@/lib/flags";
@@ -77,6 +78,7 @@ export async function reorderQuestions(eventId: unknown, input: unknown): Promis
 
 export async function setReminderDays(eventId: unknown, input: unknown): Promise<Result> {
   const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "reminders"))) return fail("planFeature");
   const days = reminderDaysSchema.safeParse(input);
   if (!days.success) return invalid(days.error);
   await db.event.update({ where: { id: event.id }, data: { reminderDays: days.data } });
@@ -105,6 +107,7 @@ export async function logWhatsappReminder(eventId: unknown, householdId: unknown
 /** Queues "remind everyone who hasn't replied" on the job runner; the RSVPs tab shows results as they arrive. */
 export async function sendRemindersNow(eventId: unknown): Promise<Result> {
   const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "reminders"))) return fail("planFeature");
   if (event.status !== "PUBLISHED") return fail("notPublished");
   if (event.rsvpDeadline && event.rsvpDeadline < new Date()) return fail("closed");
   // Prototype mode has no job runner: send right after responding (emails are logged without Resend).

@@ -32,9 +32,11 @@ test.afterAll(async () => {
   await deleteEvent(eventId);
 });
 
+/** Opens the page and, unless this browser has opened the invitation before (the page then skips it), the envelope. */
 async function openInvitation(page: Page, url: string) {
   await page.goto(url);
-  await page.getByRole("button", { name: "Open the invitation" }).click();
+  const seen = await page.evaluate(() => document.documentElement.hasAttribute("data-envelope-seen"));
+  if (!seen) await page.getByRole("button", { name: "Open the invitation" }).click();
   await expect(page.locator("#rsvp")).toBeVisible();
 }
 const thanks = (page: Page) => expect(page.getByText("Thank you! We've received your reply.")).toBeVisible();
@@ -54,8 +56,10 @@ test("personal link: a 4-person household replies in under 30 seconds, then chan
   expect(saved.filter((r) => r.functionId === fnIds[1]).map((r) => r.answers)).toEqual(Array(4).fill({ [mealId]: "Vegetarian" }));
 
   // Summary with calendar links, then a change: Dilani can't come to the reception.
-  await expect(page.getByRole("link", { name: "Add to calendar (.ics)" })).toHaveAttribute("href", `/e/${slug}/calendar?t=${token}`);
-  await expect(page.getByRole("link", { name: "Add to Google Calendar" })).toHaveCount(3);
+  // (The schedule further down has its own calendar links.)
+  const summary = page.locator("#rsvp");
+  await expect(summary.getByRole("link", { name: "Add to calendar (.ics)" })).toHaveAttribute("href", `/e/${slug}/calendar?t=${token}&l=en`);
+  await expect(summary.getByRole("link", { name: "Add to Google Calendar" })).toHaveCount(3);
   await page.getByRole("button", { name: "Change my response" }).click();
   await page.getByRole("group", { name: "Dilani Silva – Reception" }).getByRole("button", { name: "Can't make it" }).click();
   await page.getByRole("button", { name: "Send reply" }).click();
@@ -97,7 +101,7 @@ test("personal link: required questions, invited functions only, plus-one seat",
   ]);
 });
 
-test("open link: a new guest adds themself, and a known phone finds its household", async ({ page }) => {
+test("open link: a new guest adds themself, and a known phone is sent to its personal link", async ({ page }) => {
   const phone = `070${Math.floor(1_000_000 + Math.random() * 8_999_999)}`;
   await openInvitation(page, `/e/${slug}`);
   await page.getByLabel("Your name").fill("Walk-in Guest");
@@ -115,11 +119,28 @@ test("open link: a new guest adds themself, and a known phone finds its househol
   expect(await households(eventId)).toContainEqual({ name: "Walk-in Guest", phone, selfAdded: 1, seatCap: 1 });
   expect(await rsvps(eventId, "Walk-in Guest")).toHaveLength(3);
 
-  // The Silvas' phone written another way → their household, not a new one.
+  // The Silvas' phone written another way → no new household, and nothing about theirs is shown.
   await openInvitation(page, `/e/${slug}`);
   await page.getByLabel("Your name").fill("Nimal");
   await page.getByLabel("Phone number (WhatsApp)").fill("077 123 0000");
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText(/Kamala Silva/).first()).toBeVisible(); // form or, after test 1, the summary
+  await expect(page.getByText(/This number is already on the guest list/)).toBeVisible();
+  await expect(page.getByText(/Kamala Silva/)).toHaveCount(0);
   expect((await households(eventId)).filter((h) => h.selfAdded)).toHaveLength(1);
+});
+
+test("a tap before the page's code has loaded still opens the invitation", async ({ page }) => {
+  // Hold every script back, as on a slow phone, until the guest has tapped.
+  let release = () => {};
+  const held = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto(`/e/${slug}?t=${token}`, { waitUntil: "commit" });
+  await page.getByRole("button", { name: "Open the invitation" }).click();
+  release();
+  await expect(page.locator("[data-envelope]")).toHaveCount(0);
+  await expect(page.locator("#rsvp")).toBeVisible();
+  await expect(page.locator("main")).not.toHaveAttribute("inert");
 });

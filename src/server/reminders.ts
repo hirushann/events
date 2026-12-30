@@ -1,3 +1,4 @@
+import { eventHas } from "./features";
 import "server-only";
 import { Prisma } from "@/generated/prisma/client";
 import { getTranslations } from "next-intl/server";
@@ -14,6 +15,7 @@ import { eventLanguages, guestUrl, householdLocale } from "./guest";
 import { recipientsFor, type Spec } from "./messaging";
 import { loadEventRsvpData } from "./rsvp";
 import { appUrl } from "@/lib/app-url";
+import { reportError } from "./error-log";
 
 // The work behind the Inngest jobs (src/server/jobs). Every email is a Message row: QUEUED → SENT or FAILED.
 
@@ -85,7 +87,7 @@ async function sendRemindersNow(eventId: string, days: number | "now", now: Date
       to: h.email!,
       subject: t("subject", { title: event.title }),
       text: [...lines, `${t("button")}: ${link}`, t("signoff")].join("\n\n"),
-      html: simpleHtml(locale, lines, { label: t("button"), href: link }),
+      html: simpleHtml(locale, lines, { label: t("button"), href: link }, "guest"),
     });
     if (ok) sent++;
     else failed++;
@@ -137,10 +139,11 @@ export async function openEventIds(now = new Date()) {
 
 /** One event's daily work: the scheduled reminder if one is due today, then the host summary. */
 export async function runDaily(eventId: string, now = new Date()) {
-  const event = await db.event.findUnique({ where: { id: eventId }, select: { rsvpDeadline: true, reminderDays: true, timezone: true } });
+  const event = await db.event.findUnique({ where: { id: eventId }, select: { rsvpDeadline: true, reminderDays: true, timezone: true, plan: true } });
   if (!event) return null;
   const due = dueReminder(event.rsvpDeadline, readReminderDays(event.reminderDays), event.timezone, now);
-  const reminders = due === null ? null : await sendReminders(eventId, due, now);
+  // A schedule saved before the plan lost reminders (or on a draft that then bought a smaller plan) sends nothing.
+  const reminders = due === null || !(await eventHas(event.plan, "reminders")) ? null : await sendReminders(eventId, due, now);
   const summary = await sendDailySummary(eventId, now);
   return { due, reminders, summary };
 }
@@ -192,7 +195,7 @@ export async function prototypeDailyTick(now = new Date()) {
     try {
       await runDaily(id, now);
     } catch (e) {
-      console.error(`[prototype] daily reminders failed for ${id}`, e);
+      await reportError(`[prototype] daily reminders failed for event ${id}`, e);
     }
   }
   return { skipped: false, events: ids.length };

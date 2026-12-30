@@ -102,8 +102,9 @@ export async function inviteToken(eventId: string, householdName: string) {
 }
 
 /** The event's saved card design as JSON text (for "did the edit land" checks). */
+/** The card last worked on. */
 export async function designText(eventId: string) {
-  const rows = (await pool.query("SELECT design FROM Design WHERE eventId = ? AND format = 'card' LIMIT 1", [eventId])) as { design: unknown }[];
+  const rows = (await pool.query("SELECT design FROM Design WHERE eventId = ? AND format = 'card' ORDER BY updatedAt DESC LIMIT 1", [eventId])) as { design: unknown }[];
   return rows[0] ? JSON.stringify(json(rows[0].design)) : "";
 }
 

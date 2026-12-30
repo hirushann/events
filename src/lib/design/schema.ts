@@ -25,7 +25,6 @@ const fontNames = Object.keys(FONTS) as [FontFamily, ...FontFamily[]];
 export const TEMPLATE_STYLES = ["classic", "modern", "floral", "minimal", "traditional", "playful"] as const;
 
 export const PALETTE_KEYS = ["primary", "secondary", "text", "background"] as const;
-export type PaletteKey = (typeof PALETTE_KEYS)[number];
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, "invalidColor");
 // A palette key (so "change palette" recolours everything) or a fixed hex colour.
@@ -44,11 +43,9 @@ export const ENTER_ANIMATIONS = ["none", "fade", "rise", "drop", "zoom", "pop", 
 export const LOOP_ANIMATIONS = ["none", "float", "pulse", "sway", "shimmer", "spin"] as const;
 // How the guest page opens before the card shows: a paper envelope, 3D doors swinging onto light (with sound),
 // a WebGL gateway the camera flies through (three.js, loaded only for cards that use it), an illustrated scene
-// the guest takes part in (light the lamp, receive the betel sheaf, tear open the airmail), or nothing at all.
-export const ENTRANCES = ["envelope", "doors", "gateway", "lamp", "betel", "airmail", "none"] as const;
+// the guest takes part in (light the lamp, receive the betel sheaf, tear open the airmail, untie the ribbon, break the wax seal), or nothing at all.
+export const ENTRANCES = ["envelope", "doors", "gateway", "lamp", "betel", "airmail", "ribbon", "seal", "none"] as const;
 export const PAGE_EFFECTS = ["none", "petals", "confetti", "sparkles", "hearts"] as const;
-export type EnterAnimation = (typeof ENTER_ANIMATIONS)[number];
-export type LoopAnimation = (typeof LOOP_ANIMATIONS)[number];
 export type PageEffect = (typeof PAGE_EFFECTS)[number];
 
 const box = {

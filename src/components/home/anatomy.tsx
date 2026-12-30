@@ -4,11 +4,13 @@ import { animate, motion, useMotionValueEvent, useScroll, useTransform, type Mot
 import { useTranslations } from "next-intl";
 import { useRef, useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { CEREMONIES } from "./ceremonies";
 import { InviteFace, WaxSeal } from "./invite-card";
-import { Eyebrow, MaskedLines, PAPER } from "./motion-kit";
+import { MaskedLines, PANEL } from "./motion-kit";
 
 const LAYERS = ["cover", "timeline", "venue", "rsvp"] as const;
+// The sample is one wedding taken apart: its functions, and the first one's venue and colours.
+const FUNCTIONS = ["poruwa", "reception", "homecoming"] as const;
+const VENUE = { coords: "6.8389° N, 79.8636° E", palette: ["#f4ead7", "#b69658", "#9e472a"] };
 
 /** Sticky section: scrolling peels the invitation's layers off one by one. */
 export function Anatomy() {
@@ -31,30 +33,29 @@ export function Anatomy() {
   };
 
   return (
-    <section id="anatomy" ref={ref} aria-labelledby="anatomy-title" className="relative h-[190vh] bg-paper/60">
+    <section id="anatomy" ref={ref} aria-labelledby="anatomy-title" className="relative h-[190vh] bg-white">
       <div className="sticky top-0 flex h-svh items-center overflow-hidden">
         <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-5 md:px-8 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <Eyebrow>{t("eyebrow")}</Eyebrow>
-            <h2 id="anatomy-title" className="mt-4 font-display text-display leading-[1] font-medium text-ink">
+            <h2 id="anatomy-title" className="font-heading text-display text-foreground">
               <MaskedLines lines={[t("title")]} />
             </h2>
             <ol className="mt-8 hidden space-y-1 sm:block">
               {LAYERS.map((key, i) => (
                 <li key={key} className="relative py-3 pl-6">
-                  <span aria-hidden className={cn("absolute top-0 bottom-0 left-0 w-px transition-colors duration-500", i === active ? "bg-ceylon" : "bg-brass/30")} />
+                  <span aria-hidden className={cn("absolute top-0 bottom-0 left-0 w-px transition-colors duration-500", i === active ? "bg-primary" : "bg-border")} />
                   <button
                     type="button"
                     onClick={() => show(i)}
                     aria-current={i === active ? "step" : undefined}
-                    className={cn("block text-left font-display text-2xl transition-colors duration-500 hover:text-ink", i === active ? "text-ink" : "text-stone")}
+                    className={cn("block text-left font-heading text-2xl transition-colors duration-500 hover:text-foreground", i === active ? "text-foreground" : "text-muted-foreground")}
                   >
                     {t(`${key}.title`)}
                   </button>
                   <motion.p
                     initial={false}
                     animate={{ opacity: i === active ? 1 : 0, height: i === active ? "auto" : 0 }}
-                    className="overflow-hidden font-atelier text-sm leading-relaxed text-stone"
+                    className="overflow-hidden text-sm leading-relaxed text-muted-foreground"
                   >
                     {t(`${key}.body`)}
                   </motion.p>
@@ -62,7 +63,7 @@ export function Anatomy() {
               ))}
             </ol>
             {/* Phones: just the current layer's caption. */}
-            <p className="mt-6 font-display text-xl text-ink sm:hidden">{t(`${LAYERS[active]}.title`)}</p>
+            <p className="mt-6 font-heading text-xl text-foreground sm:hidden">{t(`${LAYERS[active]}.title`)}</p>
             <div className="mt-3 flex gap-2 sm:hidden">
               {LAYERS.map((key, i) => (
                 <button
@@ -71,13 +72,13 @@ export function Anatomy() {
                   onClick={() => show(i)}
                   aria-label={t(`${key}.title`)}
                   aria-current={i === active ? "step" : undefined}
-                  className={cn("grid size-11 place-items-center rounded-full border font-atelier text-sm", i === active ? "border-ceylon bg-ceylon text-alabaster" : "border-brass/50 text-stone")}
+                  className={cn("grid size-11 place-items-center rounded-full border text-sm", i === active ? "border-primary bg-primary text-primary-foreground" : "border-edge text-muted-foreground")}
                 >
                   {i + 1}
                 </button>
               ))}
             </div>
-            <p className="mt-6 hidden font-atelier text-xs tracking-[0.28em] text-stone uppercase lg:block">{t("hint")} ↓</p>
+            <p className="mt-6 hidden text-sm text-muted-foreground lg:block">{t("hint")} ↓</p>
           </div>
 
           <div className="relative mx-auto aspect-[4/5] w-[min(78vw,24rem)]">
@@ -104,7 +105,7 @@ function Layer({ index, progress, children }: { index: number; progress: MotionV
   // Stays opaque until it is mostly clear of the stack, so the next layer never shows through it.
   const opacity = useTransform(progress, [start + (end - start) * 0.6, end], [1, last ? 1 : 0]);
   return (
-    <motion.div style={{ y, rotate, opacity, zIndex: n - index }} className={cn(PAPER, "absolute inset-0 overflow-hidden rounded-sm text-[15px]")}>
+    <motion.div style={{ y, rotate, opacity, zIndex: n - index }} className={cn(PANEL, "absolute inset-0 overflow-hidden text-[15px]")}>
       {children}
     </motion.div>
   );
@@ -113,7 +114,6 @@ function Layer({ index, progress, children }: { index: number; progress: MotionV
 function LayerFace({ layer }: { layer: (typeof LAYERS)[number] }) {
   const t = useTranslations("marketing.anatomy");
   const c = useTranslations("marketing.card");
-  const cer = useTranslations("marketing.ceremonies");
   if (layer === "cover")
     return (
       <div className="relative h-full">
@@ -122,22 +122,22 @@ function LayerFace({ layer }: { layer: (typeof LAYERS)[number] }) {
           names={c("sampleNames")}
           request={c("request")}
           date={c("sampleDate")}
-          nekath={c("nekath", { time: c("sampleTime") })}
+          pill={c("nekath", { time: c("sampleTime") })}
           venue={c("sampleVenue")}
         />
-        <WaxSeal letters="A&D" className="absolute bottom-6 left-1/2 size-14 -translate-x-1/2 text-xs" />
+        <WaxSeal letters="A&D" className="absolute bottom-2.5 left-1/2 size-11 -translate-x-1/2 text-xs sm:bottom-6 sm:size-14" />
       </div>
     );
   if (layer === "timeline")
     return (
-      <div className="flex h-full flex-col justify-center gap-6 bg-[#f6f1e8] p-8">
-        <Eyebrow>{t("timeline.title")}</Eyebrow>
-        <ol className="space-y-5 border-l border-brass/50 pl-5">
-          {CEREMONIES.map(({ key }) => (
+      <div className="flex h-full flex-col justify-center gap-6 bg-white p-8">
+        <p className="text-sm font-medium text-muted-foreground">{t("timeline.title")}</p>
+        <ol className="space-y-5 border-l border-edge pl-5">
+          {FUNCTIONS.map((key) => (
             <li key={key} className="relative">
-              <span aria-hidden className="absolute top-2 -left-[1.6rem] size-2 rounded-full bg-brass" />
-              <p className="font-display text-xl text-ink">{cer(`${key}.name`)}</p>
-              <p className="font-atelier text-xs text-stone">{cer(`${key}.when`)}</p>
+              <span aria-hidden className="absolute top-2 -left-[1.6rem] size-2 rounded-full bg-primary" />
+              <p className="font-heading text-xl text-foreground">{t(`functions.${key}.name`)}</p>
+              <p className="text-xs text-muted-foreground">{t(`functions.${key}.when`)}</p>
             </li>
           ))}
         </ol>
@@ -145,44 +145,44 @@ function LayerFace({ layer }: { layer: (typeof LAYERS)[number] }) {
     );
   if (layer === "venue")
     return (
-      <div className="flex h-full flex-col bg-[#f6f1e8]">
-        <div className="relative flex-1 overflow-hidden bg-[#e7e2d6]">
+      <div className="flex h-full flex-col bg-white">
+        <div className="relative flex-1 overflow-hidden bg-[#efe9ee]">
           {/* A drawn map: roads, the coast and a pin. */}
           <svg viewBox="0 0 300 200" className="absolute inset-0 size-full" aria-hidden>
             <path d="M0 150C60 140 90 170 150 160s110-40 150-30v70H0Z" fill="#c9d8d2" />
-            <path d="M20 0 90 200M0 60h300M160 0l-30 200M240 0l20 200" stroke="#faf8f5" strokeWidth="6" fill="none" />
-            <circle cx="140" cy="88" r="22" fill="#143d32" opacity="0.12" />
+            <path d="M20 0 90 200M0 60h300M160 0l-30 200M240 0l20 200" stroke="#fff" strokeWidth="6" fill="none" />
+            <circle cx="140" cy="88" r="22" fill="#3b0f2b" opacity="0.12" />
           </svg>
           <div className="absolute top-[44%] left-[46.5%] -translate-x-1/2 -translate-y-full">
             <svg width="26" height="34" viewBox="0 0 26 34" aria-hidden>
-              <path d="M13 34S0 20 0 13a13 13 0 0 1 26 0c0 7-13 21-13 21Z" fill="#9e472a" />
-              <circle cx="13" cy="13" r="5" fill="#faf8f5" />
+              <path d="M13 34S0 20 0 13a13 13 0 0 1 26 0c0 7-13 21-13 21Z" fill="#c81e5b" />
+              <circle cx="13" cy="13" r="5" fill="#fff" />
             </svg>
           </div>
         </div>
         <div className="space-y-3 p-6">
-          <p className="font-display text-xl text-ink">{cer("poruwa.venue")}</p>
-          <p className="font-atelier text-xs text-stone">{CEREMONIES[0].coords}</p>
+          <p className="font-heading text-xl text-foreground">{t("venueName")}</p>
+          <p className="text-xs text-muted-foreground">{VENUE.coords}</p>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <span className="font-atelier text-xs tracking-[0.18em] text-stone uppercase">{t("dressCode")}</span>
-              {CEREMONIES[0].palette.map((hex) => (
-                <span key={hex} className="size-4 rounded-full border border-ink/10" style={{ background: hex }} />
+              <span className="text-sm text-muted-foreground">{t("dressCode")}</span>
+              {VENUE.palette.map((hex) => (
+                <span key={hex} className="size-4 rounded-full border border-plum/10" style={{ background: hex }} />
               ))}
             </div>
-            <span className="font-atelier text-xs font-medium text-ceylon">{t("mapsCta")} →</span>
+            <span className="text-xs font-medium text-primary">{t("mapsCta")} →</span>
           </div>
         </div>
       </div>
     );
   return (
-    <div className="flex h-full flex-col justify-center gap-5 bg-alabaster p-8 text-center">
-      <p className="font-display text-3xl text-ink">{t("attend")}</p>
-      <p className="font-atelier text-xs tracking-[0.18em] text-stone uppercase">{cer("poruwa.name")}</p>
-      <span className="rounded-full bg-ceylon py-3 font-atelier text-sm font-medium text-alabaster">{t("accept")}</span>
-      <span className="rounded-full border border-ink/20 py-3 font-atelier text-sm text-ink">{t("decline")}</span>
-      <p className="font-atelier text-xs text-stone">
-        {t("guests")}: <span className="font-semibold text-ink">2</span>
+    <div className="flex h-full flex-col justify-center gap-5 bg-card p-8 text-center">
+      <p className="font-heading text-3xl text-foreground">{t("attend")}</p>
+      <p className="text-sm text-muted-foreground">{t("functions.poruwa.name")}</p>
+      <span className="rounded-full bg-primary py-3 text-sm font-medium text-primary-foreground">{t("accept")}</span>
+      <span className="rounded-full border border-edge py-3 text-sm text-foreground">{t("decline")}</span>
+      <p className="text-xs text-muted-foreground">
+        {t("guests")}: <span className="font-semibold text-foreground">2</span>
       </p>
     </div>
   );

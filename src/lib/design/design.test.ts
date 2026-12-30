@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { STARTER_TEMPLATES } from "../../../prisma/templates";
-import { placeholderData } from "./data";
+import { placeholderData, sampleData } from "./data";
 import { designToHtml, fillText, FIT_MIN, FIT_TEXT_JS, fitDesignText, PLACEHOLDERS, usedPlaceholders } from "./render-html";
 import { sceneKind } from "@/app/e/[slug]/scene-kind";
 import en from "@/i18n/messages/en.json";
@@ -57,6 +57,40 @@ describe("starter templates", () => {
     expect(STARTER_TEMPLATES.flatMap((t) => t.eventTypes)).toContain("WEDDING");
   });
 
+  it("gives birthdays, almsgivings and company events cards of their own, never one worded for a wedding", () => {
+    const wedding = /wedd|marr|bride|groom|couple|rings|honour of your presence/i;
+    for (const type of ["BIRTHDAY", "ALMSGIVING", "CORPORATE"] as const) {
+      const offered = STARTER_TEMPLATES.filter((t) => t.eventTypes.includes(type));
+      // One in each language.
+      expect(new Set(offered.map((t) => t.language)), type).toEqual(new Set(["en", "si", "ta"]));
+      for (const t of offered.filter((x) => x.language === "en")) {
+        for (const el of t.design.elements) if (el.type === "text") expect(el.text, `${t.key} ${el.id}`).not.toMatch(wedding);
+      }
+    }
+  });
+
+  it("previews each template in the gallery with a sample of its own occasion", () => {
+    expect(sampleData("en").hostNames).toBe("Amaya & Dinuk");
+    expect(sampleData("en", ["WEDDING", "ENGAGEMENT"]).nekath).not.toBe("");
+    expect(sampleData("en", ["ALMSGIVING"]).hostNames).toBe("Ananda Perera");
+    expect(sampleData("si", ["CORPORATE", "OTHER"]).hostNames).toBe("Annual Awards Night");
+    const birthday = sampleData("en", ["BIRTHDAY"]);
+    expect(birthday).toMatchObject({ hostNames: "Senuli", time: "4:00 PM", nekath: "" });
+  });
+
+  it("translates every line of wording in the Sinhala and Tamil versions", () => {
+    for (const t of STARTER_TEMPLATES.filter((x) => x.language !== "en")) {
+      const english = STARTER_TEMPLATES.find((x) => `${x.key}-${t.language}` === t.key)!;
+      for (const [i, el] of t.design.elements.entries()) {
+        const source = english.design.elements[i];
+        // Lines with words in them (not only placeholders) must change; "BY AIR MAIL" stays on purpose.
+        if (el.type !== "text" || source.type !== "text" || !/[a-z]{3}/i.test(source.text.replace(/\{\{\w+\}\}/g, ""))) continue;
+        if (["label-en", "label-fr"].includes(el.id)) continue;
+        expect(el.text, `${t.key} ${el.id}`).not.toBe(source.text);
+      }
+    }
+  });
+
   it("uses fonts that support the template's script", () => {
     for (const t of STARTER_TEMPLATES.filter((t) => t.language !== "en")) {
       for (const el of t.design.elements) {
@@ -83,6 +117,9 @@ describe("entrance", () => {
       }
     }
     expect(sceneKind("doors")).toBeNull();
+    expect(sceneKind("ribbon")).toBe("ribbon");
+    expect(sceneKind("seal")).toBe("seal");
+    expect(sceneKind(undefined)).toBeNull();
   });
 });
 

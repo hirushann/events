@@ -2,8 +2,8 @@ import { ArrowLeft, Globe } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { PAID_PLANS, PLAN_INFO, planFits, upgradePrice } from "@/lib/plans";
-import { supportContact } from "@/lib/support";
+import { PAID_PLANS, planFits, planHighlights, upgradePrice } from "@/lib/plans";
+import { planInfo, support as supportContact } from "@/server/settings";
 import { cn } from "@/lib/utils";
 import { requireEventAccess } from "@/server/access";
 import { db } from "@/server/db";
@@ -28,27 +28,29 @@ export default async function PlanPage({ params, searchParams }: PageProps<"/das
       ? db.payment.findFirst({ where: { id: order, eventId: event.id, userId }, select: { status: true, plan: true } })
       : null,
   ]);
-  const support = supportContact().whatsapp;
+  const [info, contact] = await Promise.all([planInfo(), supportContact()]);
+  const support = contact.whatsapp;
 
   const options: PlanOption[] = PAID_PLANS.map((plan) => ({
     plan,
-    price: PLAN_INFO[plan].LKR,
-    upgrade: upgradePrice(event.plan, plan),
-    limit: PLAN_INFO[plan].households,
-    fits: planFits(plan, households),
+    price: info[plan].LKR,
+    upgrade: upgradePrice(event.plan, plan, info),
+    limit: info[plan].households,
+    fits: planFits(plan, households, info),
+    ...planHighlights(plan, info),
   }));
   const preferred = user.intendedPlan && user.intendedPlan !== "FREE" ? user.intendedPlan : null;
   const status = payment ? (payment.status === "PAID" ? "paid" : payment.status === "PENDING" ? "pending" : "failed") : cancelled ? "cancelled" : null;
-  const tone = status === "paid" ? "border-success/40 bg-success/10" : status === "pending" ? "border-brass/40 bg-paper" : "border-destructive/40 bg-destructive/5";
+  const tone = status === "paid" ? "border-success/40 bg-success/10" : status === "pending" ? "border-border bg-muted" : "border-destructive/40 bg-destructive/5";
 
   return (
     <div className="grid w-full gap-6">
       <div className="grid gap-1">
-        <h2 className="text-2xl font-semibold">{t("title")}</h2>
+        <h2 className="text-2xl">{t("title")}</h2>
         <p className="text-muted-foreground">{t("subtitle")}</p>
       </div>
       {status && (
-        <div role="status" className={`grid gap-2 rounded-2xl border p-4 ${tone}`}>
+        <div role="status" className={`notice grid gap-2 p-4 ${tone}`}>
           <p className="font-medium">{t(`status.${status}`, { plan: payment?.plan ? t(`names.${payment.plan}`) : "" })}</p>
           {status === "pending" && typeof order === "string" && (
             <ConfirmPayment eventId={event.id} paymentId={order} label={t("status.pending")} slow={t("status.slow")} support={support} supportLabel={t("status.support")} />

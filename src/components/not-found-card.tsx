@@ -13,18 +13,18 @@ export async function NotFoundCard({ locale }: { locale?: string }) {
     locale ? getTranslations({ locale, namespace: "app" }) : getTranslations("app"),
   ]);
   return (
-    <main className="grid w-full max-w-md justify-items-center gap-5 rounded-3xl border border-brass/30 bg-card px-6 py-12 text-center shadow-sm sm:px-10">
-      <Link href="/" className="flex items-center gap-2.5 rounded-md font-heading text-2xl font-semibold whitespace-nowrap">
+    <main className="grid w-full max-w-md justify-items-center gap-5 rounded-3xl border border-border bg-card px-6 py-12 text-center shadow-card sm:px-10">
+      <Link href="/" className="flex items-center gap-2.5 rounded-md font-heading text-2xl whitespace-nowrap">
         <LogoMark />
         <span>
           <BrandName name={app("name")} />
         </span>
       </Link>
-      <p aria-hidden className="font-heading text-display-lg leading-none font-semibold text-brass lining-nums">
+      <p aria-hidden className="font-heading text-display-lg leading-none text-nelum">
         {t("code")}
       </p>
       <div className="grid gap-2">
-        <h1 className="font-heading text-3xl font-semibold">{t("title")}</h1>
+        <h1 className="font-heading text-3xl">{t("title")}</h1>
         <p className="text-muted-foreground">{t("body")}</p>
       </div>
       <div className="flex flex-wrap justify-center gap-3">

@@ -25,8 +25,11 @@ it("writes times the same 12-hour way everywhere: 2:46 PM", () => {
   expect(clockTime(at, "Asia/Colombo", "en-GB")).toBe("2:46 PM");
   expect(clockTime(new Date("2027-02-14T04:30:00Z"), "Asia/Colombo", "en-GB")).toBe("10:00 AM");
   expect(clockTime(at, "Asia/Colombo", "ta-LK")).toBe("2:46 PM");
-  expect(clockTime(at, "Asia/Colombo", "si-LK")).toMatch(/2[.:]46/); // Sinhala keeps its own words for am/pm
-  expect(clockTime(at, "Asia/Colombo", "si-LK")).not.toMatch(/14/);
+  // Sinhala keeps its own words for am/pm, written out so every browser agrees with the server.
+  expect(clockTime(at, "Asia/Colombo", "si-LK")).toBe("ප.ව. 2.46");
+  expect(clockTime(new Date("2027-02-14T04:30:00Z"), "Asia/Colombo", "si-LK")).toBe("පෙ.ව. 10.00");
+  expect(clockTime(new Date("2027-02-14T06:35:00Z"), "Asia/Colombo", "si")).toBe("ප.ව. 12.05");
+  expect(clockTime(new Date("2027-02-13T18:35:00Z"), "Asia/Colombo", "si")).toBe("පෙ.ව. 12.05");
 });
 
 it("writes dates the way each language does, never with a time zone", () => {

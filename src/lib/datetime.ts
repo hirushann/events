@@ -47,6 +47,11 @@ export function daysUntil(date: Date, timeZone: string, now = new Date()): numbe
  * words and digits in Sinhala and Tamil). `locale` is an Intl locale, e.g. INTL_LOCALE[language].
  */
 export function clockTime(date: Date, timeZone: string, locale: string): string {
+  if (locale.startsWith("si")) {
+    // Spelled out, as in longDate: Chrome has no Sinhala data on many computers, and would disagree with the server.
+    const [h, m] = utcToZoned(date, timeZone).slice(11).split(":").map(Number);
+    return `${h < 12 ? "පෙ.ව." : "ප.ව."} ${h % 12 || 12}.${String(m).padStart(2, "0")}`;
+  }
   const text = new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", hour12: true, timeZone }).format(date);
   // British English writes "2:46 pm"; the app writes PM.
   return text.replace(/\s*([ap])\.?m\.?$/i, (_, half: string) => ` ${half.toUpperCase()}M`);

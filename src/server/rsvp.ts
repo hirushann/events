@@ -60,7 +60,6 @@ export async function loadRsvp(eventId: string, token: unknown) {
     replied: people.length > 0 && functionIds.length > 0 && people.every((p) => functionIds.every((f) => p.responses[f])),
   };
 }
-export type RsvpState = NonNullable<Awaited<ReturnType<typeof loadRsvp>>>;
 
 /**
  * Writes a checked plan (see planRsvp) for one household in one transaction. False when the household's people

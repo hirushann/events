@@ -4,15 +4,11 @@ import type { ReactNode } from "react";
 /** One headline number on a dashboard: icon, label, value and an optional line of context. */
 export function StatTile({ icon: Icon, label, value, note }: { icon: LucideIcon; label: string; value: ReactNode; note?: ReactNode }) {
   return (
-    <div className="flex min-w-0 flex-col items-start gap-3 rounded-2xl border bg-card p-4 shadow-xs sm:flex-row sm:gap-4 sm:p-5">
-      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-paper text-primary ring-1 ring-brass/25">
-        <Icon className="size-5" aria-hidden />
-      </span>
-      <div className="grid min-w-0 gap-0.5">
-        <dt className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{label}</dt>
-        <dd className="font-heading text-3xl leading-tight font-semibold lining-nums">{value}</dd>
-        {note && <p className="text-sm text-muted-foreground">{note}</p>}
-      </div>
+    <div className="panel relative grid min-w-0 content-start gap-1 p-4 sm:p-5">
+      <Icon className="absolute top-4 right-4 size-4 text-muted-foreground/60 sm:top-5 sm:right-5" aria-hidden />
+      <dt className="pr-6 text-sm font-medium text-muted-foreground">{label}</dt>
+      <dd className="text-3xl font-semibold tracking-tight tabular-nums">{value}</dd>
+      {note && <p className="text-sm wrap-anywhere text-muted-foreground">{note}</p>}
     </div>
   );
 }

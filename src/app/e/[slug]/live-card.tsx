@@ -1,4 +1,5 @@
 import { ANIMATION_CSS, FIT_TEXT_JS } from "@/lib/design/render-html";
+import { BootScript } from "./boot-script";
 
 // Holds the card's animations while the envelope is closed (the attribute is set below and cleared by Envelope),
 // and hides it so its layers cost no memory behind the entrance scene.
@@ -31,9 +32,11 @@ export function LiveCard({ title, width, height, html, fontsUrl, entrance }: { t
         className="relative mx-auto w-full max-w-[440px] overflow-hidden rounded-lg shadow-lg"
         style={{ aspectRatio: `${width} / ${height}` }}
       >
-        <div style={{ width, transformOrigin: "0 0", transform: "scale(var(--s, 0.38))" }} dangerouslySetInnerHTML={{ __html: html }} />
+        {/* suppressHydrationWarning: the script below shrinks text to fit before hydration, and the browser writes
+            `data-design` back as `data-design=""`, so the markup never matches the string letter for letter. */}
+        <div suppressHydrationWarning style={{ width, transformOrigin: "0 0", transform: "scale(var(--s, 0.38))" }} dangerouslySetInnerHTML={{ __html: html }} />
       </div>
-      <script dangerouslySetInnerHTML={{ __html: fit }} />
+      <BootScript js={fit} />
     </>
   );
 }

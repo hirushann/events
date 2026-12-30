@@ -1,3 +1,4 @@
+import { eventHas } from "@/server/features";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { fontsCssUrl } from "@/lib/design/schema";
@@ -12,6 +13,7 @@ const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&l
 export async function GET(_req: Request, { params }: RouteContext<"/api/events/[eventId]/caterer/[functionId]">) {
   const { eventId, functionId } = await params;
   const { event } = await requireEventAccess(eventId);
+  if (!(await eventHas(event.plan, "caterer"))) return new Response("The caterer report is not part of this event's plan.", { status: 402 });
   const data = await loadEventRsvpData(event.id);
   const fn = data.functions.find((f) => f.id === functionId);
   if (!fn) notFound();

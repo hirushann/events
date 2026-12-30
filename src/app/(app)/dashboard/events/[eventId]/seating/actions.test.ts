@@ -4,6 +4,8 @@ vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh: vi.fn() }));
 const requireEventAccess = vi.fn();
 vi.mock("@/server/access", () => ({ requireEventAccess }));
+const eventHas = vi.fn(async () => true);
+vi.mock("@/server/features", () => ({ eventHas }));
 const db = {
   function: { findFirst: vi.fn() },
   table: { findFirst: vi.fn(), findMany: vi.fn(), aggregate: vi.fn(), create: vi.fn(), createMany: vi.fn(), update: vi.fn(), updateMany: vi.fn(), deleteMany: vi.fn() },
@@ -18,7 +20,8 @@ const table = (seats: { number: number; guestId: string }[], capacity = 4) => ({
 
 beforeEach(() => {
   vi.clearAllMocks();
-  requireEventAccess.mockResolvedValue({ event: { id: "e1" }, role: "COHOST" });
+  requireEventAccess.mockResolvedValue({ event: { id: "e1", plan: "ESSENTIAL" }, role: "COHOST" });
+  eventHas.mockResolvedValue(true);
 });
 
 describe("tables", () => {
@@ -137,5 +140,15 @@ describe("quick setup and auto-seat", () => {
   it("empties tables only within this event", async () => {
     await actions.clearSeats("e1", "f1");
     expect(db.seat.deleteMany).toHaveBeenCalledWith({ where: { table: { functionId: "f1", function: { eventId: "e1" } } } });
+  });
+});
+
+describe("seating on a plan without it", () => {
+  it("refuses every change and touches nothing", async () => {
+    eventHas.mockResolvedValue(false);
+    const calls = [actions.createTable("e1", "f1", { name: "A", capacity: 8 }), actions.autoSeat("e1", "f1"), actions.clearSeats("e1", "f1"), actions.deleteTable("e1", "t1"), actions.seatGuests("e1", "t1", ["g1"]), actions.unseatGuest("e1", "s1")];
+    for (const call of calls) await expect(call).resolves.toMatchObject({ ok: false, error: "planFeature" });
+    expect(eventHas).toHaveBeenCalledWith("ESSENTIAL", "seating");
+    for (const m of [db.table.create, db.table.deleteMany, db.seat.deleteMany, db.seat.createMany, db.$transaction]) expect(m).not.toHaveBeenCalled();
   });
 });

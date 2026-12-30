@@ -9,6 +9,10 @@ import { checkUserPassword } from "./user-password";
 export class InvalidLogin extends CredentialsSignin {
   code = "invalid_credentials";
 }
+/** Right password, but a platform admin has disabled the account. Only said once the password is right. */
+export class Disabled extends CredentialsSignin {
+  code = "account_disabled";
+}
 export class RateLimited extends CredentialsSignin {
   code = "rate_limited";
 }
@@ -22,7 +26,8 @@ export async function authorizeCredentials(input: unknown, request?: Request) {
   if (!parsed.success) throw new InvalidLogin();
   const { email, password } = parsed.data;
   if (!rateLimit(`login:email:${email}`, 10, WINDOW) || !rateLimit(`login:ip:${ipFromHeaders(request?.headers)}`, 30, WINDOW)) throw new RateLimited();
-  const user = await db.user.findUnique({ where: { email }, select: { id: true, name: true, email: true, image: true, passwordHash: true } });
+  const user = await db.user.findUnique({ where: { email }, select: { id: true, name: true, email: true, image: true, passwordHash: true, disabledAt: true } });
   if (!(await checkUserPassword(password, user?.passwordHash))) throw new InvalidLogin();
+  if (user!.disabledAt) throw new Disabled();
   return { id: user!.id, name: user!.name, email: user!.email, image: user!.image };
 }

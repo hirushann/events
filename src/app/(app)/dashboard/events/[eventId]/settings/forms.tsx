@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ask } from "@/components/confirm";
 import { DateTimePicker, usePickerLabels } from "@/components/date-time-picker";
 import { MessageCircle, UserPlus, X } from "lucide-react";
@@ -18,7 +19,7 @@ type Action = (input: Record<string, string>) => Promise<Result>;
 type Values = { title: string; slug: string; ceremony: string; rsvpDeadline: string; dailySummary: boolean };
 type FieldKey = "title" | "slug" | "ceremony" | "password" | "rsvpDeadline" | "dailySummary";
 
-const section = "grid gap-6 rounded-2xl border bg-card p-6 shadow-xs md:grid-cols-[14rem_1fr] md:gap-10";
+const section = "panel panel-split";
 
 /**
  * Every event setting in one form with one Save. Only what changed is sent, each through its own Server Action,
@@ -83,7 +84,7 @@ export function EventSettingsForm({
   const group = (key: "general" | "access" | "notifications", children: React.ReactNode) => (
     <section className={section} aria-labelledby={`settings-${key}`}>
       <div className="grid content-start gap-1">
-        <h2 id={`settings-${key}`} className="text-lg font-semibold">{t(`sections.${key}`)}</h2>
+        <h2 id={`settings-${key}`} className="text-lg">{t(`sections.${key}`)}</h2>
         <p className="text-base text-muted-foreground">{t(`sections.${key}Hint`)}</p>
       </div>
       <div className="grid max-w-lg gap-6">{children}</div>
@@ -192,11 +193,14 @@ export function PeoplePanel({
   canManage,
   invite,
   remove,
+  inviteLock,
 }: {
   members: Member[];
   canManage: boolean;
   invite: () => Promise<Result<{ link: string; text: string; days: number }>>;
   remove: (memberId: string) => Promise<Result>;
+  /** Shown instead of the invite button when the event's plan has no co-hosts. */
+  inviteLock?: ReactNode;
 }) {
   const t = useTranslations("eventSettings.people");
   const errorText = useErrorText();
@@ -207,7 +211,7 @@ export function PeoplePanel({
   return (
     <section className={section} aria-labelledby="settings-people">
       <div className="grid content-start gap-1">
-        <h2 id="settings-people" className="text-lg font-semibold">{t("title")}</h2>
+        <h2 id="settings-people" className="text-lg">{t("title")}</h2>
         <p className="text-base text-muted-foreground">{t("hint")}</p>
       </div>
       <div className="grid max-w-lg gap-4">
@@ -242,7 +246,9 @@ export function PeoplePanel({
             </li>
           ))}
         </ul>
-        {canManage ? (
+        {canManage && inviteLock ? (
+          inviteLock
+        ) : canManage ? (
           <>
             <Button
               variant="outline"
@@ -288,10 +294,11 @@ export function DeleteEventButton({ action, title }: { action: () => Promise<Res
   const [pending, startTransition] = useTransition();
 
   return (
-    <section aria-labelledby="danger-title" className="grid gap-2 rounded-xl border border-destructive/30 p-4">
-      <h2 id="danger-title" className="font-semibold">{t("dangerZone")}</h2>
+    <section aria-labelledby="danger-title" className={`${section} border-destructive/30`}>
+      <h2 id="danger-title" className="text-lg">{t("dangerZone")}</h2>
+      <div className="grid max-w-lg gap-4">
       <p className="text-base text-muted-foreground">{t("deleteHint")}</p>
-      {error && <p role="alert" className="text-base text-destructive">{error}</p>}
+      {error && <p role="alert" className="notice notice-error">{error}</p>}
       <Button
         variant="destructive"
         size="lg"
@@ -307,6 +314,7 @@ export function DeleteEventButton({ action, title }: { action: () => Promise<Res
       >
         {t("delete")}
       </Button>
+      </div>
     </section>
   );
 }

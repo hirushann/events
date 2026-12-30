@@ -9,8 +9,8 @@ export function Tip({ label, children }: { label: string; children: ReactElement
     <Tooltip.Root>
       <Tooltip.Trigger render={children} />
       <Tooltip.Portal>
-        <Tooltip.Positioner sideOffset={6} className="z-[70]">
-          <Tooltip.Popup className="rounded-md bg-ink px-2 py-1 text-sm font-medium text-paper shadow-md transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0">
+        <Tooltip.Positioner sideOffset={6} className="z-[90]">
+          <Tooltip.Popup className="tip">
             {label}
           </Tooltip.Popup>
         </Tooltip.Positioner>
@@ -19,4 +19,3 @@ export function Tip({ label, children }: { label: string; children: ReactElement
   );
 }
 
-export const TipProvider = Tooltip.Provider;

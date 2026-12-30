@@ -63,6 +63,7 @@ test("clear errors for a wrong password, a taken email and mismatched passwords"
   await expect(page.getByText("The passwords don't match.")).toBeVisible();
 
   // Fields are checked first; with matching passwords the taken address is reported.
+  await expect(page.getByLabel("Confirm password")).toHaveValue(""); // React clears the form after the answer
   await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Confirm password").fill(PASSWORD);
   await page.getByRole("button", { name: "Create an account" }).click();

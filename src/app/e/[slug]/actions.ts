@@ -10,6 +10,7 @@ import { getGuestEvent, grantGatePass, hasGatePass, newInviteToken } from "@/ser
 import { verifyPassword } from "@/server/password";
 import { clientIp, rateLimit } from "@/server/rate-limit";
 import { loadRsvp, saveNote, saveRsvp } from "@/server/rsvp";
+import { planInfo } from "@/server/settings";
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -94,7 +95,7 @@ export async function startOpenRsvp(slug: unknown, input: unknown): Promise<Resu
     db.event.findUniqueOrThrow({ where: { id: event.id }, select: { plan: true } }),
     db.household.count({ where: { eventId: event.id, deletedAt: null } }),
   ]);
-  if (!hasRoom(plan.plan, count)) return fail("full");
+  if (!hasRoom(plan.plan, count, 1, await planInfo())) return fail("full");
 
   const token = newInviteToken();
   await db.household.create({

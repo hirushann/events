@@ -92,7 +92,6 @@ export const deadlineSchema = z.object({
 });
 
 export type FunctionInput = z.input<typeof functionSchema>;
-export type CreateEventInput = z.input<typeof createEventSchema>;
 
 // "Kasun & Nadeesha" -> "kasun-nadeesha". Non-Latin names give "" and the host types a slug.
 export function slugify(value: string): string {

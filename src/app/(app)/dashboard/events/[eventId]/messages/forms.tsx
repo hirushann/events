@@ -10,7 +10,7 @@ import type { MessagingSchedule } from "@/lib/messaging";
 import { requestCredits, setMessagingSchedule } from "./actions";
 
 function Notice({ notice }: { notice?: { text: string; error?: boolean } }) {
-  return notice ? <p role={notice.error ? "alert" : "status"} className={notice.error ? "text-base text-destructive" : "text-base text-emerald-700 dark:text-emerald-400"}>{notice.text}</p> : null;
+  return notice ? <p role={notice.error ? "alert" : "status"} className={notice.error ? "text-base text-destructive" : "text-base text-success"}>{notice.text}</p> : null;
 }
 
 export function CreditPacks({ eventId, packs }: { eventId: string; packs: { id: string; credits: number; price: string }[] }) {

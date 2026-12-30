@@ -28,13 +28,13 @@ export function Toaster() {
   return (
     <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-24 z-[95] grid justify-items-center gap-2 px-4 md:bottom-6">
       {items.map((item) => (
-        <p key={item.id} className="pointer-events-auto flex items-center gap-2 rounded-full bg-ink px-4 py-2.5 text-base font-medium text-paper shadow-lg animate-in fade-in slide-in-from-bottom-2">
-          {item.tone === "error" ? <CircleAlert className="size-4 text-red-300" aria-hidden /> : <CircleCheck className="size-4 text-brass" aria-hidden />}
+        <p key={item.id} className="pointer-events-auto flex items-center gap-2 rounded-full bg-plum px-4 py-2.5 text-base font-medium text-rice shadow-raised animate-in fade-in slide-in-from-bottom-2">
+          {item.tone === "error" ? <CircleAlert className="size-4 text-petal" aria-hidden /> : <CircleCheck className="size-4 text-flame" aria-hidden />}
           {item.text}
           {item.action && (
             <button
               type="button"
-              className="ml-1 rounded-full px-2 py-0.5 font-semibold text-brass underline underline-offset-4 outline-none hover:text-paper focus-visible:ring-2 focus-visible:ring-brass"
+              className="ml-1 rounded-full px-2 py-0.5 font-semibold text-flame underline underline-offset-4 outline-none hover:text-rice focus-visible:ring-2 focus-visible:ring-flame"
               onClick={() => {
                 setItems((list) => list.filter((x) => x.id !== item.id));
                 item.action?.run();

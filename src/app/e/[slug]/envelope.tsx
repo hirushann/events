@@ -3,9 +3,11 @@
 import { Volume2, VolumeX } from "lucide-react";
 import { AnimatePresence, domAnimation, LazyMotion, m, MotionConfig } from "motion/react";
 import Image from "next/image";
-import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore, type ComponentType, type CSSProperties } from "react";
+import { onEarlyTap } from "./early-tap";
 import { playDoorsSound } from "./entrance-sound";
-import { sceneKind, type SceneKind } from "./scene-kind";
+import { sceneKind, type SceneKind, type SceneTone } from "./scene-kind";
+import type { SceneFilm } from "@/lib/guest-media";
 import type { SceneProps } from "./scenes";
 
 export type CardImage = { src: string; width: number; height: number };
@@ -32,7 +34,8 @@ type Labels = { open: string; openLabel: string; mute: string; unmute: string; d
  * "doors": tall 3D doors swing open onto a burst of light, with synthesised sound (see Doors below);
  * without CSS 3D it becomes "envelope".
  * "gateway": a WebGL scene the camera flies through (gateway.tsx); without WebGL it becomes "doors".
- * "lamp", "betel", "airmail": illustrated scenes the guest takes part in (scenes.tsx).
+ * "lamp", "betel", "airmail", "ribbon", "seal": illustrated scenes the guest takes part in (scenes.tsx). The last
+ * two are drawn in `tone`: a styled page's own colours, so the scene and the page behind it are one piece.
  * "none": no entrance; the card is the show. Music then waits for the sound button.
  * The tap is also the user gesture browsers require before audio can play.
  * Without JS the <noscript> style in GuestView hides it so the page stays readable.
@@ -46,6 +49,8 @@ export function Envelope({
   latin,
   entrance = "envelope",
   palette,
+  tone,
+  film,
 }: {
   card: CardImage | null;
   title: string;
@@ -55,6 +60,9 @@ export function Envelope({
   latin: boolean;
   entrance?: EntranceKind;
   palette?: ScenePalette;
+  tone?: SceneTone;
+  /** Photographs or a clip for this entrance, when it has them (the ribbon and the seal): shown instead of the drawing. */
+  film?: SceneFilm;
 }) {
   const [opened, setState] = useState<"closed" | "opening" | "open">("closed");
   // Opened before on this device (an inline script set the attribute before paint): start open. Read as an
@@ -119,8 +127,12 @@ export function Envelope({
       setState("open");
       // Focus lands on the invitation's title instead of being lost on <body>.
       requestAnimationFrame(() => document.getElementById("guest-title")?.focus({ preventScroll: true }));
-    }, reduced ? 0 : scene ? DOORS_MS : 1300);
+    }, reduced ? 0 : art && film ? FILM_MS : scene ? DOORS_MS : 1300);
   }
+
+  // A tap from before this code was running (see early-tap.ts). The lamp takes its own: that tap lights the first wick.
+  const openNow = useEffectEvent(open);
+  useEffect(() => (art === "lamp" ? undefined : onEarlyTap(() => openNow())), [art]);
 
   function toggleMute() {
     const el = audio.current;
@@ -169,12 +181,22 @@ export function Envelope({
             </m.div>
           )}
           {state !== "open" && art && (
-            <m.div key="scene" data-envelope data-state={opening ? "opening" : "closed"} className="gw" exit={{ opacity: 0 }} transition={{ duration: 0.7 }}>
+            <m.div
+              key="scene"
+              data-envelope
+              data-state={opening ? "opening" : "closed"}
+              className="gw"
+              data-film={film ? "" : undefined}
+              // The ribbon and the seal end on the page's own colour instead of a flash of light, when the page has one.
+              style={tone && (art === "ribbon" || art === "seal") ? ({ "--gw-flash": tone.ground } as CSSProperties) : undefined}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.7 }}
+            >
               <style href="entrance-gateway" precedence="default">
                 {GATEWAY_CSS}
               </style>
               <Suspense fallback={<SceneLoading title={title} dear={labels.dear} />}>
-                <Scene kind={art} opening={opening} title={title} dear={labels.dear} hint={labels.open} openLabel={labels.dear ? `${labels.dear} ${labels.openLabel}` : labels.openLabel} latin={latin} onOpen={open} onFail={() => setNoArt(true)} />
+                <Scene kind={art} tone={tone} film={film} opening={opening} title={title} dear={labels.dear} hint={labels.open} openLabel={labels.dear ? `${labels.dear} ${labels.openLabel}` : labels.openLabel} latin={latin} onOpen={open} onFail={() => setNoArt(true)} />
               </Suspense>
               <span aria-hidden className="gw-flash" />
             </m.div>
@@ -193,7 +215,7 @@ export function Envelope({
                 aria-label={labels.dear ? `${labels.dear} ${labels.openLabel}` : labels.openLabel}
                 className="grid cursor-pointer justify-items-center gap-8 rounded-2xl outline-none focus-visible:ring-4 focus-visible:ring-[#143d32]/40 focus-visible:ring-offset-8 focus-visible:ring-offset-[#faf8f5]"
               >
-                {labels.dear && <span className="font-heading text-3xl text-[#171513]">{labels.dear}</span>}
+                {labels.dear && <span className="font-card text-3xl text-[#171513]">{labels.dear}</span>}
                 <div className="relative aspect-[4/3] w-[min(82vw,360px)]" style={{ perspective: 900 }}>
                   <div className="absolute inset-0 rounded-md bg-[#cdb68f] shadow-2xl" />
                   {/* The card sits inside; only its top shows until it slides out. */}
@@ -205,7 +227,7 @@ export function Envelope({
                     {card && !cardFailed ? (
                       <Image src={card.src} width={card.width} height={card.height} sizes={CARD_SIZES} preload alt="" className="w-full" onError={() => setCardFailed(true)} />
                     ) : (
-                      <div className="grid h-full place-items-center bg-white p-4 text-center font-heading text-2xl">{title}</div>
+                      <div className="grid h-full place-items-center bg-white p-4 text-center font-card text-2xl text-[#171513]">{title}</div>
                     )}
                   </m.div>
                   {/* Front pocket */}
@@ -279,6 +301,8 @@ function SceneLoading({ title, dear }: { title: string; dear: string | null }) {
 
 // How long the doors (or gateway) scene runs after the tap, before the page takes over.
 const DOORS_MS = 2700;
+// A photographed opening plays a three-second clip (scripts/guest-media.mjs cuts it to that), then the page.
+const FILM_MS = 3700;
 
 // The page chrome over the gateway's canvas: the names at the top, the hint at the bottom, a flash at the end.
 const GATEWAY_CSS = `
@@ -289,9 +313,10 @@ const GATEWAY_CSS = `
 .gw-hint{font-size:1.125rem;text-shadow:0 2px 10px #000;animation:gw-glow 1.8s ease-in-out infinite alternate}
 .gw-hint-latin{font-size:.8rem;letter-spacing:.3em;text-transform:uppercase}
 .gw-btn:focus-visible .gw-hint{outline:2px solid var(--dp);outline-offset:8px;border-radius:4px}
-.gw-flash{position:absolute;inset:0;background:#fffaf0;opacity:0;pointer-events:none;transition:opacity .7s ease-in 1.85s}
+.gw-flash{position:absolute;inset:0;background:var(--gw-flash,#fffaf0);opacity:0;pointer-events:none;transition:opacity .7s ease-in 1.85s}
 .gw[data-state=opening] .gw-btn{opacity:0}
 .gw[data-state=opening] .gw-flash{opacity:1}
+.gw[data-film] .gw-flash{transition-delay:2.9s}
 @keyframes gw-glow{from{opacity:.7}to{opacity:1}}
 .gw-load{display:flex;gap:.5rem}
 .gw-load i{width:.5rem;height:.5rem;border-radius:50%;background:currentColor;animation:gw-dot 1s ease-in-out infinite alternate}

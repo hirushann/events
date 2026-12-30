@@ -133,7 +133,7 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
 
       {canEdit && seatTables.length === 0 && <QuickSetup pending={pending} onCreate={(v) => run(() => createTables(eventId, functionId, v, t("tablePrefix")), () => toast(t("tablesCreated")))} />}
       {canEdit && seatTables.length > 0 && (
-        <div className="grid gap-3 rounded-2xl border bg-card p-4">
+        <div className="grid gap-3 panel p-4">
           <AddTable names={tables.map((tb) => tb.name)} pending={pending} onAdd={(v) => run(() => createTable(eventId, functionId, v))} />
           <div className="flex flex-wrap items-center gap-2 border-t pt-3">
             <Button
@@ -156,7 +156,7 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
             )}
             <span className="ml-auto text-base text-muted-foreground">{t("addArea")}</span>
             {ZONE_PRESETS.map((zone) => (
-              <Button key={zone} variant="outline" size="sm" disabled={pending} onClick={() => run(() => createTable(eventId, functionId, { name: t(`zones.${zone}`), capacity: 0, shape: ZONE }))}>
+              <Button key={zone} variant="outline" size="lg" disabled={pending} onClick={() => run(() => createTable(eventId, functionId, { name: t(`zones.${zone}`), capacity: 0, shape: ZONE }))}>
                 <Plus aria-hidden /> {t(`zones.${zone}`)}
               </Button>
             ))}
@@ -239,7 +239,7 @@ export function SeatingBoard({ eventId, functionId, tables, unseated, guestsHref
       {drag && (
         <div
           aria-hidden
-          className="pointer-events-none fixed z-50 translate-x-3 translate-y-3 rounded-full bg-primary px-3 py-1.5 text-base font-medium whitespace-nowrap text-primary-foreground shadow-lg"
+          className="pointer-events-none fixed z-50 translate-x-3 translate-y-3 rounded-full bg-primary px-3 py-1.5 text-base font-medium whitespace-nowrap text-primary-foreground shadow-raised"
           style={{ left: drag.x, top: drag.y }}
         >
           {drag.label}
@@ -326,7 +326,7 @@ function FloorPlan({
   };
 
   return (
-    <div ref={wrap} className="overflow-auto rounded-2xl border bg-card">
+    <div ref={wrap} className="panel overflow-auto">
       <div style={{ width: FLOOR.width * scale, height: height * scale }}>
         <div
           className="relative origin-top-left bg-[radial-gradient(circle,var(--border)_1.5px,transparent_1.5px)] bg-[size:20px_20px]"
@@ -355,13 +355,13 @@ function FloorPlan({
                 onKeyDown={(e) => key(e, tb)}
                 style={{ left: x, top: y, width: size.width, height: size.height }}
                 className={cn(
-                  "absolute grid touch-none place-content-center justify-items-center border-2 bg-background text-center shadow-sm outline-none select-none transition-[box-shadow,scale] focus-visible:ring-4 focus-visible:ring-ring/50",
+                  "absolute grid touch-none place-content-center justify-items-center border-2 bg-background text-center shadow-card outline-none select-none transition-[box-shadow,scale] focus-visible:ring-4 focus-visible:ring-ring/50",
                   tb.shape === "round" ? "rounded-full" : "rounded-xl",
                   canEdit ? "cursor-grab active:cursor-grabbing" : "cursor-pointer",
-                  zone ? "border-dashed border-muted-foreground/40 bg-muted/60" : used >= tb.capacity ? "border-success" : "border-brass/60",
+                  zone ? "border-dashed border-muted-foreground/40 bg-muted/60" : used >= tb.capacity ? "border-success" : "border-input",
                   selectedId === tb.id && "ring-4 ring-primary/25",
-                  over && (fits ? "scale-105 ring-4 ring-brass" : "ring-4 ring-destructive/60"),
-                  picked && !zone && fits && "ring-4 ring-brass/50", // tables that can take the picked guests
+                  over && (fits ? "scale-105 ring-4 ring-flame" : "ring-4 ring-destructive/60"),
+                  picked && !zone && fits && "ring-4 ring-flame/60", // tables that can take the picked guests
                 )}
               >
                 {seatDots(tb.capacity, tb.shape).map((dot, i) => (
@@ -371,7 +371,7 @@ function FloorPlan({
                     title={tb.seats[i]?.guest.name}
                     className={cn(
                       "absolute grid -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border text-xs leading-none font-semibold",
-                      i < used ? "size-[18px] border-primary bg-primary text-primary-foreground" : "size-3 border-brass/70 bg-card",
+                      i < used ? "size-[18px] border-primary bg-primary text-primary-foreground" : "size-3 border-input bg-card",
                     )}
                     style={{ left: dot.x - 2, top: dot.y - 2 }} // -2: the table's own border offsets absolute children
                   >
@@ -379,7 +379,7 @@ function FloorPlan({
                     {tb.seats[i] && [...tb.seats[i].guest.name][0]}
                   </span>
                 ))}
-                <span className={cn("px-2 font-heading leading-tight font-semibold", tb.shape === "tall" ? "text-base break-words" : "truncate text-xl")} style={{ maxWidth: size.width - 8 }}>
+                <span className={cn("px-2 leading-tight font-semibold tracking-tight", tb.shape === "tall" ? "text-base break-words" : "truncate text-lg")} style={{ maxWidth: size.width - 8 }}>
                   {tb.name}
                 </span>
                 {!zone && (
@@ -425,7 +425,7 @@ function HouseholdCard({
   const allLabel = members.length > 1 ? `${household} · ${members.length}` : members[0].name;
   const isPicked = (ids: string[]) => picked?.ids.join() === ids.join();
   return (
-    <li className={cn("grid gap-2 rounded-2xl border bg-card p-3 *:min-w-0", isPicked(allIds) && "border-primary ring-2 ring-primary/25")}>
+    <li className={cn("grid gap-2 panel p-3 *:min-w-0", isPicked(allIds) && "border-primary ring-2 ring-primary/25")}>
       {/* Dragging the header takes the whole household; dragging a name takes one person. */}
       <div
         className={cn("flex items-center justify-between gap-2", canEdit && "cursor-grab")}
@@ -433,7 +433,7 @@ function HouseholdCard({
         onClick={(e) => pick(e, allIds, allLabel)}
       >
         <p className="flex min-w-0 items-center gap-1.5 text-base font-medium">
-          {canEdit ? <Grip /> : <Users aria-hidden className="size-4 shrink-0 text-brass" />}
+          {canEdit ? <Grip /> : <Users aria-hidden className="size-4 shrink-0 text-nelum" />}
           <span className="truncate">{household}</span>
           {members.length > 1 && <span className="shrink-0 whitespace-nowrap text-muted-foreground lining-nums">· {members.length}</span>}
         </p>
@@ -456,7 +456,7 @@ function HouseholdCard({
         ))}
       </ul>
       {canEdit && members.length > 1 && (
-        <button type="button" onClick={() => setSplit(!split)} className="justify-self-start text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+        <button type="button" onClick={() => setSplit(!split)} className="tap justify-self-start text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground">
           {split ? t("seatTogether") : t("seatSeparately")}
         </button>
       )}
@@ -550,10 +550,10 @@ function QuickSetup({ pending, onCreate }: { pending: boolean; onCreate: (v: { c
         const data = new FormData(e.currentTarget);
         onCreate({ count: Number(data.get("count")), capacity: Number(data.get("capacity")), shape: readShape(data.get("shape")) });
       }}
-      className="grid gap-4 rounded-2xl border bg-card p-6"
+      className="panel panel-pad grid gap-4"
     >
       <div className="grid gap-1">
-        <p className="font-heading text-2xl font-semibold">{t("quickTitle")}</p>
+        <p className="text-lg font-semibold tracking-tight">{t("quickTitle")}</p>
         <p className="text-base text-muted-foreground">{t("quickBody")}</p>
       </div>
       <div className="flex flex-wrap items-end gap-3">
@@ -567,7 +567,7 @@ function QuickSetup({ pending, onCreate }: { pending: boolean; onCreate: (v: { c
         </div>
         <div className="grid w-32 gap-1.5">
           <Label htmlFor="quick-shape">{t("shape")}</Label>
-          <Select id="quick-shape" name="shape" defaultValue="round" className="h-8 py-0 md:text-base">
+          <Select id="quick-shape" name="shape" defaultValue="round">
             {TABLE_SHAPES.map((shape) => (
               <option key={shape} value={shape}>
                 {t(`shapes.${shape}`)}
@@ -601,7 +601,7 @@ function TableCard({ table, canEdit, pending, beginDrag, onSave, onDelete, onUns
   const full = used >= table.capacity;
   const zone = table.shape === ZONE;
   return (
-    <li className="grid min-w-0 content-start gap-3 rounded-2xl border bg-card p-4">
+    <li className="grid min-w-0 content-start gap-3 panel p-4">
       {editing ? (
         <form
           onSubmit={(e) => {
@@ -623,15 +623,15 @@ function TableCard({ table, canEdit, pending, beginDrag, onSave, onDelete, onUns
       ) : (
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate font-heading text-xl font-semibold">{table.name}</p>
+            <p className="truncate text-lg font-semibold tracking-tight">{table.name}</p>
             <p className={cn("text-base lining-nums", full && !zone ? "font-medium text-success" : "text-muted-foreground")}>{zone ? t("areaNote") : t("occupancy", { used, capacity: table.capacity })}</p>
           </div>
           {canEdit && (
             <div className="flex shrink-0">
-              <Button variant="ghost" size="icon" aria-label={t("editTable", { name: table.name })} onClick={() => setEditing(true)}>
+              <Button variant="ghost" size="icon-lg" aria-label={t("editTable", { name: table.name })} onClick={() => setEditing(true)}>
                 <Pencil aria-hidden />
               </Button>
-              <Button variant="ghost" size="icon" aria-label={t("deleteTable", { name: table.name })} disabled={pending} onClick={onDelete}>
+              <Button variant="ghost" size="icon-lg" aria-label={t("deleteTable", { name: table.name })} disabled={pending} onClick={onDelete}>
                 <Trash2 aria-hidden />
               </Button>
             </div>

@@ -79,7 +79,7 @@ function ColorPicker({ label, value, onChange, allowNone }: { label: string; val
           </button>
         ))}
         {/* Until a custom colour is picked, a rainbow swatch (not a misleading black one) invites picking one. */}
-        <ColorField label={`${label}: ${t("customColor")}`} labels={colorLabels} value={value && !isPalette ? value : "#B69658"} onChange={onChange}>
+        <ColorField label={`${label}: ${t("customColor")}`} labels={colorLabels} value={value && !isPalette ? value : "#C81E5B"} onChange={onChange}>
           <button type="button" className="flex items-center gap-1.5 rounded-md text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
             <span
               aria-hidden
@@ -110,7 +110,7 @@ export function PaletteEditor({ palette, onChange }: { palette: Palette; onChang
   const t = useTranslations("design");
   return (
     <section className="grid gap-3">
-      <h2 className="text-base font-semibold">{t("palette")}</h2>
+      <h2 className="text-base">{t("palette")}</h2>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("presets")}>
         {Object.entries(PALETTES).map(([name, preset]) => (
           <button key={name} type="button" aria-label={t(`paletteNames.${name}`)} title={t(`paletteNames.${name}`)} onClick={() => onChange(preset)} className="flex items-stretch overflow-hidden rounded-md border hover:ring-2 hover:ring-ring">
@@ -142,8 +142,8 @@ export function MissingDetails({ missing, onAdd }: { missing: Detail[]; onAdd: (
   const t = useTranslations("design");
   if (!missing.length) return null;
   return (
-    <section className="grid gap-2 rounded-xl border border-dashed border-brass/50 bg-paper p-3">
-      <h2 className="text-base font-semibold">{t("missingTitle")}</h2>
+    <section className="grid gap-2 rounded-xl border border-dashed border-input bg-muted p-3">
+      <h2 className="text-base">{t("missingTitle")}</h2>
       <p className="text-sm text-muted-foreground">{t("missingHint")}</p>
       <div className="flex flex-wrap gap-1.5">
         {missing.map((key) => (
@@ -179,7 +179,7 @@ export function TextPanel({ el, data, onChange, onEditDetail }: { el: TextElemen
   return (
     <section className="grid gap-4">
       {details.length > 0 && (
-        <div className="grid gap-2 rounded-xl border bg-paper p-3">
+        <div className="grid gap-2 rounded-xl border bg-muted p-3">
           <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-sm font-semibold text-primary">
             <CalendarCheck className="size-3.5" aria-hidden /> {t("filledFromEvent")}
           </p>
@@ -335,7 +335,7 @@ export function CommonPanel({ el, onChange }: { el: DesignElement; onChange: (pa
         <NumberField id="el-rotation" label={t("rotation")} value={Math.round(el.rotation)} min={-180} max={180} onChange={(rotation) => onChange({ rotation })} />
       </section>
       <section className="grid gap-3" aria-labelledby="anim-title">
-        <h2 id="anim-title" className="text-base font-semibold">
+        <h2 id="anim-title" className="text-base">
           {t("animation.title")}
         </h2>
         <Field id="el-enter" label={t("animation.enter")}>
@@ -427,7 +427,7 @@ export function AnimationPreview({ page, data }: { page: Design; data: Placehold
         <div role="dialog" aria-modal="true" aria-label={t("animation.preview")} className="fixed inset-0 z-50 grid place-items-center gap-4 bg-black/70 p-4" onClick={(e) => e.target === e.currentTarget && setOpen(false)}>
           <style>{ANIMATION_CSS}</style>
           <div className="grid justify-items-center gap-3">
-            <div className="overflow-hidden rounded-md bg-white shadow-2xl" style={{ width: page.width * scale, height: page.height * scale }}>
+            <div className="overflow-hidden rounded-md bg-white shadow-float" style={{ width: page.width * scale, height: page.height * scale }}>
               <div
                 key={run}
                 style={{ width: page.width, transform: `scale(${scale})`, transformOrigin: "0 0" }}
@@ -457,7 +457,7 @@ export function BackgroundPanel({ page, canUpload, upload, onChange }: { page: D
   const [busy, setBusy] = useState(false);
   return (
     <section className="grid gap-3">
-      <h2 className="text-base font-semibold">{t("background")}</h2>
+      <h2 className="text-base">{t("background")}</h2>
       <ColorPicker label={t("backgroundColor")} value={bg.color} onChange={(c) => onChange({ ...bg, color: c ?? "background" })} />
       <div className="flex flex-wrap gap-2">
         {canUpload && (

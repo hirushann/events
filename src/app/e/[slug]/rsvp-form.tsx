@@ -18,15 +18,15 @@ type Labels = {
   required: string; closed: string; errors: Errors;
 };
 
-// The same dress as the landing page's demo: ivory paper, a brass hairline, deep green buttons.
-const card = "grid gap-4 rounded-2xl border border-brass/30 bg-white p-5 shadow-card";
+// White cards on the quiet guest page: a hairline, plum buttons.
+const card = "grid gap-4 rounded-2xl border border-border bg-white p-5 shadow-card";
 const primary = "btn btn-primary btn-xl";
 const secondary = "btn btn-secondary h-auto min-h-11 px-4 text-sm";
-const field = "h-11 rounded-lg border border-ink/20 bg-white px-3 text-base font-normal";
-const heading = (latin: boolean) => `text-center font-heading font-medium ${latin ? "text-4xl" : "text-2xl"}`;
+const field = "h-11 rounded-lg border border-input bg-white px-3 text-base font-normal";
+const heading = (latin: boolean) => `text-center font-heading ${latin ? "text-4xl" : "text-2xl"}`;
 
-// A few seconds of falling petals in the brand colours when someone is coming. CSS only; off for reduced motion.
-const PETALS = ["#b69658", "#143d32", "#d9c08a", "#1f6b4f", "#e8d9b5"];
+// A few seconds of falling petals in pale brand colours when someone is coming. CSS only; off for reduced motion.
+const PETALS = ["#ffd3dc", "#f8a3bb", "#ffe0b3", "#fbe6ea", "#ffc978"];
 const CONFETTI_CSS = `
 .rs-fall{position:absolute;top:-12px;width:9px;height:14px;border-radius:60% 40% 60% 40%;opacity:0;animation:rs-fall 2.6s ease-in forwards}
 @keyframes rs-fall{0%{opacity:0;transform:translate3d(0,0,0) rotate(0)}12%{opacity:1}100%{opacity:0;transform:translate3d(var(--dx),230px,0) rotate(var(--rot))}}
@@ -47,7 +47,7 @@ function Celebration() {
 }
 const choice = (on: boolean, tone: "yes" | "no" = "yes") =>
   `min-h-11 flex-1 rounded-full border px-3 text-sm font-medium ${
-    on ? (tone === "yes" ? "border-ceylon bg-ceylon text-white" : "border-[#8c2f39] bg-[#8c2f39] text-white") : "border-ink/20 bg-white"
+    on ? (tone === "yes" ? "border-primary bg-primary text-white" : "border-muted-foreground bg-muted-foreground text-white") : "border-edge bg-white"
   }`;
 const errorText = (errors: Errors, key?: string) => (key ? (errors[key] ?? errors.generic) : undefined);
 
@@ -144,13 +144,13 @@ export function RsvpForm({
               {functions.map((f) => (
                 <li key={f.id} className="grid gap-0.5">
                   <span className="font-medium">{f.name}</span>
-                  <span className="text-sm text-stone">{f.when}</span>
+                  <span className="text-sm text-muted-foreground">{f.when}</span>
                   {/* Each person with their answer, so a household sees exactly what was sent. */}
                   <ul className="mt-1 grid gap-1">
                     {people.filter((p) => p.responses[f.id]).map((p) => (
                       <li key={p.key} className="flex items-baseline justify-between gap-3">
                         <span>{p.name}</span>
-                        <span className={`shrink-0 text-sm font-medium ${p.responses[f.id] === "ATTENDING" ? "text-success" : "text-stone"}`}>
+                        <span className={`shrink-0 text-sm font-medium ${p.responses[f.id] === "ATTENDING" ? "text-success" : "text-muted-foreground"}`}>
                           {p.responses[f.id] === "ATTENDING" ? `✓ ${l.attending}` : l.declined}
                         </span>
                       </li>
@@ -166,9 +166,9 @@ export function RsvpForm({
               <a href={icsUrl} className={`${secondary} inline-flex items-center justify-self-start`} download>{l.ics}</a>
             )}
             {note.trim() && (
-              <p className="grid gap-1 border-t border-brass/20 pt-3">
-                <span className="text-sm text-stone">{l.yourNote}</span>
-                <span className={`whitespace-pre-line ${latin ? "font-heading text-xl italic" : ""}`}>{note.trim()}</span>
+              <p className="grid gap-1 border-t border-border pt-3">
+                <span className="text-sm text-muted-foreground">{l.yourNote}</span>
+                <span className="whitespace-pre-line">{note.trim()}</span>
               </p>
             )}
           </div>
@@ -176,7 +176,7 @@ export function RsvpForm({
         {!closed && (
           <div className="grid justify-items-center gap-1">
             <button type="button" className={secondary} onClick={() => setView("form")}>{l.change}</button>
-            {l.changeUntil && <p className="text-sm text-stone">{l.changeUntil}</p>}
+            {l.changeUntil && <p className="text-sm text-muted-foreground">{l.changeUntil}</p>}
           </div>
         )}
       </section>
@@ -226,11 +226,11 @@ export function RsvpForm({
                   role="group"
                   aria-label={`${p.name || l.guestName} – ${f.name}`}
                   data-missing={(missing && !p.responses[f.id]) || undefined}
-                  className={`grid gap-1.5 rounded-xl ${missing && !p.responses[f.id] ? "-mx-2 p-2 ring-2 ring-[#8c2f39]/70" : ""}`}
+                  className={`grid gap-1.5 rounded-xl ${missing && !p.responses[f.id] ? "-mx-2 p-2 ring-2 ring-destructive/70" : ""}`}
                 >
                   {/* The function's name and time, so nobody answers without knowing which day it is. */}
                   <span className="font-medium">
-                    {f.name} <span className="font-normal text-stone">· {f.when}</span>
+                    {f.name} <span className="font-normal text-muted-foreground">· {f.when}</span>
                   </span>
                   <div className="flex gap-2">
                     {(["ATTENDING", "DECLINED"] as const).map((r) => (
@@ -273,24 +273,24 @@ export function RsvpForm({
             >
               + {l.addGuest}
             </button>
-            <p className="text-sm text-stone">{l.seatsLeft[left]}</p>
+            <p className="text-sm text-muted-foreground">{l.seatsLeft[left]}</p>
           </div>
         )}
 
         <label className={`${card} gap-2`}>
-          <span className={latin ? "font-heading text-2xl font-medium" : "text-lg font-semibold"}>{l.note}</span>
-          <span className="text-sm text-stone">{l.noteHint}</span>
+          <span className={latin ? "font-heading text-2xl" : "text-lg font-semibold"}>{l.note}</span>
+          <span className="text-sm text-muted-foreground">{l.noteHint}</span>
           <textarea
             value={note}
             onChange={(e) => setNote(e.target.value)}
             maxLength={600}
             rows={3}
-            className={`rounded-lg border border-ink/20 bg-alabaster px-3 py-2 ${latin ? "font-heading text-xl italic" : "text-base"}`}
+            className={`rounded-lg border border-input bg-background px-3 py-2 text-base`}
           />
         </label>
 
         {error && (
-          <p role="alert" className="text-center text-sm font-medium text-[#8c2f39]">{errorText(l.errors, error.key)}</p>
+          <p role="alert" className="text-center text-sm font-medium text-destructive">{errorText(l.errors, error.key)}</p>
         )}
         <button type="submit" disabled={pending} className={primary}>{pending ? l.sending : l.submit}</button>
       </form>
@@ -323,7 +323,7 @@ function QuestionField({
     </>
   );
   // Not role="alert": the form's summary message already announces it.
-  const err = error && <span className="text-sm text-[#8c2f39]">{error}</span>;
+  const err = error && <span className="text-sm text-destructive">{error}</span>;
 
   if (q.type === "TEXT") {
     return (
@@ -385,7 +385,7 @@ export function OpenRsvpForm({
 
   return (
     <section aria-labelledby="rsvp-title" id="rsvp" className="grid gap-4 scroll-mt-4">
-      <h2 id="rsvp-title" className="text-center font-heading text-4xl font-medium">{l.title}</h2>
+      <h2 id="rsvp-title" className="text-center font-heading text-4xl">{l.title}</h2>
       <p className="text-center">{l.intro}</p>
       <form
         className={card}
@@ -407,7 +407,7 @@ export function OpenRsvpForm({
           {l.phone}
           <input name="phone" type="tel" inputMode="tel" required maxLength={20} autoComplete="tel" className={field} />
         </label>
-        {error && <p role="alert" className="text-sm font-medium text-[#8c2f39]">{error}</p>}
+        {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
         <button type="submit" disabled={pending} className={primary}>{l.submit}</button>
       </form>
     </section>

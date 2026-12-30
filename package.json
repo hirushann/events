@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "setup": "node scripts/setup.mjs",
+    "guest-media": "node scripts/guest-media.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

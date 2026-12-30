@@ -31,14 +31,14 @@ it("rejects a session issued before the last password change (older session vers
   auth.mockResolvedValue({ user: { id: "u1" }, sv: 2 });
   userFindFirst.mockResolvedValue(null); // the account is on version 3
   await expect(requireEventAccess("e1")).rejects.toThrow("REDIRECT");
-  expect(userFindFirst.mock.calls[0][0].where).toEqual({ id: "u1", deletedAt: null, sessionVersion: 2 });
+  expect(userFindFirst.mock.calls[0][0].where).toEqual({ id: "u1", deletedAt: null, disabledAt: null, sessionVersion: 2 });
 });
 
 it("treats a valid session for a deleted user as signed out (JWTs can't be revoked)", async () => {
   userFindFirst.mockResolvedValue(null);
   await expect(requireEventAccess("e1")).rejects.toThrow("REDIRECT");
   expect(findUnique).not.toHaveBeenCalled();
-  expect(userFindFirst.mock.calls[0][0].where).toEqual({ id: "u1", deletedAt: null, sessionVersion: 0 }); // deleted accounts count as gone
+  expect(userFindFirst.mock.calls[0][0].where).toEqual({ id: "u1", deletedAt: null, disabledAt: null, sessionVersion: 0 }); // deleted and disabled accounts count as gone
 });
 
 it("redirects to login without a session", async () => {

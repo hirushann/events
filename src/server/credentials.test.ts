@@ -6,7 +6,7 @@ const findUnique = vi.fn();
 vi.mock("./db", () => ({ db: { user: { findUnique } } }));
 
 const { hashUserPassword, checkUserPassword } = await import("./user-password");
-const { authorizeCredentials, InvalidLogin, RateLimited } = await import("./credentials");
+const { authorizeCredentials, Disabled, InvalidLogin, RateLimited } = await import("./credentials");
 
 const req = (ip: string) => new Request("http://localhost/api/auth/callback/credentials", { headers: { "x-forwarded-for": ip } });
 let hash: string;
@@ -35,6 +35,12 @@ describe("authorizeCredentials", () => {
       image: null,
     });
     expect(findUnique.mock.calls[0][0].where).toEqual({ email: "dev@example.com" });
+  });
+
+  it("refuses a disabled account, and says so only when the password is right", async () => {
+    findUnique.mockResolvedValue({ id: "u1", name: "Dev", email: "dev@example.com", image: null, passwordHash: hash, disabledAt: new Date() });
+    await expect(authorizeCredentials({ email: "dev@example.com", password: "correct horse battery" }, req("1.1.1.9"))).rejects.toBeInstanceOf(Disabled);
+    await expect(authorizeCredentials({ email: "dev@example.com", password: "nope" }, req("1.1.1.9"))).rejects.toBeInstanceOf(InvalidLogin);
   });
 
   it("gives the same error for a wrong password and an unknown email", async () => {

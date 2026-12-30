@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { Pager, usePaged } from "@/components/pager";
 import { ask } from "@/components/confirm";
 import { toast } from "@/components/toast";
@@ -44,15 +45,15 @@ export type HouseholdRow = {
 const SORTS = ["name", "status", "updated", "size"] as const;
 const MSG_STYLE: Record<string, string> = {
   QUEUED: "text-muted-foreground",
-  SENT: "text-sky-700 dark:text-sky-400",
-  DELIVERED: "text-indigo-700 dark:text-indigo-400",
-  READ: "text-emerald-700 dark:text-emerald-400",
-  FAILED: "text-rose-700 dark:text-rose-400",
+  SENT: "text-muted-foreground",
+  DELIVERED: "text-foreground",
+  READ: "text-success",
+  FAILED: "text-destructive",
 };
 const STATUS_STYLE: Record<HouseholdStatus, string> = {
-  attending: "bg-emerald-100 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100",
-  maybe: "bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100",
-  declined: "bg-rose-100 text-rose-900 dark:bg-rose-900/40 dark:text-rose-100",
+  attending: "bg-success/10 text-success",
+  maybe: "bg-warning/10 text-warning",
+  declined: "bg-destructive/10 text-destructive",
   pending: "bg-muted text-muted-foreground",
 };
 
@@ -62,6 +63,7 @@ export function GuestList({
   functions,
   canEdit,
   messaging,
+  importLock,
 }: {
   eventId: string;
   households: HouseholdRow[];
@@ -69,6 +71,8 @@ export function GuestList({
   canEdit: boolean;
   /** WhatsApp/SMS sending (off in prototype mode). */
   messaging: boolean;
+  /** Shown in the import sheet instead of the importer when the event's plan has no import. */
+  importLock?: ReactNode;
 }) {
   const t = useTranslations("guests");
   const errorText = useErrorText();
@@ -200,7 +204,7 @@ export function GuestList({
       </div>
 
       {notice && (
-        <p role={notice.error ? "alert" : "status"} className={cn("text-base", notice.error ? "text-destructive" : "text-emerald-700 dark:text-emerald-400")}>
+        <p role={notice.error ? "alert" : "status"} className={cn("text-base", notice.error ? "text-destructive" : "text-success")}>
           {notice.text}
           {notice.credits && (
             <>
@@ -212,7 +216,7 @@ export function GuestList({
       )}
 
       {canEdit && picked.length > 0 && (
-        <div role="region" aria-label={t("bulk")} className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border bg-background p-2 shadow-sm">
+        <div role="region" aria-label={t("bulk")} className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-lg border bg-background p-2 shadow-card">
           <span className="px-1 text-base font-medium">{t("selected", { count: picked.length })}</span>
           <form
             className="flex gap-1"
@@ -302,18 +306,18 @@ export function GuestList({
       ) : shown.length === 0 ? (
         <EmptyState icon={Search} body={t("noMatches")} />
       ) : (
-        <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs max-md:border-0 max-md:bg-transparent max-md:shadow-none xl:overflow-x-clip">
+        <div className="overflow-x-auto panel max-md:border-0 max-md:bg-transparent max-md:shadow-none xl:overflow-x-clip">
           <table className="w-full text-base max-md:block">
             {/* On wide screens the table fits, so the column names can stay in view while the page scrolls. */}
-            <thead className={cn("bg-muted text-left text-sm tracking-wide text-muted-foreground uppercase max-md:sr-only xl:sticky xl:z-[5]", picked.length > 0 ? "xl:top-[3.375rem]" : "xl:top-0")}>
+            <thead className={cn("bg-muted text-left text-xs tracking-wide text-muted-foreground uppercase max-md:sr-only xl:sticky xl:z-[5]", picked.length > 0 ? "xl:top-[3.375rem]" : "xl:top-0")}>
               <tr>
                 {canEdit && (
-                  <th className="w-10 p-2">
+                  <th className="w-10 py-2 pr-1 pl-4">
                     <Checkbox aria-label={t("selectAll")} checked={allPicked} onChange={() => setSelected(allPicked ? new Set() : new Set(shown.map((h) => h.id)))} />
                   </th>
                 )}
                 {(["household", "members", "side", "tags", "functions", "seats", "status"] as const).map((c) => (
-                  <th key={c} className="px-3 py-2.5 font-semibold">{t(`columns.${c}`)}</th>
+                  <th key={c} className="px-3 py-2.5 font-medium">{t(`columns.${c}`)}</th>
                 ))}
                 <th className="p-2"><span className="sr-only">{t("columns.actions")}</span></th>
               </tr>
@@ -322,36 +326,36 @@ export function GuestList({
               {paged.rows.map((h) => (
                 <tr key={h.id} className={cn("border-t align-top transition-colors md:hover:bg-muted/40 max-md:grid max-md:bg-card max-md:gap-x-3 max-md:gap-y-1 max-md:rounded-lg max-md:border max-md:p-3", canEdit && "max-md:grid-cols-[auto_1fr]")}>
                   {canEdit && (
-                    <td className="p-2 max-md:row-span-6 max-md:p-0 max-md:pt-1">
+                    <td className="py-3 pr-1 pl-4 max-md:row-span-6 max-md:p-0 max-md:pt-1">
                       <Checkbox aria-label={t("select", { name: h.name })} checked={selected.has(h.id)} onChange={() => toggle(h.id)} />
                     </td>
                   )}
-                  <td className="p-2 max-md:p-0">
+                  <td className="px-3 py-3 max-md:p-0">
                     <div className="font-medium">
                       {h.name}
                       {h.selfAdded && <span className="ml-1.5 rounded-full border px-1.5 py-0.5 text-xs font-normal text-muted-foreground">{t("selfAdded")}</span>}
                     </div>
                     {h.phone && <div className="text-sm text-muted-foreground">{h.phone}</div>}
                   </td>
-                  <td className="p-2 text-muted-foreground max-md:p-0">{h.members.map((m) => m.name).join(", ")}</td>
-                  <td className="p-2 whitespace-nowrap max-md:hidden">{h.side ? t(`sides.${h.side as (typeof SIDES)[number]}`) : "—"}</td>
-                  <td className="p-2 max-md:p-0">
+                  <td className="px-3 py-3 text-muted-foreground max-md:p-0">{h.members.map((m) => m.name).join(", ")}</td>
+                  <td className="px-3 py-3 whitespace-nowrap max-md:hidden">{h.side ? t(`sides.${h.side as (typeof SIDES)[number]}`) : "—"}</td>
+                  <td className="px-3 py-3 max-md:p-0">
                     <div className="flex flex-wrap gap-1">
                       {h.side && <span className="rounded-full border px-2 py-0.5 text-sm md:hidden">{t(`sides.${h.side as (typeof SIDES)[number]}`)}</span>}
                       {h.tags.map((s) => <span key={s} className="rounded-full bg-muted px-2 py-0.5 text-sm">{s}</span>)}
                     </div>
                   </td>
-                  <td className="p-2 md:min-w-52 max-md:p-0 max-md:text-sm">{functions.length > 1 && functions.every((f) => h.functionIds.includes(f.id)) ? t("anyFunction") : functions.filter((f) => h.functionIds.includes(f.id)).map((f) => f.name).join(", ") || "—"}</td>
-                  <td className="p-2 whitespace-nowrap max-md:p-0 max-md:text-sm">
+                  <td className="px-3 py-3 md:min-w-32 max-md:p-0 max-md:text-sm">{functions.length > 1 && functions.every((f) => h.functionIds.includes(f.id)) ? t("anyFunction") : functions.filter((f) => h.functionIds.includes(f.id)).map((f) => f.name).join(", ") || "—"}</td>
+                  <td className="px-3 py-3 whitespace-nowrap max-md:p-0 max-md:text-sm">
                     <span className="md:sr-only">{t("columns.seats")}: </span>
                     {h.seatCap}{h.plusOne && " +1"}
                   </td>
-                  <td className="p-2 max-md:p-0">
-                    <span className={cn("inline-block rounded-full px-2 py-0.5 text-sm font-medium whitespace-nowrap", STATUS_STYLE[h.status])}>
+                  <td className="px-3 py-3 max-md:p-0">
+                    <span className={cn("inline-block rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", STATUS_STYLE[h.status])}>
                       {t(`statuses.${h.status}`)}
                       {h.status === "attending" && ` · ${h.attending}`}
                     </span>
-                    {h.stage !== "replied" && <span className="mt-1 block text-sm whitespace-nowrap text-muted-foreground">{t(`stage.${h.stage}`)}</span>}
+                    {h.stage !== "replied" && <span className="mt-1 block text-xs whitespace-nowrap text-muted-foreground">{t(`stage.${h.stage}`)}</span>}
                     {!messaging ? null : h.optedOut ? (
                       <span className="mt-1 block text-sm text-muted-foreground">{t("optedOut")}</span>
                     ) : (
@@ -362,8 +366,8 @@ export function GuestList({
                       )
                     )}
                   </td>
-                  <td className={cn("p-1 max-md:p-0", canEdit && "max-md:col-start-2")}>
-                    <div className="flex gap-1 md:justify-end">
+                  <td className={cn("px-2 py-1.5 max-md:p-0", canEdit && "max-md:col-start-2")}>
+                    <div className="flex gap-0.5 text-muted-foreground md:justify-end">
                         <Button tip={t("copyLink")} variant="ghost" size="icon-lg" aria-label={`${t("copyLink")}: ${h.name}`} onClick={() => copy(h.url, t("linkCopied", { name: h.name }))}>
                           <Link2 aria-hidden />
                         </Button>
@@ -416,8 +420,8 @@ export function GuestList({
           />
         )}
       </Sheet>
-      <Sheet open={drawer === "import"} onClose={() => setDrawer(null)} title={t("import.title")} closeLabel={t("drawer.close")} side="center">
-        <ImportPanel eventId={eventId} onDone={() => setDrawer(null)} />
+      <Sheet open={drawer === "import"} onClose={() => setDrawer(null)} title={t("import.title")} closeLabel={t("drawer.close")} size="lg">
+        {importLock ?? <ImportPanel eventId={eventId} onDone={() => setDrawer(null)} />}
       </Sheet>
     </div>
   );

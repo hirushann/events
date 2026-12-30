@@ -3,6 +3,11 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 vi.mock("server-only", () => ({}));
 const updateTag = vi.fn();
 vi.mock("next/cache", () => ({ updateTag }));
+vi.mock("next/navigation", () => ({
+  redirect: (to: string) => {
+    throw new Error(`redirect:${to}`);
+  },
+}));
 vi.mock("@/server/access", () => ({ requireUserId: async () => "u1" }));
 const deleteAccountRecords = vi.fn();
 vi.mock("@/server/account", () => ({ deleteAccount: deleteAccountRecords }));
@@ -66,7 +71,7 @@ describe("changePassword", () => {
     });
     expect(db.user.update).not.toHaveBeenCalled();
     db.user.update.mockResolvedValueOnce({ email: "host@example.com" });
-    await expect(changePassword(null, form({ currentPassword: "current pw", password: "new password", confirm: "new password" }))).resolves.toEqual({ ok: true });
+    await expect(changePassword(null, form({ currentPassword: "current pw", password: "new password", confirm: "new password" }))).rejects.toThrow("redirect:/dashboard/settings?flash=passwordChanged");
     expect(db.user.update).toHaveBeenCalledWith({
       where: { id: "u1" },
       data: { passwordHash: "hashed:new password", sessionVersion: { increment: 1 } }, // signs out other devices

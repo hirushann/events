@@ -1,8 +1,8 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { toast } from "@/components/toast";
 import { restoreEvent } from "./events/actions";
 
@@ -11,9 +11,18 @@ import { restoreEvent } from "./events/actions";
  * `…?flash=<key>` and this shows the toast on arrival, then cleans the address. `deleted` offers Undo.
  */
 export function Flash() {
+  return (
+    <Suspense fallback={null}>
+      <FlashToast />
+    </Suspense>
+  );
+}
+
+function FlashToast() {
   const t = useTranslations("nav.flash");
   const pathname = usePathname();
   const router = useRouter();
+  const flash = useSearchParams().get("flash"); // an action may redirect to the page it was called from
   const shown = useRef("");
   useEffect(() => {
     const url = new URL(window.location.href);
@@ -30,6 +39,7 @@ export function Flash() {
     if (shown.current === `${key}:${id}`) return;
     shown.current = `${key}:${id}`;
     if (key === "applied") toast(t("applied"));
+    if (key === "passwordChanged") toast(t("passwordChanged"));
     if (key === "deleted")
       toast(t("deleted"), {
         action: id
@@ -43,6 +53,6 @@ export function Flash() {
             }
           : undefined,
       });
-  }, [pathname, t, router]);
+  }, [pathname, flash, t, router]);
   return null;
 }

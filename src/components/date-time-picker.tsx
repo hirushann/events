@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, type ComponentProps } from "react";
 import { Select } from "@/components/form";
 import { Tip } from "@/components/tooltip";
+import { clockTime, longDate } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -69,7 +70,15 @@ export function DateTimePicker({
   };
 
   // Local Dates carry the wall-clock parts only for formatting; no time zone maths happens here.
-  const shown = date && new Intl.DateTimeFormat(locale, dateOnly ? { dateStyle: "medium" } : { dateStyle: "medium", timeStyle: "short" }).format(new Date(date.y, date.m, date.d, time.h, time.min));
+  // Sinhala goes through the app's own wording: this text is rendered on the server too, and many browsers lack Sinhala data.
+  const wall = date && new Date(Date.UTC(date.y, date.m, date.d, time.h, time.min));
+  const shown =
+    wall &&
+    (locale.startsWith("si")
+      ? [longDate(wall, "UTC", locale, false), !dateOnly && clockTime(wall, "UTC", locale)].filter(Boolean).join(", ")
+      : // Date and time are formatted apart: asked for both at once, Safari writes "Mar 12, 2027 at 9:41 AM" where the
+        // server writes "Mar 12, 2027, 9:41 AM", and the page fails to hydrate.
+        [new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(wall), !dateOnly && clockTime(wall, "UTC", locale)].filter(Boolean).join(", "));
   const monthTitle = new Intl.DateTimeFormat(locale, { month: "long", year: "numeric" }).format(new Date(view.y, view.m, 1));
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "narrow" });
   const fullDay = new Intl.DateTimeFormat(locale, { dateStyle: "full" });
@@ -100,8 +109,8 @@ export function DateTimePicker({
           <span className="truncate">{shown ?? labels.placeholder}</span>
         </Popover.Trigger>
         <Popover.Portal>
-          <Popover.Positioner sideOffset={6} align="start" className="z-50">
-            <Popover.Popup className="grid w-[19rem] max-w-[calc(100vw-1.5rem)] gap-3 rounded-2xl border bg-card p-3 shadow-xl outline-none">
+          <Popover.Positioner sideOffset={6} align="start" className="z-[90]">
+            <Popover.Popup className="popup grid w-[19rem] max-w-[calc(100vw-1.5rem)] gap-3 p-3">
               <div className="flex items-center justify-between gap-2">
                 <Tip label={labels.prevMonth}>
                   <button type="button" aria-label={labels.prevMonth} onClick={() => page(-1)} className="grid size-9 place-items-center rounded-lg hover:bg-muted">
@@ -140,7 +149,7 @@ export function DateTimePicker({
                       onClick={() => set({ y: view.y, m: view.m, d })}
                       className={cn(
                         "grid h-9 place-items-center rounded-lg text-base lining-nums outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:text-muted-foreground/40",
-                        key === today() && "font-semibold text-primary ring-1 ring-brass/50",
+                        key === today() && "font-semibold text-primary ring-1 ring-nelum/40",
                         chosen && "bg-primary font-semibold text-primary-foreground ring-0 hover:bg-primary",
                       )}
                     >
@@ -188,7 +197,7 @@ export function DateTimePicker({
         </Popover.Portal>
       </Popover.Root>
       {isPast && (
-        <p role="status" className="text-sm font-medium text-amber-700">
+        <p role="status" className="text-sm font-medium text-warning">
           {labels.past}
         </p>
       )}

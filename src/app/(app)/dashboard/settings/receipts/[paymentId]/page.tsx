@@ -41,15 +41,15 @@ export default async function ReceiptPage({ params }: PageProps<"/dashboard/sett
         </Link>
         <PrintButton label={t("receipt.print")} />
       </div>
-      <article className="grid gap-6 rounded-2xl border bg-card p-6 shadow-xs sm:p-8 print:border-0 print:shadow-none">
+      <article className="grid gap-6 panel p-6 sm:p-8 print:border-0 print:shadow-none">
         <header className="flex flex-wrap items-start justify-between gap-4">
-          <p className="flex items-center gap-2.5 font-heading text-2xl font-semibold">
-            <LogoMark />
+          <p className="flex items-center gap-2.5 font-heading text-2xl">
+            <LogoMark tone="mono" />
             <span>
-              <BrandName name={t("app.name")} />
+              <BrandName name={t("app.name")} tone="mono" />
             </span>
           </p>
-          <h1 className="font-heading text-3xl font-semibold">{t("receipt.title")}</h1>
+          <h1 className="font-heading text-3xl">{t("receipt.title")}</h1>
         </header>
         <dl className="text-base">
           <div className={row}>
@@ -88,7 +88,7 @@ export default async function ReceiptPage({ params }: PageProps<"/dashboard/sett
           )}
           <div className="flex justify-between gap-6 pt-4 text-base">
             <dt className="font-semibold">{t("receipt.amount")}</dt>
-            <dd className="font-heading text-2xl font-semibold lining-nums">{format.number(Number(payment.amount), { style: "currency", currency: payment.currency })}</dd>
+            <dd className="font-heading text-2xl">{format.number(Number(payment.amount), { style: "currency", currency: payment.currency })}</dd>
           </div>
         </dl>
       </article>

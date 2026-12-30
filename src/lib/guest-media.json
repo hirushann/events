@@ -1,0 +1,26 @@
+{
+  "backdrop": {
+    "velvet": "/guest/velvet.jpg?v=tqupmj",
+    "lace": "/guest/lace.jpg?v=tqupmj",
+    "garden": "/guest/garden.jpg?v=tqupmj"
+  },
+  "backdropWide": {
+    "velvet": "/guest/velvet-wide.jpg?v=tqupmj",
+    "lace": "/guest/lace-wide.jpg?v=tqupmj",
+    "garden": "/guest/garden-wide.jpg?v=tqupmj"
+  },
+  "film": {
+    "seal": {
+      "poster": "/guest/seal-first.jpg?v=tqupmj",
+      "posterWide": "/guest/seal-first-wide.jpg?v=tqupmk",
+      "end": "/guest/seal-last.jpg?v=tqupmk",
+      "endWide": "/guest/seal-last-wide.jpg?v=tqupmk"
+    },
+    "ribbon": {
+      "poster": "/guest/ribbon-first.jpg?v=tqupmk",
+      "posterWide": "/guest/ribbon-first-wide.jpg?v=tqupmk",
+      "end": "/guest/ribbon-last.jpg?v=tqupmk",
+      "endWide": "/guest/ribbon-last-wide.jpg?v=tqupmk"
+    }
+  }
+}

@@ -15,13 +15,13 @@ export const currentUserId = cache(async (): Promise<string | null> => {
   const userId = session?.user?.id;
   // A session issued before the last password change/reset carries an older version and is rejected.
   const sessionVersion = (session as { sv?: number } | null)?.sv ?? 0;
-  const user = userId ? await db.user.findFirst({ where: { id: userId, deletedAt: null, sessionVersion }, select: { id: true } }) : null;
+  const user = userId ? await db.user.findFirst({ where: { id: userId, deletedAt: null, disabledAt: null, sessionVersion }, select: { id: true } }) : null;
   return user?.id ?? null;
 });
 
 /**
  * The signed-in user's id; redirects to login without a session. Sessions are JWTs (no server-side revocation),
- * so this also checks the account still exists and isn't deleted: deleting an account signs it out everywhere. Deduped per request.
+ * so this also checks the account still exists and isn't deleted or disabled: either signs it out everywhere. Deduped per request.
  */
 export const requireUserId = cache(async (): Promise<string> => {
   const userId = await currentUserId();

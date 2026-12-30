@@ -1,17 +1,50 @@
 // Guest page (/e/[slug]) settings stored in Event.page. Shared by the host editor and the guest page.
 import { z } from "zod";
 
-export const SECTION_KEYS = ["welcome", "schedule", "venue", "dressCode", "faq", "contact"] as const;
+export const SECTION_KEYS = ["welcome", "schedule", "venue", "dressCode", "story", "gifts", "faq", "contact"] as const;
 export type SectionKey = (typeof SECTION_KEYS)[number];
 
 const text = (max: number) => z.string().trim().max(max, "tooLong");
 
+/**
+ * How the whole guest page is dressed. "classic" is the quiet page under the card; the others turn the page itself
+ * into the invitation: a full-screen opening with the names, then bands of the style's own colours and ornaments
+ * (src/app/e/themes.css). The style names are only for the host's picker (`guestPage.styles.*`).
+ */
+export const PAGE_STYLES = ["classic", "velvet", "lace", "garden"] as const;
+export type PageStyle = (typeof PAGE_STYLES)[number];
+
+/**
+ * A style's three main colours, for what is drawn outside themes.css: the opening scene that plays before a styled
+ * page (so the ribbon or the envelope is the page's own colour) and the host's style picker. guest-page.test.ts
+ * holds them to themes.css.
+ */
+export type StyleTone = { ground: string; lit: string; paper: string };
+export const STYLE_TONES: Record<Exclude<PageStyle, "classic">, StyleTone> = {
+  velvet: { ground: "#3a0714", lit: "#64102a", paper: "#f7f0ea" },
+  lace: { ground: "#6a1226", lit: "#861a33", paper: "#fbf6ee" },
+  garden: { ground: "#5d6e58", lit: "#74866d", paper: "#f8f1ea" },
+};
+export const styleTone = (style: PageStyle): StyleTone | undefined => (style === "classic" ? undefined : STYLE_TONES[style]);
+
+// A file the host uploaded for this event: R2 (https), or a prototype-mode local upload.
+const upload = (ext: string) =>
+  z.union([z.literal(""), z.url({ protocol: /^https$/ }).max(2000), z.string().regex(new RegExp(`^/uploads/events/[A-Za-z0-9_-]{1,40}/media/[0-9a-f-]{36}\\.(${ext})$`))]);
+
 export const guestPageSchema = z.object({
+  style: z.enum(PAGE_STYLES).default("classic"),
   sections: z
     .array(z.object({ key: z.enum(SECTION_KEYS), visible: z.boolean(), title: text(80) }))
     .refine((s) => s.length === SECTION_KEYS.length && new Set(s.map((x) => x.key)).size === s.length, "invalid"),
   welcome: text(2000),
   dressCode: text(1000),
+  // Colours guests are asked to wear (or to avoid), shown as swatches under the dress code.
+  dressColors: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/, "invalid")).max(6).default([]),
+  story: text(2000).default(""),
+  storyPhoto: upload("png|jpg|jpeg|webp").default(""),
+  // Behind the names on a styled page's opening, under a wash of the style's colour.
+  coverPhoto: upload("png|jpg|jpeg|webp").default(""),
+  gifts: text(1000).default(""),
   faq: z.array(z.object({ q: text(200).min(1, "required"), a: text(2000).min(1, "required") })).max(20),
   contact: z.object({
     name: text(100),
@@ -19,29 +52,49 @@ export const guestPageSchema = z.object({
     whatsapp: z.boolean(),
     email: z.union([z.literal(""), z.email("invalidEmail")]),
   }),
-  // Uploaded to R2 (https), or a prototype-mode local upload. Plays after the guest opens the envelope.
-  musicUrl: z.union([
-    z.literal(""),
-    z.url({ protocol: /^https$/ }).max(2000),
-    z.string().regex(/^\/uploads\/events\/[A-Za-z0-9_-]{1,40}\/media\/[0-9a-f-]{36}\.(mp3|m4a)$/),
-  ]),
+  // Plays after the guest opens the envelope.
+  musicUrl: upload("mp3|m4a"),
 });
 
 export type GuestPage = z.output<typeof guestPageSchema>;
 
 export const DEFAULT_GUEST_PAGE: GuestPage = {
+  style: "classic",
   sections: SECTION_KEYS.map((key) => ({ key, visible: true, title: "" })),
   welcome: "",
   dressCode: "",
+  dressColors: [],
+  story: "",
+  storyPhoto: "",
+  coverPhoto: "",
+  gifts: "",
   faq: [],
   contact: { name: "", phone: "", whatsapp: true, email: "" },
   musicUrl: "",
 };
 
-/** Event.page from the DB, falling back to defaults (null, old or invalid JSON never breaks the guest page). */
+/**
+ * Event.page from the DB, falling back to defaults (null, old or invalid JSON never breaks the guest page). A page
+ * saved before a section existed gets that section added at the end, so the host's other choices are kept.
+ */
 export function readGuestPage(json: unknown): GuestPage {
-  const parsed = guestPageSchema.safeParse(json);
+  let value = json;
+  if (json && typeof json === "object" && Array.isArray((json as { sections?: unknown }).sections)) {
+    const sections = (json as { sections: { key?: unknown }[] }).sections;
+    const missing = SECTION_KEYS.filter((key) => !sections.some((s) => s?.key === key));
+    if (missing.length) value = { ...json, sections: [...sections, ...missing.map((key) => ({ key, visible: true, title: "" }))] };
+  }
+  const parsed = guestPageSchema.safeParse(value);
   return parsed.success ? parsed.data : DEFAULT_GUEST_PAGE;
+}
+
+/**
+ * The names in a title as lines for the opening of a styled page: "Amaya & Dinuk" → ["Amaya", "Dinuk"] (shown with
+ * the joining word between them); a title that isn't two names stays one line.
+ */
+export function titleLines(title: string): { lines: string[]; joiner: string | null } {
+  const m = title.trim().match(/^(.{1,40}?)\s+(&|and|සහ|மற்றும்|weds)\s+(.{1,40})$/i);
+  return m ? { lines: [m[1], m[3]], joiner: m[2] } : { lines: [title.trim()], joiner: null };
 }
 
 /**

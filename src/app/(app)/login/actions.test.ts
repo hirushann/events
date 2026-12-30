@@ -8,6 +8,8 @@ const db = { user: { findUnique: vi.fn(), create: vi.fn() } };
 vi.mock("@/server/db", () => ({ db }));
 const rateLimit = vi.fn(() => true);
 vi.mock("@/server/rate-limit", () => ({ rateLimit, clientIp: async () => "1.2.3.4" }));
+const signupsOpen = vi.fn(() => true);
+vi.mock("@/server/settings", () => ({ getSettings: async () => ({ signupsOpen: signupsOpen() }) }));
 vi.mock("@/server/user-password", () => ({ hashUserPassword: async (p: string) => `hashed:${p}` }));
 
 const createPasswordReset = vi.fn();
@@ -55,6 +57,12 @@ describe("signInWithPassword", () => {
 
 describe("register", () => {
   const valid = { name: "Amaya", email: "amaya@example.com", password: "long enough", confirm: "long enough" };
+
+  it("creates nobody while the admin has sign-ups switched off", async () => {
+    signupsOpen.mockReturnValueOnce(false);
+    await expect(register(null, form(valid))).resolves.toMatchObject({ ok: false, error: "signupsClosed" });
+    expect(db.user.create).not.toHaveBeenCalled();
+  });
 
   it("creates the user with a hashed password and signs them in", async () => {
     signIn.mockRejectedValueOnce(new Error("NEXT_REDIRECT"));

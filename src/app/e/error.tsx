@@ -14,9 +14,9 @@ export default function GuestError({ reset }: { error: Error; reset: () => void 
   const [pending, startTransition] = useTransition();
   if (!t) return null;
   return (
-    <main lang={lang && texts[lang] ? lang : "en"} className="grid min-h-dvh place-items-center bg-alabaster p-6 text-center">
+    <main lang={lang && texts[lang] ? lang : "en"} className="grid min-h-dvh place-items-center bg-background p-6 text-center">
       <div className="grid max-w-sm gap-3">
-        <h1 className="font-heading text-3xl font-medium">{t.title}</h1>
+        <h1 className="font-heading text-3xl">{t.title}</h1>
         <p className="text-base">{t.body}</p>
         <button
           type="button"

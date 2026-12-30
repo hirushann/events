@@ -8,9 +8,9 @@ import { buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-// One look for every control: the same border, radius and focus ring as ui/input.
+// One look for every control: the same border, radius, hover and focus ring as ui/input.
 const control =
-  "w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-base dark:bg-input/30";
+  "w-full min-w-0 rounded-xl border border-input bg-card px-3 py-2 text-base outline-none transition-[border-color,box-shadow] duration-150 hover:border-plum-soft focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-base dark:bg-input/30";
 
 type Opt = { value: string; label: ReactNode; disabled?: boolean };
 type OptGroup = { label?: string; options: Opt[] };
@@ -68,7 +68,7 @@ export function Select({ id, name, value, defaultValue, onChange, onBlur, disabl
   const groups = readOptions(children);
   const items = groups.flatMap((g) => g.options).map(({ value, label }) => ({ value, label }));
   const item = (o: Opt) => (
-    <S.Item key={o.value} value={o.value} disabled={o.disabled} className="flex cursor-default items-center gap-2 rounded-lg px-2.5 py-2 text-base outline-none select-none data-disabled:opacity-50 data-highlighted:bg-muted">
+    <S.Item key={o.value} value={o.value} disabled={o.disabled} className="popup-item">
       <S.ItemText className="min-w-0 flex-1">{o.label}</S.ItemText>
       <S.ItemIndicator>
         <Check className="size-4 text-primary" aria-hidden />
@@ -95,7 +95,7 @@ export function Select({ id, name, value, defaultValue, onChange, onBlur, disabl
       </S.Trigger>
       <S.Portal>
         <S.Positioner alignItemWithTrigger={false} sideOffset={4} className="z-[90]">
-          <S.Popup className="max-h-[min(var(--available-height),22rem)] min-w-[var(--anchor-width)] overflow-y-auto rounded-xl border bg-card p-1 shadow-raised outline-none transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0">
+          <S.Popup className="popup max-h-[min(var(--available-height),22rem)] min-w-[var(--anchor-width)] overflow-y-auto">
             {groups.map((g, i) =>
               g.label ? (
                 <S.Group key={i}>
@@ -219,7 +219,7 @@ export function Field({
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} role="alert" className="text-base text-destructive">
+        <p id={`${id}-error`} role="alert" className="text-sm font-medium text-destructive">
           {error}
         </p>
       )}

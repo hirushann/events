@@ -36,7 +36,7 @@ export async function GettingStartedBar({ steps: { items, done, next } }: { step
   return (
     <Link
       href={next.href}
-      className="group flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border bg-paper px-4 py-2.5 text-base transition-colors hover:border-brass/50"
+      className="panel panel-link group flex flex-wrap items-center gap-x-4 gap-y-1.5 px-4 py-2.5 text-base"
     >
       <span className="font-semibold">{t("checklistTitle")}</span>
       <span className="flex items-center gap-2 text-muted-foreground">
@@ -66,37 +66,37 @@ export async function GettingStarted({ event }: { event: { id: string; status: s
   if (!next) return null;
 
   return (
-    <section aria-labelledby="next-step-title" className="overflow-hidden rounded-2xl border bg-card shadow-sm">
-      <div className="relative grid gap-4 bg-gradient-to-br from-paper via-paper to-accent p-6 md:p-8">
-        <p className="text-sm font-semibold tracking-[0.18em] text-brass-deep uppercase">
+    <section aria-labelledby="next-step-title" className="overflow-hidden panel">
+      <div className="relative grid gap-3 p-5 md:p-7">
+        <p className="text-xs font-semibold tracking-wide text-primary uppercase">
           {t("checklistTitle")} · {t("stepsLeft", { count: items.length - done })}
         </p>
-        <h2 id="next-step-title" className="font-heading text-3xl leading-tight font-semibold md:text-4xl">
+        <h2 id="next-step-title" className="text-2xl leading-tight">
           {t(`items.${next.key}`)}
         </h2>
         <p className="max-w-xl text-muted-foreground">{t(`next.${next.key}.body`)}</p>
-        <div>
-          <Link href={next.href} className={buttonVariants({ size: "lg", className: "h-11 px-5" })}>
+        <div className="mt-1">
+          <Link href={next.href} className={buttonVariants({ size: "lg" })}>
             {t(`next.${next.key}.cta`)} <ArrowRight aria-hidden />
           </Link>
         </div>
       </div>
-      <nav aria-label={t("allSteps")} className="border-t px-4 py-3 md:px-6">
+      <nav aria-label={t("allSteps")} className="border-t bg-muted/40 px-3 py-2.5 md:px-5">
         <ol className="grid grid-cols-2 gap-1 sm:grid-cols-4">
           {items.map((item, i) => (
             <li key={item.key}>
               <Link
                 href={item.href}
                 aria-current={item === next ? "step" : undefined}
-                className={cn("flex items-center gap-2.5 rounded-lg px-2 py-2 text-base transition-colors hover:bg-muted", item === next && "bg-muted")}
+                className={cn("flex items-center gap-2.5 rounded-lg px-2 py-2 text-base transition-colors hover:bg-muted", item === next && "bg-card shadow-card ring-1 ring-border")}
               >
                 <span
                   className={cn(
-                    "grid size-6 shrink-0 place-items-center rounded-full text-sm font-semibold",
+                    "grid size-5 shrink-0 place-items-center rounded-full text-xs font-semibold",
                     item.done ? "bg-success text-white" : item === next ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground ring-1 ring-border",
                   )}
                 >
-                  {item.done ? <Check className="size-3.5" aria-hidden /> : i + 1}
+                  {item.done ? <Check className="size-3" aria-hidden /> : i + 1}
                 </span>
                 <span className={cn("leading-tight", item.done ? "text-muted-foreground" : "font-medium")}>{t(`items.${item.key}`)}</span>
                 <span className="sr-only">({item.done ? t("doneLabel") : t("todoLabel")})</span>

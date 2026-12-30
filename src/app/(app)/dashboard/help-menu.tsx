@@ -11,7 +11,7 @@ import { SHORTCUTS } from "@/lib/design/shortcuts";
 const GUIDES = ["start", "design", "guests", "share", "rsvps", "seating"] as const;
 type Contact = { href: string; label: string } | null;
 
-const item = "flex cursor-default items-center gap-2.5 rounded-lg px-2.5 py-2 text-base outline-none select-none data-highlighted:bg-muted [&_svg]:size-4 [&_svg]:text-muted-foreground";
+const item = "popup-item [&_svg]:text-muted-foreground";
 
 /** The "?" in the app shell: short guides, the designer's shortcuts, and how to reach support (when it is set up). */
 export function HelpMenu({ whatsapp, email, className }: { whatsapp: Contact; email: Contact; className?: string }) {
@@ -25,8 +25,8 @@ export function HelpMenu({ whatsapp, email, className }: { whatsapp: Contact; em
           <CircleHelp aria-hidden />
         </Menu.Trigger>
         <Menu.Portal>
-          <Menu.Positioner sideOffset={6} align="end" className="z-[70]">
-            <Menu.Popup className="min-w-56 rounded-xl border bg-card p-1 shadow-raised outline-none">
+          <Menu.Positioner sideOffset={6} align="end" className="z-[90]">
+            <Menu.Popup className="popup min-w-56">
               <Menu.Item className={item} onClick={() => setOpen("guides")}>
                 <BookOpen aria-hidden /> {t("guides")}
               </Menu.Item>
@@ -51,10 +51,10 @@ export function HelpMenu({ whatsapp, email, className }: { whatsapp: Contact; em
 
       <Dialog.Root open={open !== null} onOpenChange={(next) => !next && setOpen(null)}>
         <Dialog.Portal>
-          <Dialog.Backdrop className="fixed inset-0 z-[70] bg-ink/40 backdrop-blur-[2px] transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
-          <Dialog.Popup className="fixed top-1/2 left-1/2 z-[70] grid max-h-[calc(100dvh-2rem)] w-[min(34rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-2xl border bg-card p-6 shadow-float transition-all data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+          <Dialog.Backdrop className="overlay" />
+          <Dialog.Popup className="dialog w-[min(34rem,calc(100vw-2rem))]">
             <div className="flex items-start justify-between gap-3">
-              <Dialog.Title className="font-heading text-3xl font-semibold">{t(open === "shortcuts" ? "shortcuts" : "guides")}</Dialog.Title>
+              <Dialog.Title className="text-xl font-semibold tracking-tight">{t(open === "shortcuts" ? "shortcuts" : "guides")}</Dialog.Title>
               <Dialog.Close render={<Button variant="ghost" size="icon-lg" aria-label={t("close")} />}>
                 <X aria-hidden />
               </Dialog.Close>

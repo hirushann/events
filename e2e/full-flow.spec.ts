@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 import { deleteEvent, deleteUsersLike, designText, inviteToken } from "./db";
 
 // A new host's whole first run through the UI: register → wedding with two functions → template, text and photo
@@ -44,8 +44,8 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
 
   // The names typed on the home page write onto the card, then carry through sign-up into the wizard.
   await page.goto("/");
-  await page.getByLabel("Your name").fill("Nethmi");
-  await page.getByLabel("Your partner's name").fill("Sahan");
+  await page.getByRole("textbox", { name: "Your name" }).fill("Nethmi");
+  await page.getByRole("textbox", { name: "Your partner's name" }).fill("Sahan");
   await page.getByRole("button", { name: "Make this invitation" }).click();
   await expect(page).toHaveURL(/\/register\?callbackUrl=/);
   await page.getByLabel("Your name").fill("Flow Host");
@@ -66,8 +66,8 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
   await page.getByLabel("Event link").fill(SLUG);
   await page.getByRole("button", { name: "Create event" }).click();
   // A new event opens on the template picker.
-  await expect(page).toHaveURL(/\/dashboard\/events\/(?!new\b)[^/?]+\/design$/);
-  eventId = page.url().split("/").at(-2)!;
+  await expect(page).toHaveURL(/\/dashboard\/events\/(?!new\b)[^/?]+\/design(\?|$)/);
+  eventId = new URL(page.url()).pathname.split("/").at(-2)!;
   await page.goto(`/dashboard/events/${eventId}`);
 
   await page.getByRole("button", { name: "Add function" }).click();
@@ -78,18 +78,36 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
   await expect(page.getByText("Reception")).toBeVisible();
 
   // Template, then edit a line of text and add a photo; autosave stores both.
-  await page.getByRole("link", { name: "Design", exact: true }).click();
+  // (?new=1: the event may already have the card shown on the home page, and Design would open that one.)
+  await page.goto(`/dashboard/events/${eventId}/design?new=1`);
   // "Use this template" plays the opening with the couple's names; the host then keeps it or tries another.
   await page.getByRole("listitem").filter({ hasText: "Starlit Gateway" }).first().getByRole("link", { name: "Use this template" }).click();
   await page.locator("[data-envelope] button").first().click();
   await page.getByRole("button", { name: "Keep this design" }).click();
   await page.getByLabel("Upload image").setInputFiles({ name: "couple.png", mimeType: "image/png", buffer: PNG });
+  // Wait for the photo: it is selected when its upload ends, which would close a text box opened before then.
+  await expect.poll(() => designText(eventId!), { timeout: 15_000 }).toMatch(/"src":"\/uploads\/events\/[^"]+\.png"/);
   await page.getByRole("tab", { name: "Arrange" }).click();
   await page.getByRole("button", { name: /^Together with their families/ }).click();
+  // On a slow connection, edits made while a save is still on its way are saved after it, not refused as someone else's.
+  const slowSave = async (route: Route) => {
+    if (route.request().method() === "POST") await new Promise((r) => setTimeout(r, 4_000));
+    await route.continue();
+  };
+  let refused = 0;
+  page.on("response", async (r) => {
+    if (r.request().method() === "POST" && (await r.text().catch(() => "")).includes('"error":"conflict"')) refused++;
+  });
+  await page.route("**/design**", slowSave);
+  for (const text of ["Together", "Together with", "Together with our families"]) {
+    await page.locator("#el-text").fill(text);
+    await page.waitForTimeout(1_600); // longer than the autosave delay, so each edit asks for its own save
+  }
   await page.locator("#el-text").fill("Together with our families, we invite you to the wedding of");
+  await expect.poll(() => designText(eventId!), { timeout: 25_000 }).toContain("we invite you to the wedding of");
   await expect(page.getByText("All changes saved")).toBeVisible({ timeout: 15_000 });
-  await expect.poll(() => designText(eventId!)).toContain("Together with our families, we invite you");
-  expect(await designText(eventId)).toMatch(/"src":"\/uploads\/events\/[^"]+\.png"/);
+  expect(refused).toBe(0);
+  await page.unroute("**/design**", slowSave);
 
   // Publishing asks first (no guests yet), then shows the live link to send.
   await page.getByRole("button", { name: "Publish", exact: true }).click();
@@ -104,7 +122,7 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
   await page.getByRole("link", { name: "Guests", exact: true }).click();
   const added = ["Fernando", "Gunawardena", "Dissanayake", "Wickramasinghe", "Bandara"];
   for (const [i, family] of added.entries()) {
-    await page.getByRole("button", { name: "Add household" }).click();
+    await page.getByRole("button", { name: "Add household" }).first().click();
     await page.getByLabel("Household name").fill(`${family} family`);
     await page.getByRole("textbox", { name: "Phone" }).fill(`077 200 000${i}`);
     await page.getByLabel("Members 1").fill(`Kasun ${family}`);
@@ -131,13 +149,13 @@ test("new host: register, set up a wedding, collect RSVPs, sign out and back in"
   await guest.getByRole("button", { name: "Send reply" }).click();
   await thanks(guest);
 
-  // Open link: turn it on, then a guest not on the list replies with name and phone.
+  // Open link: turn it on, then a guest not on the list replies with name and phone. (This browser has opened the
+  // invitation already, so the envelope is skipped.)
   await page.getByRole("link", { name: "RSVPs" }).click();
   await page.getByLabel("Let anyone with the public link reply").click(); // saved by a server action, then re-rendered checked
   await expect(page.getByLabel("Let anyone with the public link reply")).toBeChecked();
   await expect(async () => {
     await guest.goto(`/e/${SLUG}`);
-    await guest.getByRole("button", { name: "Open the invitation" }).click();
     await expect(guest.getByLabel("Your name")).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 15_000 });
   await guest.getByLabel("Your name").fill("Ruwan Jayasinghe");

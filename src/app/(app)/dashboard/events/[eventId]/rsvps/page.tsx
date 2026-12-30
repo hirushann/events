@@ -1,4 +1,7 @@
-import { FileDown, Users } from "lucide-react";
+import { FileDown, Lock, Users } from "lucide-react";
+import { FeatureLock } from "@/components/feature-lock";
+import { hasFeature } from "@/lib/plans";
+import { planInfo } from "@/server/settings";
 import Link from "next/link";
 import { EmptyState } from "@/components/empty-state";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -19,7 +22,7 @@ import { pageTitle } from "@/lib/page-title";
 
 export const generateMetadata = pageTitle("event.tabs", "rsvps");
 
-const card = "grid min-w-0 gap-4 rounded-2xl border bg-card p-5";
+const card = "grid min-w-0 gap-4 panel p-5";
 
 /** Stacked bar: attending / declined / pending. Numbers are also in text, so the bar is decorative. */
 function StackedBar({ attending, declined, pending }: { attending: number; declined: number; pending: number }) {
@@ -47,6 +50,8 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
   const canEdit = role !== "HELPER";
   const [t, tGuests, format] = await Promise.all([getTranslations("rsvpDashboard"), getTranslations("guests"), getFormatter()]);
   const data = await loadEventRsvpData(event.id);
+  const info = await planInfo();
+  const has = { reminders: hasFeature(event.plan, "reminders", info), caterer: hasFeature(event.plan, "caterer", info) };
   const notes = await loadNotes(event.id);
   const stats = rsvpStats(data.households, data.functions, data.questions, [tGuests("yes"), tGuests("no")]);
 
@@ -143,24 +148,24 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
         <p className="text-base text-muted-foreground">{t("none")}</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-base">
+          <table className="w-full text-sm sm:text-base">
             <thead className="text-left text-muted-foreground">
               <tr>
                 <th className="py-1 font-medium">{t("group")}</th>
-                <th className="py-1 pl-3 text-right font-medium">{t("households")}</th>
-                <th className="py-1 pl-3 text-right font-medium">{t("coming")}</th>
-                <th className="py-1 pl-3 text-right font-medium">{t("declinedHouseholds")}</th>
-                <th className="py-1 pl-3 text-right font-medium">{t("pendingHouseholds")}</th>
+                <th className="py-1 pl-2 sm:pl-3 text-right font-medium">{t("households")}</th>
+                <th className="py-1 pl-2 sm:pl-3 text-right font-medium">{t("coming")}</th>
+                <th className="py-1 pl-2 sm:pl-3 text-right font-medium">{t("declinedHouseholds")}</th>
+                <th className="py-1 pl-2 sm:pl-3 text-right font-medium">{t("pendingHouseholds")}</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.key} className="border-t">
                   <td className="py-1.5">{label(r.key)}</td>
-                  <td className="py-1.5 pl-3 text-right tabular-nums">{r.households}</td>
-                  <td className="py-1.5 pl-3 text-right tabular-nums">{r.coming}</td>
-                  <td className="py-1.5 pl-3 text-right tabular-nums">{r.declined}</td>
-                  <td className="py-1.5 pl-3 text-right tabular-nums">{r.pending}</td>
+                  <td className="py-1.5 pl-2 sm:pl-3 text-right tabular-nums">{r.households}</td>
+                  <td className="py-1.5 pl-2 sm:pl-3 text-right tabular-nums">{r.coming}</td>
+                  <td className="py-1.5 pl-2 sm:pl-3 text-right tabular-nums">{r.declined}</td>
+                  <td className="py-1.5 pl-2 sm:pl-3 text-right tabular-nums">{r.pending}</td>
                 </tr>
               ))}
             </tbody>
@@ -212,7 +217,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
 
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {/* Replies, with a ring showing the share of households that answered. */}
-        <div className="flex items-center gap-4 rounded-2xl border bg-card p-5">
+        <div className="flex items-center gap-4 panel p-5">
           <svg viewBox="0 0 36 36" className="size-14 shrink-0 -rotate-90" aria-hidden>
             <circle cx="18" cy="18" r="15.5" fill="none" strokeWidth="4" className="stroke-muted" />
             <circle
@@ -228,8 +233,8 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
             />
           </svg>
           <div>
-            <dt className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{t("responded")}</dt>
-            <dd className="font-heading text-4xl font-semibold lining-nums tabular-nums">
+            <dt className="text-sm font-medium text-muted-foreground">{t("responded")}</dt>
+            <dd className="text-3xl font-semibold tracking-tight tabular-nums">
               {stats.totals.responded}
               <span className="text-xl text-muted-foreground">/{stats.totals.households}</span>
             </dd>
@@ -238,18 +243,18 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
         {(
           [
             [t("comingTotal"), stats.totals.coming, "text-success"],
-            [t("notReplied"), stats.pending.length, "text-warning"],
+            [t("notReplied"), stats.pending.length, "text-foreground"],
           ] as const
         ).map(([label, value, tone]) => (
-          <div key={label} className="rounded-2xl border bg-card p-5">
-            <dt className="text-sm font-semibold tracking-wide text-muted-foreground uppercase">{label}</dt>
-            <dd className={`font-heading text-4xl font-semibold lining-nums tabular-nums ${tone}`}>{value}</dd>
+          <div key={label} className="panel p-5">
+            <dt className="text-sm font-medium text-muted-foreground">{label}</dt>
+            <dd className={`text-3xl font-semibold tracking-tight tabular-nums ${tone}`}>{value}</dd>
           </div>
         ))}
       </dl>
 
       <section className="grid gap-3" aria-labelledby="per-function">
-        <h2 id="per-function" className="text-lg font-semibold">
+        <h2 id="per-function" className="text-lg">
           {t("perFunction")}
         </h2>
         <p className="flex flex-wrap gap-4 text-sm text-muted-foreground">
@@ -272,9 +277,16 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
             <li key={f.id} className={card}>
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-semibold">{f.name}</h3>
-                <a href={`/api/events/${event.id}/caterer/${f.id}`} download className={buttonVariants({ variant: "outline", size: "lg" })}>
-                  <FileDown aria-hidden /> {t("catererPdf")}
-                </a>
+                {has.caterer ? (
+                  <a href={`/api/events/${event.id}/caterer/${f.id}`} download className={buttonVariants({ variant: "outline", size: "lg" })}>
+                    <FileDown aria-hidden /> {t("catererPdf")}
+                  </a>
+                ) : (
+                  // Not in this plan: the button leads to the plans instead of a file.
+                  <Link href={`/dashboard/events/${event.id}/plan`} title={t("catererLocked")} className={buttonVariants({ variant: "outline", size: "lg" })}>
+                    <Lock aria-hidden /> {t("catererPdf")}
+                  </Link>
+                )}
               </div>
               <StackedBar {...f} />
               <p className="text-base tabular-nums">
@@ -292,7 +304,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
 
       {stats.questions.length > 0 && (
         <section className={card} aria-labelledby="answers">
-          <h2 id="answers" className="text-lg font-semibold">
+          <h2 id="answers" className="text-lg">
             {t("answers")}
           </h2>
           <ul className="grid gap-6">{stats.questions.map(question)}</ul>
@@ -302,7 +314,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
       {notes.length > 0 && (
         <section className={card} aria-labelledby="notes">
           <div className="grid gap-1">
-            <h2 id="notes" className="text-lg font-semibold">
+            <h2 id="notes" className="text-lg">
               {t(event.type === "WEDDING" || event.type === "ENGAGEMENT" ? "blessings" : "notes")} ({notes.length})
             </h2>
             <p className="text-base text-muted-foreground">{t("notesHint")}</p>
@@ -326,7 +338,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
       </div>
 
       <section className={card} aria-labelledby="pending">
-        <h2 id="pending" className="text-lg font-semibold">
+        <h2 id="pending" className="text-lg">
           {t("notRepliedTitle", { count: stats.pending.length })}
         </h2>
         {stats.pending.length === 0 ? (
@@ -356,6 +368,7 @@ export default async function RsvpsPage({ params }: PageProps<"/dashboard/events
 
       <RemindersPanel
         eventId={event.id}
+        emailLock={has.reminders ? undefined : <FeatureLock eventId={event.id} plan={event.plan} feature="reminders" compact />}
         canEdit={canEdit}
         hasDeadline={!!event.rsvpDeadline}
         closed={rsvpClosed(event.rsvpDeadline)}

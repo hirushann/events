@@ -4,7 +4,7 @@ import { EmptyState } from "@/components/empty-state";
 import { toast } from "@/components/toast";
 import { ask } from "@/components/confirm";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowDown, ArrowUp, CalendarDays, Pencil, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CalendarDays, MapPin, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useForm, useWatch } from "react-hook-form";
@@ -54,7 +54,7 @@ export function FunctionsEditor({ eventId, functions, canEdit, languages }: { ev
   return (
     <section aria-labelledby="functions-title" className="grid gap-4">
       <div className="flex items-center justify-between gap-4">
-        <h2 id="functions-title" className="text-lg font-semibold">{t("title")}</h2>
+        <h2 id="functions-title" className="text-lg">{t("title")}</h2>
         {canEdit && editing !== "new" && (
           <Button variant="outline" size="lg" onClick={() => setEditing("new")}>
             <Plus aria-hidden /> {t("add")}
@@ -73,11 +73,11 @@ export function FunctionsEditor({ eventId, functions, canEdit, languages }: { ev
         </EmptyState>
       )}
 
-      <ol className="grid gap-3">
+      <ol className={functions.length ? "panel divide-y overflow-hidden" : undefined}>
         {functions.map((fn, i) => (
           <li key={fn.id}>
-            <Card>
-              <CardContent className="grid gap-3">
+            <div>
+              <div className="grid gap-3 px-5 py-4">
                 {editing === fn.id ? (
                   <FunctionForm
                     existing
@@ -87,15 +87,17 @@ export function FunctionsEditor({ eventId, functions, canEdit, languages }: { ev
                     onDone={() => (setEditing(null), toast(t("saved", { name: fn.values.name })))}
                   />
                 ) : (
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="grid gap-0.5 text-base">
-                      <p className="text-base font-medium">{fn.values.name}</p>
-                      <p>{fn.when}</p>
-                      {fn.auspicious && <p className="text-muted-foreground">{t("nekath", { time: fn.auspicious })}</p>}
-                      {fn.values.venueName && <p className="text-muted-foreground">{fn.values.venueName}</p>}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="grid min-w-0 gap-1">
+                      <p className="font-semibold">{fn.values.name}</p>
+                      <p className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
+                        <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-3.5" aria-hidden />{fn.when}</span>
+                        {fn.auspicious && <span className="inline-flex items-center gap-1.5"><Sparkles className="size-3.5" aria-hidden />{t("nekath", { time: fn.auspicious })}</span>}
+                        {fn.values.venueName && <span className="inline-flex items-center gap-1.5"><MapPin className="size-3.5" aria-hidden />{fn.values.venueName}</span>}
+                      </p>
                     </div>
                     {canEdit && (
-                      <div className="flex gap-1">
+                      <div className="-mr-2 flex gap-0.5">
                         <Button variant="ghost" size="icon-lg" aria-label={t("moveUp")} disabled={pending || i === 0} onClick={() => move(i, -1)}>
                           <ArrowUp aria-hidden />
                         </Button>
@@ -118,8 +120,8 @@ export function FunctionsEditor({ eventId, functions, canEdit, languages }: { ev
                     )}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
           </li>
         ))}
       </ol>

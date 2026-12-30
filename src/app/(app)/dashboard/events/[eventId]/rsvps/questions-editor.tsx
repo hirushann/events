@@ -53,8 +53,8 @@ export function QuestionsEditor({
 
   return (
     <div className="grid gap-5">
-      <section className="grid gap-2 rounded-2xl border bg-card p-5 shadow-xs sm:p-6">
-        <h2 className="text-lg font-semibold">{t("openTitle")}</h2>
+      <section className="grid gap-2 panel panel-pad">
+        <h2 className="text-lg">{t("openTitle")}</h2>
         <label className="flex items-start gap-3 text-base">
           <Checkbox
             className="mt-0.5"
@@ -71,7 +71,7 @@ export function QuestionsEditor({
 
       <section aria-labelledby="questions-title" className="grid gap-4">
         <div className="flex items-center justify-between gap-4">
-          <h2 id="questions-title" className="text-lg font-semibold">{t("questions")}</h2>
+          <h2 id="questions-title" className="text-lg">{t("questions")}</h2>
           {canEdit && editing !== "new" && (
             <Button variant="outline" size="lg" onClick={() => setEditing("new")}>
               <Plus aria-hidden /> {t("add")}

@@ -32,7 +32,7 @@ const HEX = /^#[0-9A-F]{6}$/;
  * `value` is "#RRGGBB". `children` is the button that opens it (a swatch by default).
  */
 export function ColorField({ value, onChange, label, labels, className, children }: { value: string; onChange: (hex: string) => void; label: string; labels: { shade: string; hue: string; hex: string }; className?: string; children?: ReactElement }) {
-  const hex = HEX.test(value.toUpperCase()) ? value.toUpperCase() : "#B69658";
+  const hex = HEX.test(value.toUpperCase()) ? value.toUpperCase() : "#C81E5B";
   // Hue and saturation are kept here too: grey and black have none, and the handles must not jump when they pass through.
   const [hsv, setHsv] = useState(() => hexToHsv(hex));
   const [seen, setSeen] = useState(hex);
@@ -74,7 +74,7 @@ export function ColorField({ value, onChange, label, labels, className, children
       />
       <Popover.Portal>
         <Popover.Positioner sideOffset={6} className="z-[90]">
-          <Popover.Popup aria-label={label} className="grid w-60 gap-3 rounded-2xl border bg-card p-3 shadow-float outline-none">
+          <Popover.Popup aria-label={label} className="popup grid w-60 gap-3 p-3">
             <div
               ref={square}
               role="slider"

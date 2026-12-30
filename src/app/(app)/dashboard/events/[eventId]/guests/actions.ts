@@ -1,5 +1,6 @@
 "use server";
 
+import { eventHas } from "@/server/features";
 import { refresh } from "next/cache";
 import { z } from "zod";
 import {
@@ -23,6 +24,7 @@ import { whatsappAccount } from "@/server/channels";
 import { getGuestEvent } from "@/server/guest";
 import { inngest, MESSAGES_SEND } from "@/server/jobs";
 import { smsProvider } from "@/server/sms";
+import { planInfo } from "@/server/settings";
 
 // Guest list changes only affect personal links (?t=), which are looked up per request, so the cached
 // guest page (eventTag) doesn't need expiring here.
@@ -48,8 +50,9 @@ const householdFields = (h: HouseholdData) => ({
 
 /** Does the event's plan allow `adding` more households? (Limits: src/lib/plans.ts.) */
 async function roomFor(event: { id: string; plan: Plan }, adding: number) {
-  if (householdLimit(event.plan) === null) return true;
-  return hasRoom(event.plan, await db.household.count({ where: { eventId: event.id, deletedAt: null } }), adding);
+  const info = await planInfo();
+  if (householdLimit(event.plan, info) === null) return true;
+  return hasRoom(event.plan, await db.household.count({ where: { eventId: event.id, deletedAt: null } }), adding, info);
 }
 
 export async function saveHousehold(eventId: string, householdId: string | null, input: unknown): Promise<Result<{ id: string }>> {
@@ -186,7 +189,8 @@ const MAX_FILE_BYTES = 900_000; // stays under the 1 MB Server Action body limit
 
 /** Step 1: read an uploaded .csv/.xlsx into rows; the browser does the column mapping. */
 export async function readImportFile(eventId: string, formData: FormData): Promise<Result<{ rows: string[][] }>> {
-  await access(eventId);
+  const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "import"))) return fail("planFeature", "file");
   const file = formData.get("file");
   if (!(file instanceof File) || !/\.(csv|xlsx)$/i.test(file.name)) return fail("fileType", "file");
   if (file.size > MAX_FILE_BYTES) return fail("sheetTooLarge", "file");
@@ -215,6 +219,7 @@ export type ImportReport = { rows: Omit<ImportRow, "household">[]; created: numb
 /** Step 2: validate mapped rows (commit: false → preview), or create the valid, non-duplicate ones (commit: true). */
 export async function importHouseholds(eventId: string, input: unknown): Promise<Result<ImportReport>> {
   const { event } = await access(eventId);
+  if (!(await eventHas(event.plan, "import"))) return fail("planFeature");
   const parsed = importSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const { rows, mapping, commit } = parsed.data;

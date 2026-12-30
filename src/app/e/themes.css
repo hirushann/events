@@ -1,0 +1,591 @@
+/*
+ * Page styles for guest pages (Event.page.style, src/lib/guest-page.ts): the whole page becomes the invitation.
+ * A styled page is a stack of full-width bands that alternate between the style's deep colour ("ground") and its
+ * paper. Each band resets the semantic tokens (--foreground, --primary, --border…), so the shared pieces (buttons,
+ * the RSVP form, links) take the style's colours without knowing about it. These colours are the style's own, like
+ * a card's: they are not brand tokens. Kept light for old phones: gradients and small SVG (public/guest), one still
+ * photo of the host's behind the opening, no
+ * fixed or large animated layers.
+ */
+
+/* ── The three styles ─────────────────────────────────────────────────────────────────────────────────────── */
+[data-style="velvet"] {
+  --g-ground: #3a0714;
+  --g-ground-lit: #64102a;
+  --g-on-ground: #f7ebe4;
+  --g-ground-soft: #dcbfb9;
+  --g-leaf: #f7f0ea;
+  --g-on-leaf: #3a0714;
+  --g-leaf-soft: #7d5058;
+  --g-leaf-line: #e2d2ca;
+  --g-accent: #8a1730;
+  --g-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --g-orn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12'%3E%3Cpath d='M0 6h46M74 6h46' stroke='%23000' fill='none'/%3E%3Cpath d='M60 1l5 5-5 5-5-5z'/%3E%3C/svg%3E");
+  --g-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 48' preserveAspectRatio='none'%3E%3Cpath d='M0 0h400v14c-70 38-150 34-215 12S60 0 0 32z'/%3E%3C/svg%3E");
+  --g-edge-h: 3rem;
+}
+[data-style="lace"] {
+  --g-ground: #6a1226;
+  --g-ground-lit: #861a33;
+  --g-on-ground: #fbf3ea;
+  --g-ground-soft: #ecd2cc;
+  --g-leaf: #fbf6ee;
+  --g-on-leaf: #5a0f20;
+  --g-leaf-soft: #86545c;
+  --g-leaf-line: #e6d8cb;
+  --g-accent: #6a1226;
+  --g-display: var(--font-script), "Pinyon Script", "Snell Roundhand", cursive;
+  --g-orn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12'%3E%3Cpath d='M2 8c16-9 28 5 40 0s9-8 18-4 6 9 18 4 24-9 40 0' stroke='%23000' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  /* a scalloped, lace-like edge */
+  --g-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12'%3E%3Cpath d='M0 0h24v1a12 11 0 0 1-24 0z'/%3E%3C/svg%3E");
+  --g-edge-h: 0.75rem;
+  --g-edge-size: 1.5rem 0.75rem;
+}
+[data-style="garden"] {
+  --g-ground: #5d6e58;
+  --g-ground-lit: #74866d;
+  --g-on-ground: #f8f2ec;
+  --g-ground-soft: #e9eee3;
+  --g-leaf: #f8f1ea;
+  --g-on-leaf: #37432f;
+  --g-leaf-soft: #5f6b57;
+  --g-leaf-line: #e3d6cb;
+  --g-accent: #a25f59;
+  --g-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --g-orn: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 12'%3E%3Cpath d='M8 6h38M74 6h38' stroke='%23000' fill='none'/%3E%3Cpath d='M60 6c-4-6-11-5-13 0 4 4 10 3 13 0zm0 0c4-6 11-5 13 0-4 4-10 3-13 0z'/%3E%3C/svg%3E");
+  /* the paper rises into the green as an arch */
+  --g-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 56' preserveAspectRatio='none'%3E%3Cpath d='M0 0h400v56C400 25 310 0 200 0S0 25 0 56z'/%3E%3C/svg%3E");
+  --g-edge-h: 3.5rem;
+}
+
+/* ── Page and bands ───────────────────────────────────────────────────────────────────────────────────────── */
+.g-page {
+  --g-line: color-mix(in srgb, var(--g-on-ground) 26%, transparent);
+  background: var(--g-leaf);
+  overflow-x: clip;
+}
+.g-band {
+  position: relative;
+  padding: 4.5rem 1.25rem;
+}
+.g-inner {
+  display: grid;
+  gap: 1.75rem;
+  max-width: 34rem;
+  margin-inline: auto;
+}
+.g-ground {
+  --foreground: var(--g-on-ground);
+  --muted-foreground: var(--g-ground-soft);
+  --border: var(--g-line);
+  --edge: var(--g-line);
+  --input: color-mix(in srgb, var(--g-on-ground) 55%, transparent);
+  --primary: var(--g-on-ground);
+  --primary-foreground: var(--g-ground);
+  --primary-hover: #fff;
+  --ring: var(--g-on-ground);
+  --card: color-mix(in srgb, var(--g-on-ground) 9%, transparent);
+  --muted: color-mix(in srgb, var(--g-on-ground) 16%, transparent);
+  --accent: color-mix(in srgb, var(--g-on-ground) 12%, transparent);
+  color: var(--g-on-ground);
+  background:
+    radial-gradient(120% 70% at 15% 0%, var(--g-ground-lit), transparent 62%),
+    radial-gradient(90% 60% at 100% 100%, color-mix(in srgb, var(--g-ground) 70%, #000), transparent 65%),
+    var(--g-ground);
+}
+.g-leaf,
+.g-ground .g-item,
+.g-rsvp {
+  --background: var(--g-leaf);
+  --foreground: var(--g-on-leaf);
+  --muted-foreground: var(--g-leaf-soft);
+  --border: var(--g-leaf-line);
+  --line: var(--g-leaf-line);
+  --edge: color-mix(in srgb, var(--g-on-leaf) 26%, var(--g-leaf));
+  --input: color-mix(in srgb, var(--g-on-leaf) 55%, var(--g-leaf));
+  --primary: var(--g-accent);
+  --primary-foreground: #fff;
+  --primary-hover: color-mix(in srgb, var(--g-accent) 84%, #000);
+  --ring: var(--g-accent);
+  --card: #fffdfb;
+  --muted: color-mix(in srgb, var(--g-on-leaf) 6%, var(--g-leaf));
+  --accent: color-mix(in srgb, var(--g-accent) 10%, var(--g-leaf));
+  color: var(--g-on-leaf);
+}
+.g-leaf {
+  background: var(--g-leaf);
+}
+/* Where paper follows the deep colour, the deep colour ends in the style's own edge: a fold of satin, lace, an arch. */
+.g-ground + .g-leaf::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 auto;
+  height: var(--g-edge-h);
+  background: var(--g-ground);
+  -webkit-mask: var(--g-edge) top / var(--g-edge-size, 100% 100%) repeat-x;
+  mask: var(--g-edge) top / var(--g-edge-size, 100% 100%) repeat-x;
+  pointer-events: none;
+}
+.g-ground + .g-leaf {
+  padding-top: calc(4.5rem + var(--g-edge-h) * 0.6);
+}
+
+/* ── Type ─────────────────────────────────────────────────────────────────────────────────────────────────── */
+.g-page :is(h1, h2, h3) {
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.g-eyebrow {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.g-page:lang(en) .g-eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+}
+.g-title {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  text-align: center;
+  font-size: 1.75rem;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.g-title::after {
+  content: "";
+  width: 7.5rem;
+  height: 0.75rem;
+  background: currentColor;
+  opacity: 0.7;
+  -webkit-mask: var(--g-orn) center / contain no-repeat;
+  mask: var(--g-orn) center / contain no-repeat;
+}
+/* Latin script only: capitals, tracking and the display faces would break Sinhala and Tamil letters. */
+.g-page:lang(en) :is(.g-title, .g-names, .g-display, .g-rsvp h2) {
+  font-family: var(--g-display);
+}
+[data-style="velvet"]:lang(en) :is(.g-title, .g-rsvp h2) {
+  font-size: 1.875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+[data-style="lace"]:lang(en) :is(.g-title, .g-rsvp h2) {
+  font-size: 3rem;
+  line-height: 1.1;
+}
+/* Script is for the names and the section titles; small headings and "RSVP" stay in the serif, where they can be read. */
+[data-style="lace"]:lang(en) :is(.g-display, .g-rsvp h2) {
+  font-family: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+}
+[data-style="lace"]:lang(en) .g-rsvp h2 {
+  font-size: 1.75rem;
+  letter-spacing: 0.18em;
+}
+[data-style="garden"]:lang(en) :is(.g-title, .g-rsvp h2) {
+  font-size: 2.375rem;
+}
+.g-lead {
+  text-align: center;
+  white-space: pre-line;
+  font-size: 1.125rem;
+  line-height: 1.75;
+  text-wrap: pretty;
+}
+.g-page:lang(en) .g-lead {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 1.375rem;
+  line-height: 1.6;
+}
+
+/* ── The opening ──────────────────────────────────────────────────────────────────────────────────────────── */
+.g-hero {
+  display: grid;
+  min-height: 100svh;
+  padding: 1rem 1.25rem 2.5rem;
+  grid-template-rows: auto 1fr auto;
+  justify-items: center;
+  text-align: center;
+}
+.g-hero-top {
+  justify-self: stretch;
+  min-height: 2.75rem;
+}
+.g-hero-body {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1.25rem;
+  padding-block: 2rem;
+  max-width: 34rem;
+}
+.g-names {
+  display: grid;
+  gap: 0.15em;
+  font-size: clamp(2rem, 9vw, 3rem);
+  line-height: 1.15;
+  text-wrap: balance;
+  outline: none;
+}
+.g-joiner {
+  font-size: 0.5em;
+  opacity: 0.8;
+}
+[data-style="velvet"]:lang(en) .g-names {
+  font-size: clamp(2.5rem, 12.5vw, 4.5rem);
+  line-height: 1.05;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  /* tracking adds space after the last letter: pull the line back to the optical centre */
+  padding-left: 0.1em;
+}
+[data-style="velvet"]:lang(en) .g-joiner {
+  font-style: italic;
+  text-transform: none;
+  letter-spacing: 0;
+}
+[data-style="lace"]:lang(en) .g-names {
+  font-size: clamp(3.75rem, 19vw, 6.5rem);
+  line-height: 0.95;
+  padding-block: 0.1em;
+}
+[data-style="lace"]:lang(en) .g-joiner {
+  font-size: 0.42em;
+  line-height: 1.6;
+}
+[data-style="garden"]:lang(en) .g-names {
+  font-size: clamp(2.875rem, 14vw, 5rem);
+  line-height: 1;
+}
+[data-style="garden"]:lang(en) .g-joiner {
+  font-style: italic;
+}
+/* The garden opening sits inside an arch, drawn as a hairline. */
+[data-style="garden"] .g-hero-body {
+  margin-block: 1rem;
+  padding: 4.5rem 1.75rem 3rem;
+  border: 1px solid var(--g-line);
+  border-radius: 50% 50% 1rem 1rem / 9rem 9rem 1rem 1rem;
+  outline: 1px solid var(--g-line);
+  outline-offset: -0.5rem;
+}
+/* Lace: a hairline frame with a second line inside it. */
+[data-style="lace"] .g-hero-body {
+  margin-block: 1rem;
+  padding: 3rem 1.5rem;
+  border: 1px solid var(--g-line);
+  outline: 1px solid var(--g-line);
+  outline-offset: -0.5rem;
+}
+/* The style's ornament, between the names and the date. */
+.g-rule {
+  width: 7.5rem;
+  height: 0.75rem;
+  background: currentColor;
+  opacity: 0.75;
+  -webkit-mask: var(--g-orn) center / contain no-repeat;
+  mask: var(--g-orn) center / contain no-repeat;
+}
+/* The language links sit on the deep colour: the current one is a paper pill with deep text. */
+.g-hero-top a[aria-current="page"] {
+  background: var(--g-on-ground);
+  color: var(--g-ground);
+}
+.g-hero-top a:not([aria-current]):hover {
+  background: color-mix(in srgb, var(--g-on-ground) 14%, transparent);
+}
+.g-when {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 1rem;
+}
+.g-cta {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0.5rem 1.75rem;
+  border: 1px solid var(--g-on-ground);
+  border-radius: 999px;
+  background: var(--g-on-ground);
+  color: var(--g-ground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition: background-color 0.2s, color 0.2s;
+}
+.g-cta:hover {
+  background: transparent;
+  color: var(--g-on-ground);
+}
+.g-cta:focus-visible {
+  outline: 2px solid var(--g-on-ground);
+  outline-offset: 3px;
+}
+.g-scroll {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  color: var(--g-ground-soft);
+}
+.g-scroll::after {
+  content: "";
+  width: 1px;
+  height: 2rem;
+  background: linear-gradient(currentColor, transparent);
+  animation: g-drop 2.2s ease-in-out infinite;
+  transform-origin: top;
+}
+@keyframes g-drop {
+  0% { transform: scaleY(0); opacity: 0; }
+  40% { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+
+/* ── Pieces ───────────────────────────────────────────────────────────────────────────────────────────────── */
+/* A block inside a band: a sheet of paper on the deep colour, a ruled box on paper. */
+.g-item {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1.5rem 1.375rem;
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+}
+.g-ground .g-item {
+  border: 0;
+  background: var(--g-leaf);
+  box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.55);
+}
+/* Velvet's paper has its corners cut in, like a place card. */
+[data-style="velvet"] .g-ground .g-item,
+[data-style="velvet"] .g-rsvp {
+  --r: 0.875rem;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-mask: radial-gradient(var(--r) at var(--r) var(--r), #0000 calc(100% - 0.5px), #000) calc(-1 * var(--r)) calc(-1 * var(--r));
+  mask: radial-gradient(var(--r) at var(--r) var(--r), #0000 calc(100% - 0.5px), #000) calc(-1 * var(--r)) calc(-1 * var(--r));
+}
+[data-style="lace"] .g-item,
+[data-style="lace"] .g-rsvp {
+  border-radius: 2px;
+  outline: 1px solid var(--g-leaf-line);
+  outline-offset: -0.4rem;
+}
+[data-style="garden"] .g-item.g-feature {
+  padding-top: 3.5rem;
+  border-radius: 50% 50% 1rem 1rem / 6rem 6rem 1rem 1rem;
+  text-align: center;
+  justify-items: center;
+}
+.g-rsvp {
+  padding: 2rem 1.25rem;
+  border-radius: 1rem;
+  background: var(--g-leaf);
+}
+.g-rsvp h2 {
+  font-size: 1.75rem;
+}
+.g-band:has(> .g-inner > .g-rsvp:empty) {
+  display: none;
+}
+
+/* The card itself, when the page has one: lifted off the paper. */
+.g-card {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 26rem;
+  border-radius: 0.375rem;
+  box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--g-ground) 70%, transparent), 0 2px 6px rgb(0 0 0 / 0.08);
+}
+
+/* Countdown: three numerals in the display face. */
+.g-count {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+}
+.g-count-row {
+  display: flex;
+  gap: 1.75rem;
+}
+.g-count-part {
+  display: grid;
+  justify-items: center;
+  min-width: 3.5rem;
+}
+.g-count-num {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 3.25rem;
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.g-count-part + .g-count-part {
+  position: relative;
+}
+.g-count-part + .g-count-part::before {
+  content: "";
+  position: absolute;
+  left: -0.875rem;
+  top: 0.5rem;
+  bottom: 1.25rem;
+  width: 1px;
+  background: var(--border);
+}
+
+/* Programme: a line down the page with a mark at each function. */
+.g-timeline {
+  display: grid;
+  gap: 2.25rem;
+  padding-left: 1.75rem;
+  border-left: 1px solid var(--border);
+  margin-left: 0.5rem;
+}
+.g-stop {
+  position: relative;
+  display: grid;
+  gap: 0.375rem;
+}
+.g-stop::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.75rem - 0.3125rem - 0.5px);
+  top: 0.75rem;
+  width: 0.625rem;
+  height: 0.625rem;
+  rotate: 45deg;
+  background: var(--primary);
+}
+.g-time {
+  font-family: var(--font-cormorant), Georgia, serif;
+  font-size: 2rem;
+  line-height: 1.1;
+  font-variant-numeric: lining-nums;
+}
+
+/* Dress code colours */
+.g-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.875rem;
+}
+.g-swatch {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--border), 0 6px 14px -6px rgb(0 0 0 / 0.35);
+}
+
+/* Story photo, in the style's frame */
+.g-photo {
+  margin-inline: auto;
+  width: min(100%, 19rem);
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 0.5rem var(--card), 0 0 0 calc(0.5rem + 1px) var(--border);
+}
+[data-style="garden"] .g-photo {
+  border-radius: 50% 50% 0.5rem 0.5rem / 38% 38% 0.5rem 0.5rem;
+}
+[data-style="lace"] .g-photo {
+  border-radius: 50%;
+  aspect-ratio: 4 / 5;
+}
+
+/* ── Arriving as the guest scrolls ────────────────────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: no-preference) {
+  .g-motion .g-reveal {
+    opacity: 0;
+    translate: 0 1.25rem;
+    transition: opacity 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), translate 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .g-motion .g-reveal[data-in] {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-scroll::after {
+    animation: none;
+  }
+}
+
+/* ── Behind the opening: the style's own artwork, or the host's photo ─────────────────────────────────────── */
+[data-style="velvet"] {
+  --g-art: url("/guest/velvet.svg") center / cover no-repeat;
+}
+[data-style="lace"] {
+  --g-art: url("/guest/lace.svg") center / 6rem;
+}
+[data-style="garden"] {
+  --g-art: url("/guest/garden.svg") left center / auto 100% no-repeat, url("/guest/garden-r.svg") right center / auto 100% no-repeat;
+}
+.g-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+/* Still images only: nothing here moves, so an old phone has no large layer to animate. */
+.g-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--g-art, none);
+  pointer-events: none;
+}
+/* A screen wider than it is tall takes the landscape photograph, when the style has one. */
+@media (min-aspect-ratio: 1/1) {
+  .g-hero::before {
+    background: var(--g-art-wide, var(--g-art, none));
+  }
+}
+/* Velvet's flower is dimmed where the words sit, so they read on any screen. */
+[data-style="velvet"] .g-hero:not([data-photo])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(70% 42% at 50% 46%, color-mix(in srgb, var(--g-ground) 55%, transparent), transparent);
+  pointer-events: none;
+}
+/* A photograph behind the names gets a wash of the style's colour, heaviest where the words sit and solid at the
+   foot, where the next band begins. The plain colour comes first for browsers without color-mix(). */
+.g-hero[data-art]:not([data-photo])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #0007;
+  background:
+    linear-gradient(180deg, transparent 72%, var(--g-ground)),
+    radial-gradient(95% 60% at 50% 47%, color-mix(in srgb, var(--g-ground) 84%, transparent) 35%, color-mix(in srgb, var(--g-ground) 48%, transparent));
+  pointer-events: none;
+}
+.g-hero[data-art] .g-hero-body,
+.g-hero[data-art] .g-scroll {
+  text-shadow: 0 1px 16px color-mix(in srgb, var(--g-ground) 80%, transparent);
+}
+.g-cover {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* With a photo the artwork gives way to a wash of the style's colour: lighter over the faces, solid at the foot,
+   where the next band begins. The plain colour comes first for browsers without color-mix(). */
+.g-hero[data-photo]::before {
+  background: #0006;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--g-ground) 74%, transparent),
+    color-mix(in srgb, var(--g-ground) 56%, transparent) 40%,
+    color-mix(in srgb, var(--g-ground) 72%, transparent) 70%,
+    var(--g-ground)
+  );
+}
+.g-hero[data-photo] .g-hero-body,
+.g-hero[data-photo] .g-scroll {
+  text-shadow: 0 1px 16px color-mix(in srgb, var(--g-ground) 80%, transparent);
+}

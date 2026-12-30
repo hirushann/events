@@ -18,10 +18,10 @@ export async function createPasswordReset(email: string, now = new Date()) {
   if (!user) return null;
   const token = randomBytes(32).toString("base64url");
   const identifier = RESET_PREFIX + user.id;
-  await db.$transaction([
-    db.verificationToken.deleteMany({ where: { identifier } }),
-    db.verificationToken.create({ data: { identifier, token: sha256(token), expires: new Date(now.getTime() + RESET_TTL_MS) } }),
-  ]);
+  // Not one transaction: MySQL would hold the delete's gap lock until the insert, and two people asking at the same
+  // moment deadlock on it. If the insert fails, the old link is gone and the host asks again.
+  await db.verificationToken.deleteMany({ where: { identifier } });
+  await db.verificationToken.create({ data: { identifier, token: sha256(token), expires: new Date(now.getTime() + RESET_TTL_MS) } });
   return { email: user.email, token };
 }
 

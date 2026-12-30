@@ -59,7 +59,7 @@ const ENGLISH: StarterTemplate[] = [
     // the last flame brings up the light and this card, still glowing.
     key: "wedding-light-the-lamp",
     name: "Light the Lamp",
-    eventTypes: ["WEDDING", "ENGAGEMENT", "HOMECOMING", "ALMSGIVING", "CORPORATE", "OTHER"],
+    eventTypes: ["WEDDING", "ENGAGEMENT", "HOMECOMING"],
     language: "en",
     style: "traditional",
     design: {
@@ -103,7 +103,7 @@ const ENGLISH: StarterTemplate[] = [
     // The guest tears the strip and the letter slides out. The card is that letter, written on ruled paper.
     key: "wedding-airmail-letter",
     name: "Airmail from Home",
-    eventTypes: ["WEDDING", "ENGAGEMENT", "HOMECOMING", "BIRTHDAY", "OTHER"],
+    eventTypes: ["WEDDING", "ENGAGEMENT", "HOMECOMING"],
     language: "en",
     style: "playful",
     design: {
@@ -202,6 +202,84 @@ const ENGLISH: StarterTemplate[] = [
       entrance: "gateway",
     },
   },
+  // ─── Beyond weddings ───
+  // Wedding-worded cards are offered only to weddings and their functions; each other occasion has its own.
+  {
+    // Entrance: the lamp, lit wick by wick as at the start of a pirith. A calm white-and-saffron card follows:
+    // a white lotus, the name of the one remembered, and three clay lamps above the blessing.
+    key: "almsgiving-white-lotus",
+    name: "White Lotus",
+    eventTypes: ["ALMSGIVING"],
+    language: "en",
+    style: "traditional",
+    design: {
+      ...portrait("en", { primary: "#B9651E", secondary: "#F7E7D0", text: "#3B342C", background: "#FFFDF8" }, [
+        shape("frame", "rect", 60, 60, 960, 1392, { stroke: "primary", strokeWidth: 2, opacity: 0.55, enter: "fade" }),
+        shape("frame-inner", "rect", 76, 76, 928, 1360, { stroke: "primary", strokeWidth: 1, opacity: 0.35, enter: "fade", enterDelay: 0.1 }),
+        shape("halo", "ellipse", 330, 70, 420, 420, { fill: "secondary", opacity: 0.9, enter: "fade", enterDelay: 0.2 }),
+        img("lotus", "/templates/white-lotus.svg", 290, 110, 500, 325, { enter: "rise", enterDelay: 0.4 }),
+        text("intro", "In loving memory of", 470, 60, "Cormorant Garamond", 46, { italic: true, enter: "fade", enterDelay: 0.9 }),
+        text("names", "{{hostNames}}", 535, 190, "Cormorant Garamond", 100, { bold: true, color: "primary", lineHeight: 1.05, enter: "blur", enterDelay: 1.2 }),
+        shape("rule", "line", 440, 750, 200, 2, { stroke: "primary", strokeWidth: 2, enter: "wipe", enterDelay: 1.6 }),
+        text("invite", "The family invites you to join them\nfor pirith and the almsgiving that follows", 780, 110, "Lora", 34, { lineHeight: 1.4, enter: "rise", enterDelay: 1.8 }),
+        ...details(930, "Cormorant Garamond", "Lora", 2.1),
+        img("lamps", "/templates/clay-lamps.svg", 352, 1262, 375, 100, { enter: "fade", enterDelay: 2.9, loop: "shimmer" }),
+        text("blessing", "May they attain the supreme bliss of Nibbana", 1380, 50, "Lora", 30, { italic: true, color: "primary", enter: "fade", enterDelay: 3.2 }),
+      ]),
+      entrance: "lamp",
+    },
+  },
+  {
+    // No entrance: the party starts on the card. Bunting drops in, balloons float up either side, confetti falls,
+    // and the cake arrives last.
+    key: "birthday-balloons",
+    name: "Balloons & Bunting",
+    eventTypes: ["BIRTHDAY"],
+    language: "en",
+    style: "playful",
+    design: {
+      ...portrait("en", { primary: "#E4572E", secondary: "#FFE3B3", text: "#3D2C2E", background: "#FFF6EC" }, [
+        shape("sun", "ellipse", 190, 250, 700, 700, { fill: "secondary", opacity: 0.55, enter: "zoom" }),
+        img("bunting", "/templates/bunting.svg", 0, 0, 1080, 200, { enter: "drop", enterDelay: 0.1 }),
+        img("balloons-left", "/templates/balloons.svg", 20, 250, 220, 337, { enter: "rise", enterDelay: 0.5, loop: "float" }),
+        img("balloons-right", "/templates/balloons.svg", 850, 320, 190, 291, { enter: "rise", enterDelay: 0.7, loop: "float" }),
+        text("kicker", "LET'S CELEBRATE", 250, 50, "Montserrat", 28, { x: 240, width: 600, bold: true, letterSpacing: 8, enter: "pop", enterDelay: 0.6 }),
+        text("names", "{{hostNames}}", 305, 210, "Dancing Script", 130, { x: 240, width: 600, bold: true, color: "primary", lineHeight: 1.05, enter: "zoom", enterDelay: 0.9 }),
+        text("headline", "BIRTHDAY PARTY", 525, 100, "Poppins", 76, { x: 140, width: 800, bold: true, letterSpacing: 4, enter: "drop", enterDelay: 1.2 }),
+        sparkle("spark-1", 262, 248, 40, 0.8),
+        sparkle("spark-2", 778, 248, 40, 0.9),
+        text("invite", "Cake, candles, games and all your\nfavourite people. You're invited!", 650, 120, "Poppins", 34, { lineHeight: 1.4, enter: "rise", enterDelay: 1.5 }),
+        ...details(800, "Poppins", "Poppins", 1.8),
+        img("cake", "/templates/birthday-cake.svg", 400, 1140, 280, 262, { enter: "pop", enterDelay: 2.4 }),
+        text("footer", "Come hungry, leave happy!", 1420, 60, "Dancing Script", 42, { bold: true, color: "primary", enter: "rise", enterDelay: 2.8 }),
+      ]),
+      effect: "confetti",
+      entrance: "none",
+    },
+  },
+  {
+    // Entrance: the royal doors, here in deep green and brass, swing open onto the light. The card is a formal
+    // black-tie invitation under an Art Deco fan; the event or company name is the headline.
+    key: "corporate-gala-evening",
+    name: "Gala Evening",
+    eventTypes: ["CORPORATE", "OTHER"],
+    language: "en",
+    style: "classic",
+    design: {
+      ...portrait("en", { primary: "#C8A96A", secondary: "#1E3A32", text: "#F3EFE6", background: "#121417" }, [
+        ...frame(0),
+        img("fan", "/templates/deco-fan.svg", 340, 130, 400, 220, { enter: "rise", enterDelay: 0.3 }),
+        text("intro", "YOU ARE CORDIALLY INVITED TO", 400, 44, "Montserrat", 24, { letterSpacing: 8, enter: "fade", enterDelay: 0.8 }),
+        text("names", "{{hostNames}}", 460, 260, "Playfair Display", 88, { x: 120, width: 840, bold: true, uppercase: true, letterSpacing: 3, color: "primary", lineHeight: 1.1, enter: "blur", enterDelay: 1.1 }),
+        shape("rule", "line", 440, 750, 200, 2, { stroke: "primary", strokeWidth: 2, enter: "wipe", enterDelay: 1.5 }),
+        text("invite", "an evening of celebration, conversation\nand fine dining", 780, 120, "Cormorant Garamond", 42, { italic: true, enter: "rise", enterDelay: 1.7 }),
+        ...details(950, "Playfair Display", "Montserrat", 2),
+        shape("rule-foot", "line", 440, 1290, 200, 1, { stroke: "primary", strokeWidth: 1, opacity: 0.6, enter: "wipe", enterDelay: 2.7 }),
+        text("dress", "Formal attire · Kindly reply on this page", 1315, 44, "Montserrat", 22, { uppercase: true, letterSpacing: 4, enter: "fade", enterDelay: 2.9 }),
+      ]),
+      entrance: "doors",
+    },
+  },
 ];
 
 // ─── Sinhala and Tamil versions ───
@@ -248,6 +326,22 @@ const COPY: Record<Translated, Record<string, Record<string, string>>> = {
       intro: "දෙපාර්ශ්වයේ පවුල් සමඟ එක්ව",
       invite: "තරු එළිය යට සිය විවාහ මංගල්‍යය\nසැමරීමට ඔබට ආරාධනා කරති",
     },
+    "almsgiving-white-lotus": {
+      intro: "අප අතරින් වෙන්ව ගිය",
+      invite: "පිරිත් සජ්ඣායනයට සහ දාන පින්කමට\nපවුලේ සැම ඔබට ගෞරවයෙන් ආරාධනා කරති",
+      blessing: "නිවන් සුව ලැබේවා!",
+    },
+    "birthday-balloons": {
+      kicker: "එන්න, සමරමු!",
+      headline: "උපන්දින සාදය",
+      invite: "කේක්, ඉටිපන්දම්, සෙල්ලම් සහ ආදරණීය\nසැමත් එක්ක. ඔබටත් ආරාධනා!",
+      footer: "බඩගින්නේ එන්න, සතුටින් යන්න!",
+    },
+    "corporate-gala-evening": {
+      intro: "ඔබට සාදරයෙන් ආරාධනා කරමු",
+      invite: "සැමරුම්, සුහද කතාබහ සහ රාත්‍රී භෝජන\nසංග්‍රහයක් සමඟ ගතවන සන්ධ්‍යාවකට",
+      dress: "විධිමත් ඇඳුම් · කරුණාකර මෙම පිටුවෙන් පිළිතුරු දෙන්න",
+    },
   },
   ta: {
     "wedding-light-the-lamp": {
@@ -286,6 +380,22 @@ const COPY: Record<Translated, Record<string, Record<string, string>>> = {
       intro: "இரு குடும்பத்தினருடன் இணைந்து",
       invite: "நட்சத்திரங்களின் கீழ் தமது திருமணத்தைக்\nகொண்டாட உங்களை அழைக்கின்றனர்",
     },
+    "almsgiving-white-lotus": {
+      intro: "என்றும் நினைவில்",
+      invite: "பிரித் ஓதுதலுக்கும் தானத்துக்கும்\nகுடும்பத்தினர் உங்களை அன்புடன் அழைக்கின்றனர்",
+      blessing: "அவர் நிர்வாண சுகம் பெறுவாராக",
+    },
+    "birthday-balloons": {
+      kicker: "வாருங்கள், கொண்டாடுவோம்!",
+      headline: "பிறந்தநாள் விழா",
+      invite: "கேக், மெழுகுவர்த்தி, விளையாட்டு,\nபிடித்த அனைவரும். நீங்களும் வாருங்கள்!",
+      footer: "பசியோடு வாருங்கள், மகிழ்ச்சியோடு செல்லுங்கள்!",
+    },
+    "corporate-gala-evening": {
+      intro: "உங்களை அன்புடன் அழைக்கிறோம்",
+      invite: "கொண்டாட்டம், உரையாடல், இரவு விருந்து\nநிறைந்த ஒரு மாலைப் பொழுதுக்கு",
+      dress: "முறையான உடை · இந்தப் பக்கத்திலேயே பதிலளிக்கவும்",
+    },
   },
 };
 const NEKATH: Record<Translated, string> = { si: "සුබ නැකත", ta: "சுப நேரம்" };
@@ -300,6 +410,7 @@ const FONT: Record<Translated, Record<string, [font: string, scale: number]>> = 
     "Great Vibes": ["Abhaya Libre", 0.78],
     "Dancing Script": ["Yaldevi", 0.78],
     Montserrat: ["Noto Sans Sinhala", 0.85],
+    Poppins: ["Noto Sans Sinhala", 0.85],
   },
   ta: {
     "Playfair Display": ["Noto Serif Tamil", 0.74],
@@ -308,6 +419,7 @@ const FONT: Record<Translated, Record<string, [font: string, scale: number]>> = 
     "Great Vibes": ["Noto Serif Tamil", 0.6],
     "Dancing Script": ["Catamaran", 0.8],
     Montserrat: ["Noto Sans Tamil", 0.78],
+    Poppins: ["Noto Sans Tamil", 0.78],
   },
 };
 

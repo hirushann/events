@@ -22,7 +22,7 @@ export async function LegalPage({ kind }: { kind: keyof typeof SECTIONS }) {
     <div className="flex flex-1 flex-col">
       <MarketingHeader />
       <main className="mx-auto grid w-full max-w-2xl flex-1 content-start gap-6 px-4 py-10">
-        <p role="note" className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-100">
+        <p role="note" className="rounded-lg border border-warning/40 bg-warning/10 px-4 py-3 text-sm text-warning">
           {t("draft")}
         </p>
         <div className="grid gap-2">
@@ -36,7 +36,7 @@ export async function LegalPage({ kind }: { kind: keyof typeof SECTIONS }) {
             <p className="leading-relaxed">{t(`${kind}.sections.${key}.body` as never)}</p>
           </section>
         ))}
-        <Link href="/" className="text-sm underline underline-offset-4">
+        <Link href="/" className="tap w-fit text-sm underline underline-offset-4">
           {t("back")}
         </Link>
       </main>

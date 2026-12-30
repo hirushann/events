@@ -46,9 +46,9 @@ export function ConfirmHost({ cancel }: { cancel: string }) {
   return (
     <AlertDialog.Root open={open} onOpenChange={(next) => !next && answer(false)}>
       <AlertDialog.Portal>
-        <AlertDialog.Backdrop className="fixed inset-0 z-[80] bg-ink/40 backdrop-blur-[2px] transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
-        <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-[80] grid w-[min(26rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 gap-3 rounded-2xl border bg-card p-6 shadow-float transition-all data-ending-style:scale-95 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
-          <AlertDialog.Title className="font-heading text-2xl font-semibold">{ask?.title}</AlertDialog.Title>
+        <AlertDialog.Backdrop className="overlay z-[80]" />
+        <AlertDialog.Popup className="dialog z-[80] gap-3">
+          <AlertDialog.Title className="text-lg font-semibold tracking-tight">{ask?.title}</AlertDialog.Title>
           {ask?.body && <AlertDialog.Description className="text-base text-muted-foreground">{ask.body}</AlertDialog.Description>}
           <div className="mt-2 flex flex-wrap justify-end gap-2">
             <Button variant="ghost" size="lg" onClick={() => answer(false)}>

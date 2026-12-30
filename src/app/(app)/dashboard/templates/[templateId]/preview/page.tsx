@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Envelope } from "@/app/e/[slug]/envelope";
+import { sceneFilm } from "@/lib/guest-media";
 import { sceneKind } from "@/app/e/[slug]/scene-kind";
 import { LiveCard } from "@/app/e/[slug]/live-card";
 import { buttonVariants } from "@/components/ui/button";
@@ -35,7 +36,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
   if (!template || !parsed.success) notFound();
   const design = parsed.data;
 
-  let data = sampleData(design.language);
+  let data = sampleData(design.language, template.eventTypes);
   let use: string | undefined;
   if (typeof eventId === "string") {
     const { event, role } = await requireEventAccess(eventId);
@@ -67,6 +68,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
         latin={design.language === "en"}
         entrance={design.entrance}
         palette={design.palette}
+        film={sceneFilm(scene)}
         labels={{ open: scene ? tGuest(`openHint.${scene}`) : tGuest("open"), openLabel: tGuest("openLabel"), mute: tGuest("mute"), unmute: tGuest("unmute"), dear: null }}
       />
       <LiveCard
@@ -78,7 +80,7 @@ export default async function TemplatePreviewPage({ params, searchParams }: Page
         fontsUrl={fontsCssUrl(fontsUsed(design), designText(design, data))}
       />
       <div className="grid gap-1 text-center">
-        <h1 className="text-3xl font-semibold">{template.name}</h1>
+        <h1 className="text-3xl">{template.name}</h1>
         <p className="text-base text-muted-foreground">{keep ? t("keepHint") : t("previewHint")}</p>
       </div>
       <div className="flex flex-wrap items-start justify-center gap-2">

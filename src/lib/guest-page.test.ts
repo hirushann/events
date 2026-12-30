@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_GUEST_PAGE,
@@ -9,6 +10,10 @@ import {
   readCardByLanguage,
   readFunctionNames,
   readGuestPage,
+  PAGE_STYLES,
+  STYLE_TONES,
+  styleTone,
+  titleLines,
   siblingTemplateKey,
   visibleFunctions,
   whatsappNumber,
@@ -54,6 +59,56 @@ describe("guest page settings", () => {
     expect(guestPageSchema.safeParse(dropped).success).toBe(false);
     const duplicated = { ...DEFAULT_GUEST_PAGE, sections: [...DEFAULT_GUEST_PAGE.sections.slice(1), DEFAULT_GUEST_PAGE.sections[1]] };
     expect(guestPageSchema.safeParse(duplicated).success).toBe(false);
+  });
+
+  it("gives a page saved before a section existed that section, at the end", () => {
+    const section = (key: string, visible = true) => ({ key, visible, title: "" });
+    const saved = ["faq", "welcome", "schedule", "venue", "dressCode", "contact"].map((key) => section(key, key !== "faq"));
+    const page = readGuestPage({ sections: saved, welcome: "Hello", dressCode: "", faq: [], contact: DEFAULT_GUEST_PAGE.contact, musicUrl: "" });
+    expect(page.sections).toEqual([...saved, section("story"), section("gifts")]);
+    expect(page.welcome).toBe("Hello");
+    expect(page.style).toBe("classic");
+    expect(page.dressColors).toEqual([]);
+  });
+
+  it("accepts a page style, dress colours and a story photo, and nothing else in their place", () => {
+    const page = (patch: object) => guestPageSchema.safeParse({ ...DEFAULT_GUEST_PAGE, ...patch });
+    for (const style of PAGE_STYLES) expect(page({ style }).success).toBe(true);
+    expect(page({ style: "neon" }).success).toBe(false);
+    expect(page({ dressColors: ["#6A1226", "#c98b8b"] }).success).toBe(true);
+    expect(page({ dressColors: ["red"] }).success).toBe(false);
+    expect(page({ dressColors: Array(7).fill("#000000") }).success).toBe(false);
+    expect(page({ storyPhoto: "https://pub.r2.dev/us.jpg" }).success).toBe(true);
+    expect(page({ storyPhoto: "javascript:alert(1)" }).success).toBe(false);
+    const local = "/uploads/events/evt_1/media/ea6cf4b7-3b0a-4e37-b875-e97b8e7d3229";
+    expect(page({ storyPhoto: `${local}.jpg` }).success).toBe(true);
+    expect(page({ storyPhoto: `${local}.mp3` }).success).toBe(false);
+  });
+
+  it("keeps the colours handed to the opening scene the same as the style's own in themes.css", () => {
+    const css = readFileSync("src/app/e/themes.css", "utf8");
+    for (const [style, tone] of Object.entries(STYLE_TONES)) {
+      const block = css.slice(css.indexOf(`[data-style="${style}"] {`)).split("}")[0];
+      expect(block).toContain(`--g-ground: ${tone.ground};`);
+      expect(block).toContain(`--g-ground-lit: ${tone.lit};`);
+      expect(block).toContain(`--g-leaf: ${tone.paper};`);
+      expect(existsSync(`public/guest/${style}.svg`), style).toBe(true);
+    }
+    expect(styleTone("classic")).toBeUndefined();
+    expect(styleTone("lace")).toBe(STYLE_TONES.lace);
+  });
+
+  it("takes a cover photo only from the event's uploads", () => {
+    const page = (coverPhoto: string) => guestPageSchema.safeParse({ ...DEFAULT_GUEST_PAGE, coverPhoto }).success;
+    expect(page("/uploads/events/evt_1/media/ea6cf4b7-3b0a-4e37-b875-e97b8e7d3229.webp")).toBe(true);
+    expect(page("/uploads/events/evt_1/media/../../secret.jpg")).toBe(false);
+    expect(page("http://example.com/a.jpg")).toBe(false);
+    expect(readGuestPage({ ...DEFAULT_GUEST_PAGE, coverPhoto: undefined }).coverPhoto).toBe("");
+  });
+
+  it("splits a couple's title into two lines and leaves other titles whole", () => {
+    expect(titleLines("Amaya & Dinuk")).toEqual({ lines: ["Amaya", "Dinuk"], joiner: "&" });
+    expect(titleLines("Sahan's 30th birthday")).toEqual({ lines: ["Sahan's 30th birthday"], joiner: null });
   });
 
   it("validates contact details and music URL", () => {

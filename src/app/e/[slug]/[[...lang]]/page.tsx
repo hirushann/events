@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 import { longDate } from "@/lib/datetime";
@@ -85,14 +86,15 @@ export default async function GuestPage({ params, searchParams }: Props) {
 async function Draft({ event, locale, searchParams }: { event: GuestEvent; locale: Locale; searchParams: Props["searchParams"] }) {
   const { preview } = await searchParams;
   const t = await getTranslations({ locale, namespace: "guest.draft" });
+  await connection(); // a preview key expires, so checking it reads the clock: only ever at request time
   if (!isPreview(event.id, preview)) {
     return (
       <Notice lang={locale} title={t("title")}>
         <p>{t("body")}</p>
-        <p className="text-sm text-stone">{t("guestHelp")}</p>
-        <p className="text-sm text-stone">
+        <p className="text-sm text-muted-foreground">{t("guestHelp")}</p>
+        <p className="text-sm text-muted-foreground">
           {t("hostHelp")}{" "}
-          <Link href={`/dashboard/events/${event.id}`} className="font-medium text-ceylon underline underline-offset-4">
+          <Link href={`/dashboard/events/${event.id}`} className="font-medium text-primary underline underline-offset-4">
             {t("hostLink")}
           </Link>
         </p>
@@ -103,7 +105,7 @@ async function Draft({ event, locale, searchParams }: { event: GuestEvent; local
   return (
     <>
       <TabTitle title={event.title} />
-      <p role="status" lang={locale} className="sticky top-0 z-[60] bg-ceylon px-4 py-2 text-center text-sm font-medium text-white">
+      <p role="status" lang={locale} className="sticky top-0 z-[60] bg-primary px-4 py-2 text-center text-sm font-medium text-white">
         {t("banner")}
       </p>
       <GuestView event={event} locale={locale} searchParams={searchParams} preview={String(preview)} />

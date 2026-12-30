@@ -12,8 +12,8 @@ import { makeLanguageCard, setLanguageCard } from "./actions";
 
 export type LanguageCard = { lang: "en" | "si" | "ta"; name: string; designId: string | null };
 
-const popup = "z-50 grid min-w-64 gap-0.5 rounded-xl border bg-card p-1 text-base shadow-lg outline-none";
-const item = "flex cursor-default items-center gap-2 rounded-lg px-2.5 py-2 outline-none select-none data-highlighted:bg-muted [&_svg]:size-4";
+const popup = "popup grid min-w-64 gap-0.5";
+const item = "popup-item";
 
 /**
  * Card designer: which card guests reading the page in another language see. This card can be used for a
@@ -39,7 +39,7 @@ export function LanguageCards({ eventId, designId, cards, flush, onError }: { ev
         <Languages aria-hidden /> {mine.length ? t("cardFor", { language: mine.map((c) => c.name).join(", ") }) : t("button")} <ChevronDown aria-hidden className="opacity-60" />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Positioner align="start" sideOffset={6} className="z-50">
+        <Menu.Positioner align="start" sideOffset={6} className="z-[90]">
           <Menu.Popup className={popup}>
             <p className="max-w-72 px-2.5 py-2 text-sm text-muted-foreground">{t("hint")}</p>
             {cards.map((c) =>

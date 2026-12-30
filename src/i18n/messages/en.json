@@ -1,6 +1,7 @@
 {
   "app": {
     "name": "Lotus & Lamp",
+    "tagline": "Every occasion, beautifully lit.",
     "description": "Digital invitations, RSVPs and event tools for weddings, homecomings and every celebration."
   },
   "languages": {
@@ -12,27 +13,23 @@
   "marketing": {
     "nav": {
       "label": "Home",
-      "how": "Process",
-      "suites": "Suites",
+      "how": "How it works",
+      "suites": "Designs",
       "price": "Pricing",
       "faq": "Questions",
       "signIn": "Sign in",
       "start": "Begin your invitation",
       "currency": "Currency",
-      "dashboard": "Go to dashboard"
+      "dashboard": "Go to dashboard",
+      "features": "Features"
     },
     "hero": {
-      "eyebrow": "Digital invitation atelier · Colombo",
-      "line1": "Invitations",
-      "line2": "as considered as",
-      "line3": "the Poruwa itself.",
-      "body": "Design a card in Sinhala, Tamil or English, send one link to every family on WhatsApp, and watch the replies arrive for each ceremony.",
+      "line1": "Every occasion,",
+      "line2": "beautifully lit.",
+      "body": "Weddings, birthdays, almsgivings and company evenings. Send one link on WhatsApp, in Sinhala, Tamil or English, and see every reply in one place.",
       "start": "Begin your invitation",
       "explore": "See how an invitation unfolds",
-      "badgeNekath": "Nekath ready",
-      "badgeWhatsapp": "WhatsApp guest links",
-      "badgeRsvp": "Live RSVP",
-      "stackLabel": "Sample invitation cards"
+      "stackLabel": "Three invitations made with Lotus & Lamp: a wedding, a first birthday and a company awards night"
     },
     "card": {
       "together": "Together with their families",
@@ -44,7 +41,6 @@
       "sampleVenue": "Mount Lavinia Hotel"
     },
     "anatomy": {
-      "eyebrow": "The anatomy",
       "title": "Every invitation opens in four layers.",
       "hint": "Scroll to open",
       "cover": {
@@ -52,8 +48,8 @@
         "body": "The first thing a family sees: names, a date and a seal that breaks as the card opens."
       },
       "timeline": {
-        "title": "Poruwa & nekath timeline",
-        "body": "Each function with its own auspicious time, shown in Sri Lanka time wherever the guest is."
+        "title": "Functions & timeline",
+        "body": "Each function with its own time, and its nekath when there is one, shown in Sri Lanka time wherever the guest is."
       },
       "venue": {
         "title": "Venue map & dress code",
@@ -68,40 +64,26 @@
       "attend": "Will you attend?",
       "accept": "Joyfully accept",
       "decline": "Regretfully decline",
-      "guests": "Guests"
-    },
-    "ceremonies": {
-      "eyebrow": "One wedding, many ceremonies",
-      "title": "Switch between ceremonies.",
-      "body": "Sri Lankan weddings span days. Each function keeps its own time, venue and dress code inside one invitation.",
-      "tabsLabel": "Ceremonies",
-      "when": "When",
-      "venue": "Venue",
-      "coords": "Coordinates",
-      "dress": "Dress code",
-      "poruwa": {
-        "name": "Poruwa ceremony",
-        "when": "Friday 12 March · nekath 9:41 AM",
-        "venue": "Mount Lavinia Hotel, Colombo",
-        "dress": "Kandyan osariya, ivory and gold"
+      "guests": "Guests",
+      "functions": {
+        "poruwa": {
+          "name": "Poruwa ceremony",
+          "when": "Friday 12 March · nekath 9:41 AM"
+        },
+        "reception": {
+          "name": "Wedding reception",
+          "when": "Friday 12 March · 7:00 PM"
+        },
+        "homecoming": {
+          "name": "Homecoming",
+          "when": "Sunday 14 March · nekath 10:15 AM"
+        }
       },
-      "reception": {
-        "name": "Wedding reception",
-        "when": "Friday 12 March · 7:00 PM",
-        "venue": "Jetwing Lighthouse, Galle",
-        "dress": "Black tie, jewel tones welcome"
-      },
-      "homecoming": {
-        "name": "Homecoming",
-        "when": "Sunday 14 March · nekath 10:15 AM",
-        "venue": "The groom's family home, Kandy",
-        "dress": "Saree and national dress, soft pastels"
-      }
+      "venueName": "Mount Lavinia Hotel, Colombo"
     },
     "seal": {
-      "eyebrow": "Try it",
       "title": "Break the wax seal.",
-      "body": "Type your names and watch your invitation slide out of its envelope, then see how it looks in the family WhatsApp group.",
+      "body": "Pick the occasion, type the names and watch your invitation slide out of its envelope, then see how it looks in the family WhatsApp group.",
       "a": "Your name",
       "b": "Your partner's name",
       "aDefault": "Nethmi",
@@ -132,10 +114,26 @@
         "clear": "Clear",
         "done": "Done",
         "past": "This date has already passed."
+      },
+      "occasion": "Occasion",
+      "names": {
+        "birthday": "Whose birthday is it?",
+        "almsgiving": "In memory of",
+        "corporate": "Company or event name"
+      },
+      "whenPlain": "Date and time",
+      "pills": {
+        "birthday": "From {time}",
+        "almsgiving": "Pirith at {time}",
+        "corporate": "{time} onwards"
+      },
+      "waTitles": {
+        "birthday": "{a}'s birthday · Invitation",
+        "almsgiving": "Almsgiving in memory of {a}",
+        "corporate": "{a} · Invitation"
       }
     },
     "rsvp": {
-      "eyebrow": "What guests see",
       "title": "A reply in under a minute.",
       "body": "Try the RSVP the way an aunt in Melbourne or a cousin in Kurunegala would.",
       "cardTitle": "Will you join us?",
@@ -149,8 +147,8 @@
       "party": "Guests in your party",
       "less": "One fewer guest",
       "more": "One more guest",
-      "note": "A blessing for the couple",
-      "noteDefault": "May your home be filled with laughter and light.",
+      "note": "A note for the hosts",
+      "noteDefault": "So happy for you all. See you there!",
       "music": "Background music",
       "tracks": {
         "traditional": "Traditional instrumental",
@@ -160,29 +158,27 @@
       "pause": "Pause",
       "musicNote": "Visual preview only",
       "send": "Send reply",
-      "sent": "Reply sent. The couple sees it on their dashboard straight away.",
+      "sent": "Reply sent. The hosts see it on their dashboard straight away.",
       "summary": "{count, plural, one {# guest} other {# guests}} · {meal}",
       "edit": "Change reply"
     },
     "suites": {
-      "eyebrow": "Heritage suites",
-      "title": "Designs drawn from Sri Lankan ceremony.",
-      "body": "Every suite comes in Sinhala, Tamil and English, ready to edit.",
-      "filtersLabel": "Filter suites",
-      "inspect": "Inspect {name}",
+      "title": "Designs for every occasion.",
+      "body": "Every design comes in Sinhala, Tamil and English, ready to edit.",
+      "filtersLabel": "Filter designs",
+      "inspect": "Look at {name}",
       "close": "Close",
       "use": "Start with this design",
       "all": "All"
     },
     "process": {
-      "eyebrow": "The atelier process",
       "title": "Three steps from blank card to head count."
     },
     "steps": {
       "title": "From card to head count",
       "design": {
         "title": "Design the card, then make it yours.",
-        "body": "Pick a template in Sinhala, Tamil or English, add your photo, and set the nekath for each function."
+        "body": "Pick a template in Sinhala, Tamil or English, add your photo, and set the time, or the nekath, for each function."
       },
       "share": {
         "title": "Send one link on WhatsApp.",
@@ -190,7 +186,7 @@
       },
       "rsvp": {
         "title": "Families reply in a tap.",
-        "body": "Per person and per function: the Poruwa, the reception, the homecoming. No app and no account."
+        "body": "Per person and per function: the Poruwa and the reception, the pirith and the dana, the awards and the dinner. No app and no account."
       },
       "manage": {
         "title": "You get the numbers.",
@@ -198,9 +194,8 @@
       }
     },
     "pricing": {
-      "eyebrow": "Pricing",
       "title": "Simple pricing, per event.",
-      "body": "Pay once per event. Every plan has every feature; choose by the size of your guest list. Show prices in rupees, or in dollars for family abroad.",
+      "body": "Pay once per event. Choose by the size of your guest list and what you need. Show prices in rupees, or in dollars for family abroad.",
       "placeholder": "Placeholder prices, to be confirmed before launch",
       "perEvent": "per event",
       "popular": "Most chosen",
@@ -212,7 +207,7 @@
         },
         "signature": {
           "name": "Signature",
-          "desc": "For the full wedding."
+          "desc": "For a full wedding or a big celebration."
         },
         "heritage": {
           "name": "Heritage",
@@ -223,15 +218,22 @@
       "unlimited": "Unlimited households",
       "included": {
         "i1": "Every template, in Sinhala, Tamil and English",
-        "i2": "The full card designer and print-ready PDF",
-        "i3": "WhatsApp links, RSVPs and reminders",
-        "i4": "Seating plan and the caterer report"
+        "i2": "The full card designer, WhatsApp links and RSVPs"
+      },
+      "everything": "Everything in {plan}",
+      "everythingAnd": "Everything in {plan}, and:",
+      "features": {
+        "downloads": "Print-ready PNG and PDF",
+        "reminders": "Automatic RSVP reminders",
+        "import": "Guest list import from a spreadsheet",
+        "seating": "Seating plan",
+        "caterer": "Caterer report",
+        "cohosts": "Co-hosts to help you manage"
       },
       "free": "Free to design. Pay when you publish.",
       "methods": "Pay by Visa or Mastercard on the secure payments.lk page."
     },
     "stories": {
-      "eyebrow": "Couple stories",
       "title": "Families who sent theirs.",
       "placeholder": "Placeholder story",
       "imageAlt": "A traditional Sri Lankan wedding ceremony on the Poruwa",
@@ -286,11 +288,15 @@
       "print": {
         "q": "Can I print the card too?",
         "a": "Yes. Download it as a PNG or a print-ready PDF."
+      },
+      "occasions": {
+        "q": "Is it only for weddings?",
+        "a": "No. Weddings, engagements, homecomings, birthdays, almsgivings and company events all work the same way: one link per household, and replies for each function."
       }
     },
     "cta": {
       "title": "Your invitation is waiting to be written.",
-      "body": "Create a free account, and your event opens ready for names, nekath and guests.",
+      "body": "Create a free account, and your event opens ready for names, times and guests.",
       "start": "Begin your invitation",
       "signIn": "I already have an account",
       "free": "Free to design. Pay when you publish."
@@ -308,6 +314,147 @@
       "about": "Lotus & Lamp is named for the lotus and the oil lamp lit to open every Sri Lankan occasion. Design a digital invitation for a wedding, engagement, homecoming, birthday or almsgiving, share one link on WhatsApp, collect replies and manage your guest list, in Sinhala, Tamil and English.",
       "helpTitle": "Help",
       "whatsapp": "WhatsApp"
+    },
+    "samples": {
+      "birthday": {
+        "together": "Come and celebrate",
+        "names": "Senuli",
+        "request": "turning one, with cake, games and all her favourite people",
+        "venue": "Waters Edge, Battaramulla"
+      },
+      "almsgiving": {
+        "together": "In loving memory of",
+        "names": "Ananda Perera",
+        "request": "his family invites you to an evening of pirith and the seventh-day almsgiving",
+        "venue": "The family home, Nugegoda"
+      },
+      "corporate": {
+        "together": "You are cordially invited to",
+        "names": "Annual Awards Night",
+        "request": "an evening honouring a year of good work, with dinner to follow",
+        "venue": "Cinnamon Grand, Colombo"
+      }
+    },
+    "occasions": {
+      "title": "One home for every occasion.",
+      "body": "A Poruwa and a homecoming, a first birthday, an almsgiving, a company awards night. Each keeps its own functions, times, venues and dress code inside one invitation.",
+      "tabsLabel": "Occasions",
+      "functions": "Functions",
+      "when": "When",
+      "venue": "Venue",
+      "dress": "Dress code",
+      "items": {
+        "wedding": {
+          "name": "Wedding",
+          "functions": "Poruwa ceremony · Reception",
+          "when": "Friday 12 March · nekath 9:41 AM",
+          "venue": "Mount Lavinia Hotel, Colombo",
+          "dress": "Kandyan osariya, ivory and gold"
+        },
+        "homecoming": {
+          "name": "Homecoming",
+          "functions": "Homecoming lunch",
+          "when": "Sunday 14 March · nekath 10:15 AM",
+          "venue": "The groom's family home, Kandy",
+          "dress": "Saree and national dress, soft pastels"
+        },
+        "birthday": {
+          "name": "Birthday",
+          "functions": "Cake cutting · Garden party",
+          "when": "Saturday 3 April · 4:00 PM",
+          "venue": "Waters Edge, Battaramulla",
+          "dress": "Bright and comfortable; little ones welcome"
+        },
+        "almsgiving": {
+          "name": "Almsgiving",
+          "functions": "Evening pirith · Morning dana",
+          "when": "Saturday 17 April · 6:30 PM",
+          "venue": "The family home, Nugegoda",
+          "dress": "White, please"
+        },
+        "corporate": {
+          "name": "Company event",
+          "functions": "Awards · Dinner",
+          "when": "Friday 7 May · 7:00 PM",
+          "venue": "Cinnamon Grand, Colombo",
+          "dress": "Business formal"
+        }
+      }
+    },
+    "glance": {
+      "label": "At a glance",
+      "languages": {
+        "title": "Three languages",
+        "body": "Every design in Sinhala, Tamil and English. Guests read it in their own."
+      },
+      "link": {
+        "title": "One link per household",
+        "body": "Sent from your own WhatsApp. Each family sees its own names."
+      },
+      "noapp": {
+        "title": "No app, no account",
+        "body": "Guests open the link and reply in under a minute."
+      },
+      "nekath": {
+        "title": "Nekath times",
+        "body": "Each function keeps its own time, shown in Sri Lanka time wherever the guest is."
+      }
+    },
+    "host": {
+      "title": "And for you, everything after the card.",
+      "body": "The invitation is only the beginning. Behind it sit the guest list, the replies and the head count, kept in one place until the day.",
+      "features": {
+        "households": {
+          "title": "A guest list by household",
+          "body": "Invite families, not phone numbers. Add them one by one, or bring a list in from Excel or Google Sheets."
+        },
+        "track": {
+          "title": "See who has opened it",
+          "body": "Each household has its own link, so you know who it was sent to, who has opened it and who has replied."
+        },
+        "reminders": {
+          "title": "Reminders for the quiet ones",
+          "body": "A gentle reminder goes only to the households that have not replied yet."
+        },
+        "seating": {
+          "title": "A seating plan",
+          "body": "Set out the tables for each function and seat the guests who are coming."
+        },
+        "cohosts": {
+          "title": "Plan it together",
+          "body": "Invite your partner, parents or planner with a link, and work on the same event."
+        },
+        "print": {
+          "title": "Print it too",
+          "body": "Download the same card as a PNG or a print-ready PDF, for the relatives who would like one in hand."
+        }
+      },
+      "mock": {
+        "label": "A sample of the replies page: head count for each function, and which households have replied",
+        "title": "Replies",
+        "progress": "{replied} of {total} households",
+        "coming": "{count} coming",
+        "stage": {
+          "replied": "Replied",
+          "opened": "Opened",
+          "sent": "Sent"
+        },
+        "reminder": "A reminder goes to the {count} households still to reply.",
+        "rows": {
+          "r1": {
+            "name": "Silva household",
+            "detail": "4 guests coming"
+          },
+          "r2": {
+            "name": "Fernando household",
+            "detail": "Opened yesterday"
+          },
+          "r3": {
+            "name": "Jayasuriya household",
+            "detail": "Sent on WhatsApp"
+          }
+        }
+      }
     }
   },
   "login": {
@@ -347,7 +494,9 @@
       "resetInvalid": "This reset link has expired or was already used. Ask for a new one.",
       "currentPasswordWrong": "Your current password isn't right.",
       "currentPasswordRequired": "Enter your current password.",
-      "confirmDelete": "Type DELETE to confirm."
+      "confirmDelete": "Type DELETE to confirm.",
+      "accountDisabled": "This account has been disabled. Contact support if you think that's a mistake.",
+      "signupsClosed": "New accounts can't be created right now."
     },
     "forgot": "Forgot password?",
     "forgotTitle": "Reset your password",
@@ -367,7 +516,8 @@
       "button": "Choose a new password",
       "ignore": "If you didn't ask for this, you can ignore this email; your password stays the same."
     },
-    "planNote": "You chose the {plan} plan. Create your account first; you pay when you are ready to publish."
+    "planNote": "You chose the {plan} plan. Create your account first; you pay when you are ready to publish.",
+    "signupsClosed": "New accounts can't be created right now. If you already have one, sign in."
   },
   "nav": {
     "label": "Main",
@@ -379,6 +529,7 @@
     "cancel": "Cancel",
     "flash": {
       "applied": "Template applied. This is now the card your guests see.",
+      "passwordChanged": "Your password has been changed.",
       "deleted": "Event deleted.",
       "undo": "Undo",
       "restored": "Event restored.",
@@ -418,12 +569,11 @@
           "body": "Open Seating, choose a function and set up its tables. Drag guests to a table, tap a guest and then a table, or let the app seat everyone for you."
         }
       }
-    }
+    },
+    "admin": "Admin"
   },
   "dashboard": {
-    "comingSoon": "Coming soon.",
-    "account": "Account",
-    "signedInAs": "Signed in as {email}"
+    "account": "Account"
   },
   "events": {
     "new": "New event",
@@ -738,7 +888,6 @@
     "invalidPhone": "Enter a valid phone number.",
     "invalidEmail": "Enter a valid email address.",
     "audioType": "Use an MP3 or M4A file.",
-    "membersRequired": "Add at least one member.",
     "seatCapTooSmall": "Must be at least the number of members.",
     "tooMany": "Too many.",
     "fileType": "Use a .csv or .xlsx file.",
@@ -788,7 +937,19 @@
       "title": "Something went wrong",
       "body": "This page couldn't load, often because the connection dropped. Nothing you saved is lost.",
       "retry": "Try again"
-    }
+    },
+    "adminAccount": "Admin accounts can't be disabled here.",
+    "invalidNumber": "Enter a whole number above zero.",
+    "priceOrder": "Must cost more than the plan below it.",
+    "limitOrder": "Must hold at least as many as the plan below it.",
+    "planFeature": "That isn't part of this event's plan.",
+    "featureOrder": "A larger plan must include everything the plan below it has.",
+    "couponUnknown": "That code isn't valid.",
+    "couponExpired": "That coupon has expired.",
+    "couponUsedUp": "That coupon has been used up.",
+    "couponTaken": "There is already a coupon with this code.",
+    "couponCodeFormat": "Use 3 to 32 letters and numbers.",
+    "couponPercent": "A percentage can't be more than 100."
   },
   "design": {
     "filterType": "Event",
@@ -808,7 +969,6 @@
     "pickTemplate": "Pick a template to start",
     "use": "Use this template",
     "confirmReplace": "Replace your current design with this template? Your changes will be lost.",
-    "changeTemplate": "Change template",
     "preview": "Invitation preview",
     "save": "Save",
     "saving": "Saving…",
@@ -827,9 +987,7 @@
       "background": "Background"
     },
     "elements": "Edit text and images",
-    "selectHint": "Tap something on the card, or pick it here.",
     "image": "Image",
-    "shapeHint": "Shapes follow the colours above.",
     "content": "Text",
     "placeholders": "Add an event detail (filled in automatically):",
     "placeholder": {
@@ -1011,6 +1169,8 @@
         "lamp": "Light the lamp (guest lights three wicks)",
         "betel": "Betel leaf offering",
         "airmail": "Airmail letter",
+        "ribbon": "Ribbon bow (unties at a tap)",
+        "seal": "Sealed envelope (wax seal)",
         "none": "None (the card shows straight away)"
       }
     },
@@ -1093,7 +1253,7 @@
       "hex": "Colour code"
     },
     "confirmReplaceYes": "Replace design",
-    "downloadNeedsPlan": "PNG and PDF downloads come with a plan. Designing and previewing stay free.",
+    "downloadNeedsPlan": "PNG and PDF downloads come with a plan that includes them. Designing and previewing stay free.",
     "choosePlan": "See plans"
   },
   "guest": {
@@ -1102,15 +1262,21 @@
     "openHint": {
       "lamp": "Touch each wick to light the lamp",
       "betel": "Tap to receive the invitation",
-      "airmail": "Tap to tear it open"
+      "airmail": "Tap to tear it open",
+      "ribbon": "Tap the bow to untie it",
+      "seal": "Tap the seal to open"
     },
     "dear": "Dear {name},",
     "invited": "You're invited",
+    "scroll": "Scroll down",
+    "dressColors": "Colours for the day",
     "sections": {
       "welcome": "Welcome",
       "schedule": "Programme",
       "venue": "Venue",
       "dressCode": "Dress code",
+      "story": "Our story",
+      "gifts": "Gifts",
       "faq": "Questions",
       "contact": "Contact"
     },
@@ -1278,6 +1444,41 @@
     "helperDraftNote": "The owner or a co-host publishes the invitation; the links open after that."
   },
   "guestPage": {
+    "style": "Page style",
+    "styleHint": "How the whole guest page looks. Classic keeps a quiet page under your card; the others turn the page itself into the invitation, with a full-screen opening and its own colours.",
+    "cover": "Cover photo",
+    "coverHint": "Shown behind the names when the page opens, under a soft wash of the style's colour so the words stay readable. A tall photo works best. Without one, the style's own artwork is shown.",
+    "addCover": "Add a cover photo",
+    "changeCover": "Change the cover photo",
+    "removeCover": "Remove the cover photo",
+    "colorShade": "Shade and brightness",
+    "colorHue": "Hue",
+    "colorHex": "Colour code",
+    "dressColors": "Colours for the day",
+    "dressColorsHint": "Up to six colours shown as swatches under the dress code, for example the shades you'd like guests to wear.",
+    "dressColorN": "Colour {n}",
+    "removeColor": "Remove colour {n}",
+    "addColor": "Add a colour",
+    "story": "Story and gifts",
+    "storyText": "Your story",
+    "storyHint": "A few lines about the two of you, or about the occasion. Shown with the photo.",
+    "addPhoto": "Add a photo",
+    "changePhoto": "Change the photo",
+    "removePhoto": "Remove the photo",
+    "gifts": "A note about gifts",
+    "giftsHint": "For example, that your presence is the gift. Left blank, the section is not shown.",
+    "styles": {
+      "classic": "Classic",
+      "velvet": "Velvet",
+      "lace": "Lace",
+      "garden": "Garden"
+    },
+    "styleNotes": {
+      "classic": "White page under the card",
+      "velvet": "Deep wine and ivory",
+      "lace": "Ivory with burgundy script",
+      "garden": "Sage green with arches"
+    },
     "sections": "Sections",
     "sectionsHint": "Show, hide and reorder what guests see. Default titles are translated for each guest; a title you write is shown as written.",
     "show": "Show",
@@ -1521,6 +1722,7 @@
     "pending": "Awaiting reply",
     "noFunctions": "Add a function on the Overview tab first.",
     "functionCounts": "{attending} attending · {declined} declined · {pending} awaiting reply · {invited} invited",
+    "catererLocked": "The caterer report isn't part of this event's plan. See plans.",
     "catererPdf": "Caterer report (PDF)",
     "answers": "Answers",
     "wholeEvent": "Whole event",
@@ -1664,7 +1866,208 @@
     "reject": "Reject",
     "confirmApprove": "Mark this request as paid and add the credits?",
     "signups": "Sign-ups from links ({count})",
-    "signupsHint": "Accounts created after following a tracked link, such as “Create your own invitation” on a guest page (invite:event-link)."
+    "signupsHint": "Accounts created after following a tracked link, such as “Create your own invitation” on a guest page (invite:event-link).",
+    "heading": "Admin",
+    "nav": {
+      "label": "Admin sections",
+      "back": "Back to my events",
+      "title": "Admin",
+      "group": {
+        "activity": "Activity",
+        "selling": "Selling",
+        "setup": "Setup"
+      },
+      "overview": "Overview",
+      "users": "Users",
+      "events": "Events",
+      "payments": "Payments",
+      "settings": "Messaging",
+      "templates": "Templates",
+      "plans": "Plans and prices",
+      "site": "Site settings",
+      "coupons": "Coupons",
+      "logs": "Error log"
+    },
+    "stats": {
+      "users": "Host accounts",
+      "usersNote": "{count} new in the last 7 days",
+      "events": "Events",
+      "eventsNote": "{published} published · {draft} draft",
+      "households": "Households invited",
+      "householdsNote": "Across every event",
+      "revenue": "Paid in",
+      "revenueNote": "{paid} paid · {pending} pending"
+    },
+    "latestUsers": "Latest sign-ups",
+    "latestPayments": "Latest payments",
+    "byPlan": "Events by plan",
+    "messages": "Messages sent",
+    "channel": {
+      "WHATSAPP": "WhatsApp",
+      "SMS": "SMS",
+      "EMAIL": "Email"
+    },
+    "none": "Nothing yet.",
+    "viewAll": "View all",
+    "privacy": "Guest names and phone numbers are not shown here. They belong to each event's hosts.",
+    "search": "Search",
+    "searchUsers": "Search by name or email",
+    "searchEvents": "Search by title or link",
+    "searchPayments": "Search by email or reference",
+    "all": "All",
+    "filter": "Filter by status",
+    "noResults": "Nothing matches.",
+    "range": "{from}–{to} of {total}",
+    "prev": "Previous",
+    "next": "Next",
+    "planItem": "{plan} plan",
+    "direct": "Direct",
+    "notVerified": "Email not verified",
+    "cols": {
+      "user": "Account",
+      "joined": "Joined",
+      "events": "Events",
+      "plan": "Plan",
+      "source": "Came from",
+      "event": "Event",
+      "status": "Status",
+      "owner": "Owner",
+      "households": "Households",
+      "created": "Created",
+      "date": "Date",
+      "item": "For",
+      "amount": "Amount",
+      "reference": "Reference",
+      "actions": "Actions",
+      "template": "Template",
+      "style": "Style",
+      "language": "Language",
+      "cards": "Cards made",
+      "coupon": "Coupon",
+      "discount": "Discount",
+      "used": "Used",
+      "given": "Taken off so far",
+      "lastDay": "Last day"
+    },
+    "paymentStatus": {
+      "PAID": "Paid",
+      "PENDING": "Pending",
+      "FAILED": "Failed",
+      "REFUNDED": "Refunded"
+    },
+    "planFor": "Plan for {event}",
+    "planConfirm": "Move {event} to the {plan} plan? No payment is taken or recorded.",
+    "planChange": "Change plan",
+    "planChanged": "Plan changed to {plan}.",
+    "disable": "Disable",
+    "enable": "Enable",
+    "disableConfirm": "Disable {who}? They will be signed out and can't sign in until you enable the account again. Their events and guest pages stay online.",
+    "disabledDone": "{who} is disabled.",
+    "enabled": "{who} can sign in again.",
+    "disabledChip": "Disabled",
+    "month": {
+      "title": "Last 30 days",
+      "summary": "{users, plural, one {# new account} other {# new accounts}} · {events, plural, one {# new event} other {# new events}} · {revenue} paid in",
+      "chart": "{users, plural, one {# new account} other {# new accounts}} in the last 30 days, shown by day",
+      "axis": "Sign-ups a day (most: {peak})",
+      "today": "Today"
+    },
+    "plans": {
+      "features": "Features",
+      "featuresHint": "Tick what each plan includes. A larger plan always has everything a smaller one has. An event on a plan without a feature sees it locked, with a link to upgrade; the home page and the plan page list each plan's features from here.",
+      "feature": "Feature",
+      "intro": "What each plan costs, how many households it holds and which features it includes. The home page, checkout, the guest-list limit and the feature locks all read from here.",
+      "LKR": "Price (LKR)",
+      "USD": "Price (USD)",
+      "households": "Households",
+      "householdsHint": "Leave blank for no limit.",
+      "save": "Save changes",
+      "saved": "Prices saved.",
+      "effect": "Takes effect at once. Payments already made don't change."
+    },
+    "site": {
+      "support": "Support contact",
+      "supportHint": "Shown in the footer, the help menu and after a payment problem.",
+      "whatsapp": "WhatsApp number",
+      "whatsappHint": "With the country code, e.g. +94 77 123 4567. Leave blank to hide it.",
+      "email": "Email",
+      "emailHint": "Leave blank to hide it.",
+      "signups": "New accounts",
+      "signupsHint": "Turn off to stop new sign-ups. Existing hosts and guest pages are not affected.",
+      "signupsOpen": "Anyone can create an account",
+      "save": "Save settings",
+      "saved": "Settings saved."
+    },
+    "catalogue": {
+      "intro": "{shown} of {total} templates are offered to hosts. Hiding one removes it from the gallery and the home page; cards already made from it stay as they are.",
+      "live": "Shown",
+      "off": "Hidden",
+      "hide": "Hide",
+      "show": "Show",
+      "hideConfirm": "Hide {name}? Hosts will no longer see it in the gallery. Cards already made from it are not affected.",
+      "hidden": "{name} is hidden.",
+      "shown": "{name} is shown again."
+    },
+    "logs": {
+      "intro": "Errors the server hit while showing a page, running an action or sending something. The same error is listed once, with how many times it happened. An error not seen for 90 days is removed.",
+      "search": "Search the message or the address",
+      "empty": "No errors recorded. Nothing has gone wrong on the server.",
+      "lastSeen": "Last seen",
+      "error": "Error",
+      "source": "Kind",
+      "times": "Times",
+      "firstSeen": "First seen {date}",
+      "details": "Technical details",
+      "remove": "Remove",
+      "removed": "Entry removed.",
+      "clear": "Clear the log",
+      "clearConfirm": "Clear the error log? Every entry is removed; new errors are still recorded.",
+      "cleared": "Error log cleared.",
+      "recent": "{count, plural, one {# error} other {# different errors}} in the last 24 hours.",
+      "view": "View the error log",
+      "sources": {
+        "PAGE": "Page",
+        "ACTION": "Action",
+        "ROUTE": "API route",
+        "PROXY": "Proxy",
+        "TASK": "Background"
+      }
+    },
+    "coupons": {
+      "new": "New coupon",
+      "newHint": "Hosts enter the code when they pay for a plan. It takes the discount off what they would pay, including an upgrade.",
+      "code": "Code",
+      "codeHint": "Letters and numbers, at least 3. Saved in capitals.",
+      "kind": "Discount",
+      "percent": "Percent off",
+      "fixed": "Rupees off",
+      "valuePercent": "Percent (1–100)",
+      "valueFixed": "Amount (LKR)",
+      "maxUses": "Uses allowed",
+      "maxUsesHint": "Leave blank for no limit. A use is a paid checkout.",
+      "expires": "Last day",
+      "expiresHint": "Leave blank for no end date.",
+      "pickDay": "Pick a date",
+      "create": "Create coupon",
+      "created": "Coupon created.",
+      "none": "No coupons yet. Create one above and give the code to a host.",
+      "off": "{value}% off",
+      "offFixed": "{value} off",
+      "uses": "{used} of {max}",
+      "usesOpen": "{used, plural, =0 {Not used yet} one {# use} other {# uses}}",
+      "noEnd": "No end date",
+      "live": "Working",
+      "stopped": "Switched off",
+      "expired": "Expired",
+      "usedUp": "Used up",
+      "turnOff": "Switch off",
+      "turnOn": "Switch on",
+      "offConfirm": "Switch off {code}? It stops working at checkout straight away. Hosts who already paid with it keep their discount.",
+      "turnedOff": "{code} is switched off.",
+      "turnedOn": "{code} works again.",
+      "usedOn": "Coupon {code}: {discount} off",
+      "intro": "A 100% coupon gives the plan without a card payment."
+    }
   },
   "messages": {
     "channels": "Channels",
@@ -1785,7 +2188,6 @@
     "newPassword": "New password",
     "confirmPassword": "Confirm new password",
     "changePassword": "Change password",
-    "passwordChanged": "Your password has been changed.",
     "saving": "Saving…",
     "dangerTitle": "Delete account",
     "dangerBody": "This signs you out and removes your account. Events you own are deleted and their guest links stop working. You can't undo this.",
@@ -1823,7 +2225,6 @@
     "start": "Create your first event",
     "browseTemplates": "Browse templates first",
     "checklistTitle": "Getting started",
-    "checklistHint": "A few steps before you send your invitation.",
     "progress": "{done} of {total} done",
     "items": {
       "functions": "Add your functions (date, time, venue)",
@@ -1963,6 +2364,22 @@
     "home": "Back to home"
   },
   "plans": {
+    "features": {
+      "downloads": "Print-ready PNG and PDF",
+      "reminders": "Automatic RSVP reminders",
+      "import": "Guest list import from a spreadsheet",
+      "seating": "Seating plan",
+      "caterer": "Caterer report",
+      "cohosts": "Co-hosts to help you manage"
+    },
+    "everything": "Everything in {plan}",
+    "everythingAnd": "Everything in {plan}, and:",
+    "lock": {
+      "title": "{feature} isn't part of the {plan} plan.",
+      "body": "It comes with the {plan} plan and above. Upgrading costs only the difference.",
+      "none": "It isn't available on any plan right now.",
+      "cta": "See plans"
+    },
     "names": {
       "FREE": "Free",
       "ESSENTIAL": "Essential",
@@ -2006,7 +2423,15 @@
     "backToEvent": "Back to the event",
     "planItem": "{plan} plan",
     "phoneOptional": "Phone (optional)",
-    "publishNow": "Publish the invitation now"
+    "publishNow": "Publish the invitation now",
+    "coupon": "Coupon code",
+    "couponOptional": "Coupon code (optional)",
+    "couponApply": "Apply",
+    "couponRemove": "Remove",
+    "couponApplied": "{code} applied: {discount} off.",
+    "couponFree": "{code} applied: this plan is free for you.",
+    "payFree": "Get the {plan} plan",
+    "priceWas": "Was {price}"
   },
   "receipt": {
     "title": "Receipt",

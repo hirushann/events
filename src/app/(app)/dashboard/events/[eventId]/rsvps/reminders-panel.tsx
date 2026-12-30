@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { ask } from "@/components/confirm";
 import { MessageCircle, Send } from "lucide-react";
 import { useTranslations } from "next-intl";
@@ -32,6 +33,7 @@ export function RemindersPanel({
   whatsapp,
   published,
   log,
+  emailLock,
 }: {
   eventId: string;
   canEdit: boolean;
@@ -44,7 +46,8 @@ export function RemindersPanel({
   /** Households that have not replied, have a phone number and were not reminded on WhatsApp today. */
   whatsapp: QueueItem[];
   published: boolean;
-  log: { sent: number; failed: number; queued: number; recentFailures: { to: string; at: string; error: string }[] };
+  log: { sent: number; failed: number; queued: number; recentFailures: { to: string; at: string; error: string }[] };  /** Shown instead of the email schedule when the event's plan has no automatic reminders. */
+  emailLock?: ReactNode;
 }) {
   const t = useTranslations("rsvpDashboard.reminders");
   const errorText = useErrorText();
@@ -63,8 +66,8 @@ export function RemindersPanel({
   };
 
   return (
-    <section className="grid gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6" aria-labelledby="reminders">
-      <h2 id="reminders" className="text-lg font-semibold">{t("title")}</h2>
+    <section className="grid gap-4 panel panel-pad" aria-labelledby="reminders">
+      <h2 id="reminders" className="text-lg">{t("title")}</h2>
       {!hasDeadline && <p className="text-base text-muted-foreground">{t("needsDeadline")}</p>}
       {closed && <p className="text-base text-muted-foreground">{t("closed")}</p>}
       <p className="text-base text-muted-foreground">
@@ -88,6 +91,8 @@ export function RemindersPanel({
       )}
       <h3 className="font-semibold">{t("emailTitle")}</h3>
 
+      {emailLock ?? (
+        <>
       <form onSubmit={save} noValidate className="grid gap-2">
         <Field id="reminder-days" label={t("days")} hint={scheduled ? t("daysHint") : t("notScheduled")}>
           <div className="flex gap-2">
@@ -114,8 +119,11 @@ export function RemindersPanel({
         <p className="text-base text-muted-foreground tabular-nums">{t("log", { sent: log.sent, failed: log.failed, queued: log.queued })}</p>
       </div>
 
+        </>
+      )}
+
       {notice && (
-        <p role={notice.error ? "alert" : "status"} className={notice.error ? "text-base text-destructive" : "text-base text-emerald-700 dark:text-emerald-400"}>
+        <p role={notice.error ? "alert" : "status"} className={notice.error ? "text-base text-destructive" : "text-base text-success"}>
           {notice.text}
         </p>
       )}

@@ -1,3 +1,5 @@
+import { FeatureLock } from "@/components/feature-lock";
+import { eventHas } from "@/server/features";
 import { utcToZoned } from "@/lib/datetime";
 import { CEREMONY_TYPES } from "@/lib/events";
 import { requireEventAccess } from "@/server/access";
@@ -44,6 +46,7 @@ export default async function EventSettingsPage({ params }: PageProps<"/dashboar
         members={members.map((m) => ({ id: m.id, name: m.user.name ?? "", email: m.user.email, role: m.role, you: m.userId === userId }))}
         canManage={role === "OWNER"}
         invite={createCohostInvite.bind(null, id)}
+        inviteLock={(await eventHas(event.plan, "cohosts")) ? undefined : <FeatureLock eventId={event.id} plan={event.plan} feature="cohosts" compact />}
         remove={removeMember.bind(null, id)}
       />
       {role === "OWNER" && <DeleteEventButton action={deleteEvent.bind(null, id)} title={event.title} />}

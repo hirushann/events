@@ -113,8 +113,8 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
             pending && "pointer-events-none opacity-60",
           )}
         >
-          <span className="grid size-12 place-items-center rounded-full bg-paper ring-1 ring-brass/30">
-            <FileUp className="size-5 text-brass" aria-hidden />
+          <span className="grid size-12 place-items-center rounded-full bg-accent">
+            <FileUp className="size-5 text-nelum" aria-hidden />
           </span>
           <span className="font-medium">{pending ? t("import.reading") : t("import.drop")}</span>
           <span className="text-sm text-muted-foreground">{t("import.fileHint")}</span>
@@ -134,7 +134,7 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
         </a>
         <div className="grid gap-2 border-t pt-4">
           <label htmlFor="import-paste" className="text-base font-medium">{t("import.paste")}</label>
-          <Textarea id="import-paste" rows={4} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={t("import.pastePlaceholder")} className="font-mono text-sm" />
+          <Textarea id="import-paste" rows={4} value={pasted} onChange={(e) => setPasted(e.target.value)} placeholder={t("import.pastePlaceholder")} className="font-mono" />
           <span className="text-sm text-muted-foreground">{t("import.pasteHint")}</span>
           <Button variant="outline" size="lg" className="justify-self-start" pending={pending} disabled={!pasted.trim()} onClick={takePasted}>
             <ClipboardPaste aria-hidden /> {t("import.usePasted")}
@@ -178,9 +178,9 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
 
       {report && (
         <div role="status" className="flex flex-wrap gap-2 text-base">
-          <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-emerald-900 dark:bg-emerald-900/40 dark:text-emerald-100">{t("import.ready", { count: count("ok") })}</span>
-          <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-amber-900 dark:bg-amber-900/40 dark:text-amber-100">{t("import.duplicates", { count: count("duplicate") })}</span>
-          <span className="rounded-full bg-rose-100 px-2.5 py-0.5 text-rose-900 dark:bg-rose-900/40 dark:text-rose-100">{t("import.errors", { count: count("error") })}</span>
+          <span className="rounded-full bg-success/10 px-2.5 py-0.5 text-success">{t("import.ready", { count: count("ok") })}</span>
+          <span className="rounded-full bg-warning/10 px-2.5 py-0.5 text-warning">{t("import.duplicates", { count: count("duplicate") })}</span>
+          <span className="rounded-full bg-destructive/10 px-2.5 py-0.5 text-destructive">{t("import.errors", { count: count("error") })}</span>
         </div>
       )}
 
@@ -198,7 +198,7 @@ export function ImportPanel({ eventId, onDone }: { eventId: string; onDone: () =
             {body.slice(0, PREVIEW_ROWS).map((r, i) => {
               const s = status.get(i + 2);
               return (
-                <tr key={i} className={cn("border-t", s?.status === "error" && "bg-rose-50 dark:bg-rose-950/30", s?.status === "duplicate" && "bg-amber-50 dark:bg-amber-950/30")}>
+                <tr key={i} className={cn("border-t", s?.status === "error" && "bg-destructive/5", s?.status === "duplicate" && "bg-warning/10")}>
                   <td className="p-2 text-muted-foreground">{i + 2}</td>
                   {IMPORT_FIELDS.filter((f) => mapping[f] >= 0).map((f) => <td key={f} className="max-w-48 truncate p-2">{r[mapping[f]]}</td>)}
                   {report && <td className="p-2">{s && s.status !== "ok" ? problems(s) : "✓"}</td>}

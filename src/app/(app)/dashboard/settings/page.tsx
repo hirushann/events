@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { prototypeMode } from "@/lib/flags";
 import { householdLimit } from "@/lib/plans";
+import { planInfo } from "@/server/settings";
 import { requireUserId } from "@/server/access";
 import { isPlatformAdmin } from "@/server/admin";
 import { signOut } from "@/server/auth";
@@ -16,10 +16,11 @@ export const generateMetadata = pageTitle("nav", "settings");
 // mode, where the admin page has WhatsApp/SMS and top-ups to manage).
 export default async function SettingsPage() {
   const userId = await requireUserId();
-  const [t, format, admin, user] = await Promise.all([
+  const [t, format, admin, plans, user] = await Promise.all([
     getTranslations(),
     getFormatter(),
     isPlatformAdmin(),
+    planInfo(),
     db.user.findUniqueOrThrow({ where: { id: userId }, select: { name: true, email: true } }),
   ]);
   // Plans are per event, so the Plan section lists the events this user owns (scoped by membership), with how
@@ -38,11 +39,11 @@ export default async function SettingsPage() {
     }),
     db.user.findUniqueOrThrow({ where: { id: userId }, select: { intendedPlan: true } }),
   ]);
-  const section = "grid gap-4 rounded-2xl border bg-card p-5 shadow-xs sm:p-6";
+  const section = "panel panel-split";
   return (
     <div className="grid w-full gap-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-4xl font-semibold">{t("nav.settings")}</h1>
+        <h1 className="text-4xl">{t("nav.settings")}</h1>
         {/* Wider screens sign out from the sidebar; phones have no sidebar, so the button lives here. */}
         <form
           className="md:hidden"
@@ -51,38 +52,39 @@ export default async function SettingsPage() {
             await signOut({ redirectTo: "/" });
           }}
         >
-          <Button type="submit" variant="outline">
+          <Button type="submit" variant="outline" size="lg">
             {t("nav.signOut")}
           </Button>
         </form>
       </div>
       <section aria-labelledby="profile-title" className={section}>
-        <h2 id="profile-title" className="font-semibold">{t("account.profile")}</h2>
-        <ProfileForm name={user.name ?? ""} email={user.email} />
+        <h2 id="profile-title" className="text-lg">{t("account.profile")}</h2>
+        <div className="max-w-lg"><ProfileForm name={user.name ?? ""} email={user.email} /></div>
       </section>
       <section aria-labelledby="password-title" className={section}>
-        <h2 id="password-title" className="font-semibold">{t("account.passwordTitle")}</h2>
-        <PasswordForm />
+        <h2 id="password-title" className="text-lg">{t("account.passwordTitle")}</h2>
+        <div className="max-w-lg"><PasswordForm /></div>
       </section>
       <section aria-labelledby="plan-title" className={section}>
-        <div className="grid gap-1">
-          <h2 id="plan-title" className="font-semibold">{t("account.planTitle")}</h2>
+        <div className="grid content-start gap-1">
+          <h2 id="plan-title" className="text-lg">{t("account.planTitle")}</h2>
           <p className="text-base text-muted-foreground">{t("account.planBody")}</p>
+        </div>
+        <div className="grid content-start gap-3">
           {account.intendedPlan && account.intendedPlan !== "FREE" && (
             <p className="text-base text-muted-foreground">{t("account.signupPlan", { plan: t(`plans.names.${account.intendedPlan}`) })}</p>
           )}
-        </div>
         {owned.length === 0 ? (
           <p className="text-base text-muted-foreground">{t("account.planNone")}</p>
         ) : (
           <ul className="divide-y rounded-xl border">
             {owned.map((event) => {
-              const limit = householdLimit(event.plan);
+              const limit = householdLimit(event.plan, plans);
               const count = event._count.households;
               return (
-                <li key={event.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2.5">
+                <li key={event.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
                   <div className="grid min-w-0">
-                    <Link href={`/dashboard/events/${event.id}`} className="truncate font-medium underline-offset-4 hover:underline">
+                    <Link href={`/dashboard/events/${event.id}`} className="tap truncate font-medium underline-offset-4 hover:underline">
                       {event.title}
                     </Link>
                     <span className="text-sm text-muted-foreground">
@@ -94,7 +96,7 @@ export default async function SettingsPage() {
                       {t(`plans.names.${event.plan}`)}
                     </span>
                     {event.plan !== "HERITAGE" && (
-                      <Link href={`/dashboard/events/${event.id}/plan`} className={buttonVariants({ variant: "outline", size: "sm" })}>
+                      <Link href={`/dashboard/events/${event.id}/plan`} className={buttonVariants({ variant: "outline", size: "lg" })}>
                         {t(event.plan === "FREE" ? "account.planChoose" : "account.planUpgrade")}
                       </Link>
                     )}
@@ -104,9 +106,10 @@ export default async function SettingsPage() {
             })}
           </ul>
         )}
+        </div>
       </section>
       <section aria-labelledby="receipts-title" className={section}>
-        <h2 id="receipts-title" className="font-semibold">{t("account.receiptsTitle")}</h2>
+        <h2 id="receipts-title" className="text-lg">{t("account.receiptsTitle")}</h2>
         {payments.length === 0 ? (
           <p className="text-base text-muted-foreground">{t("account.receiptsNone")}</p>
         ) : (
@@ -147,14 +150,14 @@ export default async function SettingsPage() {
           </div>
         )}
       </section>
-      {admin && !prototypeMode() && (
-        <Link href="/dashboard/admin" className={buttonVariants({ variant: "outline", className: "justify-self-start" })}>
-          {t("admin.title")}
+      {admin && (
+        <Link href="/dashboard/admin" className={buttonVariants({ variant: "outline", size: "lg", className: "justify-self-start" })}>
+          {t("admin.heading")}
         </Link>
       )}
-      <section aria-labelledby="danger-title" className={`${section} border-destructive/40`}>
-        <h2 id="danger-title" className="font-semibold text-destructive">{t("account.dangerTitle")}</h2>
-        <DeleteAccountForm />
+      <section aria-labelledby="danger-title" className={`${section} border-destructive/30`}>
+        <h2 id="danger-title" className="text-lg">{t("account.dangerTitle")}</h2>
+        <div className="max-w-lg"><DeleteAccountForm /></div>
       </section>
     </div>
   );

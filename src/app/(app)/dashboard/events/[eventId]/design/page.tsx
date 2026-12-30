@@ -1,3 +1,4 @@
+import { planInfo } from "@/server/settings";
 import { fontsUsed } from "@/lib/design/render-html";
 import { getTranslations } from "next-intl/server";
 import { DesignThumb } from "@/components/design-thumb";
@@ -36,7 +37,7 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
     return (
       <div className="grid gap-6">
         <section className="grid gap-4">
-          <h2 className="text-lg font-semibold">{t("pickTemplate")}</h2>
+          <h2 className="text-lg">{t("pickTemplate")}</h2>
           <TemplateGallery
             searchParams={query}
             basePath={base}
@@ -49,7 +50,7 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
         </section>
         {canEdit && (
           <section className="grid gap-2 border-t pt-6">
-            <h2 className="text-lg font-semibold">{t("startBlank")}</h2>
+            <h2 className="text-lg">{t("startBlank")}</h2>
             <p className="-mt-1 text-base text-muted-foreground">{t("startBlankHint")}</p>
             <BlankDesignButtons eventId={event.id} formats={FORMAT_KEYS} />
           </section>
@@ -62,13 +63,15 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
   if (!loaded) return null;
   const format = isFormat(loaded.row.format) ? loaded.row.format : "card";
 
+  const locked = downloadsLocked(event.plan, await planInfo());
+
   if (!canEdit) {
     return (
       <div className="grid justify-items-start gap-4">
         <link rel="stylesheet" href={fontsCssUrl(fontsUsed(loaded.design))} precedence="default" />
         <DesignThumb design={loaded.design} data={loaded.data} width={320} />
         <p className="text-base text-muted-foreground">{t("readOnly")}</p>
-        {downloadsLocked(event.plan) ? (
+        {locked ? (
           <p className="text-base text-muted-foreground">{t("downloadNeedsPlan")}</p>
         ) : (
           <div className="flex gap-2">
@@ -93,7 +96,7 @@ export default async function DesignPage({ params, searchParams }: PageProps<"/d
     <DesignEditor
       key={loaded.row.id}
       eventId={event.id}
-      downloadsLocked={downloadsLocked(event.plan)}
+      downloadsLocked={locked}
       designId={loaded.row.id}
       format={format}
       designs={designs.map((d) => ({ id: d.id, format: isFormat(d.format) ? d.format : "card", name: d.name }))}

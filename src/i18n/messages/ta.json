@@ -1,6 +1,7 @@
 {
   "app": {
     "name": "Lotus & Lamp",
+    "tagline": "ஒவ்வொரு நிகழ்வும், ஒளியோடு அழகாக.",
     "description": "[TODO] Digital invitations, RSVPs and event tools for weddings, homecomings and every celebration."
   },
   "languages": {
@@ -12,27 +13,23 @@
   "marketing": {
     "nav": {
       "label": "முகப்பு",
-      "how": "செயல்முறை",
+      "how": "எப்படிச் செயல்படுகிறது",
       "suites": "வடிவமைப்புகள்",
       "price": "விலை",
       "faq": "கேள்விகள்",
       "signIn": "உள்நுழைக",
       "start": "உங்கள் அழைப்பிதழைத் தொடங்குங்கள்",
       "currency": "நாணயம்",
-      "dashboard": "டாஷ்போர்டுக்குச் செல்"
+      "dashboard": "டாஷ்போர்டுக்குச் செல்",
+      "features": "அம்சங்கள்"
     },
     "hero": {
-      "eyebrow": "டிஜிட்டல் அழைப்பிதழ் கலைக்கூடம் · கொழும்பு",
-      "line1": "மணமேடையைப் போலவே",
-      "line2": "கவனத்துடன் உருவான",
-      "line3": "அழைப்பிதழ்கள்.",
-      "body": "சிங்களம், தமிழ் அல்லது ஆங்கிலத்தில் ஒரு அட்டையை வடிவமைத்து, WhatsApp-இல் ஒவ்வொரு குடும்பத்துக்கும் ஒரு இணைப்பை அனுப்பி, ஒவ்வொரு சடங்குக்கும் வரும் பதில்களைப் பாருங்கள்.",
+      "line1": "ஒவ்வொரு நிகழ்வும்,",
+      "line2": "ஒளியோடு அழகாக.",
+      "body": "திருமணங்கள், பிறந்தநாள்கள், தானங்கள், நிறுவன விழாக்கள். சிங்களம், தமிழ் அல்லது ஆங்கிலத்தில் WhatsApp-இல் ஒரே இணைப்பை அனுப்பி, எல்லாப் பதில்களையும் ஒரே இடத்தில் பாருங்கள்.",
       "start": "உங்கள் அழைப்பிதழைத் தொடங்குங்கள்",
       "explore": "ஒரு அழைப்பிதழ் எப்படி விரிகிறது என்று பாருங்கள்",
-      "badgeNekath": "சுப நேரம் தயார்",
-      "badgeWhatsapp": "WhatsApp விருந்தினர் இணைப்புகள்",
-      "badgeRsvp": "நேரடி RSVP",
-      "stackLabel": "மாதிரி அழைப்பிதழ் அட்டைகள்"
+      "stackLabel": "Lotus & Lamp-இல் உருவான மூன்று அழைப்பிதழ்கள்: ஒரு திருமணம், முதல் பிறந்தநாள், நிறுவன விருது விழா"
     },
     "card": {
       "together": "இரு குடும்பத்தாருடன் இணைந்து",
@@ -44,7 +41,6 @@
       "sampleVenue": "மவுண்ட் லவீனியா ஹோட்டல்"
     },
     "anatomy": {
-      "eyebrow": "அழைப்பிதழின் அமைப்பு",
       "title": "ஒவ்வொரு அழைப்பிதழும் நான்கு அடுக்குகளாகத் திறக்கிறது.",
       "hint": "திறக்க கீழே உருட்டுங்கள்",
       "cover": {
@@ -52,8 +48,8 @@
         "body": "ஒரு குடும்பம் முதலில் பார்ப்பது: பெயர்கள், தேதி, அட்டை திறக்கும்போது உடையும் முத்திரை."
       },
       "timeline": {
-        "title": "சடங்குகள் & சுப நேர அட்டவணை",
-        "body": "ஒவ்வொரு நிகழ்வுக்கும் அதன் சொந்த சுப நேரம், விருந்தினர் எங்கிருந்தாலும் இலங்கை நேரத்தில்."
+        "title": "நிகழ்ச்சிகளும் நேர அட்டவணையும்",
+        "body": "ஒவ்வொரு நிகழ்ச்சிக்கும் அதன் சொந்த நேரம், சுப நேரம் இருந்தால் அதுவும், விருந்தினர் எங்கிருந்தாலும் இலங்கை நேரத்தில்."
       },
       "venue": {
         "title": "இட வரைபடம் & உடை நெறி",
@@ -68,40 +64,26 @@
       "attend": "நீங்கள் வருவீர்களா?",
       "accept": "மகிழ்ச்சியுடன் ஏற்கிறேன்",
       "decline": "வருத்தத்துடன் மறுக்கிறேன்",
-      "guests": "விருந்தினர்"
-    },
-    "ceremonies": {
-      "eyebrow": "ஒரு திருமணம், பல சடங்குகள்",
-      "title": "சடங்குகளுக்கு இடையே மாறுங்கள்.",
-      "body": "இலங்கைத் திருமணங்கள் பல நாட்கள் நீள்கின்றன. ஒரே அழைப்பிதழில் ஒவ்வொரு நிகழ்வுக்கும் அதன் சொந்த நேரம், இடம், உடை நெறி.",
-      "tabsLabel": "சடங்குகள்",
-      "when": "எப்போது",
-      "venue": "இடம்",
-      "coords": "ஆள்கூறுகள்",
-      "dress": "உடை நெறி",
-      "poruwa": {
-        "name": "பொருவ சடங்கு",
-        "when": "வெள்ளி 12 மார்ச் · சுப நேரம் காலை 9.41",
-        "venue": "மவுண்ட் லவீனியா ஹோட்டல், கொழும்பு",
-        "dress": "கண்டிய ஒசரி, தந்தம் மற்றும் தங்க நிறம்"
+      "guests": "விருந்தினர்",
+      "functions": {
+        "poruwa": {
+          "name": "பொருவ சடங்கு",
+          "when": "வெள்ளி 12 மார்ச் · சுப நேரம் காலை 9.41"
+        },
+        "reception": {
+          "name": "திருமண வரவேற்பு",
+          "when": "வெள்ளி 12 மார்ச் · மாலை 7.00"
+        },
+        "homecoming": {
+          "name": "மறுவீடு",
+          "when": "ஞாயிறு 14 மார்ச் · சுப நேரம் காலை 10.15"
+        }
       },
-      "reception": {
-        "name": "திருமண வரவேற்பு",
-        "when": "வெள்ளி 12 மார்ச் · மாலை 7.00",
-        "venue": "ஜெட்விங் லைட்ஹவுஸ், காலி",
-        "dress": "முறையான உடை, அடர் நிறங்கள் வரவேற்கப்படும்"
-      },
-      "homecoming": {
-        "name": "மறுவீடு",
-        "when": "ஞாயிறு 14 மார்ச் · சுப நேரம் காலை 10.15",
-        "venue": "மணமகனின் குடும்ப வீடு, கண்டி",
-        "dress": "சேலை மற்றும் தேசிய உடை, மென்மையான நிறங்கள்"
-      }
+      "venueName": "மவுண்ட் லவீனியா ஹோட்டல், கொழும்பு"
     },
     "seal": {
-      "eyebrow": "முயன்று பாருங்கள்",
       "title": "மெழுகு முத்திரையை உடையுங்கள்.",
-      "body": "உங்கள் பெயர்களைத் தட்டச்சு செய்து, அழைப்பிதழ் உறையிலிருந்து வெளிவருவதையும், குடும்ப WhatsApp குழுவில் அது எப்படித் தோன்றும் என்பதையும் பாருங்கள்.",
+      "body": "நிகழ்வைத் தேர்ந்தெடுத்து, பெயர்களைத் தட்டச்சு செய்து, அழைப்பிதழ் உறையிலிருந்து வெளிவருவதையும், குடும்ப WhatsApp குழுவில் அது எப்படித் தோன்றும் என்பதையும் பாருங்கள்.",
       "a": "உங்கள் பெயர்",
       "b": "உங்கள் துணையின் பெயர்",
       "aDefault": "நெத்மி",
@@ -132,10 +114,26 @@
         "clear": "அழி",
         "done": "சரி",
         "past": "இந்தத் தேதி ஏற்கனவே கடந்துவிட்டது."
+      },
+      "occasion": "நிகழ்வு",
+      "names": {
+        "birthday": "யாருடைய பிறந்தநாள்?",
+        "almsgiving": "யாருடைய நினைவாக",
+        "corporate": "நிறுவனம் அல்லது நிகழ்வின் பெயர்"
+      },
+      "whenPlain": "தேதியும் நேரமும்",
+      "pills": {
+        "birthday": "{time} முதல்",
+        "almsgiving": "பிரித் {time}",
+        "corporate": "{time} முதல்"
+      },
+      "waTitles": {
+        "birthday": "{a} பிறந்தநாள் · அழைப்பிதழ்",
+        "almsgiving": "{a} நினைவாக தானம்",
+        "corporate": "{a} · அழைப்பிதழ்"
       }
     },
     "rsvp": {
-      "eyebrow": "விருந்தினர் பார்ப்பது",
       "title": "ஒரு நிமிடத்துக்குள் ஒரு பதில்.",
       "body": "மெல்பர்னில் உள்ள அத்தையோ குருநாகலில் உள்ள உறவினரோ செய்வது போல RSVP-ஐ முயன்று பாருங்கள்.",
       "cardTitle": "நீங்கள் எங்களுடன் இணைவீர்களா?",
@@ -149,8 +147,8 @@
       "party": "உங்கள் குழுவில் விருந்தினர்",
       "less": "ஒரு விருந்தினரைக் குறைக்கவும்",
       "more": "ஒரு விருந்தினரைச் சேர்க்கவும்",
-      "note": "தம்பதியருக்கு ஒரு வாழ்த்து",
-      "noteDefault": "உங்கள் இல்லம் சிரிப்பாலும் ஒளியாலும் நிறையட்டும்.",
+      "note": "விருந்தோம்புநர்களுக்கு ஒரு குறிப்பு",
+      "noteDefault": "உங்கள் அனைவருக்கும் வாழ்த்துகள். அங்கே சந்திப்போம்!",
       "music": "பின்னணி இசை",
       "tracks": {
         "traditional": "பாரம்பரிய வாத்திய இசை",
@@ -160,13 +158,12 @@
       "pause": "நிறுத்து",
       "musicNote": "காட்சி முன்னோட்டம் மட்டும்",
       "send": "பதிலை அனுப்புங்கள்",
-      "sent": "பதில் அனுப்பப்பட்டது. தம்பதியர் அதை உடனே தங்கள் டாஷ்போர்டில் பார்ப்பார்கள்.",
+      "sent": "பதில் அனுப்பப்பட்டது. விருந்தோம்புநர்கள் அதை உடனே தங்கள் டாஷ்போர்டில் பார்ப்பார்கள்.",
       "summary": "{count, plural, one {# விருந்தினர்} other {# விருந்தினர்கள்}} · {meal}",
       "edit": "பதிலை மாற்றுங்கள்"
     },
     "suites": {
-      "eyebrow": "பாரம்பரிய வடிவமைப்புகள்",
-      "title": "இலங்கைச் சடங்குகளில் இருந்து பிறந்த வடிவமைப்புகள்.",
+      "title": "ஒவ்வொரு நிகழ்வுக்கும் ஏற்ற வடிவமைப்புகள்.",
       "body": "ஒவ்வொரு வடிவமைப்பும் சிங்களம், தமிழ், ஆங்கிலத்தில், திருத்தத் தயாராக.",
       "filtersLabel": "வடிவமைப்புகளை வடிகட்டு",
       "inspect": "{name} பாருங்கள்",
@@ -175,14 +172,13 @@
       "all": "அனைத்தும்"
     },
     "process": {
-      "eyebrow": "எங்கள் செயல்முறை",
       "title": "வெற்று அட்டையிலிருந்து விருந்தினர் எண்ணிக்கை வரை மூன்று படிகள்."
     },
     "steps": {
       "title": "அட்டையிலிருந்து விருந்தினர் எண்ணிக்கை வரை",
       "design": {
         "title": "அட்டையை வடிவமைத்து, உங்களுடையதாக்குங்கள்.",
-        "body": "சிங்களம், தமிழ் அல்லது ஆங்கில வடிவமைப்பைத் தேர்ந்தெடுத்து, உங்கள் புகைப்படத்தைச் சேர்த்து, ஒவ்வொரு நிகழ்வுக்கும் சுப நேரத்தை அமையுங்கள்."
+        "body": "சிங்களம், தமிழ் அல்லது ஆங்கில வடிவமைப்பைத் தேர்ந்தெடுத்து, உங்கள் புகைப்படத்தைச் சேர்த்து, ஒவ்வொரு நிகழ்ச்சிக்கும் நேரத்தையோ சுப நேரத்தையோ அமையுங்கள்."
       },
       "share": {
         "title": "WhatsApp-இல் ஒரு இணைப்பை அனுப்புங்கள்.",
@@ -190,7 +186,7 @@
       },
       "rsvp": {
         "title": "குடும்பங்கள் ஒரே தொடுதலில் பதிலளிக்கின்றனர்.",
-        "body": "ஒவ்வொருவருக்கும் ஒவ்வொரு நிகழ்வுக்கும்: பொருவ, வரவேற்பு, மறுவீடு. செயலியோ கணக்கோ இல்லை."
+        "body": "ஒவ்வொருவருக்கும் ஒவ்வொரு நிகழ்ச்சிக்கும்: பொருவவும் வரவேற்பும், பிரித்தும் தானமும், விருதுகளும் இரவு விருந்தும். செயலியோ கணக்கோ இல்லை."
       },
       "manage": {
         "title": "எண்ணிக்கை உங்கள் கையில்.",
@@ -198,9 +194,8 @@
       }
     },
     "pricing": {
-      "eyebrow": "விலை",
       "title": "எளிய விலை, ஒரு நிகழ்வுக்கு.",
-      "body": "ஒரு நிகழ்வுக்கு ஒரு முறை செலுத்துங்கள். ஒவ்வொரு திட்டத்திலும் அனைத்து வசதிகளும் உண்டு; உங்கள் விருந்தினர் பட்டியலின் அளவைப் பொறுத்துத் தேர்ந்தெடுங்கள். ரூபாயில், அல்லது வெளிநாட்டில் உள்ள குடும்பத்தினருக்காக டாலரில் விலையைப் பாருங்கள்.",
+      "body": "ஒரு நிகழ்வுக்கு ஒரு முறை செலுத்துங்கள். உங்கள் விருந்தினர் பட்டியலின் அளவையும் உங்களுக்குத் தேவையானவற்றையும் பொறுத்துத் தேர்ந்தெடுங்கள். ரூபாயில், அல்லது வெளிநாட்டில் உள்ள குடும்பத்தினருக்காக டாலரில் விலையைப் பாருங்கள்.",
       "placeholder": "தற்காலிக விலைகள், அறிமுகத்துக்கு முன் உறுதிப்படுத்தப்படும்",
       "perEvent": "ஒரு நிகழ்வுக்கு",
       "popular": "அதிகம் தேர்வு செய்யப்படுவது",
@@ -212,7 +207,7 @@
         },
         "signature": {
           "name": "சிறப்பு",
-          "desc": "முழுத் திருமணத்துக்கு."
+          "desc": "முழுத் திருமணத்துக்கோ பெரிய விழாவுக்கோ."
         },
         "heritage": {
           "name": "பாரம்பரியம்",
@@ -223,15 +218,22 @@
       "unlimited": "வரம்பற்ற குடும்பங்கள்",
       "included": {
         "i1": "அனைத்து வடிவமைப்புகளும், சிங்களம், தமிழ், ஆங்கிலத்தில்",
-        "i2": "முழு அட்டை வடிவமைப்பான் மற்றும் அச்சுக்குத் தயாரான PDF",
-        "i3": "WhatsApp இணைப்புகள், RSVP மற்றும் நினைவூட்டல்கள்",
-        "i4": "இருக்கை அமைப்பு மற்றும் உணவு வழங்குநர் அறிக்கை"
+        "i2": "முழு அட்டை வடிவமைப்பான், WhatsApp இணைப்புகள் மற்றும் RSVP"
+      },
+      "everything": "{plan} இல் உள்ள அனைத்தும்",
+      "everythingAnd": "{plan} இல் உள்ள அனைத்தும், மேலும்:",
+      "features": {
+        "downloads": "அச்சுக்குத் தயாரான PNG மற்றும் PDF",
+        "reminders": "தானியங்கி RSVP நினைவூட்டல்கள்",
+        "import": "விரிதாளிலிருந்து விருந்தினர் பட்டியல் இறக்குமதி",
+        "seating": "இருக்கை அமைப்பு",
+        "caterer": "உணவு வழங்குநர் அறிக்கை",
+        "cohosts": "நிர்வகிக்க உதவும் இணை ஏற்பாட்டாளர்கள்"
       },
       "free": "வடிவமைப்பது இலவசம். வெளியிடும்போது மட்டும் செலுத்துங்கள்.",
       "methods": "payments.lk-இன் பாதுகாப்பான பக்கத்தில் Visa அல்லது Mastercard மூலம் செலுத்துங்கள்."
     },
     "stories": {
-      "eyebrow": "தம்பதியர் கதைகள்",
       "title": "தங்கள் அழைப்பிதழை அனுப்பிய குடும்பங்கள்.",
       "placeholder": "தற்காலிகக் கதை",
       "imageAlt": "பொருவ மேடையில் ஒரு பாரம்பரிய இலங்கைத் திருமணச் சடங்கு",
@@ -286,11 +288,15 @@
       "print": {
         "q": "அட்டையை அச்சிடவும் முடியுமா?",
         "a": "ஆம். PNG அல்லது அச்சுக்குத் தயாரான PDF ஆகப் பதிவிறக்குங்கள்."
+      },
+      "occasions": {
+        "q": "இது திருமணங்களுக்கு மட்டும்தானா?",
+        "a": "இல்லை. திருமணங்கள், நிச்சயதார்த்தங்கள், மறுவீடு, பிறந்தநாள்கள், தானங்கள், நிறுவன நிகழ்வுகள் அனைத்தும் ஒரே முறையில் செயல்படும்: ஒரு குடும்பத்துக்கு ஒரு இணைப்பு, ஒவ்வொரு நிகழ்ச்சிக்கும் பதில்கள்."
       }
     },
     "cta": {
       "title": "உங்கள் அழைப்பிதழ் எழுதப்படக் காத்திருக்கிறது.",
-      "body": "இலவசக் கணக்கை உருவாக்குங்கள், உங்கள் நிகழ்வு பெயர்கள், சுப நேரம், விருந்தினர்களுக்குத் தயாராகத் திறக்கும்.",
+      "body": "இலவசக் கணக்கை உருவாக்குங்கள், உங்கள் நிகழ்வு பெயர்கள், நேரங்கள், விருந்தினர்களுக்குத் தயாராகத் திறக்கும்.",
       "start": "உங்கள் அழைப்பிதழைத் தொடங்குங்கள்",
       "signIn": "எனக்கு ஏற்கனவே கணக்கு உள்ளது",
       "free": "வடிவமைப்பது இலவசம். வெளியிடும்போது மட்டும் செலுத்துங்கள்."
@@ -308,6 +314,147 @@
       "about": "ஒவ்வொரு இலங்கை விழாவையும் தொடங்கி வைக்கும் தாமரையும் எண்ணெய் விளக்கும் தான் Lotus & Lamp என்ற பெயரின் பொருள். திருமணம், நிச்சயதார்த்தம், ஹோம்கமிங், பிறந்தநாள் மற்றும் தான நிகழ்வுகளுக்கு டிஜிட்டல் அழைப்பிதழை வடிவமைத்து, ஒரே இணைப்பை WhatsApp-இல் பகிர்ந்து, பதில்களைப் பெற்று, விருந்தினர் பட்டியலை நிர்வகிக்கலாம். சிங்களம், தமிழ், ஆங்கிலத்தில்.",
       "helpTitle": "உதவி",
       "whatsapp": "WhatsApp"
+    },
+    "samples": {
+      "birthday": {
+        "together": "கொண்டாட வாருங்கள்",
+        "names": "செனுலி",
+        "request": "முதல் பிறந்தநாள், கேக், விளையாட்டுகள், அவளுக்குப் பிடித்த அனைவருடனும்",
+        "venue": "வாட்டர்ஸ் எட்ஜ், பத்தரமுல்லை"
+      },
+      "almsgiving": {
+        "together": "என்றும் நினைவில்",
+        "names": "ஆனந்த பெரேரா",
+        "request": "அவரது குடும்பத்தினர் பிரித் ஓதுதலுக்கும் ஏழாம் நாள் தானத்துக்கும் உங்களை அழைக்கின்றனர்",
+        "venue": "குடும்ப இல்லம், நுகேகொடை"
+      },
+      "corporate": {
+        "together": "உங்களை அன்புடன் அழைக்கிறோம்",
+        "names": "ஆண்டு விருது விழா",
+        "request": "ஓர் ஆண்டின் சிறந்த பணியைப் போற்றும் மாலை, தொடர்ந்து இரவு விருந்து",
+        "venue": "சினமன் கிராண்ட், கொழும்பு"
+      }
+    },
+    "occasions": {
+      "title": "எல்லா நிகழ்வுகளுக்கும் ஒரே இடம்.",
+      "body": "பொருவ சடங்கும் மறுவீடும், முதல் பிறந்தநாள், ஒரு தானம், நிறுவன விருது விழா. ஒவ்வொன்றும் அதன் நிகழ்ச்சிகள், நேரங்கள், இடங்கள், உடை நெறியை ஒரே அழைப்பிதழில் வைத்திருக்கும்.",
+      "tabsLabel": "நிகழ்வுகள்",
+      "functions": "நிகழ்ச்சிகள்",
+      "when": "எப்போது",
+      "venue": "இடம்",
+      "dress": "உடை நெறி",
+      "items": {
+        "wedding": {
+          "name": "திருமணம்",
+          "functions": "பொருவ சடங்கு · திருமண வரவேற்பு",
+          "when": "வெள்ளி 12 மார்ச் · சுப நேரம் காலை 9.41",
+          "venue": "மவுண்ட் லவீனியா ஹோட்டல், கொழும்பு",
+          "dress": "கண்டிய ஒசரி, தந்தம் மற்றும் தங்க நிறம்"
+        },
+        "homecoming": {
+          "name": "மறுவீடு",
+          "functions": "மறுவீட்டு மதிய விருந்து",
+          "when": "ஞாயிறு 14 மார்ச் · சுப நேரம் காலை 10.15",
+          "venue": "மணமகனின் குடும்ப வீடு, கண்டி",
+          "dress": "சேலை மற்றும் தேசிய உடை, மென்மையான நிறங்கள்"
+        },
+        "birthday": {
+          "name": "பிறந்தநாள்",
+          "functions": "கேக் வெட்டுதல் · தோட்ட விருந்து",
+          "when": "சனி 3 ஏப்ரல் · மாலை 4.00",
+          "venue": "வாட்டர்ஸ் எட்ஜ், பத்தரமுல்லை",
+          "dress": "பிரகாசமான, வசதியான உடை; சிறுவர்கள் வரவேற்கப்படுவார்கள்"
+        },
+        "almsgiving": {
+          "name": "தானம்",
+          "functions": "மாலை பிரித் · காலை தானம்",
+          "when": "சனி 17 ஏப்ரல் · மாலை 6.30",
+          "venue": "குடும்ப இல்லம், நுகேகொடை",
+          "dress": "வெள்ளை உடை, தயவுசெய்து"
+        },
+        "corporate": {
+          "name": "நிறுவன நிகழ்வு",
+          "functions": "விருது வழங்கல் · இரவு விருந்து",
+          "when": "வெள்ளி 7 மே · மாலை 7.00",
+          "venue": "சினமன் கிராண்ட், கொழும்பு",
+          "dress": "முறையான அலுவலக உடை"
+        }
+      }
+    },
+    "glance": {
+      "label": "சுருக்கமாக",
+      "languages": {
+        "title": "மூன்று மொழிகள்",
+        "body": "ஒவ்வொரு வடிவமைப்பும் சிங்களம், தமிழ், ஆங்கிலத்தில். விருந்தினர்கள் தங்கள் மொழியில் படிக்கலாம்."
+      },
+      "link": {
+        "title": "ஒவ்வொரு குடும்பத்துக்கும் ஒரு இணைப்பு",
+        "body": "உங்கள் சொந்த WhatsApp-இலிருந்து அனுப்புங்கள். ஒவ்வொரு குடும்பமும் தங்கள் பெயர்களையே பார்க்கும்."
+      },
+      "noapp": {
+        "title": "செயலியோ கணக்கோ தேவையில்லை",
+        "body": "விருந்தினர்கள் இணைப்பைத் திறந்து ஒரு நிமிடத்திற்குள் பதிலளிக்கிறார்கள்."
+      },
+      "nekath": {
+        "title": "சுப நேரங்கள்",
+        "body": "ஒவ்வொரு நிகழ்ச்சிக்கும் அதன் சொந்த நேரம், விருந்தினர் எங்கிருந்தாலும் இலங்கை நேரத்தில்."
+      }
+    },
+    "host": {
+      "title": "அழைப்பிதழுக்குப் பிறகான அனைத்தும், உங்களுக்காக.",
+      "body": "அழைப்பிதழ் ஒரு தொடக்கம் மட்டுமே. விருந்தினர் பட்டியல், பதில்கள், விருந்தினர் எண்ணிக்கை ஆகியவை நிகழ்வு நாள் வரை ஒரே இடத்தில் இருக்கும்.",
+      "features": {
+        "households": {
+          "title": "குடும்ப வாரியான விருந்தினர் பட்டியல்",
+          "body": "தொலைபேசி எண்களை அல்ல, குடும்பங்களை அழையுங்கள். ஒவ்வொன்றாகச் சேருங்கள், அல்லது Excel அல்லது Google Sheets பட்டியலைக் கொண்டு வாருங்கள்."
+        },
+        "track": {
+          "title": "யார் திறந்தார்கள் என்று பாருங்கள்",
+          "body": "ஒவ்வொரு குடும்பத்துக்கும் சொந்த இணைப்பு இருப்பதால், யாருக்கு அனுப்பப்பட்டது, யார் திறந்தார்கள், யார் பதிலளித்தார்கள் என்பது உங்களுக்குத் தெரியும்."
+        },
+        "reminders": {
+          "title": "பதிலளிக்காதவர்களுக்கு நினைவூட்டல்",
+          "body": "இன்னும் பதிலளிக்காத குடும்பங்களுக்கு மட்டும் ஒரு மென்மையான நினைவூட்டல் செல்லும்."
+        },
+        "seating": {
+          "title": "இருக்கை திட்டம்",
+          "body": "ஒவ்வொரு நிகழ்ச்சிக்கும் மேசைகளை அமைத்து, வரும் விருந்தினர்களுக்கு இருக்கைகளை ஒதுக்குங்கள்."
+        },
+        "cohosts": {
+          "title": "சேர்ந்து திட்டமிடுங்கள்",
+          "body": "உங்கள் துணை, பெற்றோர் அல்லது திட்டமிடுபவரை ஒரு இணைப்பின் மூலம் அழைத்து, அதே நிகழ்வை ஒன்றாக நடத்துங்கள்."
+        },
+        "print": {
+          "title": "அச்சிடவும் தயார்",
+          "body": "கையில் அட்டை விரும்பும் உறவினர்களுக்காக அதே அட்டையை PNG அல்லது அச்சுக்குத் தயாரான PDF ஆகப் பதிவிறக்குங்கள்."
+        }
+      },
+      "mock": {
+        "label": "பதில்கள் பக்கத்தின் ஒரு மாதிரி: ஒவ்வொரு நிகழ்ச்சிக்கும் விருந்தினர் எண்ணிக்கை, பதிலளித்த குடும்பங்கள்",
+        "title": "பதில்கள்",
+        "progress": "{total} குடும்பங்களில் {replied}",
+        "coming": "{count} பேர் வருகிறார்கள்",
+        "stage": {
+          "replied": "பதிலளித்தார்",
+          "opened": "திறந்தார்",
+          "sent": "அனுப்பப்பட்டது"
+        },
+        "reminder": "இன்னும் பதிலளிக்காத {count} குடும்பங்களுக்கு நினைவூட்டல் செல்லும்.",
+        "rows": {
+          "r1": {
+            "name": "சில்வா குடும்பம்",
+            "detail": "4 பேர் வருகிறார்கள்"
+          },
+          "r2": {
+            "name": "பெர்னாண்டோ குடும்பம்",
+            "detail": "நேற்று திறந்தார்"
+          },
+          "r3": {
+            "name": "ஜயசூரிய குடும்பம்",
+            "detail": "WhatsApp-இல் அனுப்பப்பட்டது"
+          }
+        }
+      }
     }
   },
   "login": {
@@ -347,7 +494,9 @@
       "resetInvalid": "[TODO] This reset link has expired or was already used. Ask for a new one.",
       "currentPasswordWrong": "[TODO] Your current password isn't right.",
       "currentPasswordRequired": "[TODO] Enter your current password.",
-      "confirmDelete": "[TODO] Type DELETE to confirm."
+      "confirmDelete": "[TODO] Type DELETE to confirm.",
+      "accountDisabled": "[TODO] This account has been disabled. Contact support if you think that's a mistake.",
+      "signupsClosed": "[TODO] New accounts can't be created right now."
     },
     "forgot": "[TODO] Forgot password?",
     "forgotTitle": "[TODO] Reset your password",
@@ -367,7 +516,8 @@
       "button": "[TODO] Choose a new password",
       "ignore": "[TODO] If you didn't ask for this, you can ignore this email; your password stays the same."
     },
-    "planNote": "[TODO] You chose the {plan} plan. Create your account first; you pay when you are ready to publish."
+    "planNote": "[TODO] You chose the {plan} plan. Create your account first; you pay when you are ready to publish.",
+    "signupsClosed": "[TODO] New accounts can't be created right now. If you already have one, sign in."
   },
   "nav": {
     "label": "[TODO] Main",
@@ -379,6 +529,7 @@
     "cancel": "[TODO] Cancel",
     "flash": {
       "applied": "[TODO] Template applied. This is now the card your guests see.",
+      "passwordChanged": "[TODO] Your password has been changed.",
       "deleted": "[TODO] Event deleted.",
       "undo": "[TODO] Undo",
       "restored": "[TODO] Event restored.",
@@ -418,12 +569,11 @@
           "body": "[TODO] Open Seating, choose a function and set up its tables. Drag guests to a table, tap a guest and then a table, or let the app seat everyone for you."
         }
       }
-    }
+    },
+    "admin": "[TODO] Admin"
   },
   "dashboard": {
-    "comingSoon": "[TODO] Coming soon.",
-    "account": "[TODO] Account",
-    "signedInAs": "[TODO] Signed in as {email}"
+    "account": "[TODO] Account"
   },
   "events": {
     "new": "[TODO] New event",
@@ -738,7 +888,6 @@
     "invalidPhone": "[TODO] Enter a valid phone number.",
     "invalidEmail": "[TODO] Enter a valid email address.",
     "audioType": "[TODO] Use an MP3 or M4A file.",
-    "membersRequired": "[TODO] Add at least one member.",
     "seatCapTooSmall": "[TODO] Must be at least the number of members.",
     "tooMany": "[TODO] Too many.",
     "fileType": "[TODO] Use a .csv or .xlsx file.",
@@ -788,7 +937,19 @@
       "title": "[TODO] Something went wrong",
       "body": "[TODO] This page couldn't load, often because the connection dropped. Nothing you saved is lost.",
       "retry": "[TODO] Try again"
-    }
+    },
+    "adminAccount": "[TODO] Admin accounts can't be disabled here.",
+    "invalidNumber": "[TODO] Enter a whole number above zero.",
+    "priceOrder": "[TODO] Must cost more than the plan below it.",
+    "limitOrder": "[TODO] Must hold at least as many as the plan below it.",
+    "planFeature": "[TODO] That isn't part of this event's plan.",
+    "featureOrder": "[TODO] A larger plan must include everything the plan below it has.",
+    "couponUnknown": "[TODO] That code isn't valid.",
+    "couponExpired": "[TODO] That coupon has expired.",
+    "couponUsedUp": "[TODO] That coupon has been used up.",
+    "couponTaken": "[TODO] There is already a coupon with this code.",
+    "couponCodeFormat": "[TODO] Use 3 to 32 letters and numbers.",
+    "couponPercent": "[TODO] A percentage can't be more than 100."
   },
   "design": {
     "filterType": "[TODO] Event",
@@ -808,7 +969,6 @@
     "pickTemplate": "[TODO] Pick a template to start",
     "use": "[TODO] Use this template",
     "confirmReplace": "[TODO] Replace your current design with this template? Your changes will be lost.",
-    "changeTemplate": "[TODO] Change template",
     "preview": "[TODO] Invitation preview",
     "save": "[TODO] Save",
     "saving": "[TODO] Saving…",
@@ -827,9 +987,7 @@
       "background": "[TODO] Background"
     },
     "elements": "[TODO] Edit text and images",
-    "selectHint": "[TODO] Tap something on the card, or pick it here.",
     "image": "[TODO] Image",
-    "shapeHint": "[TODO] Shapes follow the colours above.",
     "content": "[TODO] Text",
     "placeholders": "[TODO] Add an event detail (filled in automatically):",
     "placeholder": {
@@ -1011,6 +1169,8 @@
         "lamp": "விளக்கேற்றுதல் (விருந்தினர் மூன்று திரிகளை ஏற்றுவார்)",
         "betel": "வெற்றிலை வழங்கல்",
         "airmail": "விமான அஞ்சல் கடிதம்",
+        "ribbon": "ரிப்பன் முடிச்சு (தட்டினால் அவிழும்)",
+        "seal": "முத்திரையிட்ட உறை",
         "none": "இல்லை (அட்டை உடனே காட்டப்படும்)"
       }
     },
@@ -1093,7 +1253,7 @@
       "hex": "[TODO] Colour code"
     },
     "confirmReplaceYes": "[TODO] Replace design",
-    "downloadNeedsPlan": "[TODO] PNG and PDF downloads come with a plan. Designing and previewing stay free.",
+    "downloadNeedsPlan": "[TODO] PNG and PDF downloads come with a plan that includes them. Designing and previewing stay free.",
     "choosePlan": "[TODO] See plans"
   },
   "guest": {
@@ -1102,15 +1262,21 @@
     "openHint": {
       "lamp": "விளக்கை ஏற்ற ஒவ்வொரு திரியையும் தொடவும்",
       "betel": "அழைப்பிதழைப் பெற தட்டவும்",
-      "airmail": "கடிதத்தைத் திறக்க தட்டவும்"
+      "airmail": "கடிதத்தைத் திறக்க தட்டவும்",
+      "ribbon": "முடிச்சை அவிழ்க்க தட்டவும்",
+      "seal": "திறக்க முத்திரையைத் தட்டவும்"
     },
     "dear": "அன்புள்ள {name},",
     "invited": "உங்களை அன்புடன் அழைக்கிறோம்",
+    "scroll": "கீழே செல்லுங்கள்",
+    "dressColors": "நாளின் நிறங்கள்",
     "sections": {
       "welcome": "வரவேற்பு",
       "schedule": "நிகழ்ச்சி நிரல்",
       "venue": "இடம்",
       "dressCode": "ஆடை நெறி",
+      "story": "எங்கள் கதை",
+      "gifts": "பரிசுகள்",
       "faq": "அடிக்கடி கேட்கப்படும் கேள்விகள்",
       "contact": "தொடர்புக்கு"
     },
@@ -1278,6 +1444,41 @@
     "helperDraftNote": "[TODO] The owner or a co-host publishes the invitation; the links open after that."
   },
   "guestPage": {
+    "style": "[TODO] Page style",
+    "styleHint": "[TODO] How the whole guest page looks. Classic keeps a quiet page under your card; the others turn the page itself into the invitation, with a full-screen opening and its own colours.",
+    "cover": "[TODO] Cover photo",
+    "coverHint": "[TODO] Shown behind the names when the page opens, under a soft wash of the style's colour so the words stay readable. A tall photo works best. Without one, the style's own artwork is shown.",
+    "addCover": "[TODO] Add a cover photo",
+    "changeCover": "[TODO] Change the cover photo",
+    "removeCover": "[TODO] Remove the cover photo",
+    "colorShade": "[TODO] Shade and brightness",
+    "colorHue": "[TODO] Hue",
+    "colorHex": "[TODO] Colour code",
+    "dressColors": "[TODO] Colours for the day",
+    "dressColorsHint": "[TODO] Up to six colours shown as swatches under the dress code, for example the shades you'd like guests to wear.",
+    "dressColorN": "[TODO] Colour {n}",
+    "removeColor": "[TODO] Remove colour {n}",
+    "addColor": "[TODO] Add a colour",
+    "story": "[TODO] Story and gifts",
+    "storyText": "[TODO] Your story",
+    "storyHint": "[TODO] A few lines about the two of you, or about the occasion. Shown with the photo.",
+    "addPhoto": "[TODO] Add a photo",
+    "changePhoto": "[TODO] Change the photo",
+    "removePhoto": "[TODO] Remove the photo",
+    "gifts": "[TODO] A note about gifts",
+    "giftsHint": "[TODO] For example, that your presence is the gift. Left blank, the section is not shown.",
+    "styles": {
+      "classic": "[TODO] Classic",
+      "velvet": "[TODO] Velvet",
+      "lace": "[TODO] Lace",
+      "garden": "[TODO] Garden"
+    },
+    "styleNotes": {
+      "classic": "[TODO] White page under the card",
+      "velvet": "[TODO] Deep wine and ivory",
+      "lace": "[TODO] Ivory with burgundy script",
+      "garden": "[TODO] Sage green with arches"
+    },
     "sections": "[TODO] Sections",
     "sectionsHint": "[TODO] Show, hide and reorder what guests see. Default titles are translated for each guest; a title you write is shown as written.",
     "show": "[TODO] Show",
@@ -1521,6 +1722,7 @@
     "pending": "[TODO] Awaiting reply",
     "noFunctions": "[TODO] Add a function on the Overview tab first.",
     "functionCounts": "[TODO] {attending} attending · {declined} declined · {pending} awaiting reply · {invited} invited",
+    "catererLocked": "[TODO] The caterer report isn't part of this event's plan. See plans.",
     "catererPdf": "[TODO] Caterer report (PDF)",
     "answers": "[TODO] Answers",
     "wholeEvent": "[TODO] Whole event",
@@ -1664,7 +1866,208 @@
     "reject": "[TODO] Reject",
     "confirmApprove": "[TODO] Mark this request as paid and add the credits?",
     "signups": "[TODO] Sign-ups from links ({count})",
-    "signupsHint": "[TODO] Accounts created after following a tracked link, such as “Create your own invitation” on a guest page (invite:event-link)."
+    "signupsHint": "[TODO] Accounts created after following a tracked link, such as “Create your own invitation” on a guest page (invite:event-link).",
+    "heading": "[TODO] Admin",
+    "nav": {
+      "label": "[TODO] Admin sections",
+      "back": "[TODO] Back to my events",
+      "title": "[TODO] Admin",
+      "group": {
+        "activity": "[TODO] Activity",
+        "selling": "[TODO] Selling",
+        "setup": "[TODO] Setup"
+      },
+      "overview": "[TODO] Overview",
+      "users": "[TODO] Users",
+      "events": "[TODO] Events",
+      "payments": "[TODO] Payments",
+      "settings": "[TODO] Messaging",
+      "templates": "[TODO] Templates",
+      "plans": "[TODO] Plans and prices",
+      "site": "[TODO] Site settings",
+      "coupons": "[TODO] Coupons",
+      "logs": "[TODO] Error log"
+    },
+    "stats": {
+      "users": "[TODO] Host accounts",
+      "usersNote": "[TODO] {count} new in the last 7 days",
+      "events": "[TODO] Events",
+      "eventsNote": "[TODO] {published} published · {draft} draft",
+      "households": "[TODO] Households invited",
+      "householdsNote": "[TODO] Across every event",
+      "revenue": "[TODO] Paid in",
+      "revenueNote": "[TODO] {paid} paid · {pending} pending"
+    },
+    "latestUsers": "[TODO] Latest sign-ups",
+    "latestPayments": "[TODO] Latest payments",
+    "byPlan": "[TODO] Events by plan",
+    "messages": "[TODO] Messages sent",
+    "channel": {
+      "WHATSAPP": "[TODO] WhatsApp",
+      "SMS": "[TODO] SMS",
+      "EMAIL": "[TODO] Email"
+    },
+    "none": "[TODO] Nothing yet.",
+    "viewAll": "[TODO] View all",
+    "privacy": "[TODO] Guest names and phone numbers are not shown here. They belong to each event's hosts.",
+    "search": "[TODO] Search",
+    "searchUsers": "[TODO] Search by name or email",
+    "searchEvents": "[TODO] Search by title or link",
+    "searchPayments": "[TODO] Search by email or reference",
+    "all": "[TODO] All",
+    "filter": "[TODO] Filter by status",
+    "noResults": "[TODO] Nothing matches.",
+    "range": "[TODO] {from}–{to} of {total}",
+    "prev": "[TODO] Previous",
+    "next": "[TODO] Next",
+    "planItem": "[TODO] {plan} plan",
+    "direct": "[TODO] Direct",
+    "notVerified": "[TODO] Email not verified",
+    "cols": {
+      "user": "[TODO] Account",
+      "joined": "[TODO] Joined",
+      "events": "[TODO] Events",
+      "plan": "[TODO] Plan",
+      "source": "[TODO] Came from",
+      "event": "[TODO] Event",
+      "status": "[TODO] Status",
+      "owner": "[TODO] Owner",
+      "households": "[TODO] Households",
+      "created": "[TODO] Created",
+      "date": "[TODO] Date",
+      "item": "[TODO] For",
+      "amount": "[TODO] Amount",
+      "reference": "[TODO] Reference",
+      "actions": "[TODO] Actions",
+      "template": "[TODO] Template",
+      "style": "[TODO] Style",
+      "language": "[TODO] Language",
+      "cards": "[TODO] Cards made",
+      "coupon": "[TODO] Coupon",
+      "discount": "[TODO] Discount",
+      "used": "[TODO] Used",
+      "given": "[TODO] Taken off so far",
+      "lastDay": "[TODO] Last day"
+    },
+    "paymentStatus": {
+      "PAID": "[TODO] Paid",
+      "PENDING": "[TODO] Pending",
+      "FAILED": "[TODO] Failed",
+      "REFUNDED": "[TODO] Refunded"
+    },
+    "planFor": "[TODO] Plan for {event}",
+    "planConfirm": "[TODO] Move {event} to the {plan} plan? No payment is taken or recorded.",
+    "planChange": "[TODO] Change plan",
+    "planChanged": "[TODO] Plan changed to {plan}.",
+    "disable": "[TODO] Disable",
+    "enable": "[TODO] Enable",
+    "disableConfirm": "[TODO] Disable {who}? They will be signed out and can't sign in until you enable the account again. Their events and guest pages stay online.",
+    "disabledDone": "[TODO] {who} is disabled.",
+    "enabled": "[TODO] {who} can sign in again.",
+    "disabledChip": "[TODO] Disabled",
+    "month": {
+      "title": "[TODO] Last 30 days",
+      "summary": "[TODO] {users, plural, one {# new account} other {# new accounts}} · {events, plural, one {# new event} other {# new events}} · {revenue} paid in",
+      "chart": "[TODO] {users, plural, one {# new account} other {# new accounts}} in the last 30 days, shown by day",
+      "axis": "[TODO] Sign-ups a day (most: {peak})",
+      "today": "[TODO] Today"
+    },
+    "plans": {
+      "features": "[TODO] Features",
+      "featuresHint": "[TODO] Tick what each plan includes. A larger plan always has everything a smaller one has. An event on a plan without a feature sees it locked, with a link to upgrade; the home page and the plan page list each plan's features from here.",
+      "feature": "[TODO] Feature",
+      "intro": "[TODO] What each plan costs, how many households it holds and which features it includes. The home page, checkout, the guest-list limit and the feature locks all read from here.",
+      "LKR": "[TODO] Price (LKR)",
+      "USD": "[TODO] Price (USD)",
+      "households": "[TODO] Households",
+      "householdsHint": "[TODO] Leave blank for no limit.",
+      "save": "[TODO] Save changes",
+      "saved": "[TODO] Prices saved.",
+      "effect": "[TODO] Takes effect at once. Payments already made don't change."
+    },
+    "site": {
+      "support": "[TODO] Support contact",
+      "supportHint": "[TODO] Shown in the footer, the help menu and after a payment problem.",
+      "whatsapp": "[TODO] WhatsApp number",
+      "whatsappHint": "[TODO] With the country code, e.g. +94 77 123 4567. Leave blank to hide it.",
+      "email": "[TODO] Email",
+      "emailHint": "[TODO] Leave blank to hide it.",
+      "signups": "[TODO] New accounts",
+      "signupsHint": "[TODO] Turn off to stop new sign-ups. Existing hosts and guest pages are not affected.",
+      "signupsOpen": "[TODO] Anyone can create an account",
+      "save": "[TODO] Save settings",
+      "saved": "[TODO] Settings saved."
+    },
+    "catalogue": {
+      "intro": "[TODO] {shown} of {total} templates are offered to hosts. Hiding one removes it from the gallery and the home page; cards already made from it stay as they are.",
+      "live": "[TODO] Shown",
+      "off": "[TODO] Hidden",
+      "hide": "[TODO] Hide",
+      "show": "[TODO] Show",
+      "hideConfirm": "[TODO] Hide {name}? Hosts will no longer see it in the gallery. Cards already made from it are not affected.",
+      "hidden": "[TODO] {name} is hidden.",
+      "shown": "[TODO] {name} is shown again."
+    },
+    "logs": {
+      "intro": "[TODO] Errors the server hit while showing a page, running an action or sending something. The same error is listed once, with how many times it happened. An error not seen for 90 days is removed.",
+      "search": "[TODO] Search the message or the address",
+      "empty": "[TODO] No errors recorded. Nothing has gone wrong on the server.",
+      "lastSeen": "[TODO] Last seen",
+      "error": "[TODO] Error",
+      "source": "[TODO] Kind",
+      "times": "[TODO] Times",
+      "firstSeen": "[TODO] First seen {date}",
+      "details": "[TODO] Technical details",
+      "remove": "[TODO] Remove",
+      "removed": "[TODO] Entry removed.",
+      "clear": "[TODO] Clear the log",
+      "clearConfirm": "[TODO] Clear the error log? Every entry is removed; new errors are still recorded.",
+      "cleared": "[TODO] Error log cleared.",
+      "recent": "[TODO] {count, plural, one {# error} other {# different errors}} in the last 24 hours.",
+      "view": "[TODO] View the error log",
+      "sources": {
+        "PAGE": "[TODO] Page",
+        "ACTION": "[TODO] Action",
+        "ROUTE": "[TODO] API route",
+        "PROXY": "[TODO] Proxy",
+        "TASK": "[TODO] Background"
+      }
+    },
+    "coupons": {
+      "new": "[TODO] New coupon",
+      "newHint": "[TODO] Hosts enter the code when they pay for a plan. It takes the discount off what they would pay, including an upgrade.",
+      "code": "[TODO] Code",
+      "codeHint": "[TODO] Letters and numbers, at least 3. Saved in capitals.",
+      "kind": "[TODO] Discount",
+      "percent": "[TODO] Percent off",
+      "fixed": "[TODO] Rupees off",
+      "valuePercent": "[TODO] Percent (1–100)",
+      "valueFixed": "[TODO] Amount (LKR)",
+      "maxUses": "[TODO] Uses allowed",
+      "maxUsesHint": "[TODO] Leave blank for no limit. A use is a paid checkout.",
+      "expires": "[TODO] Last day",
+      "expiresHint": "[TODO] Leave blank for no end date.",
+      "pickDay": "[TODO] Pick a date",
+      "create": "[TODO] Create coupon",
+      "created": "[TODO] Coupon created.",
+      "none": "[TODO] No coupons yet. Create one above and give the code to a host.",
+      "off": "[TODO] {value}% off",
+      "offFixed": "[TODO] {value} off",
+      "uses": "[TODO] {used} of {max}",
+      "usesOpen": "[TODO] {used, plural, =0 {Not used yet} one {# use} other {# uses}}",
+      "noEnd": "[TODO] No end date",
+      "live": "[TODO] Working",
+      "stopped": "[TODO] Switched off",
+      "expired": "[TODO] Expired",
+      "usedUp": "[TODO] Used up",
+      "turnOff": "[TODO] Switch off",
+      "turnOn": "[TODO] Switch on",
+      "offConfirm": "[TODO] Switch off {code}? It stops working at checkout straight away. Hosts who already paid with it keep their discount.",
+      "turnedOff": "[TODO] {code} is switched off.",
+      "turnedOn": "[TODO] {code} works again.",
+      "usedOn": "[TODO] Coupon {code}: {discount} off",
+      "intro": "[TODO] A 100% coupon gives the plan without a card payment."
+    }
   },
   "messages": {
     "channels": "[TODO] Channels",
@@ -1785,7 +2188,6 @@
     "newPassword": "[TODO] New password",
     "confirmPassword": "[TODO] Confirm new password",
     "changePassword": "[TODO] Change password",
-    "passwordChanged": "[TODO] Your password has been changed.",
     "saving": "[TODO] Saving…",
     "dangerTitle": "[TODO] Delete account",
     "dangerBody": "[TODO] This signs you out and removes your account. Events you own are deleted and their guest links stop working. You can't undo this.",
@@ -1823,7 +2225,6 @@
     "start": "[TODO] Create your first event",
     "browseTemplates": "[TODO] Browse templates first",
     "checklistTitle": "[TODO] Getting started",
-    "checklistHint": "[TODO] A few steps before you send your invitation.",
     "progress": "[TODO] {done} of {total} done",
     "items": {
       "functions": "[TODO] Add your functions (date, time, venue)",
@@ -1963,6 +2364,22 @@
     "home": "[TODO] Back to home"
   },
   "plans": {
+    "features": {
+      "downloads": "அச்சுக்குத் தயாரான PNG மற்றும் PDF",
+      "reminders": "தானியங்கி RSVP நினைவூட்டல்கள்",
+      "import": "விரிதாளிலிருந்து விருந்தினர் பட்டியல் இறக்குமதி",
+      "seating": "இருக்கை அமைப்பு",
+      "caterer": "உணவு வழங்குநர் அறிக்கை",
+      "cohosts": "நிர்வகிக்க உதவும் இணை ஏற்பாட்டாளர்கள்"
+    },
+    "everything": "{plan} இல் உள்ள அனைத்தும்",
+    "everythingAnd": "{plan} இல் உள்ள அனைத்தும், மேலும்:",
+    "lock": {
+      "title": "[TODO] {feature} isn't part of the {plan} plan.",
+      "body": "[TODO] It comes with the {plan} plan and above. Upgrading costs only the difference.",
+      "none": "[TODO] It isn't available on any plan right now.",
+      "cta": "[TODO] See plans"
+    },
     "names": {
       "FREE": "[TODO] Free",
       "ESSENTIAL": "[TODO] Essential",
@@ -2006,7 +2423,15 @@
     "backToEvent": "[TODO] Back to the event",
     "planItem": "[TODO] {plan} plan",
     "phoneOptional": "[TODO] Phone (optional)",
-    "publishNow": "[TODO] Publish the invitation now"
+    "publishNow": "[TODO] Publish the invitation now",
+    "coupon": "[TODO] Coupon code",
+    "couponOptional": "[TODO] Coupon code (optional)",
+    "couponApply": "[TODO] Apply",
+    "couponRemove": "[TODO] Remove",
+    "couponApplied": "[TODO] {code} applied: {discount} off.",
+    "couponFree": "[TODO] {code} applied: this plan is free for you.",
+    "payFree": "[TODO] Get the {plan} plan",
+    "priceWas": "[TODO] Was {price}"
   },
   "receipt": {
     "title": "[TODO] Receipt",

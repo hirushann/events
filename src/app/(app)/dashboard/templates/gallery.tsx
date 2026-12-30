@@ -35,7 +35,8 @@ export async function TemplateGallery({
   searchParams: Record<string, string | string[] | undefined>;
   basePath: string;
   defaultType?: EventType;
-  dataFor: (language: Locale) => PlaceholderData;
+  /** Placeholder values for a card in this language; outside an event, also by the template's event types. */
+  dataFor: (language: Locale, eventTypes: unknown[]) => PlaceholderData;
   use?: { eventId: string };
   preferLanguages?: readonly string[];
   /** Query params of the host page to carry through the filter links (e.g. new=1 on the Design tab). */
@@ -125,9 +126,9 @@ export async function TemplateGallery({
                 <a
                   href={`/dashboard/templates/${template.id}/preview${use ? `?event=${use.eventId}` : ""}`}
                   aria-label={t("design.previewOf", { name: template.name })}
-                  className="group relative block overflow-hidden rounded-xl border bg-muted shadow-xs transition-shadow hover:shadow-md"
+                  className="panel-link group relative block overflow-hidden rounded-2xl border bg-muted shadow-card"
                 >
-                  <DesignThumb design={design} data={dataFor(design.language)} />
+                  <DesignThumb design={design} data={dataFor(design.language, template.types)} />
                   <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-black/55 py-2 text-base font-medium text-white transition-colors group-hover:bg-black/75">
                     <Play aria-hidden className="size-4 fill-current" /> {t("design.previewTemplate")}
                   </span>

@@ -1,3 +1,5 @@
+import { FeatureLock } from "@/components/feature-lock";
+import { eventHas } from "@/server/features";
 import { Armchair, FileDown, Hourglass, LayoutGrid, Printer, UserCheck } from "lucide-react";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
@@ -18,6 +20,7 @@ export default async function SeatingPage({ params, searchParams }: PageProps<"/
   const { f } = await searchParams;
   const { event, role } = await requireEventAccess(eventId);
   const t = await getTranslations("seating");
+  if (!(await eventHas(event.plan, "seating"))) return <FeatureLock eventId={event.id} plan={event.plan} feature="seating" />;
   const base = `/dashboard/events/${event.id}`;
 
   const functions = await db.function.findMany({
@@ -125,7 +128,7 @@ export default async function SeatingPage({ params, searchParams }: PageProps<"/
               key={x.id}
               href={`${base}/seating?f=${x.id}`}
               aria-current={x.id === fn.id ? "page" : undefined}
-              className={cn(buttonVariants({ variant: x.id === fn.id ? "default" : "outline", size: "sm" }), "rounded-full")}
+              className={cn(buttonVariants({ variant: x.id === fn.id ? "default" : "outline", size: "lg" }))}
             >
               {x.name}
             </Link>

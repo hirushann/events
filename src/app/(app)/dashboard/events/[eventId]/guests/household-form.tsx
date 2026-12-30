@@ -135,7 +135,7 @@ export function HouseholdForm({
         </Button>
       </fieldset>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <Field id="h-seats" label={t("fields.seatCap")} hint={t("drawer.seatCapHint")} error={err("seatCap")}>
           <Input {...describe("h-seats", err("seatCap"))} type="number" inputMode="numeric" min={1} max={50} value={seatCap} onChange={(e) => setSeatCap(e.target.value)} className="h-10" />
         </Field>
@@ -175,8 +175,9 @@ export function HouseholdForm({
           {formError} {formError === errorText("planLimit") && <PlanLink eventId={eventId} />}
         </p>
       )}
-      <div className="flex gap-2">
-        <Button type="submit" size="lg" pending={pending}>{t("drawer.save")}</Button>
+      {/* Save stays in reach at the bottom of the modal however long the form is. */}
+      <div className="sticky -bottom-5 z-[1] -mx-5 -mb-5 flex flex-row-reverse gap-2 border-t bg-card px-5 py-3 sm:flex-row sm:justify-end">
+        <Button type="submit" size="lg" className="flex-1 sm:flex-none" pending={pending}>{t("drawer.save")}</Button>
         <Button type="button" variant="ghost" size="lg" onClick={onDone}>{t("drawer.cancel")}</Button>
       </div>
     </form>

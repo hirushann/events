@@ -1,3 +1,4 @@
+import { planInfo } from "@/server/settings";
 import { notFound, redirect } from "next/navigation";
 import { requireEventAccess } from "@/server/access";
 import { loadEventDesign } from "@/server/designs";
@@ -11,7 +12,7 @@ export async function GET(req: Request, { params }: RouteContext<"/api/events/[e
   if (format !== "png" && format !== "pdf") notFound();
   const { event } = await requireEventAccess(eventId);
   // Free events design and preview only; the files are part of a plan (the buttons lead to the Plan page).
-  if (downloadsLocked(event.plan)) return new Response("A plan is needed to download this design.", { status: 402 });
+  if (downloadsLocked(event.plan, await planInfo())) return new Response("A plan is needed to download this design.", { status: 402 });
   const q = new URL(req.url).searchParams;
   const loaded = await loadEventDesign(event, q.get("d"));
   if (!loaded) notFound();

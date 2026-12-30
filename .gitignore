@@ -66,3 +66,6 @@ next-env.d.ts
 # Design working files (taste-skill run; full-size originals of public/home photos with their credits)
 /.taste-skill/
 /assets/
+
+# Reference videos of other invitations (not ours to publish)
+/samples/

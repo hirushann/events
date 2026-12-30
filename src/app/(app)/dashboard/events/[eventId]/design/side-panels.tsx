@@ -45,7 +45,7 @@ export function LayersPanel({
   const layers = [...page.elements].reverse();
   return (
     <section className="grid gap-2" aria-labelledby="layers-title">
-      <h2 id="layers-title" className="text-base font-semibold">{t("layers")}</h2>
+      <h2 id="layers-title" className="text-base">{t("layers")}</h2>
       {layers.length === 0 && <p className="text-sm text-muted-foreground">{t("noLayers")}</p>}
       <ol className="grid max-h-72 grid-cols-[minmax(0,1fr)] gap-0.5 overflow-y-auto xl:max-h-none">
         {layers.map((el, i) => {
@@ -109,7 +109,7 @@ export function AddPanel({ page, monogram, canUpload, upload, onAdd }: { page: D
 
   return (
     <section className="grid gap-3" aria-labelledby="add-title">
-      <h2 id="add-title" className="text-base font-semibold">{t("add")}</h2>
+      <h2 id="add-title" className="text-base">{t("add")}</h2>
       <div className="grid grid-cols-2 gap-1.5">
         <Button variant="outline" size="lg" onClick={() => text("heading")}><Heading aria-hidden /> {t("heading")}</Button>
         <Button variant="outline" size="lg" onClick={() => text("body")}><Type aria-hidden /> {t("text")}</Button>
@@ -172,7 +172,7 @@ export function PagesStrip({
   return (
     <section className="grid shrink-0 gap-1" aria-labelledby="pages-title">
       <div className="flex items-center justify-between gap-2">
-        <h2 id="pages-title" className="text-base font-semibold">{t("pages")}</h2>
+        <h2 id="pages-title" className="text-base">{t("pages")}</h2>
         <div className="flex gap-0.5">
           <Button variant="ghost" size="icon-sm" disabled={pages.length >= MAX_PAGES} aria-label={t("addPage")} onClick={onAdd}><Plus aria-hidden /></Button>
           <Button variant="ghost" size="icon-sm" disabled={pages.length >= MAX_PAGES} aria-label={t("duplicatePage")} onClick={onDuplicate}><Copy aria-hidden /></Button>
@@ -201,7 +201,7 @@ export function BrandPanel({ kit, onChange, onApply, applying }: { kit: BrandKit
   return (
     <section className="grid gap-4" aria-labelledby="brand-title">
       <div>
-        <h2 id="brand-title" className="text-base font-semibold">{t("brandKit")}</h2>
+        <h2 id="brand-title" className="text-base">{t("brandKit")}</h2>
         <p className="text-sm text-muted-foreground">{t("brandKitHint")}</p>
       </div>
       <PaletteEditor palette={kit.palette} onChange={(palette) => onChange({ ...kit, palette })} />
@@ -229,7 +229,7 @@ export function VersionsPanel({ versions, onRestore, restoring }: { versions: { 
   const format = useFormatter();
   return (
     <section className="grid gap-2" aria-labelledby="versions-title">
-      <h2 id="versions-title" className="text-base font-semibold">{t("versions")}</h2>
+      <h2 id="versions-title" className="text-base">{t("versions")}</h2>
       <p className="text-sm text-muted-foreground">{t("versionsHint")}</p>
       {versions.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("noVersions")}</p>

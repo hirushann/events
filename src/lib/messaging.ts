@@ -13,7 +13,6 @@ export const CREDIT_PACKS = [
   { id: "p500", credits: 500, priceLkr: 6500 },
   { id: "p2000", credits: 2000, priceLkr: 22000 },
 ] as const;
-export type CreditPackId = (typeof CREDIT_PACKS)[number]["id"];
 
 // ─── Schedule ───────────────────────────────────────────────────────
 
